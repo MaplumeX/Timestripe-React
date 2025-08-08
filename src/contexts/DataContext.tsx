@@ -1,19 +1,30 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal } from '../types'
+import { Task, DayTask, WeekTask, MonthTask, YearTask, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board } from '../types'
 import { dataService } from '../services/DataService'
 
 interface DataContextType {
   tasks: Task[]
+  dayTasks: DayTask[]
+  weekTasks: WeekTask[]
+  monthTasks: MonthTask[]
+  yearTasks: YearTask[]
   timeBlocks: TimeBlock[]
   dailyGoals: DailyGoal[]
   weeklyGoals: WeeklyGoal[]
   monthlyGoals: MonthlyGoal[]
   yearlyGoals: YearlyGoal[]
   lifeGoals: LifeGoal[]
+  pinnedItems: PinnedItem[]
+  favoriteItems: FavoriteItem[]
+  boards: Board[]
   loading: boolean
   error: string | null
   refreshData: () => Promise<void>
   createTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Task>
+  createDayTask: (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<DayTask>
+  createWeekTask: (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<WeekTask>
+  createMonthTask: (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<MonthTask>
+  createYearTask: (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<YearTask>
   updateTask: (id: string, updates: Partial<Task>) => Promise<void>
   deleteTask: (id: string) => Promise<void>
   getTaskById: (id: string) => Promise<Task | null>
@@ -25,6 +36,13 @@ interface DataContextType {
   createMonthlyGoal: (goal: Omit<MonthlyGoal, 'id' | 'createdAt'>) => Promise<void>
   createYearlyGoal: (goal: Omit<YearlyGoal, 'id' | 'createdAt'>) => Promise<void>
   createLifeGoal: (goal: Omit<LifeGoal, 'id' | 'createdAt'>) => Promise<void>
+  pinItem: (item: Omit<PinnedItem, 'id' | 'createdAt' | 'pinnedAt'>) => Promise<void>
+  unpinItem: (id: string) => Promise<void>
+  favoriteItem: (item: Omit<FavoriteItem, 'id' | 'createdAt' | 'favoritedAt'>) => Promise<void>
+  unfavoriteItem: (id: string) => Promise<void>
+  createBoard: (board: Omit<Board, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>
+  updateBoard: (id: string, updates: Partial<Board>) => Promise<void>
+  deleteBoard: (id: string) => Promise<void>
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined)
@@ -43,12 +61,19 @@ interface DataProviderProps {
 
 export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [tasks, setTasks] = useState<Task[]>([])
+  const [dayTasks, setDayTasks] = useState<DayTask[]>([])
+  const [weekTasks, setWeekTasks] = useState<WeekTask[]>([])
+  const [monthTasks, setMonthTasks] = useState<MonthTask[]>([])
+  const [yearTasks, setYearTasks] = useState<YearTask[]>([])
   const [timeBlocks, setTimeBlocks] = useState<TimeBlock[]>([])
   const [dailyGoals, setDailyGoals] = useState<DailyGoal[]>([])
   const [weeklyGoals, setWeeklyGoals] = useState<WeeklyGoal[]>([])
   const [monthlyGoals, setMonthlyGoals] = useState<MonthlyGoal[]>([])
   const [yearlyGoals, setYearlyGoals] = useState<YearlyGoal[]>([])
   const [lifeGoals, setLifeGoals] = useState<LifeGoal[]>([])
+  const [pinnedItems, setPinnedItems] = useState<PinnedItem[]>([])
+  const [favoriteItems, setFavoriteItems] = useState<FavoriteItem[]>([])
+  const [boards, setBoards] = useState<Board[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -64,7 +89,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         weeklyGoalsData,
         monthlyGoalsData,
         yearlyGoalsData,
-        lifeGoalsData
+        lifeGoalsData,
+        pinnedItemsData,
+        favoriteItemsData,
+        boardsData
       ] = await Promise.all([
         dataService.getTasks(),
         dataService.getTimeBlocks(),
@@ -72,16 +100,26 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         dataService.getWeeklyGoals(),
         dataService.getMonthlyGoals(),
         dataService.getYearlyGoals(),
-        dataService.getLifeGoals()
+        dataService.getLifeGoals(),
+        dataService.getPinnedItems(),
+        dataService.getFavoriteItems(),
+        dataService.getBoards()
       ])
 
       setTasks(tasksData)
+      setDayTasks(tasksData.filter(task => task.horizon === 'days') as DayTask[])
+      setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
+      setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
+      setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
       setTimeBlocks(timeBlocksData)
       setDailyGoals(dailyGoalsData)
       setWeeklyGoals(weeklyGoalsData)
       setMonthlyGoals(monthlyGoalsData)
       setYearlyGoals(yearlyGoalsData)
       setLifeGoals(lifeGoalsData)
+      setPinnedItems(pinnedItemsData)
+      setFavoriteItems(favoriteItemsData)
+      setBoards(boardsData)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load data')
     } finally {
@@ -100,6 +138,50 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       return newTask
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create task')
+      throw err
+    }
+  }
+
+  const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<DayTask> => {
+    try {
+      const newTask = await dataService.createTask({ ...task, horizon: 'days' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
+      await refreshData()
+      return newTask as DayTask
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create day task')
+      throw err
+    }
+  }
+
+  const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<WeekTask> => {
+    try {
+      const newTask = await dataService.createTask({ ...task, horizon: 'weeks' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
+      await refreshData()
+      return newTask as WeekTask
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create week task')
+      throw err
+    }
+  }
+
+  const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<MonthTask> => {
+    try {
+      const newTask = await dataService.createTask({ ...task, horizon: 'months' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
+      await refreshData()
+      return newTask as MonthTask
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create month task')
+      throw err
+    }
+  }
+
+  const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<YearTask> => {
+    try {
+      const newTask = await dataService.createTask({ ...task, horizon: 'years' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
+      await refreshData()
+      return newTask as YearTask
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create year task')
       throw err
     }
   }
@@ -213,18 +295,99 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
+  const pinItem = async (item: Omit<PinnedItem, 'id' | 'createdAt' | 'pinnedAt'>) => {
+    try {
+      await dataService.createPinnedItem(item)
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to pin item')
+      throw err
+    }
+  }
+
+  const unpinItem = async (id: string) => {
+    try {
+      await dataService.deletePinnedItem(id)
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to unpin item')
+      throw err
+    }
+  }
+
+  const favoriteItem = async (item: Omit<FavoriteItem, 'id' | 'createdAt' | 'favoritedAt'>) => {
+    try {
+      await dataService.createFavoriteItem(item)
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to favorite item')
+      throw err
+    }
+  }
+
+  const unfavoriteItem = async (id: string) => {
+    try {
+      await dataService.deleteFavoriteItem(id)
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to unfavorite item')
+      throw err
+    }
+  }
+
+  const createBoard = async (board: Omit<Board, 'id' | 'createdAt' | 'updatedAt'>) => {
+    try {
+      await dataService.createBoard(board)
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create board')
+      throw err
+    }
+  }
+
+  const updateBoard = async (id: string, updates: Partial<Board>) => {
+    try {
+      await dataService.updateBoard(id, updates)
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update board')
+      throw err
+    }
+  }
+
+  const deleteBoard = async (id: string) => {
+    try {
+      await dataService.deleteBoard(id)
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete board')
+      throw err
+    }
+  }
+
   const value: DataContextType = {
     tasks,
+    dayTasks,
+    weekTasks,
+    monthTasks,
+    yearTasks,
     timeBlocks,
     dailyGoals,
     weeklyGoals,
     monthlyGoals,
     yearlyGoals,
     lifeGoals,
+    pinnedItems,
+    favoriteItems,
+    boards,
     loading,
     error,
     refreshData,
     createTask,
+    createDayTask,
+    createWeekTask,
+    createMonthTask,
+    createYearTask,
     updateTask,
     deleteTask,
     getTaskById,
@@ -235,7 +398,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     createWeeklyGoal,
     createMonthlyGoal,
     createYearlyGoal,
-    createLifeGoal
+    createLifeGoal,
+    pinItem,
+    unpinItem,
+    favoriteItem,
+    unfavoriteItem,
+    createBoard,
+    updateBoard,
+    deleteBoard
   }
 
   return (

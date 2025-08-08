@@ -1,7 +1,7 @@
 export type ActiveModule = 'horizons' | 'calendar' | 'progress'
 export type ActiveView = 'dashboard' | 'hours' | 'days' | 'weeks' | 'months' | 'years'
 
-export interface Task {
+export interface BaseTask {
   id: string
   title: string
   description?: string
@@ -15,6 +15,26 @@ export interface Task {
     startTime: Date
     endTime: Date
   }
+}
+
+export interface Task extends BaseTask {
+  horizon: 'hours' | 'days' | 'weeks' | 'months' | 'years'
+}
+
+export interface DayTask extends BaseTask {
+  horizon: 'days'
+}
+
+export interface WeekTask extends BaseTask {
+  horizon: 'weeks'
+}
+
+export interface MonthTask extends BaseTask {
+  horizon: 'months'
+}
+
+export interface YearTask extends BaseTask {
+  horizon: 'years'
 }
 
 export interface TimeBlock {
@@ -74,4 +94,34 @@ export interface LifeGoal {
   createdAt: Date
   targetDate?: Date
   yearlyGoals: string[]
+}
+
+export interface PinnedItem {
+  id: string
+  type: 'task' | 'goal' | 'timeblock'
+  itemId: string
+  title: string
+  description?: string
+  createdAt: Date
+  pinnedAt: Date
+}
+
+export interface FavoriteItem {
+  id: string
+  type: 'task' | 'goal' | 'timeblock'
+  itemId: string
+  title: string
+  description?: string
+  createdAt: Date
+  favoritedAt: Date
+}
+
+export interface Board {
+  id: string
+  title: string
+  description?: string
+  color?: string
+  items: string[]
+  createdAt: Date
+  updatedAt: Date
 }

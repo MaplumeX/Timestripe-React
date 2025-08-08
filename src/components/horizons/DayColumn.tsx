@@ -1,26 +1,28 @@
 import React from 'react'
-
-interface Task {
-  id: string
-  title: string
-  completed: boolean
-  time?: string
-  priority?: 'low' | 'medium' | 'high'
-}
+import { useData } from '../../contexts/DataContext'
+import { TaskInput } from '../common/TaskInput'
 
 export const DayColumn: React.FC = () => {
-  const [tasks, setTasks] = React.useState<Task[]>([
-    { id: '1', title: 'Morning meditation', completed: false, time: '07:00', priority: 'high' },
-    { id: '2', title: 'Review project requirements', completed: false, time: '09:00', priority: 'medium' },
-    { id: '3', title: 'Team standup meeting', completed: true, time: '10:00', priority: 'high' },
-    { id: '4', title: 'Code review', completed: false, time: '14:00', priority: 'medium' },
-    { id: '5', title: 'Exercise session', completed: false, time: '18:00', priority: 'low' }
-  ])
+  const { dayTasks, updateTask } = useData()
+  
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  
+  const tomorrow = new Date(today)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  
+  const todayTasks = dayTasks.filter(task => {
+    if (!task.dueDate) return false
+    const taskDate = new Date(task.dueDate)
+    taskDate.setHours(0, 0, 0, 0)
+    return taskDate.getTime() === today.getTime()
+  })
 
-  const toggleTask = (id: string) => {
-    setTasks(tasks.map(task => 
-      task.id === id ? { ...task, completed: !task.completed } : task
-    ))
+  const toggleTask = async (id: string) => {
+    const task = todayTasks.find(t => t.id === id)
+    if (task) {
+      await updateTask(id, { completed: !task.completed })
+    }
   }
 
   const getPriorityColor = (priority?: string) => {
@@ -32,14 +34,23 @@ export const DayColumn: React.FC = () => {
     }
   }
 
+  const formatTime = (date?: Date) => {
+    if (!date) return ''
+    return date.toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    })
+  }
+
   return (
     <div className="time-column">
       <div className="column-header">
         <h3>Today</h3>
-        <span className="date">{new Date().toLocaleDateString()}</span>
+        <span className="date">{today.toLocaleDateString()}</span>
       </div>
       <div className="column-content">
-        {tasks.map((task) => (
+        {todayTasks.map((task) => (
           <div key={task.id} className={`task-item ${task.completed ? 'completed' : ''}`}>
             <div className="task-checkbox">
               <input
@@ -50,21 +61,31 @@ export const DayColumn: React.FC = () => {
             </div>
             <div className="task-content">
               <div className="task-title">{task.title}</div>
-              {task.time && (
-                <div className="task-time">{task.time}</div>
-              )}
+              <div className="task-meta">
+                {task.timeBlock && (
+                  <div className="task-time">
+                    {formatTime(task.timeBlock.startTime)} - {formatTime(task.timeBlock.endTime)}
+                  </div>
+                )}
+                {task.tags.length > 0 && (
+                  <div className="task-category">{task.tags[0]}</div>
+                )}
+              </div>
             </div>
-            {task.priority && (
-              <div 
-                className="task-priority"
-                style={{ backgroundColor: getPriorityColor(task.priority) }}
-              />
-            )}
+            <div 
+              className="task-priority"
+              style={{ backgroundColor: getPriorityColor(task.priority) }}
+            />
           </div>
         ))}
-        <button className="add-task-btn">
-          + Add task
-        </button>
+        <TaskInput 
+          placeholder="Add task..."
+          defaultDate={today}
+          horizon="days"
+          onTaskCreated={() => {
+            // Force refresh of tasks for today
+          }}
+        />
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { ActiveModule, ActiveView } from '../../types'
+import { CurationPanel } from '../horizons/CurationPanel'
 
 interface SecondarySidebarProps {
   activeModule: ActiveModule
@@ -12,6 +13,9 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
   activeView,
   onViewChange
 }) => {
+  const [curationTab, setCurationTab] = useState<'pinned' | 'favorites' | 'boards'>('pinned')
+  const [showCuration, setShowCuration] = useState(false)
+
   if (activeModule !== 'horizons') {
     return (
       <div className="secondary-sidebar">
@@ -38,6 +42,25 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
     { id: 'boards', label: 'Boards' }
   ]
 
+  if (showCuration) {
+    return (
+      <div className="secondary-sidebar">
+        <div className="sidebar-section">
+          <button 
+            className="back-btn"
+            onClick={() => setShowCuration(false)}
+          >
+            ← Back
+          </button>
+        </div>
+        <CurationPanel 
+          activeTab={curationTab} 
+          onTabChange={setCurationTab} 
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="secondary-sidebar">
       <div className="sidebar-section">
@@ -59,7 +82,10 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
           <button
             key={item.id}
             className="sidebar-item"
-            onClick={() => console.log(`${item.label} clicked`)}
+            onClick={() => {
+              setCurationTab(item.id as 'pinned' | 'favorites' | 'boards')
+              setShowCuration(true)
+            }}
           >
             {item.label}
           </button>

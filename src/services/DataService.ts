@@ -1,5 +1,5 @@
 import { dbService } from './IndexedDBService'
-import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal } from '../types'
+import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board } from '../types'
 
 class DataService {
   private initialized = false
@@ -123,6 +123,78 @@ class DataService {
   async getLifeGoals(): Promise<LifeGoal[]> {
     await this.init()
     return await dbService.getLifeGoals()
+  }
+
+  // Curation operations
+  async getPinnedItems(): Promise<PinnedItem[]> {
+    await this.init()
+    return [] // Placeholder until IndexedDBService is updated
+  }
+
+  async createPinnedItem(itemData: Omit<PinnedItem, 'id' | 'createdAt' | 'pinnedAt'>): Promise<PinnedItem> {
+    await this.init()
+    // Placeholder implementation
+    const newItem: PinnedItem = {
+      ...itemData,
+      id: Date.now().toString(),
+      createdAt: new Date(),
+      pinnedAt: new Date()
+    }
+    return newItem
+  }
+
+  async deletePinnedItem(_id: string): Promise<void> {
+    await this.init()
+    // Placeholder implementation
+  }
+
+  async getFavoriteItems(): Promise<FavoriteItem[]> {
+    await this.init()
+    return [] // Placeholder until IndexedDBService is updated
+  }
+
+  async createFavoriteItem(itemData: Omit<FavoriteItem, 'id' | 'createdAt' | 'favoritedAt'>): Promise<FavoriteItem> {
+    await this.init()
+    // Placeholder implementation
+    const newItem: FavoriteItem = {
+      ...itemData,
+      id: Date.now().toString(),
+      createdAt: new Date(),
+      favoritedAt: new Date()
+    }
+    return newItem
+  }
+
+  async deleteFavoriteItem(_id: string): Promise<void> {
+    await this.init()
+    // Placeholder implementation
+  }
+
+  async getBoards(): Promise<Board[]> {
+    await this.init()
+    return [] // Placeholder until IndexedDBService is updated
+  }
+
+  async createBoard(boardData: Omit<Board, 'id' | 'createdAt' | 'updatedAt'>): Promise<Board> {
+    await this.init()
+    // Placeholder implementation
+    const newBoard: Board = {
+      ...boardData,
+      id: Date.now().toString(),
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }
+    return newBoard
+  }
+
+  async updateBoard(_id: string, _updates: Partial<Board>): Promise<void> {
+    await this.init()
+    // Placeholder implementation
+  }
+
+  async deleteBoard(_id: string): Promise<void> {
+    await this.init()
+    // Placeholder implementation
   }
 
   // Utility methods

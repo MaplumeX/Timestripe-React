@@ -37,7 +37,8 @@ export const TimeBlockModal: React.FC<TimeBlockModalProps> = ({
         completed: false,
         priority,
         tags: [],
-        dueDate: selectedDate || new Date()
+        dueDate: selectedDate || new Date(),
+        horizon: 'days' as const
       }
 
       const task = await createTask(taskData)

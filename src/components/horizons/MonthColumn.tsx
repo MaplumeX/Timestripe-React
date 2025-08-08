@@ -1,20 +1,25 @@
 import React from 'react'
-
-interface Goal {
-  id: string
-  title: string
-  progress: number
-  category: string
-  deadline?: string
-}
+import { useData } from '../../contexts/DataContext'
+import { TaskInput } from '../common/TaskInput'
+import { TaskItem } from '../common/TaskItem'
 
 export const MonthColumn: React.FC = () => {
-  const [goals] = React.useState<Goal[]>([
-    { id: '1', title: 'Launch new feature', progress: 75, category: 'Work', deadline: 'Aug 30' },
-    { id: '2', title: 'Read 3 books', progress: 33, category: 'Personal', deadline: 'Aug 31' },
-    { id: '3', title: 'Exercise 20 times', progress: 60, category: 'Health', deadline: 'Aug 31' },
-    { id: '4', title: 'Complete online course', progress: 25, category: 'Learning', deadline: 'Sep 15' }
-  ])
+  const { monthlyGoals, monthTasks } = useData()
+  
+  const today = new Date()
+  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
+  const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+  
+  const currentMonthGoals = monthlyGoals.filter(goal => {
+    const goalDate = new Date(goal.targetDate)
+    return goalDate >= startOfMonth && goalDate <= endOfMonth
+  })
+
+  const tasksForMonth = monthTasks.filter(task => {
+    if (!task.dueDate) return false
+    const taskDate = new Date(task.dueDate)
+    return taskDate >= startOfMonth && taskDate <= endOfMonth
+  })
 
   const getCategoryColor = (category: string) => {
     switch (category) {
@@ -30,42 +35,53 @@ export const MonthColumn: React.FC = () => {
     <div className="time-column">
       <div className="column-header">
         <h3>This Month</h3>
-        <span className="date-range">August 2024</span>
+        <span className="date-range">
+          {today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+        </span>
       </div>
       <div className="column-content">
-        {goals.map((goal) => (
+        {currentMonthGoals.map((goal) => (
           <div key={goal.id} className="goal-item">
             <div className="goal-header">
               <div className="goal-title">{goal.title}</div>
-              {goal.deadline && (
-                <div className="goal-deadline">{goal.deadline}</div>
-              )}
+              <div className="goal-deadline">
+                {new Date(goal.targetDate).toLocaleDateString()}
+              </div>
             </div>
             <div className="goal-progress">
               <div className="progress-bar">
                 <div 
                   className="progress-fill"
                   style={{ 
-                    width: `${goal.progress}%`,
-                    backgroundColor: getCategoryColor(goal.category)
+                    width: `${goal.completed ? 100 : 0}%`,
+                    backgroundColor: getCategoryColor('Work')
                   }}
                 />
               </div>
-              <div className="progress-text">{goal.progress}%</div>
-            </div>
-            <div className="goal-category">
-              <span 
-                className="category-tag"
-                style={{ backgroundColor: getCategoryColor(goal.category) }}
-              >
-                {goal.category}
-              </span>
+              <div className="progress-text">
+                {goal.completed ? 'Completed' : 'In Progress'}
+              </div>
             </div>
           </div>
         ))}
-        <button className="add-task-btn">
-          + Add monthly goal
-        </button>
+        {tasksForMonth.map((task) => (
+          <TaskItem 
+            key={task.id} 
+            task={task} 
+            onTaskUpdated={() => {
+              // Force refresh of tasks for this month
+            }}
+            showDate={false}
+          />
+        ))}
+        <TaskInput 
+          placeholder="Add monthly goal..."
+          defaultDate={startOfMonth}
+          horizon="months"
+          onTaskCreated={() => {
+            // Force refresh of tasks for this month
+          }}
+        />
       </div>
     </div>
   )
