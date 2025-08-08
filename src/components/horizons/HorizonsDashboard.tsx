@@ -54,7 +54,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   const renderSingleView = () => {
     switch (activeView) {
       case 'hours':
-        return <HoursView />
+        return <div style={{ display: 'none' }}><HoursView /></div>
       case 'days':
         return <DaysView />
       case 'weeks':

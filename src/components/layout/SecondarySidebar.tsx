@@ -29,7 +29,6 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
 
   const horizonViews = [
     { id: 'dashboard' as const, label: 'Horizons' },
-    { id: 'hours' as const, label: 'Hours' },
     { id: 'days' as const, label: 'Days' },
     { id: 'weeks' as const, label: 'Weeks' },
     { id: 'months' as const, label: 'Months' },

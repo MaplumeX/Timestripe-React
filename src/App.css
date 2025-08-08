@@ -480,16 +480,20 @@
 .task-item {
   display: flex;
   align-items: center;
-  padding: 8px;
-  margin-bottom: 4px;
+  padding: 6px;
   background-color: #ffffff;
   border-radius: 6px;
-  border: 1px solid #e9ecef;
+  border: 1px solid transparent;
   cursor: pointer;
 }
 
 .task-item:hover {
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border: 1px solid #e9ecef;
+}
+
+.task-item:hover .task-actions {
+  opacity: 1;
 }
 
 .task-item.completed {
@@ -1083,23 +1087,27 @@
 .task-input-trigger {
   display: flex;
   align-items: center;
-  padding: 12px;
+  padding: 8px;
   background-color: #ffffff;
-  border: 2px dashed #dee2e6;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
   cursor: pointer;
   gap: 8px;
 }
 
 .task-input-trigger:hover {
-  border-color: #007bff;
-  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
-.add-icon {
-  font-size: 18px;
-  font-weight: bold;
-  color: #6c757d;
+.add-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #dee2e6;
+  border-radius: 3px;
+  background-color: #ffffff;
+  cursor: pointer;
 }
 
 .placeholder-text {
@@ -1131,14 +1139,17 @@
 .task-title-input {
   flex: 1;
   padding: 8px 12px;
-  border: 1px solid #dee2e6;
+  border: 1px solid transparent;
   border-radius: 6px;
   font-size: 14px;
   outline: none;
+  background-color: #f8f9fa;
 }
 
+.task-title-input:hover,
 .task-title-input:focus {
-  border-color: #007bff;
+  border-color: #dee2e6;
+  background-color: #ffffff;
 }
 
 .task-input-actions {
@@ -1502,6 +1513,8 @@
   align-items: center;
   gap: 4px;
   margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 
 .task-menu {

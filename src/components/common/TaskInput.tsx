@@ -131,7 +131,7 @@ export const TaskInput: React.FC<TaskInputProps> = ({
           className="task-input-trigger"
           onClick={() => setIsExpanded(true)}
         >
-          <span className="add-icon">+</span>
+          <div className="add-checkbox"></div>
           <span className="placeholder-text">{placeholder}</span>
         </div>
       </div>

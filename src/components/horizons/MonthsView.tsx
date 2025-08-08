@@ -5,7 +5,7 @@ import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 
 export const MonthsView: React.FC = () => {
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth())
+  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1) // Position current month in second column
   const [currentYear] = useState(new Date().getFullYear())
   const { monthlyGoals, monthTasks } = useData()
   
@@ -63,7 +63,7 @@ export const MonthsView: React.FC = () => {
   }
 
   const goToToday = () => {
-    setCurrentMonth(new Date().getMonth())
+    setCurrentMonth(new Date().getMonth() + 1) // Position current month in second column
   }
 
   const goToNext = () => {
@@ -127,7 +127,7 @@ export const MonthsView: React.FC = () => {
                 ))}
                 
                 <TaskInput 
-                  placeholder="Add monthly goal..."
+                  placeholder="Add..."
                   defaultDate={new Date(currentYear, monthIndex, 1)}
                   horizon="months"
                   onTaskCreated={() => {
@@ -144,7 +144,7 @@ export const MonthsView: React.FC = () => {
         onPrev={goToPrev}
         onToday={goToToday}
         onNext={goToNext}
-        todayLabel="Current Month"
+        todayLabel="Today"
         prevDisabled={isPrevDisabled}
         nextDisabled={isNextDisabled}
       />

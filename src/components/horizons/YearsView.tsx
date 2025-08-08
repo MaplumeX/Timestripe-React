@@ -5,7 +5,7 @@ import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 
 export const YearsView: React.FC = () => {
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear() + 1) // Position current year in second column
   const { yearlyGoals, lifeGoals, yearTasks } = useData()
   
   const getCategoryColor = (category?: string) => {
@@ -64,7 +64,7 @@ export const YearsView: React.FC = () => {
   }
 
   const goToToday = () => {
-    setCurrentYear(new Date().getFullYear())
+    setCurrentYear(new Date().getFullYear() + 1) // Position current year in second column
   }
 
   const goToNext = () => {
@@ -153,12 +153,12 @@ export const YearsView: React.FC = () => {
                     onTaskUpdated={() => {
                       // Force refresh of tasks for this year
                     }}
-                    showDate={true}
+                    showDate={false}
                   />
                 ))}
                 
                 <TaskInput 
-                  placeholder="Add yearly goal..."
+                  placeholder="Add..."
                   defaultDate={new Date(year, 0, 1)}
                   horizon="years"
                   onTaskCreated={() => {
@@ -175,7 +175,7 @@ export const YearsView: React.FC = () => {
         onPrev={goToPrev}
         onToday={goToToday}
         onNext={goToNext}
-        todayLabel="Current Year"
+        todayLabel="Today"
         prevDisabled={isPrevDisabled}
         nextDisabled={isNextDisabled}
       />

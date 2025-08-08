@@ -104,7 +104,7 @@ export const WeekColumn: React.FC = () => {
           </div>
         ))}
         <TaskInput 
-          placeholder="Add weekly goal..."
+          placeholder="Add..."
           defaultDate={startOfWeek}
           horizon="weeks"
           onTaskCreated={() => {

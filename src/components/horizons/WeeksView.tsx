@@ -10,7 +10,8 @@ export const WeeksView: React.FC = () => {
     const startOfYear = new Date(today.getFullYear(), 0, 1)
     const diff = today.getTime() - startOfYear.getTime()
     const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-    return Math.ceil((days + startOfYear.getDay() + 1) / 7)
+    const currentWeekNum = Math.ceil((days + startOfYear.getDay() + 1) / 7)
+    return currentWeekNum + 1 // Position current week in second column
   })
   const [currentYear] = useState(new Date().getFullYear())
   const { weeklyGoals, weekTasks } = useData()
@@ -37,13 +38,7 @@ export const WeeksView: React.FC = () => {
     return { weekStart, weekEnd }
   }
   
-  const getCurrentWeek = (date: Date) => {
-    const startOfYear = new Date(date.getFullYear(), 0, 1)
-    const diff = date.getTime() - startOfYear.getTime()
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-    return Math.ceil((days + startOfYear.getDay() + 1) / 7)
-  }
-  
+    
   const getWeekData = (weekNumber: number, year: number) => {
     const { weekStart, weekEnd } = getWeekDates(weekNumber, year)
     
@@ -86,7 +81,8 @@ export const WeeksView: React.FC = () => {
     const startOfYear = new Date(today.getFullYear(), 0, 1)
     const diff = today.getTime() - startOfYear.getTime()
     const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-    setCurrentWeek(Math.ceil((days + startOfYear.getDay() + 1) / 7))
+    const currentWeekNum = Math.ceil((days + startOfYear.getDay() + 1) / 7)
+    setCurrentWeek(currentWeekNum + 1) // Position current week in second column
   }
 
   const goToNext = () => {
@@ -147,12 +143,11 @@ export const WeeksView: React.FC = () => {
                     onTaskUpdated={() => {
                       // Force refresh of tasks for this week
                     }}
-                    showDate={true}
                   />
                 ))}
                 
                 <TaskInput 
-                  placeholder="Add weekly goal..."
+                  placeholder="Add..."
                   defaultDate={weekStart}
                   horizon="weeks"
                   onTaskCreated={() => {
@@ -169,7 +164,7 @@ export const WeeksView: React.FC = () => {
         onPrev={goToPrev}
         onToday={goToToday}
         onNext={goToNext}
-        todayLabel="Current Week"
+        todayLabel="Today"
         prevDisabled={isPrevDisabled}
         nextDisabled={isNextDisabled}
       />

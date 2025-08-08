@@ -38,11 +38,11 @@ const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
             onTaskUpdated={() => {
               // Force refresh of tasks for this day
             }}
-            showDate={true}
+            showDate={false}
           />
         ))}
         <TaskInput 
-          placeholder="Add task..."
+          placeholder="Add..."
           defaultDate={date}
           horizon="days"
           onTaskCreated={() => {
@@ -55,7 +55,11 @@ const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
 }
 
 export const DaysView: React.FC = () => {
-  const [currentDate, setCurrentDate] = useState(new Date())
+  const [currentDate, setCurrentDate] = useState(() => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    return tomorrow // Position today in second column
+  })
   const today = new Date()
 
   // Calculate days to display (current date and some surrounding days)
@@ -83,7 +87,9 @@ export const DaysView: React.FC = () => {
   }
 
   const goToToday = () => {
-    setCurrentDate(new Date())
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    setCurrentDate(tomorrow) // Position today in second column
   }
 
   const goToNext = () => {

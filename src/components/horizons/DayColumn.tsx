@@ -79,7 +79,7 @@ export const DayColumn: React.FC = () => {
           </div>
         ))}
         <TaskInput 
-          placeholder="Add task..."
+          placeholder="Add..."
           defaultDate={today}
           horizon="days"
           onTaskCreated={() => {

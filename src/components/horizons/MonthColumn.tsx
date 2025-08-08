@@ -75,7 +75,7 @@ export const MonthColumn: React.FC = () => {
           />
         ))}
         <TaskInput 
-          placeholder="Add monthly goal..."
+          placeholder="Add..."
           defaultDate={startOfMonth}
           horizon="months"
           onTaskCreated={() => {

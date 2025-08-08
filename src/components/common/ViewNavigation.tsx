@@ -17,36 +17,26 @@ export const ViewNavigation: React.FC<ViewNavigationProps> = ({
   prevDisabled = false,
   nextDisabled = false
 }) => {
-  const [isAnimating, setIsAnimating] = useState(false)
-
   const handlePrev = () => {
-    if (!prevDisabled && !isAnimating) {
-      setIsAnimating(true)
+    if (!prevDisabled) {
       onPrev()
-      setTimeout(() => setIsAnimating(false), 400)
     }
   }
 
   const handleNext = () => {
-    if (!nextDisabled && !isAnimating) {
-      setIsAnimating(true)
+    if (!nextDisabled) {
       onNext()
-      setTimeout(() => setIsAnimating(false), 400)
     }
   }
 
   const handleToday = () => {
-    if (!isAnimating) {
-      setIsAnimating(true)
-      onToday()
-      setTimeout(() => setIsAnimating(false), 400)
-    }
+    onToday()
   }
 
   return (
     <div className="view-navigation">
       <button
-        className={`nav-btn prev-btn ${isAnimating ? 'animating' : ''}`}
+        className="nav-btn prev-btn"
         onClick={handlePrev}
         disabled={prevDisabled}
         title="Previous"
@@ -54,14 +44,14 @@ export const ViewNavigation: React.FC<ViewNavigationProps> = ({
         ←
       </button>
       <button
-        className={`nav-btn today-btn ${isAnimating ? 'animating' : ''}`}
+        className="nav-btn today-btn"
         onClick={handleToday}
         title={todayLabel}
       >
         {todayLabel}
       </button>
       <button
-        className={`nav-btn next-btn ${isAnimating ? 'animating' : ''}`}
+        className="nav-btn next-btn"
         onClick={handleNext}
         disabled={nextDisabled}
         title="Next"
