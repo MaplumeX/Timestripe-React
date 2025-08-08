@@ -2,9 +2,17 @@ import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
+import { ViewNavigation } from '../common/ViewNavigation'
 
 export const WeeksView: React.FC = () => {
-  const [currentDate] = useState(new Date())
+  const [currentWeek, setCurrentWeek] = useState(() => {
+    const today = new Date()
+    const startOfYear = new Date(today.getFullYear(), 0, 1)
+    const diff = today.getTime() - startOfYear.getTime()
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+    return Math.ceil((days + startOfYear.getDay() + 1) / 7)
+  })
+  const [currentYear] = useState(new Date().getFullYear())
   const { weeklyGoals, weekTasks } = useData()
   
   const getCategoryColor = (category?: string) => {
@@ -53,45 +61,57 @@ export const WeeksView: React.FC = () => {
     return { weekGoals, tasksForWeek, weekStart, weekEnd }
   }
   
-  const currentWeek = getCurrentWeek(currentDate)
-  const currentYear = currentDate.getFullYear()
+  // Calculate weeks to display
+  const getAllWeeks = () => {
+    const weeks = []
+    const startWeekNum = Math.max(1, currentWeek - 2) // Show 2 weeks before current
+    
+    for (let i = 0; i < 5; i++) { // Show 5 weeks total
+      const weekNumber = startWeekNum + i
+      if (weekNumber >= 1 && weekNumber <= 52) {
+        weeks.push(weekNumber)
+      }
+    }
+    return weeks
+  }
+
+  const allWeeks = getAllWeeks()
+
+  const goToPrev = () => {
+    setCurrentWeek(prev => Math.max(1, prev - 1))
+  }
+
+  const goToToday = () => {
+    const today = new Date()
+    const startOfYear = new Date(today.getFullYear(), 0, 1)
+    const diff = today.getTime() - startOfYear.getTime()
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+    setCurrentWeek(Math.ceil((days + startOfYear.getDay() + 1) / 7))
+  }
+
+  const goToNext = () => {
+    setCurrentWeek(prev => Math.min(52, prev + 1))
+  }
+
+  // Check if navigation buttons should be disabled
+  const isPrevDisabled = currentWeek <= 1
+  const isNextDisabled = currentWeek >= 52
+
   
   return (
     <div className="weeks-view">
-      <div className="view-header">
-        <h2>Weeks View</h2>
-        <p>{currentYear} - Week {currentWeek} planning overview</p>
-      </div>
-      
-      <div className="weeks-columns">
-        {Array.from({ length: 12 }, (_, i) => {
-          const weekNumber = currentWeek - 5 + i
-          
-          if (weekNumber < 1 || weekNumber > 52) {
-            return (
-              <div key={i} className="time-column empty-week">
-                <div className="column-header">
-                  <h3>Week {weekNumber}</h3>
-                  <span className="date-range">Out of range</span>
-                </div>
-                <div className="column-content">
-                  <div className="empty-state">
-                    <p>No data available</p>
-                  </div>
-                </div>
-              </div>
-            )
-          }
-          
+      <div className="scrollable-columns">
+        {allWeeks.map((weekNumber, index) => {
           const { weekGoals, tasksForWeek, weekStart, weekEnd } = getWeekData(weekNumber, currentYear)
-          const isCurrentWeek = weekNumber === currentWeek
+          const today = new Date()
+          const isCurrentWeek = weekStart <= today && today <= weekEnd && currentYear === today.getFullYear()
           
           return (
-            <div key={i} className={`time-column ${isCurrentWeek ? 'current-week' : ''}`}>
+            <div key={index} className={`time-column ${isCurrentWeek ? 'current-week' : ''}`}>
               <div className="column-header">
-                <h3>Week {weekNumber}</h3>
+                <h3>W{weekNumber}, {currentYear}</h3>
                 <span className="date-range">
-                  {weekStart.toLocaleDateString()} - {weekEnd.toLocaleDateString()}
+                  {weekStart.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} – {weekEnd.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
                 </span>
               </div>
               <div className="column-content">
@@ -144,6 +164,15 @@ export const WeeksView: React.FC = () => {
           )
         })}
       </div>
+
+      <ViewNavigation
+        onPrev={goToPrev}
+        onToday={goToToday}
+        onNext={goToNext}
+        todayLabel="Current Week"
+        prevDisabled={isPrevDisabled}
+        nextDisabled={isNextDisabled}
+      />
     </div>
   )
 }

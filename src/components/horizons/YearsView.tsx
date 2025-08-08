@@ -2,9 +2,10 @@ import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
+import { ViewNavigation } from '../common/ViewNavigation'
 
 export const YearsView: React.FC = () => {
-  const [currentDate] = useState(new Date())
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
   const { yearlyGoals, lifeGoals, yearTasks } = useData()
   
   const getCategoryColor = (category?: string) => {
@@ -17,10 +18,6 @@ export const YearsView: React.FC = () => {
       default: return '#6c757d'
     }
   }
-  
-  const currentYear = currentDate.getFullYear()
-  const startYear = currentYear - 5
-  const years = Array.from({ length: 11 }, (_, i) => startYear + i)
   
   const getYearData = (year: number) => {
     const yearStart = new Date(year, 0, 1)
@@ -46,17 +43,46 @@ export const YearsView: React.FC = () => {
     return { yearGoals, lifeGoalsForYear, tasksForYear }
   }
   
+  // Calculate years to display
+  const getAllYears = () => {
+    const years = []
+    const startYearNum = Math.max(new Date().getFullYear() - 10, currentYear - 2) // Start 2 years before current
+    
+    for (let i = 0; i < 5; i++) { // Show 5 years total
+      const year = startYearNum + i
+      if (year >= new Date().getFullYear() - 10 && year <= new Date().getFullYear() + 10) {
+        years.push(year)
+      }
+    }
+    return years
+  }
+
+  const allYears = getAllYears()
+
+  const goToPrev = () => {
+    setCurrentYear(prev => Math.max(new Date().getFullYear() - 20, prev - 1))
+  }
+
+  const goToToday = () => {
+    setCurrentYear(new Date().getFullYear())
+  }
+
+  const goToNext = () => {
+    setCurrentYear(prev => Math.min(new Date().getFullYear() + 10, prev + 1))
+  }
+
+  // Check if navigation buttons should be disabled
+  const isPrevDisabled = currentYear <= new Date().getFullYear() - 20
+  const isNextDisabled = currentYear >= new Date().getFullYear() + 10
+
+  
   return (
     <div className="years-view">
-      <div className="view-header">
-        <h2>Years View</h2>
-        <p>Long-term planning and life goals</p>
-      </div>
-      
-      <div className="years-columns">
-        {years.map(year => {
+      <div className="scrollable-columns">
+        {allYears.map(year => {
           const { yearGoals, lifeGoalsForYear, tasksForYear } = getYearData(year)
-          const isCurrentYear = year === currentYear
+          const today = new Date()
+          const isCurrentYear = year === today.getFullYear()
           
           return (
             <div key={year} className={`time-column ${isCurrentYear ? 'current-year' : ''}`}>
@@ -144,6 +170,15 @@ export const YearsView: React.FC = () => {
           )
         })}
       </div>
+
+      <ViewNavigation
+        onPrev={goToPrev}
+        onToday={goToToday}
+        onNext={goToNext}
+        todayLabel="Current Year"
+        prevDisabled={isPrevDisabled}
+        nextDisabled={isNextDisabled}
+      />
     </div>
   )
 }

@@ -28,12 +28,6 @@ export const MainContent: React.FC<MainContentProps> = ({
 
   return (
     <div className="main-content">
-      <div className="content-header">
-        <h1 className="content-title">
-          {activeModule === 'horizons' ? 'Horizons' : 
-           activeModule === 'calendar' ? 'Calendar' : 'Progress'}
-        </h1>
-      </div>
       {renderContent()}
     </div>
   )

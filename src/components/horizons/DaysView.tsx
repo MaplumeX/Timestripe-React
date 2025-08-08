@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
+import { ViewNavigation } from '../common/ViewNavigation'
 
 interface DayColumnProps {
   date: Date
@@ -26,8 +27,8 @@ const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
   return (
     <div className={`time-column ${isToday ? 'today-column' : ''}`}>
       <div className="column-header">
-        <h3>{date.toLocaleDateString('en-US', { weekday: 'short' })}</h3>
-        <span className="date">{date.getDate()}</span>
+        <h3>{date.toLocaleDateString('en-US', { weekday: 'long' })}</h3>
+        <span className="date">{date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</span>
       </div>
       <div className="column-content">
         {dayTasks.map((task) => (
@@ -54,33 +55,54 @@ const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
 }
 
 export const DaysView: React.FC = () => {
-  const [currentDate] = useState(new Date())
+  const [currentDate, setCurrentDate] = useState(new Date())
   const today = new Date()
-  
-  const getDaysInMonth = (date: Date) => {
-    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+
+  // Calculate days to display (current date and some surrounding days)
+  const getAllDays = () => {
+    const days = []
+    const startDate = new Date(currentDate)
+    startDate.setDate(currentDate.getDate() - 2) // Show 2 days before current
+    
+    for (let i = 0; i < 5; i++) { // Show 5 days total
+      const date = new Date(startDate)
+      date.setDate(startDate.getDate() + i)
+      days.push(date)
+    }
+    return days
   }
-  
-  const daysInMonth = getDaysInMonth(currentDate)
-  
-  const days = []
-  for (let day = 1; day <= daysInMonth; day++) {
-    const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day)
-    days.push(date)
+
+  const allDays = getAllDays()
+
+  const goToPrev = () => {
+    setCurrentDate(prevDate => {
+      const newDate = new Date(prevDate)
+      newDate.setDate(prevDate.getDate() - 1)
+      return newDate
+    })
   }
+
+  const goToToday = () => {
+    setCurrentDate(new Date())
+  }
+
+  const goToNext = () => {
+    setCurrentDate(prevDate => {
+      const newDate = new Date(prevDate)
+      newDate.setDate(prevDate.getDate() + 1)
+      return newDate
+    })
+  }
+
+  // Check if navigation buttons should be disabled
+  const isPrevDisabled = false // Can always go back
+  const isNextDisabled = false // Can always go forward
+
   
   return (
     <div className="days-view">
-      <div className="view-header">
-        <h2>Days View</h2>
-        <p>{currentDate.toLocaleDateString('en-US', { 
-          year: 'numeric', 
-          month: 'long' 
-        })}</p>
-      </div>
-      
-      <div className="days-columns">
-        {days.map((date, index) => {
+      <div className="scrollable-columns">
+        {allDays.map((date, index) => {
           const isToday = date.toDateString() === today.toDateString()
           return (
             <DayColumn 
@@ -91,6 +113,15 @@ export const DaysView: React.FC = () => {
           )
         })}
       </div>
+
+      <ViewNavigation
+        onPrev={goToPrev}
+        onToday={goToToday}
+        onNext={goToNext}
+        todayLabel="Today"
+        prevDisabled={isPrevDisabled}
+        nextDisabled={isNextDisabled}
+      />
     </div>
   )
 }

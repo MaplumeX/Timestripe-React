@@ -2,9 +2,11 @@ import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
+import { ViewNavigation } from '../common/ViewNavigation'
 
 export const MonthsView: React.FC = () => {
-  const [currentDate] = useState(new Date())
+  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth())
+  const [currentYear] = useState(new Date().getFullYear())
   const { monthlyGoals, monthTasks } = useData()
   
   const getCategoryColor = (category?: string) => {
@@ -21,9 +23,6 @@ export const MonthsView: React.FC = () => {
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
   ]
-  
-  const currentMonth = currentDate.getMonth()
-  const currentYear = currentDate.getFullYear()
   
   const getMonthData = (monthIndex: number) => {
     const monthStart = new Date(currentYear, monthIndex, 1)
@@ -43,22 +42,51 @@ export const MonthsView: React.FC = () => {
     return { monthGoals, tasksForMonth }
   }
   
+  // Calculate months to display
+  const getAllMonths = () => {
+    const monthIndices = []
+    const startMonthNum = Math.max(0, currentMonth - 2) // Show 2 months before current
+    
+    for (let i = 0; i < 5; i++) { // Show 5 months total
+      const monthIndex = startMonthNum + i
+      if (monthIndex >= 0 && monthIndex < 12) {
+        monthIndices.push(monthIndex)
+      }
+    }
+    return monthIndices
+  }
+
+  const allMonths = getAllMonths()
+
+  const goToPrev = () => {
+    setCurrentMonth(prev => Math.max(0, prev - 1))
+  }
+
+  const goToToday = () => {
+    setCurrentMonth(new Date().getMonth())
+  }
+
+  const goToNext = () => {
+    setCurrentMonth(prev => Math.min(11, prev + 1))
+  }
+
+  // Check if navigation buttons should be disabled
+  const isPrevDisabled = currentMonth <= 0
+  const isNextDisabled = currentMonth >= 11
+
+  
   return (
     <div className="months-view">
-      <div className="view-header">
-        <h2>Months View</h2>
-        <p>{currentYear} - Monthly goals and tasks</p>
-      </div>
-      
-      <div className="months-columns">
-        {months.map((month, index) => {
-          const { monthGoals, tasksForMonth } = getMonthData(index)
-          const isCurrentMonth = index === currentMonth
+      <div className="scrollable-columns">
+        {allMonths.map((monthIndex, index) => {
+          const { monthGoals, tasksForMonth } = getMonthData(monthIndex)
+          const today = new Date()
+          const isCurrentMonth = monthIndex === today.getMonth() && currentYear === today.getFullYear()
           
           return (
             <div key={index} className={`time-column ${isCurrentMonth ? 'current-month' : ''}`}>
               <div className="column-header">
-                <h3>{month}</h3>
+                <h3>{months[monthIndex]}</h3>
                 <span className="date-range">{currentYear}</span>
               </div>
               <div className="column-content">
@@ -100,7 +128,7 @@ export const MonthsView: React.FC = () => {
                 
                 <TaskInput 
                   placeholder="Add monthly goal..."
-                  defaultDate={new Date(currentYear, index, 1)}
+                  defaultDate={new Date(currentYear, monthIndex, 1)}
                   horizon="months"
                   onTaskCreated={() => {
                     // Force refresh of tasks for this month
@@ -111,6 +139,15 @@ export const MonthsView: React.FC = () => {
           )
         })}
       </div>
+
+      <ViewNavigation
+        onPrev={goToPrev}
+        onToday={goToToday}
+        onNext={goToNext}
+        todayLabel="Current Month"
+        prevDisabled={isPrevDisabled}
+        nextDisabled={isNextDisabled}
+      />
     </div>
   )
 }

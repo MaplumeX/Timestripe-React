@@ -42,11 +42,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
 
     return (
       <div className="horizons-dashboard">
-        <div className="dashboard-header">
-          <h2>Horizons Overview</h2>
-          <p>Your tasks and goals across different time horizons</p>
-        </div>
-        <div className="dashboard-columns">
+          <div className="dashboard-columns">
           <DayColumn />
           <WeekColumn />
           <MonthColumn />
