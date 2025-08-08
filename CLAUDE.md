@@ -41,12 +41,11 @@ Based on the project name and requirements:
 
 ## Development Commands
 
-Since this is a new project without package.json yet, the standard React commands will likely be:
 - `npm install` - Install dependencies
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run lint` - Run linting
-- `npm run test` - Run tests
+- `npm run dev` - Start development server (fully working on http://localhost:3003)
+- `npm run build` - Build for production (fully working)
+- `npm run preview` - Preview production build
+- `npm run lint` - Run linting (not configured yet)
 
 ## Important Implementation Notes
 
