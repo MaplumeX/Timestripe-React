@@ -3,12 +3,23 @@ import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 
-export const MonthColumn: React.FC = () => {
+interface MonthColumnProps {
+  referenceDate?: Date
+  title?: string
+  className?: string
+}
+
+export const MonthColumn: React.FC<MonthColumnProps> = ({ 
+  referenceDate, 
+  title,
+  className = ''
+}) => {
   const { monthlyGoals, monthTasks } = useData()
   
-  const today = new Date()
-  const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
-  const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+  // Use referenceDate if provided, otherwise use today
+  const baseDate = referenceDate || new Date()
+  const startOfMonth = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1)
+  const endOfMonth = new Date(baseDate.getFullYear(), baseDate.getMonth() + 1, 0)
   
   const currentMonthGoals = monthlyGoals.filter(goal => {
     const goalDate = new Date(goal.targetDate)
@@ -31,12 +42,21 @@ export const MonthColumn: React.FC = () => {
     }
   }
 
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ]
+
+  const monthName = months[baseDate.getMonth()]
+  const year = baseDate.getFullYear()
+  const defaultTitle = referenceDate ? monthName : 'This Month'
+
   return (
-    <div className="time-column">
+    <div className={`time-column ${className}`}>
       <div className="column-header">
-        <h3>This Month</h3>
+        <h3>{title || defaultTitle}</h3>
         <span className="date-range">
-          {today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+          {year}
         </span>
       </div>
       <div className="column-content">

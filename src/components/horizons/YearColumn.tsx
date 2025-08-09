@@ -1,0 +1,139 @@
+import React from 'react'
+import { useData } from '../../contexts/DataContext'
+import { TaskInput } from '../common/TaskInput'
+import { TaskItem } from '../common/TaskItem'
+
+interface YearColumnProps {
+  referenceDate?: Date
+  title?: string
+  className?: string
+}
+
+export const YearColumn: React.FC<YearColumnProps> = ({ 
+  referenceDate, 
+  title,
+  className = ''
+}) => {
+  const { yearlyGoals, lifeGoals, yearTasks } = useData()
+  
+  // Use referenceDate if provided, otherwise use current year
+  const baseDate = referenceDate || new Date()
+  const year = baseDate.getFullYear()
+  const yearStart = new Date(year, 0, 1)
+  const yearEnd = new Date(year, 11, 31, 23, 59, 59, 999)
+  
+  const yearGoals = yearlyGoals.filter(goal => {
+    const goalDate = new Date(goal.targetDate)
+    return goalDate >= yearStart && goalDate <= yearEnd
+  })
+  
+  const lifeGoalsForYear = lifeGoals.filter(goal => {
+    if (!goal.targetDate) return false
+    const goalDate = new Date(goal.targetDate)
+    return goalDate >= yearStart && goalDate <= yearEnd
+  })
+  
+  const tasksForYear = yearTasks.filter(task => {
+    if (!task.dueDate) return false
+    const taskDate = new Date(task.dueDate)
+    return taskDate >= yearStart && taskDate <= yearEnd
+  })
+
+  const getCategoryColor = (category?: string) => {
+    switch (category) {
+      case 'Work': return '#007bff'
+      case 'Personal': return '#28a745'
+      case 'Health': return '#dc3545'
+      case 'Learning': return '#ffc107'
+      case 'Life': return '#6f42c1'
+      default: return '#6c757d'
+    }
+  }
+
+  const defaultTitle = referenceDate ? year.toString() : 'This Year'
+
+  return (
+    <div className={`time-column ${className}`}>
+      <div className="column-header">
+        <h3>{title || defaultTitle}</h3>
+        <span className="date-range">Annual Overview</span>
+      </div>
+      <div className="column-content">
+        {lifeGoalsForYear.map((goal) => (
+          <div key={goal.id} className="goal-item">
+            <div className="goal-header">
+              <div className="goal-title">{goal.title}</div>
+              <div className="goal-deadline">
+                {goal.targetDate ? new Date(goal.targetDate).toLocaleDateString() : 'No deadline'}
+              </div>
+            </div>
+            <div className="goal-progress">
+              <div className="progress-bar">
+                <div 
+                  className="progress-fill"
+                  style={{ 
+                    width: `${goal.completed ? 100 : 0}%`,
+                    backgroundColor: getCategoryColor('Life')
+                  }}
+                />
+              </div>
+              <div className="progress-text">
+                {goal.completed ? 'Completed' : 'In Progress'}
+              </div>
+            </div>
+            {goal.description && (
+              <div className="goal-description">
+                {goal.description}
+              </div>
+            )}
+          </div>
+        ))}
+        
+        {yearGoals.map((goal) => (
+          <div key={goal.id} className="goal-item">
+            <div className="goal-header">
+              <div className="goal-title">{goal.title}</div>
+              <div className="goal-deadline">
+                {goal.targetDate ? new Date(goal.targetDate).toLocaleDateString() : 'No deadline'}
+              </div>
+            </div>
+            <div className="goal-progress">
+              <div className="progress-bar">
+                <div 
+                  className="progress-fill"
+                  style={{ 
+                    width: `${goal.completed ? 100 : 0}%`,
+                    backgroundColor: getCategoryColor('Work')
+                  }}
+                />
+              </div>
+              <div className="progress-text">
+                {goal.completed ? 'Completed' : 'In Progress'}
+              </div>
+            </div>
+          </div>
+        ))}
+        
+        {tasksForYear.map((task) => (
+          <TaskItem 
+            key={task.id} 
+            task={task} 
+            onTaskUpdated={() => {
+              // Force refresh of tasks for this year
+            }}
+            showDate={false}
+          />
+        ))}
+        
+        <TaskInput 
+          placeholder="Add..."
+          defaultDate={yearStart}
+          horizon="years"
+          onTaskCreated={() => {
+            // Force refresh of tasks for this year
+          }}
+        />
+      </div>
+    </div>
+  )
+}

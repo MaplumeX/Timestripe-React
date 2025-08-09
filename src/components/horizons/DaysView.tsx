@@ -3,6 +3,7 @@ import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { WeekColumn } from './WeekColumn'
 
 interface DayColumnProps {
   date: Date
@@ -71,8 +72,26 @@ export const DaysView: React.FC = () => {
     for (let i = 0; i < 5; i++) { // Show 5 days total
       const date = new Date(startDate)
       date.setDate(startDate.getDate() + i)
-      days.push(date)
+      
+      // Ensure we stay within year boundaries
+      if (date >= new Date(2020, 0, 1) && date <= new Date(2050, 11, 31)) {
+        days.push(date)
+      }
     }
+    
+    // If we don't have enough days due to boundaries, adjust
+    while (days.length < 5) {
+      const lastDate: Date = days[days.length - 1]
+      const nextDate: Date = new Date(lastDate)
+      nextDate.setDate(lastDate.getDate() + 1)
+      
+      if (nextDate <= new Date(2050, 11, 31)) {
+        days.push(nextDate)
+      } else {
+        break
+      }
+    }
+    
     return days
   }
 
@@ -82,6 +101,12 @@ export const DaysView: React.FC = () => {
     setCurrentDate(prevDate => {
       const newDate = new Date(prevDate)
       newDate.setDate(prevDate.getDate() - 1)
+      
+      // 添加年份限制
+      if (newDate.getFullYear() < 2020) {
+        return new Date(2020, 0, 1) // 限制最早到2020年1月1日
+      }
+      
       return newDate
     })
   }
@@ -96,15 +121,83 @@ export const DaysView: React.FC = () => {
     setCurrentDate(prevDate => {
       const newDate = new Date(prevDate)
       newDate.setDate(prevDate.getDate() + 1)
+      
+      // 添加年份限制
+      if (newDate.getFullYear() > 2050) {
+        return new Date(2050, 11, 31) // 限制最晚到2050年12月31日
+      }
+      
       return newDate
     })
   }
 
   // Check if navigation buttons should be disabled
-  const isPrevDisabled = false // Can always go back
-  const isNextDisabled = false // Can always go forward
+  const isPrevDisabled = currentDate <= new Date(2020, 0, 1)
+  const isNextDisabled = currentDate >= new Date(2050, 11, 31)
 
-  
+  // Get week data for the first day (same logic as WeeksView)
+  const getWeekDates = (date: Date) => {
+    const weekStart = new Date(date)
+    // Make Monday the start of week (getDay() returns 0 for Sunday, 1 for Monday, etc.)
+    const dayOfWeek = date.getDay()
+    const mondayOffset = dayOfWeek === 0 ? -6 : -(dayOfWeek - 1) // If Sunday (0), go back 6 days, otherwise go back (dayOfWeek - 1) days
+    weekStart.setDate(date.getDate() + mondayOffset)
+    weekStart.setHours(0, 0, 0, 0)
+    
+    const weekEnd = new Date(weekStart)
+    weekEnd.setDate(weekStart.getDate() + 6)
+    weekEnd.setHours(23, 59, 59, 999)
+    
+    return { weekStart, weekEnd }
+  }
+
+  const getWeekNumber = (date: Date) => {
+    const startOfYear = new Date(date.getFullYear(), 0, 1)
+    
+    // Find first Monday of the year
+    const firstDayOfWeek = startOfYear.getDay()
+    const mondayOffset = firstDayOfWeek === 0 ? -6 : -(firstDayOfWeek - 1)
+    const firstMonday = new Date(startOfYear)
+    firstMonday.setDate(startOfYear.getDate() + mondayOffset)
+    
+    // Calculate week number based on Monday start
+    const diff = date.getTime() - firstMonday.getTime()
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+    return Math.floor(days / 7) + 1
+  }
+
+  // const getCategoryColor = (category?: string) => {
+  //   switch (category) {
+  //     case 'Work': return '#007bff'
+  //     case 'Personal': return '#28a745'
+  //     case 'Health': return '#dc3545'
+  //     case 'Learning': return '#ffc107'
+  //     default: return '#6c757d'
+  //   }
+  // }
+
+  // Use second day (index 1) for week context instead of first day
+  const referenceDay = allDays.length > 1 ? allDays[1] : allDays[0]
+  const { weekStart } = getWeekDates(referenceDay)
+  const weekNumber = getWeekNumber(weekStart)
+  const currentYear = referenceDay.getFullYear()
+
+  // Check if this week is current week
+  // const isCurrentWeek = (weekStart: Date, weekEnd: Date) => {
+  //   const today = new Date()
+  //   today.setHours(0, 0, 0, 0)
+  //   
+  //   const start = new Date(weekStart)
+  //   start.setHours(0, 0, 0, 0)
+  //   
+  //   const end = new Date(weekEnd)
+  //   end.setHours(23, 59, 59, 999)
+  //   
+  //   return today >= start && today <= end
+  // }
+
+  // const isCurrent = isCurrentWeek(weekStart, weekEnd)
+
   return (
     <div className="days-view">
       <div className="scrollable-columns">
@@ -118,6 +211,13 @@ export const DaysView: React.FC = () => {
             />
           )
         })}
+        
+        {/* Week column using same structure as WeeksView */}
+        <WeekColumn 
+          referenceDate={referenceDay} 
+          title={`W${weekNumber}, ${currentYear}`}
+          className="week-context-in-days"
+        />
       </div>
 
       <ViewNavigation

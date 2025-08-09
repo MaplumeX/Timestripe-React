@@ -3,12 +3,26 @@ import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 
-export const WeekColumn: React.FC = () => {
+interface WeekColumnProps {
+  referenceDate?: Date
+  title?: string
+  className?: string
+}
+
+export const WeekColumn: React.FC<WeekColumnProps> = ({ 
+  referenceDate, 
+  title,
+  className = ''
+}) => {
   const { weekTasks, weeklyGoals } = useData()
   
-  const today = new Date()
-  const startOfWeek = new Date(today)
-  startOfWeek.setDate(today.getDate() - today.getDay())
+  // Use referenceDate if provided, otherwise use today
+  const baseDate = referenceDate || new Date()
+  const startOfWeek = new Date(baseDate)
+  // Make Monday the start of week (getDay() returns 0 for Sunday, 1 for Monday, etc.)
+  const dayOfWeek = baseDate.getDay()
+  const mondayOffset = dayOfWeek === 0 ? -6 : -(dayOfWeek - 1) // If Sunday (0), go back 6 days, otherwise go back (dayOfWeek - 1) days
+  startOfWeek.setDate(baseDate.getDate() + mondayOffset)
   startOfWeek.setHours(0, 0, 0, 0)
   
   const endOfWeek = new Date(startOfWeek)
@@ -30,12 +44,31 @@ export const WeekColumn: React.FC = () => {
     }
   }
 
+  // Get week number for display
+  const getWeekNumber = (date: Date) => {
+    const startOfYear = new Date(date.getFullYear(), 0, 1)
+    
+    // Find first Monday of the year
+    const firstDayOfWeek = startOfYear.getDay()
+    const mondayOffset = firstDayOfWeek === 0 ? -6 : -(firstDayOfWeek - 1)
+    const firstMonday = new Date(startOfYear)
+    firstMonday.setDate(startOfYear.getDate() + mondayOffset)
+    
+    // Calculate week number based on Monday start
+    const diff = date.getTime() - firstMonday.getTime()
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+    return Math.floor(days / 7) + 1
+  }
+
+  const weekNumber = getWeekNumber(startOfWeek)
+  const defaultTitle = referenceDate ? `Week ${weekNumber}` : 'This Week'
+
   return (
-    <div className="time-column">
+    <div className={`time-column ${className}`}>
       <div className="column-header">
-        <h3>This Week</h3>
+        <h3>{title || defaultTitle}</h3>
         <span className="date-range">
-          {startOfWeek.toLocaleDateString()} - {endOfWeek.toLocaleDateString()}
+          {startOfWeek.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} – {endOfWeek.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
         </span>
       </div>
       <div className="column-content">

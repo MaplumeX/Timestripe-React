@@ -323,7 +323,7 @@
 }
 
 .right-ambient-bar {
-  width: 60px;
+  width: 80px;
   background-color: #f8f9fa;
   border-left: 1px solid #e9ecef;
 }
@@ -442,8 +442,8 @@
 
 /* Time Column Styles */
 .time-column {
-  min-width: 300px;
-  max-width: 300px;
+  min-width: 260px;
+  max-width: 260px;
   height: 100%;
   background-color: #f8f9fa;
   border-right: 1px solid #dee2e6;
@@ -675,9 +675,49 @@
 }
 
 .days-columns .time-column {
+  min-width: 240px;
+  max-width: 240px;
+  height: 100%;
+}
+
+/* Week column in Days View should match WeeksView width */
+.days-columns .time-column.current-week,
+.days-columns .time-column:last-child {
+  min-width: 260px;
+  max-width: 260px;
+}
+
+/* Week context column in Days View - no color highlighting */
+.days-columns .time-column.week-context-in-days {
+  min-width: 260px;
+  max-width: 260px;
+}
+
+.days-columns .time-column.week-context-in-days .column-header h3,
+.days-columns .time-column.week-context-in-days .column-header .date-range {
+  color: inherit; /* Use default color, not the current-week orange */
+}
+
+/* Month context column in Weeks View - match MonthsView width */
+.weeks-columns .time-column.month-context-in-weeks {
   min-width: 280px;
   max-width: 280px;
-  height: 100%;
+}
+
+.weeks-columns .time-column.month-context-in-weeks .column-header h3,
+.weeks-columns .time-column.month-context-in-weeks .column-header .date-range {
+  color: inherit; /* Use default color, no highlighting */
+}
+
+/* Year context column in Months View - match YearsView width */
+.months-columns .time-column.year-context-in-months {
+  min-width: 300px;
+  max-width: 300px;
+}
+
+.months-columns .time-column.year-context-in-months .column-header h3,
+.months-columns .time-column.year-context-in-months .column-header .date-range {
+  color: inherit; /* Use default color, no highlighting */
 }
 
 .today-column .column-header h3,
@@ -701,8 +741,8 @@
 }
 
 .weeks-columns .time-column {
-  min-width: 300px;
-  max-width: 300px;
+  min-width: 260px;
+  max-width: 260px;
   height: 100%;
 }
 
@@ -732,8 +772,8 @@
 }
 
 .months-columns .time-column {
-  min-width: 320px;
-  max-width: 320px;
+  min-width: 280px;
+  max-width: 280px;
   height: 100%;
 }
 
@@ -758,8 +798,8 @@
 }
 
 .years-columns .time-column {
-  min-width: 350px;
-  max-width: 350px;
+  min-width: 300px;
+  max-width: 300px;
   height: 100%;
 }
 

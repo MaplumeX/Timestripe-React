@@ -3,10 +3,11 @@ import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { YearColumn } from './YearColumn'
 
 export const MonthsView: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1) // Position current month in second column
-  const [currentYear] = useState(new Date().getFullYear())
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
   const { monthlyGoals, monthTasks } = useData()
   
   const getCategoryColor = (category?: string) => {
@@ -24,9 +25,9 @@ export const MonthsView: React.FC = () => {
     'July', 'August', 'September', 'October', 'November', 'December'
   ]
   
-  const getMonthData = (monthIndex: number) => {
-    const monthStart = new Date(currentYear, monthIndex, 1)
-    const monthEnd = new Date(currentYear, monthIndex + 1, 0)
+  const getMonthData = (monthIndex: number, year: number) => {
+    const monthStart = new Date(year, monthIndex, 1)
+    const monthEnd = new Date(year, monthIndex + 1, 0)
     
     const monthGoals = monthlyGoals.filter(goal => {
       const goalDate = new Date(goal.targetDate)
@@ -42,52 +43,83 @@ export const MonthsView: React.FC = () => {
     return { monthGoals, tasksForMonth }
   }
   
-  // Calculate months to display
+  // Calculate months to display - support cross-year display
   const getAllMonths = () => {
-    const monthIndices = []
-    const startMonthNum = Math.max(0, currentMonth - 2) // Show 2 months before current
+    const monthsData = []
+    const startMonthNum = currentMonth - 2 // Show 2 months before current
     
     for (let i = 0; i < 5; i++) { // Show 5 months total
       const monthIndex = startMonthNum + i
-      if (monthIndex >= 0 && monthIndex < 12) {
-        monthIndices.push(monthIndex)
+      let displayYear = currentYear
+      let displayMonth = monthIndex
+      
+      // Handle cross-year navigation
+      if (monthIndex < 0) {
+        displayYear = currentYear - 1
+        displayMonth = 12 + monthIndex // monthIndex is negative, so this gives us the correct month
+      } else if (monthIndex >= 12) {
+        displayYear = currentYear + 1
+        displayMonth = monthIndex - 12
+      }
+      
+      // Check if within allowed year range
+      if (displayYear >= 2020 && displayYear <= 2050) {
+        monthsData.push({ monthIndex: displayMonth, year: displayYear })
       }
     }
-    return monthIndices
+    return monthsData
   }
 
   const allMonths = getAllMonths()
 
   const goToPrev = () => {
-    setCurrentMonth(prev => Math.max(0, prev - 1))
+    if (currentMonth <= 0) {
+      if (currentYear > 2020) {
+        setCurrentYear(prev => prev - 1)
+        setCurrentMonth(11) // 跳到上一年的12月
+      }
+    } else {
+      setCurrentMonth(prev => prev - 1)
+    }
   }
 
   const goToToday = () => {
+    setCurrentYear(new Date().getFullYear())
     setCurrentMonth(new Date().getMonth() + 1) // Position current month in second column
   }
 
   const goToNext = () => {
-    setCurrentMonth(prev => Math.min(11, prev + 1))
+    if (currentMonth >= 11) {
+      if (currentYear < 2050) {
+        setCurrentYear(prev => prev + 1)
+        setCurrentMonth(0) // 跳到下一年的1月
+      }
+    } else {
+      setCurrentMonth(prev => prev + 1)
+    }
   }
 
   // Check if navigation buttons should be disabled
-  const isPrevDisabled = currentMonth <= 0
-  const isNextDisabled = currentMonth >= 11
+  const isPrevDisabled = currentYear <= 2020 && currentMonth <= 0
+  const isNextDisabled = currentYear >= 2050 && currentMonth >= 11
 
-  
+  // Get second month's date for year context (index 1)
+  const secondMonthData = allMonths.length > 1 ? allMonths[1] : allMonths[0]
+  const secondMonthDate = secondMonthData ? new Date(secondMonthData.year, secondMonthData.monthIndex, 1) : new Date()
+
   return (
     <div className="months-view">
       <div className="scrollable-columns">
-        {allMonths.map((monthIndex, index) => {
-          const { monthGoals, tasksForMonth } = getMonthData(monthIndex)
+        {allMonths.map((monthData) => {
+          const { monthGoals, tasksForMonth } = getMonthData(monthData.monthIndex, monthData.year)
           const today = new Date()
-          const isCurrentMonth = monthIndex === today.getMonth() && currentYear === today.getFullYear()
+          const isCurrentMonth = monthData.monthIndex === today.getMonth() && monthData.year === today.getFullYear()
           
           return (
-            <div key={index} className={`time-column ${isCurrentMonth ? 'current-month' : ''}`}>
+            <div key={`${monthData.year}-${monthData.monthIndex}`} className={`time-column ${isCurrentMonth ? 'current-month' : ''}`}>
               <div className="column-header">
-                <h3>{months[monthIndex]}</h3>
-                <span className="date-range">{currentYear}</span>
+                <h3>{months[monthData.monthIndex]}</h3>
+                <span className="date-range">{monthData.year}</span>
               </div>
               <div className="column-content">
                 {monthGoals.map((goal) => (
@@ -128,7 +160,7 @@ export const MonthsView: React.FC = () => {
                 
                 <TaskInput 
                   placeholder="Add..."
-                  defaultDate={new Date(currentYear, monthIndex, 1)}
+                  defaultDate={new Date(monthData.year, monthData.monthIndex, 1)}
                   horizon="months"
                   onTaskCreated={() => {
                     // Force refresh of tasks for this month
@@ -138,6 +170,12 @@ export const MonthsView: React.FC = () => {
             </div>
           )
         })}
+        
+        {/* Year column using same structure as YearsView */}
+        <YearColumn 
+          referenceDate={secondMonthDate} 
+          className="year-context-in-months"
+        />
       </div>
 
       <ViewNavigation
