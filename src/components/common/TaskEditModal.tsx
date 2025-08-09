@@ -40,8 +40,12 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   useEffect(() => {
     if (isOpen && titleInputRef.current && !isFocusMode) {
       setTimeout(() => {
-        titleInputRef.current?.focus()
-        titleInputRef.current?.select()
+        if (titleInputRef.current) {
+          titleInputRef.current.focus()
+          // 将光标定位到文本末尾，而不是全选
+          const length = titleInputRef.current.value.length
+          titleInputRef.current.setSelectionRange(length, length)
+        }
       }, 150)
     }
   }, [isOpen, isFocusMode])

@@ -4,6 +4,7 @@ import { ActiveView } from '../../types'
 import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
 import { MonthColumn } from './MonthColumn'
+import { YearColumn } from './YearColumn'
 import { HoursView } from './HoursView'
 import { DaysView } from './DaysView'
 import { WeeksView } from './WeeksView'
@@ -46,6 +47,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
           <DayColumn />
           <WeekColumn />
           <MonthColumn />
+          <YearColumn />
         </div>
       </div>
     )

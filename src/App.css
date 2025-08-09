@@ -340,10 +340,11 @@
   align-items: center;
   justify-content: center;
   color: #6c757d;
+  transition: background-color 0.2s ease-out;
 }
 
 .icon-button:hover {
-  background-color: #e9ecef;
+  background-color: #f1f3f4;
   color: #495057;
 }
 
@@ -377,10 +378,11 @@
   text-align: left;
   font-size: 14px;
   color: #495057;
+  transition: background-color 0.2s ease-out;
 }
 
 .sidebar-item:hover {
-  background-color: #f8f9fa;
+  background-color: #f1f3f4;
 }
 
 .sidebar-item.active {
@@ -479,17 +481,18 @@
 /* Task Item Styles */
 .task-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   padding: 6px;
   background-color: #ffffff;
   border-radius: 6px;
   border: 1px solid transparent;
   cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease-out;
 }
 
 .task-item:hover {
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  border: 1px solid #e9ecef;
+  background-color: #f1f3f4;
 }
 
 .task-item:hover .task-actions {
@@ -522,6 +525,8 @@
   font-size: 14px;
   color: #212529;
   margin-bottom: 4px;
+  line-height: 1.2;
+  min-height: 16.8px; /* 14px * 1.2 line-height */
 }
 
 .task-time {
@@ -1098,10 +1103,11 @@
   font-size: 14px;
   cursor: pointer;
   margin-bottom: 16px;
+  transition: background-color 0.2s ease-out;
 }
 
 .back-btn:hover {
-  background-color: #f8f9fa;
+  background-color: #f1f3f4;
   border-color: #adb5bd;
 }
 
@@ -1126,19 +1132,18 @@
 
 .task-input-trigger {
   display: flex;
-  align-items: center;
-  padding: 8px;
+  align-items: flex-start;
+  padding: 6px;
   background-color: #ffffff;
   border: 1px solid transparent;
   border-radius: 6px;
   cursor: pointer;
-  gap: 8px;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease-out;
 }
 
 .task-input-trigger:hover {
-  border: 1px solid #e9ecef;
-  background-color: #ffffff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background-color: #f1f3f4;
 }
 
 .add-checkbox {
@@ -1148,11 +1153,21 @@
   border-radius: 3px;
   background-color: #ffffff;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-input-trigger .add-checkbox {
+  margin-right: 12px;
 }
 
 .placeholder-text {
   color: #6c757d;
   font-size: 14px;
+  line-height: 1.2;
+  margin-bottom: 4px;
+  margin-top: 1px;
+  height: 17px; /* 与input保持一致 */
+  display: inline-block; /* 确保高度计算一致 */
 }
 
 .task-input-expanded {
@@ -1190,6 +1205,84 @@
 .task-title-input:focus {
   border-color: #dee2e6;
   background-color: #ffffff;
+}
+
+/* Task Input Active State */
+.task-item.task-input-active {
+  border: 1px solid transparent;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.task-item.task-input-active:hover {
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border: 1px solid #e9ecef;
+}
+
+.task-item.task-input-active .task-title-input {
+  /* Reset all input default styles */
+  background-color: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  
+  /* Match task-title exactly */
+  font-size: 14px;
+  color: #212529;
+  margin-bottom: 4px;
+  margin-top: 1px;
+  
+  /* Ensure consistent height and line-height */
+  line-height: 1.2;
+  height: 17px;
+  vertical-align: top;
+  display: inline-block;
+  
+  /* Inherit font properties */
+  font-family: inherit;
+  font-weight: inherit;
+}
+
+.task-item.task-input-active .task-title-input:focus {
+  /* Remove any focus styles to keep it looking like normal text */
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+
+.task-item.task-input-active .task-title-input::placeholder {
+  color: #6c757d;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.task-item.task-input-active .task-content {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+}
+
+.task-item.task-input-active .task-input-form {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: block; /* 改为block布局避免flex影响 */
+}
+
+/* Ensure checkbox alignment in input mode */
+.task-item.task-input-active .task-checkbox {
+  margin-right: 12px;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 0;
+}
+
+.task-item.task-input-active .add-checkbox {
+  margin-top: 0;
+  flex-shrink: 0;
 }
 
 .task-input-actions {

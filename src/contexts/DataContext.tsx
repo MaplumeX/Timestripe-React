@@ -145,7 +145,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<DayTask> => {
     try {
       const newTask = await dataService.createTask({ ...task, horizon: 'days' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
-      await refreshData()
+      // Incremental update instead of full refresh to avoid component re-rendering
+      setTasks(prev => [...prev, newTask])
+      setDayTasks(prev => [...prev, newTask as DayTask])
       return newTask as DayTask
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create day task')
@@ -156,7 +158,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<WeekTask> => {
     try {
       const newTask = await dataService.createTask({ ...task, horizon: 'weeks' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
-      await refreshData()
+      // Incremental update instead of full refresh to avoid component re-rendering
+      setTasks(prev => [...prev, newTask])
+      setWeekTasks(prev => [...prev, newTask as WeekTask])
       return newTask as WeekTask
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create week task')
@@ -167,7 +171,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<MonthTask> => {
     try {
       const newTask = await dataService.createTask({ ...task, horizon: 'months' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
-      await refreshData()
+      // Incremental update instead of full refresh to avoid component re-rendering
+      setTasks(prev => [...prev, newTask])
+      setMonthTasks(prev => [...prev, newTask as MonthTask])
       return newTask as MonthTask
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create month task')
@@ -178,7 +184,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<YearTask> => {
     try {
       const newTask = await dataService.createTask({ ...task, horizon: 'years' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
-      await refreshData()
+      // Incremental update instead of full refresh to avoid component re-rendering
+      setTasks(prev => [...prev, newTask])
+      setYearTasks(prev => [...prev, newTask as YearTask])
       return newTask as YearTask
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create year task')
