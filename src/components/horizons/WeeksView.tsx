@@ -5,13 +5,17 @@ import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 
 export const WeeksView: React.FC = () => {
-  const [currentWeek, setCurrentWeek] = useState(() => {
+  // 获取当前真实周数（用于导航定位）
+  const getCurrentWeekNumber = () => {
     const today = new Date()
     const startOfYear = new Date(today.getFullYear(), 0, 1)
     const diff = today.getTime() - startOfYear.getTime()
     const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-    const currentWeekNum = Math.ceil((days + startOfYear.getDay() + 1) / 7)
-    return currentWeekNum + 1 // Position current week in second column
+    return Math.ceil((days + startOfYear.getDay() + 1) / 7)
+  }
+
+  const [currentWeek, setCurrentWeek] = useState(() => {
+    return getCurrentWeekNumber() + 1 // Position current week in second column
   })
   const [currentYear] = useState(new Date().getFullYear())
   const { weeklyGoals, weekTasks } = useData()
@@ -77,11 +81,7 @@ export const WeeksView: React.FC = () => {
   }
 
   const goToToday = () => {
-    const today = new Date()
-    const startOfYear = new Date(today.getFullYear(), 0, 1)
-    const diff = today.getTime() - startOfYear.getTime()
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-    const currentWeekNum = Math.ceil((days + startOfYear.getDay() + 1) / 7)
+    const currentWeekNum = getCurrentWeekNumber()
     setCurrentWeek(currentWeekNum + 1) // Position current week in second column
   }
 
@@ -94,16 +94,29 @@ export const WeeksView: React.FC = () => {
   const isNextDisabled = currentWeek >= 52
 
   
+  // 判断某个日期范围是否包含今天（类似Days View的简单判断）
+  const isCurrentWeek = (weekStart: Date, weekEnd: Date) => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    
+    const start = new Date(weekStart)
+    start.setHours(0, 0, 0, 0)
+    
+    const end = new Date(weekEnd)
+    end.setHours(23, 59, 59, 999)
+    
+    return today >= start && today <= end
+  }
+
   return (
     <div className="weeks-view">
       <div className="scrollable-columns">
         {allWeeks.map((weekNumber, index) => {
           const { weekGoals, tasksForWeek, weekStart, weekEnd } = getWeekData(weekNumber, currentYear)
-          const today = new Date()
-          const isCurrentWeek = weekStart <= today && today <= weekEnd && currentYear === today.getFullYear()
+          const isCurrent = isCurrentWeek(weekStart, weekEnd)
           
           return (
-            <div key={index} className={`time-column ${isCurrentWeek ? 'current-week' : ''}`}>
+            <div key={index} className={`time-column ${isCurrent ? 'current-week' : ''}`}>
               <div className="column-header">
                 <h3>W{weekNumber}, {currentYear}</h3>
                 <span className="date-range">

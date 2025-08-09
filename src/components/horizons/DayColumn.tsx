@@ -1,9 +1,10 @@
 import React from 'react'
 import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
+import { TaskItem } from '../common/TaskItem'
 
 export const DayColumn: React.FC = () => {
-  const { dayTasks, updateTask } = useData()
+  const { dayTasks } = useData()
   
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -18,31 +19,6 @@ export const DayColumn: React.FC = () => {
     return taskDate.getTime() === today.getTime()
   })
 
-  const toggleTask = async (id: string) => {
-    const task = todayTasks.find(t => t.id === id)
-    if (task) {
-      await updateTask(id, { completed: !task.completed })
-    }
-  }
-
-  const getPriorityColor = (priority?: string) => {
-    switch (priority) {
-      case 'high': return '#dc3545'
-      case 'medium': return '#ffc107'
-      case 'low': return '#28a745'
-      default: return '#6c757d'
-    }
-  }
-
-  const formatTime = (date?: Date) => {
-    if (!date) return ''
-    return date.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
-      minute: '2-digit',
-      hour12: false 
-    })
-  }
-
   return (
     <div className="time-column">
       <div className="column-header">
@@ -51,32 +27,14 @@ export const DayColumn: React.FC = () => {
       </div>
       <div className="column-content">
         {todayTasks.map((task) => (
-          <div key={task.id} className={`task-item ${task.completed ? 'completed' : ''}`}>
-            <div className="task-checkbox">
-              <input
-                type="checkbox"
-                checked={task.completed}
-                onChange={() => toggleTask(task.id)}
-              />
-            </div>
-            <div className="task-content">
-              <div className="task-title">{task.title}</div>
-              <div className="task-meta">
-                {task.timeBlock && (
-                  <div className="task-time">
-                    {formatTime(task.timeBlock.startTime)} - {formatTime(task.timeBlock.endTime)}
-                  </div>
-                )}
-                {task.tags.length > 0 && (
-                  <div className="task-category">{task.tags[0]}</div>
-                )}
-              </div>
-            </div>
-            <div 
-              className="task-priority"
-              style={{ backgroundColor: getPriorityColor(task.priority) }}
-            />
-          </div>
+          <TaskItem 
+            key={task.id} 
+            task={task} 
+            onTaskUpdated={() => {
+              // Force refresh of tasks for today
+            }}
+            showDate={false}
+          />
         ))}
         <TaskInput 
           placeholder="Add..."

@@ -1674,3 +1674,448 @@
 .scrollable-columns::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
 }
+
+/* Timestripe-Style Task Edit Modal */
+.timestripe-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: timestripeOverlayFadeIn 0.2s ease-out;
+}
+
+@keyframes timestripeOverlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.timestripe-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.15),
+    0 8px 30px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 1000px;
+  max-height: 90vh;
+  min-height: 700px;
+  position: relative;
+  overflow: hidden;
+  animation: timestripeModalSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes timestripeModalSlideUp {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Header Bar */
+.timestripe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 48px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.date-stamp {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ff8c00;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-icon {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  color: #9ca3af;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  width: 32px;
+  height: 32px;
+}
+
+.header-icon:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #4b5563;
+  transform: scale(1.05);
+}
+
+/* Main Content Area */
+.timestripe-content {
+  flex: 1;
+  padding: 48px 48px;
+  overflow-y: auto;
+  background: #ffffff;
+}
+
+.timestripe-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.timestripe-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.timestripe-content::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 3px;
+}
+
+.timestripe-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* Task Main Section */
+.task-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.task-checkbox-container {
+  padding-top: 10px;
+}
+
+.task-checkbox-large {
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  accent-color: #ff8c00;
+  transform: scale(1.1);
+}
+
+.task-title-container {
+  flex: 1;
+}
+
+.task-title-large {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #1f2937;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 0;
+  margin: 0;
+  resize: none;
+
+}
+
+.task-title-large::placeholder {
+  color: rgba(31, 41, 55, 0.3);
+}
+
+.task-title-large:focus {
+  /* 保持完全透明，无背景色 */
+}
+
+/* Contextual Actions */
+.contextual-actions {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.action-item {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #374151;
+}
+
+.action-item.active {
+  background: rgba(255, 140, 0, 0.1);
+  color: #ff8c00;
+}
+
+/* Note Input Section */
+.note-input-section {
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.note-textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #374151;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  resize: vertical;
+  min-height: 80px;
+  padding: 0;
+  margin: 0;
+}
+
+.note-textarea::placeholder {
+  color: rgba(55, 65, 81, 0.4);
+}
+
+/* Footer Toolbar */
+.timestripe-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 48px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+}
+
+.icon-toolbar {
+  display: flex;
+  gap: 4px;
+}
+
+.more-menu-container {
+  position: relative;
+}
+
+.toolbar-icon {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  color: #9ca3af;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  width: 32px;
+  height: 32px;
+}
+
+.toolbar-icon:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #4b5563;
+}
+
+.more-menu {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  padding: 8px 0;
+  min-width: 160px;
+  z-index: 1000;
+  margin-bottom: 8px;
+}
+
+.menu-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px 16px;
+  text-align: left;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+}
+
+.share-button {
+  background: #9ca3af;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.share-button:hover {
+  background: #6b7280;
+  transform: translateY(-1px);
+}
+
+/* Focus Mode */
+.timestripe-focus-mode {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  animation: focusModeFadeIn 0.3s ease-out;
+}
+
+@keyframes focusModeFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.focus-mode-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.focus-mode-header {
+  margin-bottom: 40px;
+}
+
+.focus-mode-exit {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #6b7280;
+  font-size: 18px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.focus-mode-exit:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #374151;
+}
+
+.focus-mode-task {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.focus-mode-title {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1f2937;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 0;
+  margin: 0;
+
+}
+
+.focus-mode-title::placeholder {
+  color: rgba(31, 41, 55, 0.3);
+}
+
+.focus-mode-title:focus {
+  /* 保持完全透明，无背景色 */
+}
+
+.focus-mode-description {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #374151;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  resize: none;
+  flex: 1;
+  min-height: 200px;
+  padding: 0;
+  margin: 0;
+}
+
+.focus-mode-description::placeholder {
+  color: rgba(55, 65, 81, 0.4);
+}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Task } from '../../types'
+import { TaskEditModal } from './TaskEditModal'
 
 interface TaskItemProps {
   task: Task
@@ -20,6 +21,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const [editPriority, setEditPriority] = useState(task.priority)
   const [editTags, setEditTags] = useState(task.tags)
   const [editDueDate, setEditDueDate] = useState(task.dueDate)
+  const [showEditModal, setShowEditModal] = useState(false)
   
   const { updateTask, deleteTask } = useData()
 
@@ -48,16 +50,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     }
   }
 
-  const handleDelete = async () => {
-    try {
-      await deleteTask(task.id)
-      setIsMenuOpen(false)
-      onTaskUpdated?.()
-    } catch (error) {
-      console.error('Failed to delete task:', error)
-    }
-  }
-
+  
   const handleCancel = () => {
     setEditTitle(task.title)
     setEditDescription(task.description || '')
@@ -65,6 +58,16 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     setEditTags(task.tags)
     setEditDueDate(task.dueDate)
     setIsEditing(false)
+  }
+
+  const handleModalEdit = (updatedTask: Partial<Task>) => {
+    updateTask(task.id, updatedTask)
+    onTaskUpdated?.()
+  }
+
+  const handleModalDelete = (taskId: string) => {
+    deleteTask(taskId)
+    onTaskUpdated?.()
   }
 
   const getPriorityColor = (priority?: string) => {
@@ -181,7 +184,11 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         />
       </div>
       
-      <div className="task-content">
+      <div 
+        className="task-content"
+        onClick={() => setShowEditModal(true)}
+        style={{ cursor: 'pointer' }}
+      >
         <div className="task-title">{task.title}</div>
         
         {task.description && (
@@ -230,7 +237,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             <div className="task-menu-dropdown">
               <button 
                 onClick={() => {
-                  setIsEditing(true)
+                  setShowEditModal(true)
                   setIsMenuOpen(false)
                 }}
                 className="menu-item"
@@ -247,7 +254,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 📋 Duplicate
               </button>
               <button 
-                onClick={handleDelete}
+                onClick={() => {
+                  handleModalDelete(task.id)
+                  setIsMenuOpen(false)
+                }}
                 className="menu-item delete"
               >
                 🗑️ Delete
@@ -256,6 +266,14 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           )}
         </div>
       </div>
+      
+      <TaskEditModal
+        isOpen={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        task={task}
+        onTaskUpdated={handleModalEdit}
+        onTaskDeleted={handleModalDelete}
+      />
     </div>
   )
 }
