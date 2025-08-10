@@ -1,8 +1,10 @@
 import React from 'react'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { formatYear } from '../../utils/dateUtils'
 
 interface YearColumnProps {
   referenceDate?: Date
@@ -28,6 +30,7 @@ export const YearColumn: React.FC<YearColumnProps> = ({
   todayDisabled = false
 }) => {
   const { yearlyGoals, lifeGoals, yearTasks } = useData()
+  const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use current year
   const baseDate = referenceDate || new Date()
@@ -63,7 +66,7 @@ export const YearColumn: React.FC<YearColumnProps> = ({
     }
   }
 
-  const defaultTitle = year.toString()
+  const defaultTitle = formatYear(baseDate, dateDisplayMode)
 
   return (
     <div className={`time-column ${className} ${onPrev && onToday && onNext ? 'year-column-with-navigation' : ''}`}>

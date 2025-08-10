@@ -1,8 +1,10 @@
 import React from 'react'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { formatMonth } from '../../utils/dateUtils'
 
 interface WeekColumnProps {
   referenceDate?: Date
@@ -28,6 +30,7 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
   todayDisabled = false
 }) => {
   const { weekTasks, weeklyGoals } = useData()
+  const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
   const baseDate = referenceDate || new Date()
@@ -81,7 +84,7 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
       <div className="column-header">
         <h3>{title || defaultTitle}</h3>
         <span className="date-range">
-          {startOfWeek.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} – {endOfWeek.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
+          {formatMonth(startOfWeek, dateDisplayMode)} {startOfWeek.getDate()} – {formatMonth(endOfWeek, dateDisplayMode)} {endOfWeek.getDate()}
         </span>
       </div>
       <div className="column-content">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { ActiveModule, ActiveView } from '../../types'
 import { CurationPanel } from '../horizons/CurationPanel'
+import { SettingsModal } from '../common/SettingsModal'
 
 interface SecondarySidebarProps {
   activeModule: ActiveModule
@@ -15,6 +16,7 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
 }) => {
   const [curationTab, setCurationTab] = useState<'pinned' | 'favorites' | 'boards'>('pinned')
   const [showCuration, setShowCuration] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
 
   if (activeModule !== 'horizons') {
     return (
@@ -90,6 +92,20 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
           </button>
         ))}
       </div>
+      
+      <div className="sidebar-section">
+        <button
+          className="sidebar-item settings-btn"
+          onClick={() => setShowSettings(true)}
+        >
+          ⚙️ 设置
+        </button>
+      </div>
+      
+      <SettingsModal 
+        isOpen={showSettings} 
+        onClose={() => setShowSettings(false)} 
+      />
     </div>
   )
 }

@@ -1,14 +1,17 @@
 import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { formatMonth, formatYear } from '../../utils/dateUtils'
 import { YearColumn } from './YearColumn'
 
 export const MonthsView: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1) // Position current month in second column
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
   const { monthlyGoals, monthTasks } = useData()
+  const { dateDisplayMode } = useSettings()
   
   const getCategoryColor = (category?: string) => {
     switch (category) {
@@ -20,10 +23,7 @@ export const MonthsView: React.FC = () => {
     }
   }
   
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ]
+
   
   const getMonthData = (monthIndex: number, year: number) => {
     const monthStart = new Date(year, monthIndex, 1)
@@ -127,8 +127,8 @@ export const MonthsView: React.FC = () => {
           return (
             <div key={`${monthData.year}-${monthData.monthIndex}`} className={`time-column ${isCurrentMonth ? 'current-month' : ''}`}>
               <div className="column-header">
-                <h3>{months[monthData.monthIndex]}</h3>
-                <span className="date-range">{monthData.year}</span>
+                <h3>{formatMonth(new Date(monthData.year, monthData.monthIndex), dateDisplayMode)}</h3>
+                <span className="date-range">{formatYear(new Date(monthData.year, monthData.monthIndex), dateDisplayMode)}</span>
               </div>
               <div className="column-content">
                 {monthGoals.map((goal) => (

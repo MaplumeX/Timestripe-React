@@ -1,7 +1,9 @@
 import React from 'react'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
+import { formatMonth, formatYear } from '../../utils/dateUtils'
 import { ViewNavigation } from '../common/ViewNavigation'
 
 interface MonthColumnProps {
@@ -28,6 +30,7 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   todayDisabled = false
 }) => {
   const { monthlyGoals, monthTasks } = useData()
+  const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
   const baseDate = referenceDate || new Date()
@@ -55,13 +58,8 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
     }
   }
 
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ]
-
-  const monthName = months[baseDate.getMonth()]
-  const year = baseDate.getFullYear()
+  const monthName = formatMonth(baseDate, dateDisplayMode)
+  const year = formatYear(baseDate, dateDisplayMode)
   const defaultTitle = monthName
 
   return (

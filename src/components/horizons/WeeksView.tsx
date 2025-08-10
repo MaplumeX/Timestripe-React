@@ -1,9 +1,11 @@
 import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { MonthColumn } from './MonthColumn'
+import { formatMonth } from '../../utils/dateUtils'
 
 export const WeeksView: React.FC = () => {
   // 获取当前真实周数（用于导航定位）
@@ -28,6 +30,7 @@ export const WeeksView: React.FC = () => {
   })
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
   const { weeklyGoals, weekTasks } = useData()
+  const { dateDisplayMode } = useSettings()
   
   const getCategoryColor = (category?: string) => {
     switch (category) {
@@ -176,7 +179,7 @@ export const WeeksView: React.FC = () => {
               <div className="column-header">
                 <h3>W{weekData.weekNumber}, {weekData.year}</h3>
                 <span className="date-range">
-                  {weekStart.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} – {weekEnd.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
+                  {formatMonth(weekStart, dateDisplayMode)} {weekStart.getDate()} – {formatMonth(weekEnd, dateDisplayMode)} {weekEnd.getDate()}
                 </span>
               </div>
               <div className="column-content">

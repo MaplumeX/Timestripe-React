@@ -1,8 +1,10 @@
 import React from 'react'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { formatDay, formatMonth } from '../../utils/dateUtils'
 
 interface DayColumnProps {
   referenceDate?: Date
@@ -24,6 +26,7 @@ export const DayColumn: React.FC<DayColumnProps> = ({
   todayDisabled = false
 }) => {
   const { dayTasks: allDayTasks } = useData()
+  const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
   const displayDate = referenceDate || new Date()
@@ -40,8 +43,8 @@ export const DayColumn: React.FC<DayColumnProps> = ({
   return (
     <div className={`time-column ${onPrev && onToday && onNext ? 'day-column-with-navigation' : ''}`}>
       <div className="column-header">
-        <h3>{displayDate.toLocaleDateString('en-US', { weekday: 'long' })}</h3>
-        <span className="date">{displayDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</span>
+        <h3>{formatDay(displayDate, dateDisplayMode)}</h3>
+        <span className="date">{formatMonth(displayDate, dateDisplayMode)} {displayDate.getDate()}</span>
       </div>
       <div className="column-content">
         {dayTasks.map((task) => (

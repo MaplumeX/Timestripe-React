@@ -1,12 +1,15 @@
 import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { formatYear } from '../../utils/dateUtils'
 
 export const YearsView: React.FC = () => {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear() + 1) // Position current year in second column
   const { yearlyGoals, lifeGoals, yearTasks } = useData()
+  const { dateDisplayMode } = useSettings()
   
   const getCategoryColor = (category?: string) => {
     switch (category) {
@@ -95,7 +98,7 @@ export const YearsView: React.FC = () => {
           return (
             <div key={year} className={`time-column ${isCurrentYear ? 'current-year' : ''}`}>
               <div className="column-header">
-                <h3>{year}</h3>
+                <h3>{formatYear(new Date(year, 0, 1), dateDisplayMode)}</h3>
                 <span className="date-range">&nbsp;</span>
               </div>
               <div className="column-content">

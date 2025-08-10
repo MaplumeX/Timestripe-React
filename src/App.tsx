@@ -4,6 +4,7 @@ import { SecondarySidebar } from './components/layout/SecondarySidebar'
 import { MainContent } from './components/layout/MainContent'
 import { RightAmbientBar } from './components/layout/RightAmbientBar'
 import { DataProvider } from './contexts/DataContext'
+import { SettingsProvider } from './contexts/SettingsContext'
 import './App.css'
 
 export type ActiveModule = 'horizons' | 'calendar' | 'progress'
@@ -14,24 +15,26 @@ function App() {
   const [activeView, setActiveView] = useState<ActiveView>('dashboard')
 
   return (
-    <DataProvider>
-      <div className="app">
-        <PrimaryIconBar 
-          activeModule={activeModule} 
-          onModuleChange={setActiveModule} 
-        />
-        <SecondarySidebar 
-          activeModule={activeModule}
-          activeView={activeView}
-          onViewChange={setActiveView}
-        />
-        <MainContent 
-          activeModule={activeModule}
-          activeView={activeView}
-        />
-        <RightAmbientBar />
-      </div>
-    </DataProvider>
+    <SettingsProvider>
+      <DataProvider>
+        <div className="app">
+          <PrimaryIconBar 
+            activeModule={activeModule} 
+            onModuleChange={setActiveModule} 
+          />
+          <SecondarySidebar 
+            activeModule={activeModule}
+            activeView={activeView}
+            onViewChange={setActiveView}
+          />
+          <MainContent 
+            activeModule={activeModule}
+            activeView={activeView}
+          />
+          <RightAmbientBar />
+        </div>
+      </DataProvider>
+    </SettingsProvider>
   )
 }
 

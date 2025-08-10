@@ -1,9 +1,11 @@
 import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { WeekColumn } from './WeekColumn'
+import { formatDay, formatMonth } from '../../utils/dateUtils'
 
 interface DayColumnProps {
   date: Date
@@ -12,6 +14,7 @@ interface DayColumnProps {
 
 const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
   const { dayTasks: allDayTasks } = useData()
+  const { dateDisplayMode } = useSettings()
   
   const dayStart = new Date(date)
   dayStart.setHours(0, 0, 0, 0)
@@ -28,8 +31,8 @@ const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
   return (
     <div className={`time-column ${isToday ? 'today-column' : ''}`}>
       <div className="column-header">
-        <h3>{date.toLocaleDateString('en-US', { weekday: 'long' })}</h3>
-        <span className="date">{date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</span>
+        <h3>{formatDay(date, dateDisplayMode)}</h3>
+        <span className="date">{formatMonth(date, dateDisplayMode)} {date.getDate()}</span>
       </div>
       <div className="column-content">
         {dayTasks.map((task) => (
@@ -62,6 +65,7 @@ export const DaysView: React.FC = () => {
     return tomorrow // Position today in second column
   })
   const today = new Date()
+  const { dateDisplayMode } = useSettings()
 
   // Calculate days to display (current date and some surrounding days)
   const getAllDays = () => {
