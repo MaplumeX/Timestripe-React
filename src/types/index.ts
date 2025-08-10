@@ -15,6 +15,11 @@ export interface BaseTask {
     startTime: Date
     endTime: Date
   }
+  // 层级管理字段
+  parentId?: string        // 父任务ID
+  childrenIds: string[]    // 子任务ID数组
+  level: number           // 层级深度 (0=根任务, 1=一级子任务...)
+  sortOrder: number       // 同级任务的排序序号
 }
 
 export interface Task extends BaseTask {

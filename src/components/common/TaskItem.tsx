@@ -7,12 +7,16 @@ interface TaskItemProps {
   task: Task
   onTaskUpdated?: () => void
   showDate?: boolean
+  level?: number  // 层级深度用于缩进显示
+  onTaskSwitch?: (task: Task) => void
 }
 
 export const TaskItem: React.FC<TaskItemProps> = ({ 
   task, 
   onTaskUpdated, 
-  showDate = false 
+  showDate = false,
+  level = 0,
+  onTaskSwitch
 }) => {
   const [isEditing, setIsEditing] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -22,8 +26,27 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const [editTags, setEditTags] = useState(task.tags)
   const [editDueDate, setEditDueDate] = useState(task.dueDate)
   const [showEditModal, setShowEditModal] = useState(false)
+  const [showChildren, setShowChildren] = useState(true)
+  const [childTasks, setChildTasks] = useState<Task[]>([])
+  const [currentEditingTask, setCurrentEditingTask] = useState<Task>(task)
   
-  const { updateTask, deleteTask } = useData()
+  const { updateTask, deleteTask, getChildTasks, createSubTask } = useData()
+
+  // 加载子任务
+  React.useEffect(() => {
+    if (task.childrenIds.length > 0) {
+      loadChildTasks()
+    }
+  }, [task.childrenIds])
+
+  const loadChildTasks = async () => {
+    try {
+      const children = await getChildTasks(task.id)
+      setChildTasks(children)
+    } catch (error) {
+      console.error('Failed to load child tasks:', error)
+    }
+  }
 
   const toggleTask = async () => {
     try {
@@ -68,6 +91,34 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const handleModalDelete = (taskId: string) => {
     deleteTask(taskId)
     onTaskUpdated?.()
+  }
+
+  const handleTaskSwitch = (targetTask: Task) => {
+    // 切换到目标任务
+    setCurrentEditingTask(targetTask)
+    // 模态框保持打开状态，内容会自动更新
+  }
+
+  const handleCreateSubTask = async () => {
+    try {
+      await createSubTask(task.id, {
+        title: 'New subtask',
+        description: '',
+        completed: false,
+        priority: 'medium',
+        tags: [],
+        horizon: task.horizon,
+        childrenIds: []
+      })
+      await loadChildTasks()
+      onTaskUpdated?.()
+    } catch (error) {
+      console.error('Failed to create subtask:', error)
+    }
+  }
+
+  const toggleChildrenVisibility = () => {
+    setShowChildren(!showChildren)
   }
 
   const getPriorityColor = (priority?: string) => {
@@ -175,14 +226,33 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   }
 
   return (
-    <div className={`task-item ${task.completed ? 'completed' : ''}`}>
-      <div className="task-checkbox">
-        <input
-          type="checkbox"
-          checked={task.completed}
-          onChange={toggleTask}
-        />
-      </div>
+    <div className="task-item-container">
+      <div 
+        className={`task-item ${task.completed ? 'completed' : ''}`}
+        style={{ marginLeft: `${level * 20}px` }}
+      >
+        {/* 层级控制 - 始终保留位置以确保对齐 */}
+        <div className="task-hierarchy-controls">
+          {task.childrenIds.length > 0 ? (
+            <button
+              onClick={toggleChildrenVisibility}
+              className="hierarchy-toggle"
+              title={showChildren ? 'Collapse subtasks' : 'Expand subtasks'}
+            >
+              {showChildren ? '▼' : '▶'}
+            </button>
+          ) : (
+            <div className="hierarchy-spacer"></div>
+          )}
+        </div>
+
+        <div className="task-checkbox">
+          <input
+            type="checkbox"
+            checked={task.completed}
+            onChange={toggleTask}
+          />
+        </div>
       
       <div 
         className="task-content"
@@ -246,6 +316,15 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               </button>
               <button 
                 onClick={() => {
+                  handleCreateSubTask()
+                  setIsMenuOpen(false)
+                }}
+                className="menu-item"
+              >
+                ➕ Add Subtask
+              </button>
+              <button 
+                onClick={() => {
                   setIsMenuOpen(false)
                   // Duplicate task functionality would go here
                 }}
@@ -267,13 +346,41 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         </div>
       </div>
       
-      <TaskEditModal
-        isOpen={showEditModal}
-        onClose={() => setShowEditModal(false)}
-        task={task}
-        onTaskUpdated={handleModalEdit}
-        onTaskDeleted={handleModalDelete}
-      />
+        <TaskEditModal
+          isOpen={showEditModal}
+          onClose={() => {
+            setShowEditModal(false)
+            setCurrentEditingTask(task) // 重置为原始任务
+          }}
+          task={currentEditingTask}
+          onTaskUpdated={(updatedTask) => {
+            updateTask(currentEditingTask.id, updatedTask)
+            onTaskUpdated?.()
+          }}
+          onTaskDeleted={(taskId) => {
+            deleteTask(taskId)
+            setShowEditModal(false)
+            onTaskUpdated?.()
+          }}
+          onTaskSwitch={handleTaskSwitch}
+        />
+      </div>
+      
+      {/* 子任务渲染 */}
+      {showChildren && childTasks.length > 0 && (
+        <div className="child-tasks">
+          {childTasks.map((childTask) => (
+            <TaskItem
+              key={childTask.id}
+              task={childTask}
+              onTaskUpdated={onTaskUpdated}
+              showDate={showDate}
+              level={level + 1}
+              onTaskSwitch={onTaskSwitch}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

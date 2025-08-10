@@ -28,6 +28,11 @@ interface DataContextType {
   updateTask: (id: string, updates: Partial<Task>) => Promise<void>
   deleteTask: (id: string) => Promise<void>
   getTaskById: (id: string) => Promise<Task | null>
+  // 层级管理方法
+  createSubTask: (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder'>) => Promise<Task>
+  getChildTasks: (parentId: string) => Promise<Task[]>
+  getRootTasks: () => Promise<Task[]>
+  moveTaskToParent: (taskId: string, newParentId?: string) => Promise<void>
   createTimeBlock: (timeBlock: Omit<TimeBlock, 'id'>) => Promise<void>
   updateTimeBlock: (id: string, updates: Partial<TimeBlock>) => Promise<void>
   deleteTimeBlock: (id: string) => Promise<void>
@@ -144,7 +149,16 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<DayTask> => {
     try {
-      const newTask = await dataService.createTask({ ...task, horizon: 'days' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
+      // 确保层级字段有默认值
+      const taskWithDefaults = {
+        ...task,
+        horizon: 'days' as const,
+        childrenIds: task.childrenIds || [],
+        level: task.level || 0,
+        sortOrder: task.sortOrder || 0
+      }
+      
+      const newTask = await dataService.createTask(taskWithDefaults)
       // Incremental update instead of full refresh to avoid component re-rendering
       setTasks(prev => [...prev, newTask])
       setDayTasks(prev => [...prev, newTask as DayTask])
@@ -157,8 +171,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<WeekTask> => {
     try {
-      const newTask = await dataService.createTask({ ...task, horizon: 'weeks' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
-      // Incremental update instead of full refresh to avoid component re-rendering
+      const taskWithDefaults = {
+        ...task,
+        horizon: 'weeks' as const,
+        childrenIds: task.childrenIds || [],
+        level: task.level || 0,
+        sortOrder: task.sortOrder || 0
+      }
+      const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
       setWeekTasks(prev => [...prev, newTask as WeekTask])
       return newTask as WeekTask
@@ -170,8 +190,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<MonthTask> => {
     try {
-      const newTask = await dataService.createTask({ ...task, horizon: 'months' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
-      // Incremental update instead of full refresh to avoid component re-rendering
+      const taskWithDefaults = {
+        ...task,
+        horizon: 'months' as const,
+        childrenIds: task.childrenIds || [],
+        level: task.level || 0,
+        sortOrder: task.sortOrder || 0
+      }
+      const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
       setMonthTasks(prev => [...prev, newTask as MonthTask])
       return newTask as MonthTask
@@ -183,8 +209,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<YearTask> => {
     try {
-      const newTask = await dataService.createTask({ ...task, horizon: 'years' } as Omit<Task, 'id' | 'createdAt' | 'updatedAt'>)
-      // Incremental update instead of full refresh to avoid component re-rendering
+      const taskWithDefaults = {
+        ...task,
+        horizon: 'years' as const,
+        childrenIds: task.childrenIds || [],
+        level: task.level || 0,
+        sortOrder: task.sortOrder || 0
+      }
+      const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
       setYearTasks(prev => [...prev, newTask as YearTask])
       return newTask as YearTask
@@ -373,6 +405,46 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
+  // 层级管理方法实现
+  const createSubTask = async (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder'>): Promise<Task> => {
+    try {
+      const newTask = await dataService.createSubTask(parentId, taskData)
+      await refreshData()
+      return newTask
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create sub task')
+      throw err
+    }
+  }
+
+  const getChildTasks = async (parentId: string): Promise<Task[]> => {
+    try {
+      return await dataService.getChildTasks(parentId)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to get child tasks')
+      throw err
+    }
+  }
+
+  const getRootTasks = async (): Promise<Task[]> => {
+    try {
+      return await dataService.getRootTasks()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to get root tasks')
+      throw err
+    }
+  }
+
+  const moveTaskToParent = async (taskId: string, newParentId?: string): Promise<void> => {
+    try {
+      await dataService.moveTaskToParent(taskId, newParentId)
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to move task')
+      throw err
+    }
+  }
+
   const value: DataContextType = {
     tasks,
     dayTasks,
@@ -399,6 +471,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     updateTask,
     deleteTask,
     getTaskById,
+    createSubTask,
+    getChildTasks,
+    getRootTasks,
+    moveTaskToParent,
     createTimeBlock,
     updateTimeBlock,
     deleteTimeBlock,

@@ -37,6 +37,98 @@ class DataService {
     await dbService.deleteTask(id)
   }
 
+  // 层级管理方法
+  async createSubTask(parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder'>): Promise<Task> {
+    await this.init()
+    
+    // 获取父任务以确定子任务的层级和排序
+    const parentTask = await dbService.getTask(parentId)
+    if (!parentTask) {
+      throw new Error('Parent task not found')
+    }
+
+    // 获取同级子任务数量以确定排序序号
+    const siblings = await dbService.getChildTasks(parentId)
+    
+    const subTaskData = {
+      ...taskData,
+      parentId,
+      level: parentTask.level + 1,
+      sortOrder: siblings.length,
+      childrenIds: [],
+      horizon: parentTask.horizon // 子任务继承父任务的时间地平线
+    }
+
+    const id = await dbService.addTask(subTaskData)
+    return await dbService.getTask(id) as Task
+  }
+
+  async getChildTasks(parentId: string): Promise<Task[]> {
+    await this.init()
+    return await dbService.getChildTasks(parentId)
+  }
+
+  async getRootTasks(): Promise<Task[]> {
+    await this.init()
+    return await dbService.getRootTasks()
+  }
+
+  // 获取任务及其所有子任务（递归）
+  async getTaskWithChildren(taskId: string): Promise<Task[]> {
+    await this.init()
+    const result: Task[] = []
+    
+    const task = await dbService.getTask(taskId)
+    if (!task) return result
+    
+    result.push(task)
+    
+    // 递归获取子任务
+    const children = await dbService.getChildTasks(taskId)
+    for (const child of children) {
+      const childWithSubtasks = await this.getTaskWithChildren(child.id)
+      result.push(...childWithSubtasks)
+    }
+    
+    return result
+  }
+
+  // 移动任务层级
+  async moveTaskToParent(taskId: string, newParentId?: string): Promise<void> {
+    await this.init()
+    
+    const task = await dbService.getTask(taskId)
+    if (!task) {
+      throw new Error('Task not found')
+    }
+
+    let newLevel = 0
+    let newSortOrder = 0
+
+    if (newParentId) {
+      const newParent = await dbService.getTask(newParentId)
+      if (!newParent) {
+        throw new Error('New parent task not found')
+      }
+      
+      // 获取新父任务的子任务数量
+      const newSiblings = await dbService.getChildTasks(newParentId)
+      newLevel = newParent.level + 1
+      newSortOrder = newSiblings.length
+    } else {
+      // 移动到根级别
+      const rootTasks = await dbService.getRootTasks()
+      newSortOrder = rootTasks.length
+    }
+
+    // 更新任务的父任务关系
+    await dbService.updateTask(taskId, {
+      parentId: newParentId,
+      level: newLevel,
+      sortOrder: newSortOrder
+    })
+  }
+
   // TimeBlock operations
   async createTimeBlock(timeBlockData: Omit<TimeBlock, 'id'>): Promise<TimeBlock> {
     await this.init()

@@ -7,6 +7,8 @@ interface TaskInputProps {
   defaultDate?: Date
   className?: string
   horizon?: 'days' | 'weeks' | 'months' | 'years'
+  parentTaskId?: string  // 用于创建子任务
+  level?: number         // 层级深度
 }
 
 export const TaskInput: React.FC<TaskInputProps> = ({ 
@@ -14,13 +16,15 @@ export const TaskInput: React.FC<TaskInputProps> = ({
   placeholder = "Add a task...",
   defaultDate,
   className = "",
-  horizon = 'days' 
+  horizon = 'days',
+  parentTaskId,
+  level = 0
 }) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const [title, setTitle] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   
-  const { createDayTask, createWeekTask, createMonthTask, createYearTask } = useData()
+  const { createDayTask, createWeekTask, createMonthTask, createYearTask, createSubTask } = useData()
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -45,20 +49,28 @@ export const TaskInput: React.FC<TaskInputProps> = ({
         dueDate: defaultDate
       }
 
-      // Use the appropriate creation method based on horizon
-      switch (horizon) {
-        case 'days':
-          await createDayTask({ ...taskData, horizon: 'days' as const })
-          break
-        case 'weeks':
-          await createWeekTask({ ...taskData, horizon: 'weeks' as const })
-          break
-        case 'months':
-          await createMonthTask({ ...taskData, horizon: 'months' as const })
-          break
-        case 'years':
-          await createYearTask({ ...taskData, horizon: 'years' as const })
-          break
+      // 如果有父任务ID，创建子任务
+      if (parentTaskId) {
+        await createSubTask(parentTaskId, {
+          ...taskData,
+          horizon
+        })
+      } else {
+        // 否则根据horizon创建根任务
+        switch (horizon) {
+          case 'days':
+            await createDayTask({ ...taskData, horizon: 'days' as const })
+            break
+          case 'weeks':
+            await createWeekTask({ ...taskData, horizon: 'weeks' as const })
+            break
+          case 'months':
+            await createMonthTask({ ...taskData, horizon: 'months' as const })
+            break
+          case 'years':
+            await createYearTask({ ...taskData, horizon: 'years' as const })
+            break
+        }
       }
 
       // Reset form
@@ -105,11 +117,18 @@ export const TaskInput: React.FC<TaskInputProps> = ({
 
   if (!isExpanded) {
     return (
-      <div className={`task-input-compact ${className}`}>
+      <div 
+        className={`task-input-compact ${className}`}
+        style={{ marginLeft: `${level * 20}px` }}
+      >
         <div 
           className="task-input-trigger"
           onClick={() => setIsExpanded(true)}
         >
+          {/* 层级控制 - 留出箭头位置以确保对齐 */}
+          <div className="task-hierarchy-controls">
+            <div className="hierarchy-spacer"></div>
+          </div>
           <div className="add-checkbox"></div>
           <span className="placeholder-text">{placeholder}</span>
         </div>
@@ -118,7 +137,15 @@ export const TaskInput: React.FC<TaskInputProps> = ({
   }
 
   return (
-    <div className={`task-item task-input-active ${className}`}>
+    <div 
+      className={`task-item task-input-active ${className}`}
+      style={{ marginLeft: `${level * 20}px` }}
+    >
+      {/* 层级控制 - 留出箭头位置以确保对齐 */}
+      <div className="task-hierarchy-controls">
+        <div className="hierarchy-spacer"></div>
+      </div>
+      
       <div className="task-checkbox">
         <div className="add-checkbox"></div>
       </div>

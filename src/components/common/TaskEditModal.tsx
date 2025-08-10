@@ -8,6 +8,7 @@ interface TaskEditModalProps {
   task: Task | null
   onTaskUpdated: (updatedTask: Partial<Task>) => void
   onTaskDeleted: (taskId: string) => void
+  onTaskSwitch?: (task: Task) => void
 }
 
 export const TaskEditModal: React.FC<TaskEditModalProps> = ({
@@ -15,7 +16,8 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   onClose,
   task,
   onTaskUpdated,
-  onTaskDeleted
+  onTaskDeleted,
+  onTaskSwitch
 }) => {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -23,10 +25,11 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   const [isFocusMode, setIsFocusMode] = useState(false)
   const [showNoteInput, setShowNoteInput] = useState(false)
   const [showMoreMenu, setShowMoreMenu] = useState(false)
+  const [parentPath, setParentPath] = useState<Task[]>([])
   
   const modalRef = useRef<HTMLDivElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
-  const { pinItem, favoriteItem } = useData()
+  const { pinItem, favoriteItem, getTaskById } = useData()
 
   useEffect(() => {
     if (task) {
@@ -34,8 +37,37 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
       setDescription(task.description || '')
       setCompleted(task.completed)
       setShowNoteInput(!!task.description)
+      
+      // 如果是子任务，获取父任务路径
+      if (task.parentId) {
+        loadParentPath(task.parentId)
+      } else {
+        setParentPath([])
+      }
     }
   }, [task])
+
+  const loadParentPath = async (parentId: string) => {
+    try {
+      const path: Task[] = []
+      let currentParentId = parentId
+      
+      while (currentParentId) {
+        const parentTask = await getTaskById(currentParentId)
+        if (parentTask) {
+          path.unshift(parentTask) // 添加到开头，保持正确的顺序
+          currentParentId = parentTask.parentId || ''
+        } else {
+          break
+        }
+      }
+      
+      setParentPath(path)
+    } catch (error) {
+      console.error('Failed to load parent path:', error)
+      setParentPath([])
+    }
+  }
 
   useEffect(() => {
     if (isOpen && titleInputRef.current && !isFocusMode) {
@@ -129,8 +161,29 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
     }
   }
 
-  const formatDateStamp = (dateString?: string) => {
-    if (!dateString && !task?.dueDate) return 'No Date'
+  const renderBreadcrumb = () => {
+    // 如果是子任务，显示可点击的面包屑路径
+    if (task?.parentId && parentPath.length > 0) {
+      return (
+        <div className="breadcrumb-container">
+          {parentPath.map((parent, index) => (
+            <React.Fragment key={parent.id}>
+              <span 
+                className="breadcrumb-item"
+                onClick={() => onTaskSwitch?.(parent)}
+              >
+                {parent.title}
+              </span>
+              {index < parentPath.length - 1 && (
+                <span className="breadcrumb-separator"> › </span>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      )
+    }
+    
+    // 否则显示日期
     const date = task?.dueDate ? new Date(task.dueDate) : new Date()
     return date.toLocaleDateString('en-US', { 
       month: 'long', 
@@ -197,7 +250,9 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
         {/* Header Bar */}
         <div className="timestripe-header">
           <div className="header-left">
-            <span className="date-stamp">{formatDateStamp()}</span>
+            <div className={`date-stamp ${task?.parentId && parentPath.length > 0 ? 'breadcrumb-path' : ''}`}>
+              {renderBreadcrumb()}
+            </div>
           </div>
           <div className="header-right">
             <button 
