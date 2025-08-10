@@ -2,17 +2,30 @@ import React from 'react'
 import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
+import { ViewNavigation } from '../common/ViewNavigation'
 
 interface WeekColumnProps {
   referenceDate?: Date
   title?: string
   className?: string
+  onPrev?: () => void
+  onToday?: () => void
+  onNext?: () => void
+  prevDisabled?: boolean
+  nextDisabled?: boolean
+  todayDisabled?: boolean
 }
 
 export const WeekColumn: React.FC<WeekColumnProps> = ({ 
   referenceDate, 
   title,
-  className = ''
+  className = '',
+  onPrev,
+  onToday,
+  onNext,
+  prevDisabled = false,
+  nextDisabled = false,
+  todayDisabled = false
 }) => {
   const { weekTasks, weeklyGoals } = useData()
   
@@ -61,10 +74,10 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
   }
 
   const weekNumber = getWeekNumber(startOfWeek)
-  const defaultTitle = referenceDate ? `Week ${weekNumber}` : 'This Week'
+  const defaultTitle = `W${weekNumber}, ${baseDate.getFullYear()}`
 
   return (
-    <div className={`time-column ${className}`}>
+    <div className={`time-column ${className} ${onPrev && onToday && onNext ? 'week-column-with-navigation' : ''}`}>
       <div className="column-header">
         <h3>{title || defaultTitle}</h3>
         <span className="date-range">
@@ -115,6 +128,18 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
           }}
         />
       </div>
+      {onPrev && onToday && onNext && (
+        <ViewNavigation
+          onPrev={onPrev}
+          onToday={onToday}
+          onNext={onNext}
+          todayLabel="Today"
+          prevDisabled={prevDisabled}
+          nextDisabled={nextDisabled}
+          todayDisabled={todayDisabled}
+          className="week-column-navigation"
+        />
+      )}
     </div>
   )
 }

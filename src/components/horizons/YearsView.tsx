@@ -74,6 +74,14 @@ export const YearsView: React.FC = () => {
   // Check if navigation buttons should be disabled
   const isPrevDisabled = currentYear <= new Date().getFullYear() - 20
   const isNextDisabled = currentYear >= new Date().getFullYear() + 10
+  
+  // Check if Today button should be disabled (when current year is already in second column)
+  const isTodayDisabled = () => {
+    const today = new Date()
+    const currentYearNum = today.getFullYear()
+    
+    return currentYear === currentYearNum + 1
+  }
 
   
   return (
@@ -88,7 +96,7 @@ export const YearsView: React.FC = () => {
             <div key={year} className={`time-column ${isCurrentYear ? 'current-year' : ''}`}>
               <div className="column-header">
                 <h3>{year}</h3>
-                <span className="date-range">Annual Overview</span>
+                <span className="date-range">&nbsp;</span>
               </div>
               <div className="column-content">
                 {lifeGoalsForYear.map((goal) => (
@@ -178,6 +186,7 @@ export const YearsView: React.FC = () => {
         todayLabel="Today"
         prevDisabled={isPrevDisabled}
         nextDisabled={isNextDisabled}
+        todayDisabled={isTodayDisabled()}
       />
     </div>
   )

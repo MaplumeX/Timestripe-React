@@ -134,6 +134,15 @@ export const WeeksView: React.FC = () => {
   // Check if navigation buttons should be disabled
   const isPrevDisabled = currentYear <= 2020 && currentWeek <= 1
   const isNextDisabled = currentYear >= 2050 && currentWeek >= 52
+  
+  // Check if Today button should be disabled (when current week is already in second column)
+  const isTodayDisabled = () => {
+    const today = new Date()
+    const currentWeekNum = getCurrentWeekNumber()
+    const currentYearNum = today.getFullYear()
+    
+    return currentYear === currentYearNum && currentWeek === currentWeekNum + 1
+  }
 
   
   // 判断某个日期范围是否包含今天（类似Days View的简单判断）
@@ -235,6 +244,7 @@ export const WeeksView: React.FC = () => {
         todayLabel="Today"
         prevDisabled={isPrevDisabled}
         nextDisabled={isNextDisabled}
+        todayDisabled={isTodayDisabled()}
       />
     </div>
   )

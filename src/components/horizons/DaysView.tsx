@@ -134,6 +134,20 @@ export const DaysView: React.FC = () => {
   // Check if navigation buttons should be disabled
   const isPrevDisabled = currentDate <= new Date(2020, 0, 1)
   const isNextDisabled = currentDate >= new Date(2050, 11, 31)
+  
+  // Check if Today button should be disabled (when today is already in second column)
+  const isTodayDisabled = () => {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    
+    const currentDateNormalized = new Date(currentDate)
+    currentDateNormalized.setHours(0, 0, 0, 0)
+    
+    const tomorrowNormalized = new Date(tomorrow)
+    tomorrowNormalized.setHours(0, 0, 0, 0)
+    
+    return currentDateNormalized.toDateString() === tomorrowNormalized.toDateString()
+  }
 
   // Get week data for the first day (same logic as WeeksView)
   const getWeekDates = (date: Date) => {
@@ -227,6 +241,7 @@ export const DaysView: React.FC = () => {
         todayLabel="Today"
         prevDisabled={isPrevDisabled}
         nextDisabled={isNextDisabled}
+        todayDisabled={isTodayDisabled()}
       />
     </div>
   )

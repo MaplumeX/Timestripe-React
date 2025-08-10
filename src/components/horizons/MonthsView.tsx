@@ -102,6 +102,15 @@ export const MonthsView: React.FC = () => {
   // Check if navigation buttons should be disabled
   const isPrevDisabled = currentYear <= 2020 && currentMonth <= 0
   const isNextDisabled = currentYear >= 2050 && currentMonth >= 11
+  
+  // Check if Today button should be disabled (when current month is already in second column)
+  const isTodayDisabled = () => {
+    const today = new Date()
+    const currentMonthNum = today.getMonth()
+    const currentYearNum = today.getFullYear()
+    
+    return currentYear === currentYearNum && currentMonth === currentMonthNum + 1
+  }
 
   // Get second month's date for year context (index 1)
   const secondMonthData = allMonths.length > 1 ? allMonths[1] : allMonths[0]
@@ -185,6 +194,7 @@ export const MonthsView: React.FC = () => {
         todayLabel="Today"
         prevDisabled={isPrevDisabled}
         nextDisabled={isNextDisabled}
+        todayDisabled={isTodayDisabled()}
       />
     </div>
   )

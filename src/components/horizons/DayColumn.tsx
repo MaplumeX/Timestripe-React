@@ -2,31 +2,49 @@ import React from 'react'
 import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
+import { ViewNavigation } from '../common/ViewNavigation'
 
-export const DayColumn: React.FC = () => {
-  const { dayTasks } = useData()
+interface DayColumnProps {
+  referenceDate?: Date
+  onPrev?: () => void
+  onToday?: () => void
+  onNext?: () => void
+  prevDisabled?: boolean
+  nextDisabled?: boolean
+  todayDisabled?: boolean
+}
+
+export const DayColumn: React.FC<DayColumnProps> = ({ 
+  referenceDate, 
+  onPrev, 
+  onToday, 
+  onNext, 
+  prevDisabled = false, 
+  nextDisabled = false,
+  todayDisabled = false
+}) => {
+  const { dayTasks: allDayTasks } = useData()
   
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  // Use referenceDate if provided, otherwise use today
+  const displayDate = referenceDate || new Date()
+  const normalizedDate = new Date(displayDate)
+  normalizedDate.setHours(0, 0, 0, 0)
   
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-  
-  const todayTasks = dayTasks.filter(task => {
+  const dayTasks = allDayTasks.filter(task => {
     if (!task.dueDate) return false
     const taskDate = new Date(task.dueDate)
     taskDate.setHours(0, 0, 0, 0)
-    return taskDate.getTime() === today.getTime()
+    return taskDate.getTime() === normalizedDate.getTime()
   })
 
   return (
-    <div className="time-column">
+    <div className={`time-column ${onPrev && onToday && onNext ? 'day-column-with-navigation' : ''}`}>
       <div className="column-header">
-        <h3>Today</h3>
-        <span className="date">{today.toLocaleDateString()}</span>
+        <h3>{displayDate.toLocaleDateString('en-US', { weekday: 'long' })}</h3>
+        <span className="date">{displayDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</span>
       </div>
       <div className="column-content">
-        {todayTasks.map((task) => (
+        {dayTasks.map((task) => (
           <TaskItem 
             key={task.id} 
             task={task} 
@@ -38,13 +56,25 @@ export const DayColumn: React.FC = () => {
         ))}
         <TaskInput 
           placeholder="Add..."
-          defaultDate={today}
+          defaultDate={displayDate}
           horizon="days"
           onTaskCreated={() => {
-            // Force refresh of tasks for today
+            // Force refresh of tasks for this day
           }}
         />
       </div>
+      {onPrev && onToday && onNext && (
+        <ViewNavigation
+          onPrev={onPrev}
+          onToday={onToday}
+          onNext={onNext}
+          todayLabel="Today"
+          prevDisabled={prevDisabled}
+          nextDisabled={nextDisabled}
+          todayDisabled={todayDisabled}
+          className="day-column-navigation"
+        />
+      )}
     </div>
   )
 }

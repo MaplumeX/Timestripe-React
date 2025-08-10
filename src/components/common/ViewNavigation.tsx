@@ -7,6 +7,8 @@ interface ViewNavigationProps {
   todayLabel?: string
   prevDisabled?: boolean
   nextDisabled?: boolean
+  todayDisabled?: boolean
+  className?: string
 }
 
 export const ViewNavigation: React.FC<ViewNavigationProps> = ({
@@ -15,7 +17,9 @@ export const ViewNavigation: React.FC<ViewNavigationProps> = ({
   onNext,
   todayLabel = 'Today',
   prevDisabled = false,
-  nextDisabled = false
+  nextDisabled = false,
+  todayDisabled = false,
+  className = 'view-navigation'
 }) => {
   const handlePrev = () => {
     if (!prevDisabled) {
@@ -30,22 +34,25 @@ export const ViewNavigation: React.FC<ViewNavigationProps> = ({
   }
 
   const handleToday = () => {
-    onToday()
+    if (!todayDisabled) {
+      onToday()
+    }
   }
 
   return (
-    <div className="view-navigation">
+    <div className={className}>
       <button
         className="nav-btn prev-btn"
         onClick={handlePrev}
         disabled={prevDisabled}
         title="Previous"
       >
-        ←
+        &lt;
       </button>
       <button
         className="nav-btn today-btn"
         onClick={handleToday}
+        disabled={todayDisabled}
         title={todayLabel}
       >
         {todayLabel}
@@ -56,7 +63,7 @@ export const ViewNavigation: React.FC<ViewNavigationProps> = ({
         disabled={nextDisabled}
         title="Next"
       >
-        →
+        &gt;
       </button>
     </div>
   )

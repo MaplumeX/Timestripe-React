@@ -2,17 +2,30 @@ import React from 'react'
 import { useData } from '../../contexts/DataContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../common/TaskItem'
+import { ViewNavigation } from '../common/ViewNavigation'
 
 interface YearColumnProps {
   referenceDate?: Date
   title?: string
   className?: string
+  onPrev?: () => void
+  onToday?: () => void
+  onNext?: () => void
+  prevDisabled?: boolean
+  nextDisabled?: boolean
+  todayDisabled?: boolean
 }
 
 export const YearColumn: React.FC<YearColumnProps> = ({ 
   referenceDate, 
   title,
-  className = ''
+  className = '',
+  onPrev,
+  onToday,
+  onNext,
+  prevDisabled = false,
+  nextDisabled = false,
+  todayDisabled = false
 }) => {
   const { yearlyGoals, lifeGoals, yearTasks } = useData()
   
@@ -50,13 +63,13 @@ export const YearColumn: React.FC<YearColumnProps> = ({
     }
   }
 
-  const defaultTitle = referenceDate ? year.toString() : 'This Year'
+  const defaultTitle = year.toString()
 
   return (
-    <div className={`time-column ${className}`}>
+    <div className={`time-column ${className} ${onPrev && onToday && onNext ? 'year-column-with-navigation' : ''}`}>
       <div className="column-header">
         <h3>{title || defaultTitle}</h3>
-        <span className="date-range">Annual Overview</span>
+        <span className="date-range">&nbsp;</span>
       </div>
       <div className="column-content">
         {lifeGoalsForYear.map((goal) => (
@@ -134,6 +147,18 @@ export const YearColumn: React.FC<YearColumnProps> = ({
           }}
         />
       </div>
+      {onPrev && onToday && onNext && (
+        <ViewNavigation
+          onPrev={onPrev}
+          onToday={onToday}
+          onNext={onNext}
+          todayLabel="Today"
+          prevDisabled={prevDisabled}
+          nextDisabled={nextDisabled}
+          todayDisabled={todayDisabled}
+          className="year-column-navigation"
+        />
+      )}
     </div>
   )
 }
