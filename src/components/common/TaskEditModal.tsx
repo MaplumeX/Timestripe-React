@@ -26,10 +26,14 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   const [showNoteInput, setShowNoteInput] = useState(false)
   const [showMoreMenu, setShowMoreMenu] = useState(false)
   const [parentPath, setParentPath] = useState<Task[]>([])
+  const [subTasks, setSubTasks] = useState<Task[]>([])
+  const [newSubTaskTitle, setNewSubTaskTitle] = useState('')
+  const [showAddSubTask, setShowAddSubTask] = useState(false)
   
   const modalRef = useRef<HTMLDivElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
-  const { pinItem, favoriteItem, getTaskById } = useData()
+  const newSubTaskInputRef = useRef<HTMLInputElement>(null)
+  const { pinItem, favoriteItem, getTaskById, getChildTasks, createSubTask, updateTask } = useData()
 
   useEffect(() => {
     if (task) {
@@ -44,6 +48,9 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
       } else {
         setParentPath([])
       }
+      
+      // 获取子任务列表
+      loadSubTasks(task.id)
     }
   }, [task])
 
@@ -69,6 +76,16 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
     }
   }
 
+  const loadSubTasks = async (taskId: string) => {
+    try {
+      const children = await getChildTasks(taskId)
+      setSubTasks(children)
+    } catch (error) {
+      console.error('Failed to load subtasks:', error)
+      setSubTasks([])
+    }
+  }
+
   useEffect(() => {
     if (isOpen && titleInputRef.current && !isFocusMode) {
       setTimeout(() => {
@@ -81,6 +98,16 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
       }, 150)
     }
   }, [isOpen, isFocusMode])
+
+  useEffect(() => {
+    if (showAddSubTask && newSubTaskInputRef.current) {
+      setTimeout(() => {
+        if (newSubTaskInputRef.current) {
+          newSubTaskInputRef.current.focus()
+        }
+      }, 150)
+    }
+  }, [showAddSubTask])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -158,6 +185,54 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
       })
     } catch (error) {
       console.error('Failed to pin task:', error)
+    }
+  }
+
+  const handleAddSubTask = async () => {
+    if (!task || !newSubTaskTitle.trim()) return
+    
+    try {
+      const newSubTask = await createSubTask(task.id, {
+        title: newSubTaskTitle.trim(),
+        description: '',
+        completed: false,
+        priority: 'medium',
+        tags: [],
+        horizon: task.horizon,
+        childrenIds: []
+      })
+      
+      setSubTasks(prev => [...prev, newSubTask])
+      setNewSubTaskTitle('')
+      setShowAddSubTask(false)
+    } catch (error) {
+      console.error('Failed to create subtask:', error)
+    }
+  }
+
+  const handleSubTaskToggle = async (subTask: Task, completed: boolean) => {
+    try {
+      await updateTask(subTask.id, { completed })
+      setSubTasks(prev =>
+        prev.map(t => t.id === subTask.id ? { ...t, completed } : t)
+      )
+    } catch (error) {
+      console.error('Failed to update subtask:', error)
+    }
+  }
+
+  const handleSubTaskDelete = async (subTaskId: string) => {
+    if (!task || !window.confirm('Are you sure you want to delete this subtask?')) return
+    
+    try {
+      // 从当前任务的childrenIds中移除
+      const updatedChildrenIds = task.childrenIds.filter(id => id !== subTaskId)
+      await updateTask(task.id, { childrenIds: updatedChildrenIds })
+      
+      // 刷新子任务列表
+      await loadSubTasks(task.id)
+    } catch (error) {
+      console.error('Failed to delete subtask:', error)
     }
   }
 
@@ -244,6 +319,208 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
     )
   }
 
+  // 递归子任务组件
+  const SubTaskItem = ({
+    subTask,
+    level = 0,
+    onUpdate,
+    onDelete,
+    onAddChild
+  }: {
+    subTask: Task;
+    level?: number;
+    onUpdate?: (taskId: string, updates: Partial<Task>) => void;
+    onDelete?: (taskId: string) => void;
+    onAddChild?: (parentId: string, title: string) => Promise<Task>;
+  }) => {
+    const [childSubTasks, setChildSubTasks] = useState<Task[]>([])
+    const [showAddChildSubTask, setShowAddChildSubTask] = useState(false)
+    const [newChildSubTaskTitle, setNewChildSubTaskTitle] = useState('')
+    const [expanded, setExpanded] = useState(true)
+    
+    // 加载子子任务
+    const loadChildSubTasks = async () => {
+      try {
+        const children = await getChildTasks(subTask.id)
+        setChildSubTasks(children)
+      } catch (error) {
+        console.error('Failed to load child subtasks:', error)
+      }
+    }
+    
+    useEffect(() => {
+      loadChildSubTasks()
+    }, [subTask.id])
+    
+    // 切换子任务完成状态
+    const handleSubTaskToggle = async (taskId: string, completed: boolean) => {
+      try {
+        await updateTask(taskId, { completed })
+        // 更新本地状态
+        if (taskId === subTask.id) {
+          const updatedSubTask = { ...subTask, completed }
+          setSubTasks(subTasks.map(t => t.id === taskId ? updatedSubTask : t))
+          onUpdate?.(taskId, { completed })
+        } else {
+          // 更新子子任务
+          setChildSubTasks(childSubTasks.map(t => t.id === taskId ? { ...t, completed } : t))
+          onUpdate?.(taskId, { completed })
+        }
+      } catch (error) {
+        console.error('Failed to update subtask:', error)
+      }
+    }
+    
+    // 删除子任务
+    const handleSubTaskDelete = async (taskId: string) => {
+      if (!window.confirm('确定要删除这个子任务吗？')) return
+      
+      try {
+        // 从父任务的childrenIds中移除
+        if (taskId === subTask.id) {
+          const updatedChildrenIds = task?.childrenIds.filter(id => id !== taskId) || []
+          await updateTask(task?.id || '', { childrenIds: updatedChildrenIds })
+          setSubTasks(subTasks.filter(t => t.id !== taskId))
+          onDelete?.(taskId)
+        } else {
+          // 删除子子任务
+          const updatedChildrenIds = subTask.childrenIds.filter(id => id !== taskId)
+          await updateTask(subTask.id, { childrenIds: updatedChildrenIds })
+          setChildSubTasks(childSubTasks.filter(t => t.id !== taskId))
+          onDelete?.(taskId)
+        }
+      } catch (error) {
+        console.error('Failed to delete subtask:', error)
+      }
+    }
+    
+    // 添加子子任务
+    const handleAddChildSubTask = async () => {
+      if (!newChildSubTaskTitle.trim()) return
+      
+      try {
+        const newSubTask = await createSubTask(subTask.id, {
+          title: newChildSubTaskTitle.trim(),
+          description: '',
+          completed: false,
+          priority: 'medium',
+          tags: [],
+          horizon: subTask.horizon,
+          childrenIds: []
+        })
+        
+        setChildSubTasks([...childSubTasks, newSubTask])
+        setNewChildSubTaskTitle('')
+        setShowAddChildSubTask(false)
+      } catch (error) {
+        console.error('Failed to create child subtask:', error)
+      }
+    }
+    
+    return (
+      <div className="subtask-nested-container" style={{ marginLeft: `${level * 20}px` }}>
+        <div className="subtask-item">
+          {childSubTasks.length > 0 ? (
+            <button
+              className="subtask-expand-btn"
+              onClick={() => setExpanded(!expanded)}
+              title={expanded ? "折叠" : "展开"}
+            >
+              {expanded ? '▼' : '▶'}
+            </button>
+          ) : (
+            <div className="subtask-expand-placeholder"></div>
+          )}
+          
+          <div className="subtask-checkbox-container">
+            <input
+              type="checkbox"
+              checked={subTask.completed}
+              onChange={(e) => handleSubTaskToggle(subTask.id, e.target.checked)}
+              className="subtask-checkbox"
+            />
+          </div>
+          
+          <div className="subtask-title-container">
+            <span
+              className={`subtask-title ${subTask.completed ? 'completed' : ''}`}
+              onClick={() => onTaskSwitch?.(subTask)}
+              style={{ cursor: 'pointer' }}
+            >
+              {subTask.title}
+            </span>
+          </div>
+          
+          <div className="subtask-actions">
+            <button
+              className="subtask-delete-btn"
+              onClick={() => handleSubTaskDelete(subTask.id)}
+              title="删除子任务"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+        
+        {/* 子子任务输入框 */}
+        {showAddChildSubTask && (
+          <div className="add-subtask-container">
+            <input
+              type="text"
+              value={newChildSubTaskTitle}
+              onChange={(e) => setNewChildSubTaskTitle(e.target.value)}
+              placeholder="添加子子任务..."
+              className="add-subtask-input"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleAddChildSubTask()
+                } else if (e.key === 'Escape') {
+                  setShowAddChildSubTask(false)
+                  setNewChildSubTaskTitle('')
+                }
+              }}
+              autoFocus
+            />
+            <div className="add-subtask-actions">
+              <button
+                className="add-subtask-btn"
+                onClick={handleAddChildSubTask}
+                disabled={!newChildSubTaskTitle.trim()}
+              >
+                添加
+              </button>
+              <button
+                className="cancel-subtask-btn"
+                onClick={() => {
+                  setShowAddChildSubTask(false)
+                  setNewChildSubTaskTitle('')
+                }}
+              >
+                取消
+              </button>
+            </div>
+          </div>
+        )}
+        
+        {/* 递归渲染子子任务 */}
+        {expanded && childSubTasks.length > 0 && (
+          <div className="subtask-children">
+            {childSubTasks.map(childSubTask => (
+              <SubTaskItem
+                key={childSubTask.id}
+                subTask={childSubTask}
+                level={level + 1}
+                onUpdate={onUpdate}
+                onDelete={onDelete}
+                onAddChild={onAddChild}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="timestripe-modal-overlay">
       <div className="timestripe-modal" ref={modalRef}>
@@ -317,8 +594,11 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
             >
               📝 Add note
             </button>
-            <button className="action-item">
-              📋 Add subgoal
+            <button
+              className={`action-item ${showAddSubTask ? 'active' : ''}`}
+              onClick={() => setShowAddSubTask(!showAddSubTask)}
+            >
+              📋 Add subtask
             </button>
           </div>
 
@@ -334,6 +614,80 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
               />
             </div>
           )}
+
+          {/* Subtasks Section */}
+          <div className="subtasks-section">
+            {subTasks.length > 0 && (
+              <div className="subtasks-list">
+                {subTasks.map((subTask) => (
+                  <SubTaskItem
+                    key={subTask.id}
+                    subTask={subTask}
+                    level={0}
+                    onUpdate={(taskId, updates) => {
+                      setSubTasks(subTasks.map(t =>
+                        t.id === taskId ? { ...t, ...updates } : t
+                      ));
+                    }}
+                    onDelete={(taskId) => {
+                      setSubTasks(subTasks.filter(t => t.id !== taskId));
+                    }}
+                    onAddChild={async (parentId, title) => {
+                      return await createSubTask(parentId, {
+                        title,
+                        description: '',
+                        completed: false,
+                        priority: 'medium',
+                        tags: [],
+                        horizon: task?.horizon || 'day',
+                        childrenIds: []
+                      });
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Add Subtask Input */}
+            {showAddSubTask && (
+              <div className="add-subtask-container">
+                <input
+                  ref={newSubTaskInputRef}
+                  type="text"
+                  value={newSubTaskTitle}
+                  onChange={(e) => setNewSubTaskTitle(e.target.value)}
+                  placeholder="Add a subtask..."
+                  className="add-subtask-input"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleAddSubTask()
+                    } else if (e.key === 'Escape') {
+                      setShowAddSubTask(false)
+                      setNewSubTaskTitle('')
+                    }
+                  }}
+                />
+                <div className="add-subtask-actions">
+                  <button
+                    className="add-subtask-btn"
+                    onClick={handleAddSubTask}
+                    disabled={!newSubTaskTitle.trim()}
+                  >
+                    Add
+                  </button>
+                  <button
+                    className="cancel-subtask-btn"
+                    onClick={() => {
+                      setShowAddSubTask(false)
+                      setNewSubTaskTitle('')
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Footer Toolbar */}

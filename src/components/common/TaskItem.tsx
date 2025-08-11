@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Task } from '../../types'
 import { TaskEditModal } from './TaskEditModal'
+import { TaskInput } from './TaskInput'
 
 interface TaskItemProps {
   task: Task
@@ -29,6 +30,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const [showChildren, setShowChildren] = useState(true)
   const [childTasks, setChildTasks] = useState<Task[]>([])
   const [currentEditingTask, setCurrentEditingTask] = useState<Task>(task)
+  const [showAddSubTaskInput, setShowAddSubTaskInput] = useState(false)
   
   const { updateTask, deleteTask, getChildTasks, createSubTask } = useData()
 
@@ -314,9 +316,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               >
                 ✏️ Edit
               </button>
-              <button 
+              <button
                 onClick={() => {
-                  handleCreateSubTask()
+                  setShowAddSubTaskInput(true)
                   setIsMenuOpen(false)
                 }}
                 className="menu-item"
@@ -367,9 +369,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       </div>
       
       {/* 子任务渲染 */}
-      {showChildren && childTasks.length > 0 && (
+      {(showChildren || showAddSubTaskInput) && (
         <div className="child-tasks">
-          {childTasks.map((childTask) => (
+          {showChildren && childTasks.map((childTask) => (
             <TaskItem
               key={childTask.id}
               task={childTask}
@@ -379,6 +381,21 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               onTaskSwitch={onTaskSwitch}
             />
           ))}
+          
+          {/* 添加子任务输入框 */}
+          {showAddSubTaskInput && (
+            <TaskInput
+              onTaskCreated={() => {
+                setShowAddSubTaskInput(false)
+                loadChildTasks()
+                onTaskUpdated?.()
+              }}
+              placeholder="Add a subtask..."
+              parentTaskId={task.id}
+              horizon={task.horizon === 'hours' ? 'days' : task.horizon}
+              level={level + 1}
+            />
+          )}
         </div>
       )}
     </div>

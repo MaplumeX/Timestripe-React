@@ -9,18 +9,20 @@ interface TaskInputProps {
   horizon?: 'days' | 'weeks' | 'months' | 'years'
   parentTaskId?: string  // 用于创建子任务
   level?: number         // 层级深度
+  autoExpand?: boolean   // 是否自动展开输入框
 }
 
-export const TaskInput: React.FC<TaskInputProps> = ({ 
-  onTaskCreated, 
+export const TaskInput: React.FC<TaskInputProps> = ({
+  onTaskCreated,
   placeholder = "Add a task...",
   defaultDate,
   className = "",
   horizon = 'days',
   parentTaskId,
-  level = 0
+  level = 0,
+  autoExpand = false
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false)
+  const [isExpanded, setIsExpanded] = useState(autoExpand)
   const [title, setTitle] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   
@@ -46,7 +48,10 @@ export const TaskInput: React.FC<TaskInputProps> = ({
         completed: false,
         priority: 'medium' as const,
         tags: [],
-        dueDate: defaultDate
+        dueDate: defaultDate,
+        childrenIds: [],
+        level: 0,
+        sortOrder: 0
       }
 
       // 如果有父任务ID，创建子任务

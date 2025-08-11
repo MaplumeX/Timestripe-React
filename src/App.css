@@ -2597,3 +2597,229 @@
 .menu-item[title="Add Subtask"]:hover {
   background-color: #d4edda;
 }
+
+/* 子任务样式 */
+.subtasks-section {
+  margin-top: 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  padding-top: 24px;
+}
+
+.subtasks-list {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: all 0.15s ease;
+}
+
+.subtask-item:hover {
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.subtask-checkbox-container {
+  padding-top: 2px;
+  margin-right: 12px;
+}
+
+.subtask-checkbox {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #ff8c00;
+}
+
+.subtask-title-container {
+  flex: 1;
+}
+
+.subtask-title {
+  font-size: 16px;
+  line-height: 1.4;
+  color: #374151;
+  transition: all 0.15s ease;
+}
+
+.subtask-title.completed {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+.subtask-actions {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.subtask-item:hover .subtask-actions {
+  opacity: 1;
+}
+
+.subtask-delete-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #9ca3af;
+  font-size: 14px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.subtask-delete-btn:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+/* 添加子任务输入框样式 */
+.add-subtask-container {
+  padding: 16px;
+  background-color: rgba(0, 0, 0, 0.02);
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  margin-top: 16px;
+}
+
+.add-subtask-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #374151;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 0;
+  margin-bottom: 12px;
+}
+
+.add-subtask-input::placeholder {
+  color: rgba(55, 65, 81, 0.4);
+}
+
+.add-subtask-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.add-subtask-btn,
+.cancel-subtask-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+}
+
+.add-subtask-btn {
+  background-color: #ff8c00;
+  color: white;
+}
+
+.add-subtask-btn:hover:not(:disabled) {
+  background-color: #e67e00;
+}
+
+.add-subtask-btn:disabled {
+  background-color: #d1d5db;
+  cursor: not-allowed;
+}
+
+.cancel-subtask-btn {
+  background-color: transparent;
+  color: #6b7280;
+}
+
+.cancel-subtask-btn:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* 递归子任务样式 */
+.subtask-nested-container {
+  margin-bottom: 4px;
+}
+
+.subtask-expand-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: #6c757d;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+}
+
+.subtask-expand-btn:hover {
+  background-color: #f8f9fa;
+  color: #495057;
+}
+
+.subtask-add-child-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #28a745;
+  font-size: 14px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  margin-right: 4px;
+}
+
+.subtask-add-child-btn:hover {
+  background-color: rgba(40, 167, 69, 0.1);
+  color: #1e7e34;
+}
+
+.subtask-expand-placeholder {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.subtask-children {
+  padding-left: 8px;
+  margin-top: 4px;
+}
+
+/* 子任务项样式优化 */
+.subtask-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.subtask-item:hover {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
