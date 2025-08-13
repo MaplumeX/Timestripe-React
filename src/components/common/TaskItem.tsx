@@ -21,6 +21,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const taskItemRef = React.useRef<HTMLDivElement>(null)
   const [editTitle, setEditTitle] = useState(task.title)
   const [editDescription, setEditDescription] = useState(task.description || '')
   const [editPriority, setEditPriority] = useState(task.priority)
@@ -40,6 +41,20 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       loadChildTasks()
     }
   }, [task.childrenIds])
+
+  // 处理点击外部关闭菜单
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (taskItemRef.current && !taskItemRef.current.contains(event.target as Node) && isMenuOpen) {
+        setIsMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isMenuOpen])
 
   const loadChildTasks = async () => {
     try {
@@ -230,8 +245,16 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   return (
     <div className="task-item-container">
       <div 
-        className={`task-item ${task.completed ? 'completed' : ''}`}
+        ref={taskItemRef}
+        className={`task-item ${task.completed ? 'completed' : ''} ${isMenuOpen ? 'menu-open' : ''}`}
         style={{ marginLeft: `${level * 20}px` }}
+        tabIndex={isMenuOpen ? 0 : -1}
+        onMouseLeave={() => {
+          // 只有当菜单没有打开时才允许失去焦点效果
+          if (!isMenuOpen) {
+            // 可以在这里添加其他逻辑
+          }
+        }}
       >
         {/* 层级控制 - 始终保留位置以确保对齐 */}
         <div className="task-hierarchy-controls">
@@ -394,6 +417,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               parentTaskId={task.id}
               horizon={task.horizon === 'hours' ? 'days' : task.horizon}
               level={level + 1}
+              autoExpand={true}
             />
           )}
         </div>
