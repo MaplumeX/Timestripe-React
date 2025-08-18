@@ -94,12 +94,14 @@ export const ProgressView: React.FC = () => {
   return (
     <div className="progress-view">
       <div className="progress-header">
-        <h2>活动记录</h2>
-        <div className="header-actions">
+        <div className="header-left">
+          <h2>活动记录</h2>
           <DateRangeMenu
             selectedFilter={dateFilter}
             onFilterChange={handleDateFilterChange}
           />
+        </div>
+        <div className="header-actions">
           <FilterMenu 
             selectedType={typeFilter}
             onTypeChange={handleTypeFilterChange}

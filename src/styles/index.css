@@ -24,7 +24,7 @@ body {
 .progress-view {
   width: 100%;
   height: 100%;
-  background-color: #f8f9fa;
+  /* background-color: #f8f9fa; */
   overflow-y: auto;
   padding: 24px;
 }
@@ -103,17 +103,17 @@ body {
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  padding: 16px;
-  background-color: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease;
+  padding: 6px;
+  /* background-color: #fff; */
+  /* border-radius: 12px; */
+  /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); */
+  /* transition: all 0.2s ease; */
 }
 
-.activity-item:hover {
+/* .activity-item:hover {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
   transform: translateY(-1px);
-}
+} */
 
 .activity-time {
   font-size: 12px;
