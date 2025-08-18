@@ -1,9 +1,9 @@
-import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal } from '../types'
+import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, ActivityLog } from '../types'
 
 class IndexedDBService {
   private db: IDBDatabase | null = null
   private readonly dbName = 'TimestripeDB'
-  private readonly version = 2  // 增加版本号以触发数据库升级
+  private readonly version = 4  // 增加版本号以触发数据库升级，添加activityLogs存储
 
   async init(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -83,6 +83,13 @@ class IndexedDBService {
           lifeGoalsStore.createIndex('createdAt', 'createdAt')
           lifeGoalsStore.createIndex('completed', 'completed')
         }
+
+        if (!db.objectStoreNames.contains('activityLogs')) {
+          const activityLogsStore = db.createObjectStore('activityLogs', { keyPath: 'id' })
+          activityLogsStore.createIndex('timestamp', 'timestamp')
+          activityLogsStore.createIndex('type', 'type')
+          activityLogsStore.createIndex('entityType', 'entityType')
+        }
       }
     })
   }
@@ -120,7 +127,7 @@ class IndexedDBService {
     })
   }
 
-  private async getAll(storeName: string): Promise<any[]> {
+  private async getAll(storeName: string, limit?: number, offset?: number): Promise<any[]> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'))
@@ -129,10 +136,37 @@ class IndexedDBService {
 
       const transaction = this.db.transaction(storeName, 'readonly')
       const store = transaction.objectStore(storeName)
-      const request = store.getAll()
+      
+      if (limit !== undefined || offset !== undefined) {
+        // 使用游标实现分页
+        const request = store.openCursor()
+        const results: any[] = []
+        let skipCount = offset || 0
+        let takeCount = limit || Infinity
 
-      request.onerror = () => reject(request.error)
-      request.onsuccess = () => resolve(request.result)
+        request.onsuccess = () => {
+          const cursor = request.result
+          if (cursor && takeCount > 0) {
+            if (skipCount > 0) {
+              skipCount--
+              cursor.continue()
+            } else {
+              results.push(cursor.value)
+              takeCount--
+              cursor.continue()
+            }
+          } else {
+            resolve(results)
+          }
+        }
+
+        request.onerror = () => reject(request.error)
+      } else {
+        // 如果没有分页参数，使用getAll
+        const request = store.getAll()
+        request.onerror = () => reject(request.error)
+        request.onsuccess = () => resolve(request.result)
+      }
     })
   }
 
@@ -226,6 +260,42 @@ class IndexedDBService {
       }
       await this.update('tasks', parentId, updatedParent)
     }
+  }
+
+  private async getByIndex(storeName: string, indexName: string, key: any, limit?: number): Promise<any[]> {
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject(new Error('Database not initialized'))
+        return
+      }
+
+      const transaction = this.db.transaction(storeName, 'readonly')
+      const store = transaction.objectStore(storeName)
+      const index = store.index(indexName)
+      
+      if (limit !== undefined) {
+        const request = index.openCursor(key)
+        const results: any[] = []
+        let count = 0
+
+        request.onsuccess = () => {
+          const cursor = request.result
+          if (cursor && count < limit) {
+            results.push(cursor.value)
+            count++
+            cursor.continue()
+          } else {
+            resolve(results)
+          }
+        }
+
+        request.onerror = () => reject(request.error)
+      } else {
+        const request = index.getAll(key)
+        request.onerror = () => reject(request.error)
+        request.onsuccess = () => resolve(request.result)
+      }
+    })
   }
 
   async getTask(id: string): Promise<Task | null> {
@@ -413,6 +483,47 @@ class IndexedDBService {
 
   async getLifeGoals(): Promise<LifeGoal[]> {
     return await this.getAll('lifeGoals')
+  }
+
+  // Activity Log operations
+  async addActivityLog(activity: ActivityLog): Promise<void> {
+    await this.add('activityLogs', activity)
+  }
+
+  async getActivityLogs(limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
+    return await this.getAll('activityLogs', limit, offset)
+  }
+
+  async getActivityLogsByType(type: ActivityLog['type'], limit: number = 50): Promise<ActivityLog[]> {
+    return await this.getByIndex('activityLogs', 'type', type, limit)
+  }
+
+  async getActivityLogsByDateRange(startDate: Date, endDate: Date): Promise<ActivityLog[]> {
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject(new Error('Database not initialized'))
+        return
+      }
+
+      const transaction = this.db.transaction('activityLogs', 'readonly')
+      const store = transaction.objectStore('activityLogs')
+      const index = store.index('timestamp')
+      
+      const request = index.openCursor(IDBKeyRange.bound(startDate, endDate), 'prev')
+      const results: ActivityLog[] = []
+
+      request.onsuccess = () => {
+        const cursor = request.result
+        if (cursor) {
+          results.push(cursor.value)
+          cursor.continue()
+        } else {
+          resolve(results)
+        }
+      }
+
+      request.onerror = () => reject(request.error)
+    })
   }
 }
 

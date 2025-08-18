@@ -1,0 +1,289 @@
+/* Progress View Styles - Minimalist Design */
+.progress-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  background-color: transparent;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.progress-header h2 {
+  font-size: 18px;
+  font-weight: 500;
+  color: #333;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+
+.activities-summary {
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  background-color: transparent;
+  border: none;
+}
+
+.summary-text {
+  font-size: 12px;
+  color: #666;
+  font-weight: 400;
+}
+
+/* Filter Menu Styles - Minimalist Design */
+.filter-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.filter-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #ffffff;
+  cursor: pointer;
+  font-size: 12px;
+  color: #666;
+  transition: all 0.15s ease;
+  min-width: 120px;
+}
+
+.filter-menu-trigger:hover {
+  border-color: #bbb;
+  background-color: #f8f9fa;
+}
+
+.filter-icon {
+  font-size: 14px;
+}
+
+.filter-label {
+  flex: 1;
+  font-weight: 400;
+}
+
+.filter-arrow {
+  font-size: 10px;
+  transition: transform 0.15s ease;
+}
+
+.filter-arrow.open {
+  transform: rotate(180deg);
+}
+
+.filter-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 2px;
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 160px;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.filter-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+  color: #666;
+  transition: background-color 0.15s ease;
+}
+
+.filter-menu-item:hover {
+  background-color: #f8f9fa;
+}
+
+.filter-menu-item.active {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.item-icon {
+  font-size: 14px;
+  width: 16px;
+  text-align: center;
+}
+
+.item-label {
+  flex: 1;
+  font-weight: 400;
+}
+
+.item-check {
+  font-size: 12px;
+  color: #1976d2;
+}
+
+
+/* Activity Timeline Styles - Minimalist Design */
+.activity-timeline {
+  flex: 1;
+  overflow-y: auto;
+  padding-left: 0;
+  margin-left: 0;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80px;
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+}
+
+.empty-message {
+  padding: 8px;
+  background-color: transparent;
+  border: none;
+  font-size: 11px;
+  color: #999;
+}
+
+/* Date Range Menu Styles - Minimalist Design */
+.date-range-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.date-range-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #ffffff;
+  cursor: pointer;
+  font-size: 12px;
+  color: #666;
+  transition: all 0.15s ease;
+  min-width: 120px;
+}
+
+.date-range-trigger:hover {
+  border-color: #bbb;
+  background-color: #f8f9fa;
+}
+
+.date-range-icon {
+  font-size: 14px;
+}
+
+.date-range-label {
+  flex: 1;
+  font-weight: 400;
+}
+
+.date-range-arrow {
+  font-size: 10px;
+  transition: transform 0.15s ease;
+}
+
+.date-range-arrow.open {
+  transform: rotate(180deg);
+}
+
+.date-range-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 2px;
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 160px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.date-range-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+  color: #666;
+  transition: background-color 0.15s ease;
+}
+
+.date-range-item:hover {
+  background-color: #f8f9fa;
+}
+
+.date-range-item.active {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .progress-view {
+    padding: 12px;
+  }
+  
+  .progress-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .filter-menu-trigger {
+    min-width: 100px;
+    font-size: 11px;
+  }
+  
+  .filter-menu-dropdown {
+    min-width: 140px;
+  }
+  
+  .date-range-trigger {
+    min-width: 100px;
+    font-size: 11px;
+  }
+  
+  .date-range-dropdown {
+    min-width: 140px;
+  }
+  
+  }

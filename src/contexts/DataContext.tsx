@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { Task, DayTask, WeekTask, MonthTask, YearTask, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board } from '../types'
+import { Task, DayTask, WeekTask, MonthTask, YearTask, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
 import { dataService } from '../services/DataService'
 
 interface DataContextType {
@@ -48,6 +48,8 @@ interface DataContextType {
   createBoard: (board: Omit<Board, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>
   updateBoard: (id: string, updates: Partial<Board>) => Promise<void>
   deleteBoard: (id: string) => Promise<void>
+  // Activity Log methods
+  getActivityLogs: (limit?: number, offset?: number) => Promise<ActivityLog[]>
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined)
@@ -405,6 +407,15 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
+  const getActivityLogs = async (limit: number = 50, offset: number = 0): Promise<ActivityLog[]> => {
+    try {
+      return await dataService.getActivityLogs(limit, offset)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to get activity logs')
+      throw err
+    }
+  }
+
   // 层级管理方法实现
   const createSubTask = async (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder'>): Promise<Task> => {
     try {
@@ -489,7 +500,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     unfavoriteItem,
     createBoard,
     updateBoard,
-    deleteBoard
+    deleteBoard,
+    getActivityLogs
   }
 
   return (

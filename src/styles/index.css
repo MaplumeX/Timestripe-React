@@ -19,3 +19,496 @@ body {
   height: 100vh;
   overflow: hidden;
 }
+
+/* Progress Module Styles */
+.progress-view {
+  width: 100%;
+  height: 100%;
+  background-color: #f8f9fa;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 0 8px;
+}
+
+.progress-header h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  border: 1px solid #e0e0e0;
+  background-color: #fff;
+  color: #666;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.filter-btn:hover {
+  background-color: #f0f0f0;
+  border-color: #d0d0d0;
+}
+
+.filter-btn.active {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+.activity-timeline {
+  max-width: 100%;
+  margin: 0;
+}
+
+.timeline-group {
+  margin-bottom: 32px;
+}
+
+.timeline-date-header {
+  margin-bottom: 16px;
+  padding: 0 8px;
+}
+
+.timeline-date-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.timeline-activities {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.activity-item:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.activity-time {
+  font-size: 12px;
+  color: #999;
+  font-weight: 500;
+  min-width: 45px;
+  text-align: right;
+}
+
+.activity-content {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.activity-icon {
+  font-size: 18px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.activity-details {
+  flex: 1;
+}
+
+.activity-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.activity-action {
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.activity-entity-type {
+  font-weight: 400;
+  color: #666;
+}
+
+.activity-title {
+  font-weight: 600;
+  color: #007bff;
+}
+
+.activity-priority {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.activity-description {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.activity-time-spent {
+  font-size: 12px;
+  color: #28a745;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.activity-parent {
+  font-size: 12px;
+  color: #999;
+}
+
+/* Activity type specific styles - Minimalist Design */
+.activity-task_created .activity-icon {
+  color: #999;
+}
+
+.activity-task_completed .activity-icon {
+  color: #999;
+}
+
+.activity-task_deleted .activity-icon {
+  color: #999;
+}
+
+.activity-task_updated .activity-icon {
+  color: #999;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.empty-message {
+  font-size: 16px;
+  color: #999;
+  font-weight: 500;
+}
+
+.loading {
+  text-align: center;
+  padding: 48px 24px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.loading div {
+  font-size: 16px;
+  color: #666;
+  font-weight: 500;
+}
+
+.error-state {
+  text-align: center;
+  padding: 48px 24px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.error-state div {
+  font-size: 16px;
+  color: #dc3545;
+  font-weight: 500;
+}
+
+/* Progress Filter Styles */
+.progress-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filter-section h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Date Filter Component Styles */
+.date-filter-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.date-filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.date-filter-btn {
+  padding: 6px 12px;
+  border: 1px solid #e0e0e0;
+  background-color: #fff;
+  color: #666;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.date-filter-btn:hover {
+  background-color: #f0f0f0;
+  border-color: #d0d0d0;
+  color: #333;
+}
+
+.date-filter-btn.active {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+/* Custom Date Picker Styles */
+.custom-date-picker {
+  background-color: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.custom-date-header {
+  margin-bottom: 16px;
+}
+
+.custom-date-header h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.custom-date-content {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.date-input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-input-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+}
+
+.date-input-group input {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+}
+
+.date-input-group input:focus {
+  border-color: #007bff;
+}
+
+.custom-date-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cancel-btn {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  color: #666;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background-color: #f0f0f0;
+  border-color: #ccc;
+}
+
+.confirm-btn {
+  padding: 8px 16px;
+  border: 1px solid #007bff;
+  background-color: #007bff;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.confirm-btn:hover:not(:disabled) {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
+
+.confirm-btn:disabled {
+  background-color: #ccc;
+  border-color: #ccc;
+  cursor: not-allowed;
+}
+
+.current-filter-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: #e3f2fd;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.filter-label {
+  font-weight: 500;
+  color: #1976d2;
+}
+
+.filter-range {
+  color: #0d47a1;
+  font-weight: 600;
+}
+
+/* Activities Summary Styles */
+.activities-summary {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.summary-text {
+  font-size: 14px;
+  color: #666;
+  background-color: #f8f9fa;
+  padding: 8px 16px;
+  border-radius: 16px;
+  font-weight: 500;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .progress-view {
+    padding: 16px;
+  }
+  
+  .progress-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  
+  .progress-filters {
+    padding: 12px;
+    gap: 16px;
+  }
+  
+  .filter-buttons {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .filter-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  
+  .date-filter-buttons {
+    gap: 6px;
+  }
+  
+  .date-filter-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  
+  .custom-date-content {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .activities-summary {
+    margin-bottom: 12px;
+  }
+  
+  .summary-text {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  
+  .activity-item {
+    padding: 12px;
+    gap: 12px;
+  }
+  
+  .activity-time {
+    min-width: 40px;
+    font-size: 11px;
+  }
+  
+  .activity-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

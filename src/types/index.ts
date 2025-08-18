@@ -130,3 +130,18 @@ export interface Board {
   createdAt: Date
   updatedAt: Date
 }
+
+export interface ActivityLog {
+  id: string
+  type: 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'
+  entityType: 'task' | 'subtask'
+  entityId: string
+  title: string
+  description?: string
+  timestamp: Date
+  metadata?: {
+    parentTaskId?: string
+    priority?: 'low' | 'medium' | 'high'
+    timeSpent?: number
+  }
+}

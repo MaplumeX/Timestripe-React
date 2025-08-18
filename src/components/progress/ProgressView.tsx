@@ -1,0 +1,119 @@
+import React, { useState, useEffect } from 'react'
+import { useData } from '../../contexts/DataContext'
+import { ActivityTimeline } from './ActivityTimeline'
+import { FilterMenu } from './FilterMenu'
+import { DateRangeMenu } from './DateRangeMenu'
+import { ActivityLog } from '../../types'
+import { DateFilter, getDateRange } from '../../utils/dateFilters'
+import './ProgressView.css'
+
+export const ProgressView: React.FC = () => {
+  const { loading, error, getActivityLogs } = useData()
+  const [activities, setActivities] = useState<ActivityLog[]>([])
+  const [filteredActivities, setFilteredActivities] = useState<ActivityLog[]>([])
+  const [typeFilter, setTypeFilter] = useState<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>('all')
+  const [dateFilter, setDateFilter] = useState<DateFilter>({
+    type: 'thisWeek',
+    label: '本周',
+    icon: '📅',
+    startDate: getDateRange('thisWeek').start,
+    endDate: getDateRange('thisWeek').end
+  })
+
+  useEffect(() => {
+    const loadActivities = async () => {
+      try {
+        // 根据日期筛选器获取活动记录
+        let data: ActivityLog[] = []
+        if (dateFilter.startDate && dateFilter.endDate) {
+          // 由于DataContext中没有getActivityLogsByDateRange方法，我们先获取所有记录然后在前端筛选
+          const allData = await getActivityLogs(1000) // 获取更多数据
+          data = allData.filter(activity => {
+            const activityDate = new Date(activity.timestamp)
+            return activityDate >= dateFilter.startDate! && activityDate <= dateFilter.endDate!
+          })
+        } else {
+          data = await getActivityLogs(100)
+        }
+        setActivities(data)
+      } catch (error) {
+        console.error('Failed to load activities:', error)
+      }
+    }
+    
+    loadActivities()
+  }, [getActivityLogs, dateFilter])
+
+  useEffect(() => {
+    let filtered = activities
+    
+    // 应用类型筛选
+    if (typeFilter !== 'all') {
+      filtered = filtered.filter(activity => activity.type === typeFilter)
+    }
+    
+    // 应用日期筛选（在loadActivities中已经应用了，这里作为双重保障）
+    if (dateFilter.startDate && dateFilter.endDate) {
+      filtered = filtered.filter(activity => {
+        const activityDate = new Date(activity.timestamp)
+        return activityDate >= dateFilter.startDate! && activityDate <= dateFilter.endDate!
+      })
+    }
+    
+    setFilteredActivities(filtered)
+  }, [activities, typeFilter, dateFilter])
+
+  const handleTypeFilterChange = (newFilter: typeof typeFilter) => {
+    setTypeFilter(newFilter)
+  }
+
+  const handleDateFilterChange = (newFilter: DateFilter) => {
+    setDateFilter(newFilter)
+  }
+
+  if (loading) {
+    return (
+      <div className="progress-view">
+        <div className="loading">
+          <div>加载中...</div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="progress-view">
+        <div className="error-state">
+          <div>加载失败: {error}</div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="progress-view">
+      <div className="progress-header">
+        <h2>活动记录</h2>
+        <div className="header-actions">
+          <DateRangeMenu
+            selectedFilter={dateFilter}
+            onFilterChange={handleDateFilterChange}
+          />
+          <FilterMenu 
+            selectedType={typeFilter}
+            onTypeChange={handleTypeFilterChange}
+          />
+        </div>
+      </div>
+      
+      <div className="activities-summary">
+        <span className="summary-text">
+          显示 {filteredActivities.length} 条活动记录
+        </span>
+      </div>
+      
+      <ActivityTimeline activities={filteredActivities} />
+    </div>
+  )
+}

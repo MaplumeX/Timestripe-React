@@ -1,5 +1,5 @@
 import { dbService } from './IndexedDBService'
-import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board } from '../types'
+import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
 
 class DataService {
   private initialized = false
@@ -14,7 +14,22 @@ class DataService {
   async createTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<Task> {
     await this.init()
     const id = await dbService.addTask(taskData)
-    return await dbService.getTask(id) as Task
+    const task = await dbService.getTask(id) as Task
+    
+    // 记录活动日志
+    await this.logActivity({
+      type: 'task_created',
+      entityType: task.parentId ? 'subtask' : 'task',
+      entityId: task.id,
+      title: task.title,
+      description: task.description,
+      metadata: {
+        parentTaskId: task.parentId,
+        priority: task.priority
+      }
+    })
+    
+    return task
   }
 
   async getTasks(): Promise<Task[]> {
@@ -29,12 +44,57 @@ class DataService {
 
   async updateTask(id: string, updates: Partial<Task>): Promise<void> {
     await this.init()
+    
+    // 获取更新前的任务状态
+    const oldTask = await dbService.getTask(id)
+    
     await dbService.updateTask(id, updates)
+    
+    // 如果任务状态发生变化（特别是完成状态），记录活动
+    if (oldTask && updates.completed !== undefined && oldTask.completed !== updates.completed) {
+      const updatedTask = await dbService.getTask(id)
+      if (updatedTask) {
+        const timeSpent = updates.completed ? 
+          Math.round((Date.now() - oldTask.createdAt.getTime()) / (1000 * 60)) : undefined
+        
+        await this.logActivity({
+          type: updates.completed ? 'task_completed' : 'task_updated',
+          entityType: updatedTask.parentId ? 'subtask' : 'task',
+          entityId: updatedTask.id,
+          title: updatedTask.title,
+          description: updatedTask.description,
+          metadata: {
+            parentTaskId: updatedTask.parentId,
+            priority: updatedTask.priority,
+            timeSpent
+          }
+        })
+      }
+    }
   }
 
   async deleteTask(id: string): Promise<void> {
     await this.init()
+    
+    // �除前获取任务信息用于记录
+    const task = await dbService.getTask(id)
+    
     await dbService.deleteTask(id)
+    
+    // 记录删除活动
+    if (task) {
+      await this.logActivity({
+        type: 'task_deleted',
+        entityType: task.parentId ? 'subtask' : 'task',
+        entityId: task.id,
+        title: task.title,
+        description: task.description,
+        metadata: {
+          parentTaskId: task.parentId,
+          priority: task.priority
+        }
+      })
+    }
   }
 
   // 层级管理方法
@@ -287,6 +347,32 @@ class DataService {
   async deleteBoard(_id: string): Promise<void> {
     await this.init()
     // Placeholder implementation
+  }
+
+  // Activity Log operations
+  async logActivity(activityData: Omit<ActivityLog, 'id' | 'timestamp'>): Promise<void> {
+    await this.init()
+    const activity: ActivityLog = {
+      ...activityData,
+      id: Date.now().toString(),
+      timestamp: new Date()
+    }
+    await dbService.addActivityLog(activity)
+  }
+
+  async getActivityLogs(limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
+    await this.init()
+    return await dbService.getActivityLogs(limit, offset)
+  }
+
+  async getActivityLogsByType(type: ActivityLog['type'], limit: number = 50): Promise<ActivityLog[]> {
+    await this.init()
+    return await dbService.getActivityLogsByType(type, limit)
+  }
+
+  async getActivityLogsByDateRange(startDate: Date, endDate: Date): Promise<ActivityLog[]> {
+    await this.init()
+    return await dbService.getActivityLogsByDateRange(startDate, endDate)
   }
 
   // Utility methods
