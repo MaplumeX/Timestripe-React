@@ -3,12 +3,13 @@ import { useData } from '../../contexts/DataContext'
 import { ActivityTimeline } from './ActivityTimeline'
 import { FilterMenu } from './FilterMenu'
 import { DateRangeMenu } from './DateRangeMenu'
-import { ActivityLog } from '../../types'
+import { TaskEditModal } from '../common/TaskEditModal'
+import { ActivityLog, Task } from '../../types'
 import { DateFilter, getDateRange } from '../../utils/dateFilters'
 import './ProgressView.css'
 
 export const ProgressView: React.FC = () => {
-  const { loading, error, getActivityLogs } = useData()
+  const { loading, error, getActivityLogs, getTaskById, updateTask, deleteTask } = useData()
   const [activities, setActivities] = useState<ActivityLog[]>([])
   const [filteredActivities, setFilteredActivities] = useState<ActivityLog[]>([])
   const [typeFilter, setTypeFilter] = useState<Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>>(['all'])
@@ -19,6 +20,8 @@ export const ProgressView: React.FC = () => {
     startDate: getDateRange('thisWeek').start,
     endDate: getDateRange('thisWeek').end
   })
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false)
 
   useEffect(() => {
     const loadActivities = async () => {
@@ -71,6 +74,44 @@ export const ProgressView: React.FC = () => {
     setDateFilter(newFilter)
   }
 
+  const handleTaskClick = async (taskId: string) => {
+    try {
+      const task = await getTaskById(taskId)
+      if (task) {
+        setSelectedTask(task)
+        setIsTaskModalOpen(true)
+      }
+    } catch (error) {
+      console.error('Failed to load task:', error)
+    }
+  }
+
+  const handleTaskUpdated = async (updates: Partial<Task>) => {
+    if (!selectedTask) return
+    try {
+      await updateTask(selectedTask.id, updates)
+      setIsTaskModalOpen(false)
+      setSelectedTask(null)
+    } catch (error) {
+      console.error('Failed to update task:', error)
+    }
+  }
+
+  const handleTaskDeleted = async (taskId: string) => {
+    try {
+      await deleteTask(taskId)
+      setIsTaskModalOpen(false)
+      setSelectedTask(null)
+    } catch (error) {
+      console.error('Failed to delete task:', error)
+    }
+  }
+
+  const handleTaskModalClose = () => {
+    setIsTaskModalOpen(false)
+    setSelectedTask(null)
+  }
+
   if (loading) {
     return (
       <div className="progress-view">
@@ -115,7 +156,16 @@ export const ProgressView: React.FC = () => {
         </span>
       </div>
       
-      <ActivityTimeline activities={filteredActivities} />
+      <ActivityTimeline activities={filteredActivities} onTaskClick={handleTaskClick} />
+      
+      {/* 任务编辑模态框 */}
+      <TaskEditModal
+        isOpen={isTaskModalOpen}
+        onClose={handleTaskModalClose}
+        task={selectedTask}
+        onTaskUpdated={handleTaskUpdated}
+        onTaskDeleted={handleTaskDeleted}
+      />
     </div>
   )
 }

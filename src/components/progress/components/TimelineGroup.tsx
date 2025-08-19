@@ -6,12 +6,14 @@ interface TimelineGroupProps {
   date: string
   activities: ActivityLog[]
   formatDate: (dateString: string) => string
+  onTaskClick?: (taskId: string) => void
 }
 
 export const TimelineGroup: React.FC<TimelineGroupProps> = ({ 
   date, 
   activities, 
-  formatDate 
+  formatDate,
+  onTaskClick
 }) => {
   return (
     <div className="timeline-group">
@@ -21,7 +23,11 @@ export const TimelineGroup: React.FC<TimelineGroupProps> = ({
       
       <div className="timeline-activities">
         {activities.map(activity => (
-          <ActivityItem key={activity.id} activity={activity} />
+          <ActivityItem 
+            key={activity.id} 
+            activity={activity} 
+            onTaskClick={onTaskClick}
+          />
         ))}
       </div>
     </div>

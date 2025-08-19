@@ -3,9 +3,10 @@ import { ActivityLog } from '../../../types'
 
 interface ActivityItemProps {
   activity: ActivityLog
+  onTaskClick?: (taskId: string) => void
 }
 
-export const ActivityItem: React.FC<ActivityItemProps> = ({ activity }) => {
+export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClick }) => {
   const getActivityIcon = (type: ActivityLog['type']) => {
     switch (type) {
       case 'task_created':
@@ -86,7 +87,14 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity }) => {
             <span className="activity-entity-type">
               {getEntityTypeText(activity.entityType)}
             </span>
-            <span className="activity-title">
+            <span 
+              className={`activity-title ${activity.type !== 'task_deleted' ? 'clickable' : ''}`}
+              onClick={() => {
+                if (activity.type !== 'task_deleted' && onTaskClick && activity.entityId) {
+                  onTaskClick(activity.entityId)
+                }
+              }}
+            >
               "{activity.title}"
             </span>
             {activity.metadata?.priority && (

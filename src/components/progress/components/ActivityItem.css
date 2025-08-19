@@ -62,6 +62,18 @@
   font-weight: 500;
 }
 
+.activity-title.clickable {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(51, 51, 51, 0.3);
+  text-underline-offset: 2px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.activity-title.clickable:hover {
+  text-decoration-color: rgba(51, 51, 51, 0.6);
+}
+
 .activity-priority {
   font-size: 11px;
   font-weight: 400;

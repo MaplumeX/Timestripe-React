@@ -7,18 +7,21 @@ interface SecondarySidebarProps {
   activeModule: ActiveModule
   activeView: ActiveView
   onViewChange: (view: ActiveView) => void
+  onModuleChange: (module: ActiveModule) => void
 }
 
 export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
   activeModule,
   activeView,
-  onViewChange
+  onViewChange,
+  onModuleChange
 }) => {
   const [curationTab, setCurationTab] = useState<'pinned' | 'favorites' | 'boards'>('pinned')
   const [showCuration, setShowCuration] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
 
-  if (activeModule !== 'horizons') {
+  
+  if (activeModule !== 'horizons' && activeModule !== 'progress') {
     return (
       <div className="secondary-sidebar">
         <div className="sidebar-section">
@@ -69,8 +72,13 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
         {horizonViews.map((view) => (
           <button
             key={view.id}
-            className={`sidebar-item ${activeView === view.id ? 'active' : ''}`}
-            onClick={() => onViewChange(view.id)}
+            className={`sidebar-item ${activeModule === 'horizons' && activeView === view.id ? 'active' : ''}`}
+            onClick={() => {
+              if (activeModule !== 'horizons') {
+                onModuleChange('horizons')
+              }
+              onViewChange(view.id)
+            }}
           >
             {view.label}
           </button>

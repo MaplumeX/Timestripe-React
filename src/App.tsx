@@ -26,6 +26,7 @@ function App() {
             activeModule={activeModule}
             activeView={activeView}
             onViewChange={setActiveView}
+            onModuleChange={setActiveModule}
           />
           <MainContent 
             activeModule={activeModule}
