@@ -11,7 +11,7 @@ export const ProgressView: React.FC = () => {
   const { loading, error, getActivityLogs } = useData()
   const [activities, setActivities] = useState<ActivityLog[]>([])
   const [filteredActivities, setFilteredActivities] = useState<ActivityLog[]>([])
-  const [typeFilter, setTypeFilter] = useState<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>('all')
+  const [typeFilter, setTypeFilter] = useState<Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>>(['all'])
   const [dateFilter, setDateFilter] = useState<DateFilter>({
     type: 'thisWeek',
     label: '本周',
@@ -48,8 +48,8 @@ export const ProgressView: React.FC = () => {
     let filtered = activities
     
     // 应用类型筛选
-    if (typeFilter !== 'all') {
-      filtered = filtered.filter(activity => activity.type === typeFilter)
+    if (!typeFilter.includes('all')) {
+      filtered = filtered.filter(activity => typeFilter.includes(activity.type))
     }
     
     // 应用日期筛选（在loadActivities中已经应用了，这里作为双重保障）
@@ -103,7 +103,7 @@ export const ProgressView: React.FC = () => {
         </div>
         <div className="header-actions">
           <FilterMenu 
-            selectedType={typeFilter}
+            selectedTypes={typeFilter}
             onTypeChange={handleTypeFilterChange}
           />
         </div>

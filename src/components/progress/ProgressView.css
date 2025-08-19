@@ -67,7 +67,7 @@
   font-size: 12px;
   color: #666;
   transition: all 0.15s ease;
-  min-width: 120px;
+  min-width: 140px;
 }
 
 .filter-menu-trigger:hover {
@@ -120,6 +120,8 @@
   font-size: 12px;
   color: #666;
   transition: background-color 0.15s ease;
+  border-radius: 4px;
+  margin: 1px 0;
 }
 
 .filter-menu-item:hover {
@@ -129,6 +131,7 @@
 .filter-menu-item.active {
   background-color: #e3f2fd;
   color: #1976d2;
+  font-weight: 500;
 }
 
 .item-icon {
@@ -142,9 +145,38 @@
   font-weight: 400;
 }
 
-.item-check {
-  font-size: 12px;
-  color: #1976d2;
+/* Checkbox Styles */
+.item-checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 2px;
+}
+
+.checkbox-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ddd;
+  border-radius: 3px;
+  font-size: 10px;
+  color: white;
+  background-color: white;
+  transition: all 0.15s ease;
+}
+
+.checkbox-icon.checked {
+  background-color: #1976d2;
+  border-color: #1976d2;
+}
+
+.filter-menu-item:hover .checkbox-icon:not(.checked) {
+  border-color: #1976d2;
+  background-color: #f0f7ff;
 }
 
 

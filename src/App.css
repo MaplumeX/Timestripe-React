@@ -190,11 +190,9 @@
 .time-block-actions {
   display: flex;
   gap: 4px;
-  opacity: 0;
 }
 
 .time-block:hover .time-block-actions {
-  opacity: 1;
 }
 
 .time-block-actions button {
@@ -651,11 +649,9 @@
 
 .task-item:hover .task-actions,
 .task-item.menu-open .task-actions {
-  opacity: 1;
 }
 
 .task-item.completed {
-  opacity: 0.6;
 }
 
 .task-item.completed .task-title {
@@ -913,7 +909,6 @@
 }
 
 .empty-week {
-  opacity: 0.6;
   background-color: #f8f9fa;
 }
 
@@ -1798,8 +1793,6 @@
   align-items: center;
   gap: 4px;
   margin-left: auto;
-  opacity: 0;
-  transition: opacity 0.2s ease;
 }
 
 .task-menu {
@@ -1898,9 +1891,8 @@
   padding: 8px;
   margin-top: 12px;
   justify-content: center;
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+  transition: visibility 0.2s ease-in-out;
 }
 
 /* Day Column with Navigation */
@@ -1911,7 +1903,6 @@
 }
 
 .day-column-with-navigation:hover .day-column-navigation {
-  opacity: 1;
   visibility: visible;
 }
 
@@ -1925,9 +1916,8 @@
   padding: 8px;
   margin-top: 12px;
   justify-content: center;
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+  transition: visibility 0.2s ease-in-out;
 }
 
 /* Week Column with Navigation */
@@ -1936,7 +1926,6 @@
 }
 
 .week-column-with-navigation:hover .week-column-navigation {
-  opacity: 1;
   visibility: visible;
 }
 
@@ -1950,9 +1939,8 @@
   padding: 8px;
   margin-top: 12px;
   justify-content: center;
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+  transition: visibility 0.2s ease-in-out;
 }
 
 /* Month Column with Navigation */
@@ -1961,7 +1949,6 @@
 }
 
 .month-column-with-navigation:hover .month-column-navigation {
-  opacity: 1;
   visibility: visible;
 }
 
@@ -1975,9 +1962,8 @@
   padding: 8px;
   margin-top: 12px;
   justify-content: center;
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+  transition: visibility 0.2s ease-in-out;
 }
 
 /* Year Column with Navigation */
@@ -1986,7 +1972,6 @@
 }
 
 .year-column-with-navigation:hover .year-column-navigation {
-  opacity: 1;
   visibility: visible;
 }
 
@@ -2201,10 +2186,10 @@
 
 @keyframes timestripeOverlayFadeIn {
   from {
-    opacity: 0;
+    visibility: hidden;
   }
   to {
-    opacity: 1;
+    visibility: visible;
   }
 }
 
@@ -2228,11 +2213,11 @@
 
 @keyframes timestripeModalSlideUp {
   from {
-    opacity: 0;
+    visibility: hidden;
     transform: scale(0.95) translateY(20px);
   }
   to {
-    opacity: 1;
+    visibility: visible;
     transform: scale(1) translateY(0);
   }
 }
@@ -2572,11 +2557,11 @@
 
 @keyframes focusModeFadeIn {
   from {
-    opacity: 0;
+    visibility: hidden;
     transform: scale(0.98);
   }
   to {
-    opacity: 1;
+    visibility: visible;
     transform: scale(1);
   }
 }
@@ -2774,12 +2759,12 @@
 }
 
 .subtask-actions {
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  visibility: hidden;
+  transition: visibility 0.15s ease;
 }
 
 .subtask-item:hover .subtask-actions {
-  opacity: 1;
+  visibility: visible;
 }
 
 .subtask-delete-btn {

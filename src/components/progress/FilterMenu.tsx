@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
 
 interface FilterMenuProps {
-  selectedType: 'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'
-  onTypeChange: (type: 'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated') => void
+  selectedTypes: Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>
+  onTypeChange: (types: Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>) => void
 }
 
-export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedType, onTypeChange }) => {
+export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeChange }) => {
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -29,7 +29,16 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedType, onTypeChan
     { value: 'task_updated', label: '更新任务', icon: '✏️' }
   ]
 
-  const selectedOption = filterOptions.find(option => option.value === selectedType)
+  const getSelectedLabel = () => {
+    if (selectedTypes.includes('all') || selectedTypes.length === 0) {
+      return '全部活动'
+    }
+    if (selectedTypes.length === 1) {
+      const option = filterOptions.find(opt => opt.value === selectedTypes[0])
+      return option?.label || '多选'
+    }
+    return `${selectedTypes.length} 项已选`
+  }
 
   return (
     <div className="filter-menu" ref={menuRef}>
@@ -37,8 +46,8 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedType, onTypeChan
         className="filter-menu-trigger"
         onClick={() => setIsOpen(!isOpen)}
       >
-        <span className="filter-icon">{selectedOption?.icon}</span>
-        <span className="filter-label">{selectedOption?.label}</span>
+        <span className="filter-icon">📋</span>
+        <span className="filter-label">{getSelectedLabel()}</span>
         <span className={`filter-arrow ${isOpen ? 'open' : ''}`}>▼</span>
       </button>
       
@@ -47,15 +56,38 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedType, onTypeChan
           {filterOptions.map((option) => (
             <button
               key={option.value}
-              className={`filter-menu-item ${selectedType === option.value ? 'active' : ''}`}
+              className={`filter-menu-item ${selectedTypes.includes(option.value) ? 'active' : ''}`}
               onClick={() => {
-                onTypeChange(option.value as any)
-                setIsOpen(false)
+                const isSelected = selectedTypes.includes(option.value)
+                let newSelectedTypes: Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>
+                
+                if (option.value === 'all') {
+                  // 如果选择"全部"，则只选中"全部"
+                  newSelectedTypes = isSelected ? [] : ['all']
+                } else {
+                  // 如果选择具体类型，则移除"全部"并切换当前类型
+                  const otherTypes = selectedTypes.filter(type => type !== 'all')
+                  if (isSelected) {
+                    newSelectedTypes = otherTypes.filter(type => type !== option.value)
+                    // 如果没有选中的类型，默认选择"全部"
+                    if (newSelectedTypes.length === 0) {
+                      newSelectedTypes = ['all']
+                    }
+                  } else {
+                    newSelectedTypes = [...otherTypes, option.value]
+                  }
+                }
+                
+                onTypeChange(newSelectedTypes)
               }}
             >
+              <span className="item-checkbox">
+                <span className={`checkbox-icon ${selectedTypes.includes(option.value) ? 'checked' : ''}`}>
+                  {selectedTypes.includes(option.value) && '✓'}
+                </span>
+              </span>
               <span className="item-icon">{option.icon}</span>
               <span className="item-label">{option.label}</span>
-              {selectedType === option.value && <span className="item-check">✓</span>}
             </button>
           ))}
         </div>

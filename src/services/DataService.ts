@@ -54,9 +54,6 @@ class DataService {
     if (oldTask && updates.completed !== undefined && oldTask.completed !== updates.completed) {
       const updatedTask = await dbService.getTask(id)
       if (updatedTask) {
-        const timeSpent = updates.completed ? 
-          Math.round((Date.now() - oldTask.createdAt.getTime()) / (1000 * 60)) : undefined
-        
         await this.logActivity({
           type: updates.completed ? 'task_completed' : 'task_updated',
           entityType: updatedTask.parentId ? 'subtask' : 'task',
@@ -65,8 +62,7 @@ class DataService {
           description: updatedTask.description,
           metadata: {
             parentTaskId: updatedTask.parentId,
-            priority: updatedTask.priority,
-            timeSpent
+            priority: updatedTask.priority
           }
         })
       }

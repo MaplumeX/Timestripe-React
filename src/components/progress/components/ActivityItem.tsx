@@ -106,12 +106,6 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity }) => {
             </div>
           )}
           
-          {activity.metadata?.timeSpent && (
-            <div className="activity-time-spent">
-              耗时: {activity.metadata.timeSpent} 分钟
-            </div>
-          )}
-          
           {activity.metadata?.parentTaskId && (
             <div className="activity-parent">
               父任务ID: {activity.metadata.parentTaskId}
