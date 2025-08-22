@@ -46,7 +46,6 @@ export const TaskInput: React.FC<TaskInputProps> = ({
         title: title.trim(),
         description: undefined,
         completed: false,
-        priority: 'medium' as const,
         tags: [],
         dueDate: defaultDate,
         childrenIds: [],

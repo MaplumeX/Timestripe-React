@@ -65,7 +65,6 @@ export const DaysView: React.FC = () => {
     return tomorrow // Position today in second column
   })
   const today = new Date()
-  const { dateDisplayMode } = useSettings()
 
   // Calculate days to display (current date and some surrounding days)
   const getAllDays = () => {

@@ -22,9 +22,14 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const [isEditing, setIsEditing] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const taskItemRef = React.useRef<HTMLDivElement>(null)
+  const menuButtonRef = React.useRef<HTMLButtonElement>(null)
+  const colorPickerButtonRef = React.useRef<HTMLButtonElement>(null)
+  const colorPickerTimeoutRef = React.useRef<number | null>(null)
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
+  const [colorPickerPosition, setColorPickerPosition] = useState({ top: 0, left: 0 })
+  const [showColorPicker, setShowColorPicker] = useState(false)
   const [editTitle, setEditTitle] = useState(task.title)
   const [editDescription, setEditDescription] = useState(task.description || '')
-  const [editPriority, setEditPriority] = useState(task.priority)
   const [editTags, setEditTags] = useState(task.tags)
   const [editDueDate, setEditDueDate] = useState(task.dueDate)
   const [showEditModal, setShowEditModal] = useState(false)
@@ -33,7 +38,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const [currentEditingTask, setCurrentEditingTask] = useState<Task>(task)
   const [showAddSubTaskInput, setShowAddSubTaskInput] = useState(false)
   
-  const { updateTask, deleteTask, getChildTasks, createSubTask } = useData()
+  const { updateTask, deleteTask, getChildTasks } = useData()
 
   // 加载子任务
   React.useEffect(() => {
@@ -55,6 +60,91 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [isMenuOpen])
+
+  // 组件卸载时清理定时器
+  React.useEffect(() => {
+    return () => {
+      if (colorPickerTimeoutRef.current) {
+        window.clearTimeout(colorPickerTimeoutRef.current)
+        colorPickerTimeoutRef.current = null
+      }
+    }
+  }, [])
+
+  // 计算下拉菜单位置
+  React.useEffect(() => {
+    if (isMenuOpen && menuButtonRef.current) {
+      const buttonRect = menuButtonRef.current.getBoundingClientRect()
+      const viewportWidth = window.innerWidth
+      const viewportHeight = window.innerHeight
+      
+      // 计算菜单位置（按钮右下角）
+      let left = buttonRect.right + 4
+      let top = buttonRect.top
+      
+      // 检查是否会超出右边界
+      const menuWidth = 160 // 最小宽度
+      if (left + menuWidth > viewportWidth) {
+        left = buttonRect.left - menuWidth - 4
+      }
+      
+      // 检查是否会超出下边界
+      const menuHeight = 200 // 估计高度
+      if (top + menuHeight > viewportHeight) {
+        top = buttonRect.bottom - menuHeight
+      }
+      
+      // 确保不超出左边界
+      if (left < 0) {
+        left = 4
+      }
+      
+      // 确保不超出上边界
+      if (top < 0) {
+        top = 4
+      }
+      
+      setMenuPosition({ top, left })
+    }
+  }, [isMenuOpen])
+
+  // 计算颜色选择器位置
+  React.useEffect(() => {
+    if (showColorPicker && isMenuOpen && colorPickerButtonRef.current) {
+      const buttonRect = colorPickerButtonRef.current.getBoundingClientRect()
+      const viewportWidth = window.innerWidth
+      const viewportHeight = window.innerHeight
+      
+      // 颜色选择器显示在按钮右侧
+      let left = buttonRect.right + 4
+      let top = buttonRect.top
+      
+      const pickerWidth = 200
+      const pickerHeight = 180
+      
+      // 检查是否会超出右边界
+      if (left + pickerWidth > viewportWidth) {
+        left = buttonRect.left - pickerWidth - 4
+      }
+      
+      // 检查是否会超出下边界
+      if (top + pickerHeight > viewportHeight) {
+        top = buttonRect.bottom - pickerHeight
+      }
+      
+      // 确保不超出左边界
+      if (left < 0) {
+        left = 4
+      }
+      
+      // 确保不超出上边界
+      if (top < 0) {
+        top = 4
+      }
+      
+      setColorPickerPosition({ top, left })
+    }
+  }, [showColorPicker, isMenuOpen])
 
   const loadChildTasks = async () => {
     try {
@@ -79,7 +169,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       await updateTask(task.id, {
         title: editTitle.trim(),
         description: editDescription.trim() || undefined,
-        priority: editPriority,
         tags: editTags,
         dueDate: editDueDate
       })
@@ -94,17 +183,12 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const handleCancel = () => {
     setEditTitle(task.title)
     setEditDescription(task.description || '')
-    setEditPriority(task.priority)
     setEditTags(task.tags)
     setEditDueDate(task.dueDate)
     setIsEditing(false)
   }
 
-  const handleModalEdit = (updatedTask: Partial<Task>) => {
-    updateTask(task.id, updatedTask)
-    onTaskUpdated?.()
-  }
-
+  
   const handleModalDelete = (taskId: string) => {
     deleteTask(taskId)
     onTaskUpdated?.()
@@ -116,35 +200,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     // 模态框保持打开状态，内容会自动更新
   }
 
-  const handleCreateSubTask = async () => {
-    try {
-      await createSubTask(task.id, {
-        title: 'New subtask',
-        description: '',
-        completed: false,
-        priority: 'medium',
-        tags: [],
-        horizon: task.horizon,
-        childrenIds: []
-      })
-      await loadChildTasks()
-      onTaskUpdated?.()
-    } catch (error) {
-      console.error('Failed to create subtask:', error)
-    }
-  }
-
+  
   const toggleChildrenVisibility = () => {
     setShowChildren(!showChildren)
-  }
-
-  const getPriorityColor = (priority?: string) => {
-    switch (priority) {
-      case 'high': return '#dc3545'
-      case 'medium': return '#ffc107'
-      case 'low': return '#28a745'
-      default: return '#6c757d'
-    }
   }
 
   const getCategoryColor = (category?: string) => {
@@ -157,14 +215,48 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     }
   }
 
-  const availableTags = ['Work', 'Personal', 'Health', 'Learning', 'Shopping', 'Family']
+  
+  const availableColors = [
+    '#ffffff', // 默认白色
+    '#ffebee', // 浅红
+    '#e8f5e8', // 浅绿
+    '#e3f2fd', // 浅蓝
+    '#fff3e0', // 浅橙
+    '#f3e5f5', // 浅紫
+    '#e0f2f1', // 浅青
+    '#fff8e1', // 浅黄
+    '#fce4ec', // 浅粉
+    '#e8eaf6', // 浅靛蓝
+  ]
 
-  const toggleTag = (tag: string) => {
-    setEditTags(prev => 
-      prev.includes(tag) 
-        ? prev.filter(t => t !== tag)
-        : [...prev, tag]
-    )
+  const handleBackgroundColorChange = async (color: string) => {
+    try {
+      await updateTask(task.id, { backgroundColor: color || undefined })
+      setIsMenuOpen(false)
+      setShowColorPicker(false)
+      onTaskUpdated?.()
+    } catch (error) {
+      console.error('Failed to update task background color:', error)
+    }
+  }
+
+  // 悬停显示颜色选择器
+  const handleColorPickerMouseEnter = () => {
+    // 清除可能存在的关闭定时器
+    if (colorPickerTimeoutRef.current) {
+      window.clearTimeout(colorPickerTimeoutRef.current)
+      colorPickerTimeoutRef.current = null
+    }
+    setShowColorPicker(true)
+  }
+
+  // 关闭颜色选择器（延迟关闭）
+  const handleColorPickerMouseLeave = () => {
+    // 设置50ms延迟关闭，允许鼠标移动到颜色选择器
+    colorPickerTimeoutRef.current = setTimeout(() => {
+      setShowColorPicker(false)
+      colorPickerTimeoutRef.current = null
+    }, 50)
   }
 
   if (isEditing) {
@@ -187,46 +279,14 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             rows={2}
           />
           
-          <div className="task-edit-row">
-            <div className="task-edit-priority">
-              <label>Priority:</label>
-              <select 
-                value={editPriority}
-                onChange={(e) => setEditPriority(e.target.value as 'low' | 'medium' | 'high')}
-                className="task-edit-select"
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </div>
-            
-            <div className="task-edit-date">
-              <label>Due Date:</label>
-              <input
-                type="date"
-                value={editDueDate ? editDueDate.toISOString().split('T')[0] : ''}
-                onChange={(e) => setEditDueDate(e.target.value ? new Date(e.target.value) : undefined)}
-                className="task-edit-date-input"
-              />
-            </div>
-          </div>
-
-          <div className="task-edit-tags">
-            <label>Tags:</label>
-            <div className="tag-selector">
-              {availableTags.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => toggleTag(tag)}
-                  className={`tag-btn ${editTags.includes(tag) ? 'active' : ''}`}
-                  style={{ '--tag-color': getCategoryColor(tag) } as React.CSSProperties}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
+          <div className="task-edit-date">
+            <label>Due Date:</label>
+            <input
+              type="date"
+              value={editDueDate ? editDueDate.toISOString().split('T')[0] : ''}
+              onChange={(e) => setEditDueDate(e.target.value ? new Date(e.target.value) : undefined)}
+              className="task-edit-date-input"
+            />
           </div>
 
           <div className="task-edit-actions">
@@ -246,8 +306,12 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     <div className="task-item-container">
       <div 
         ref={taskItemRef}
-        className={`task-item ${task.completed ? 'completed' : ''} ${isMenuOpen ? 'menu-open' : ''}`}
-        style={{ marginLeft: `${level * 20}px` }}
+        className={`task-item ${task.completed ? 'completed' : ''} ${isMenuOpen ? 'menu-open' : ''} ${task.backgroundColor ? 'has-background' : ''}`}
+        style={{ 
+          marginLeft: `${level * 20}px`,
+          '--task-bg-color': task.backgroundColor || 'transparent',
+          opacity: task.completed ? 0.7 : 1
+        } as React.CSSProperties}
         tabIndex={isMenuOpen ? 0 : -1}
         onMouseLeave={() => {
           // 只有当菜单没有打开时才允许失去焦点效果
@@ -313,14 +377,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       </div>
 
       <div className="task-actions">
-        <div 
-          className="task-priority"
-          style={{ backgroundColor: getPriorityColor(task.priority) }}
-          title={`Priority: ${task.priority}`}
-        />
         
         <div className="task-menu">
           <button 
+            ref={menuButtonRef}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="task-menu-btn"
             title="More options"
@@ -329,7 +389,13 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           </button>
           
           {isMenuOpen && (
-            <div className="task-menu-dropdown">
+            <div 
+              className="task-menu-dropdown"
+              style={{
+                top: `${menuPosition.top}px`,
+                left: `${menuPosition.left}px`
+              }}
+            >
               <button 
                 onClick={() => {
                   setShowEditModal(true)
@@ -346,17 +412,51 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 }}
                 className="menu-item"
               >
-                ➕ Add Subtask
+                ➕ Add SubTask
               </button>
-              <button 
-                onClick={() => {
-                  setIsMenuOpen(false)
-                  // Duplicate task functionality would go here
-                }}
+                <button 
+                ref={colorPickerButtonRef}
+                onMouseEnter={handleColorPickerMouseEnter}
+                onMouseLeave={handleColorPickerMouseLeave}
                 className="menu-item"
               >
-                📋 Duplicate
+                <span className="menu-item-text">🎨 Color</span>
+                <span className="menu-item-arrow">▶</span>
               </button>
+              {showColorPicker && (
+                <div 
+                  className="color-picker-dropdown"
+                  style={{
+                    top: `${colorPickerPosition.top}px`,
+                    left: `${colorPickerPosition.left}px`
+                  }}
+                  onMouseEnter={handleColorPickerMouseEnter}
+                  onMouseLeave={handleColorPickerMouseLeave}
+                >
+                  <div className="color-picker-title">选择背景颜色</div>
+                  <div className="color-grid">
+                    {availableColors.map((color) => (
+                      <button
+                        key={color}
+                        onClick={() => handleBackgroundColorChange(color)}
+                        className={`color-option ${task.backgroundColor === color ? 'selected' : ''}`}
+                        style={{ backgroundColor: color }}
+                        title={color === '#ffffff' ? '默认' : color}
+                      >
+                        {task.backgroundColor === color && '✓'}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="color-picker-actions">
+                    <button
+                      onClick={() => handleBackgroundColorChange('')}
+                      className="color-reset-btn"
+                    >
+                      重置为默认
+                    </button>
+                  </div>
+                </div>
+              )}
               <button 
                 onClick={() => {
                   handleModalDelete(task.id)

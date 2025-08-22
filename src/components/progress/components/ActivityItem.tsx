@@ -1,5 +1,6 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { ActivityLog } from '../../../types'
+import { useData } from '../../../contexts/DataContext'
 
 interface ActivityItemProps {
   activity: ActivityLog
@@ -7,6 +8,27 @@ interface ActivityItemProps {
 }
 
 export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClick }) => {
+  const { getTaskById } = useData()
+  const [parentTaskTitle, setParentTaskTitle] = useState<string | null>(null)
+
+  // 获取父任务标题
+  useEffect(() => {
+    const fetchParentTaskTitle = async () => {
+      if (activity.metadata?.parentTaskId) {
+        try {
+          const parentTask = await getTaskById(activity.metadata.parentTaskId)
+          if (parentTask) {
+            setParentTaskTitle(parentTask.title)
+          }
+        } catch (error) {
+          console.error('Failed to fetch parent task:', error)
+          setParentTaskTitle(null)
+        }
+      }
+    }
+
+    fetchParentTaskTitle()
+  }, [activity.metadata?.parentTaskId, getTaskById])
   const getActivityIcon = (type: ActivityLog['type']) => {
     switch (type) {
       case 'task_created':
@@ -55,18 +77,6 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClic
     })
   }
 
-  const getPriorityColor = (priority?: string) => {
-    switch (priority) {
-      case 'high':
-        return '#ff4757'
-      case 'medium':
-        return '#ffa502'
-      case 'low':
-        return '#2ed573'
-      default:
-        return '#747d8c'
-    }
-  }
 
   return (
     <div className={`activity-item activity-${activity.type}`}>
@@ -97,15 +107,6 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClic
             >
               "{activity.title}"
             </span>
-            {activity.metadata?.priority && (
-              <span 
-                className="activity-priority"
-                style={{ color: getPriorityColor(activity.metadata.priority) }}
-              >
-                [{activity.metadata.priority === 'high' ? '高' : 
-                  activity.metadata.priority === 'medium' ? '中' : '低'}]
-              </span>
-            )}
           </div>
           
           {activity.description && (
@@ -114,9 +115,9 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClic
             </div>
           )}
           
-          {activity.metadata?.parentTaskId && (
+          {parentTaskTitle && (
             <div className="activity-parent">
-              父任务ID: {activity.metadata.parentTaskId}
+              父任务: {parentTaskTitle}
             </div>
           )}
         </div>

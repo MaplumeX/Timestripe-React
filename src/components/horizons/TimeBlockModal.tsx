@@ -17,7 +17,6 @@ export const TimeBlockModal: React.FC<TimeBlockModalProps> = ({
   const { createTask, createTimeBlock } = useData()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium')
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
   const [color, setColor] = useState('#3B82F6')
@@ -35,10 +34,12 @@ export const TimeBlockModal: React.FC<TimeBlockModalProps> = ({
         title: title.trim(),
         description: description.trim() || undefined,
         completed: false,
-        priority,
         tags: [],
         dueDate: selectedDate || new Date(),
-        horizon: 'days' as const
+        horizon: 'days' as const,
+        childrenIds: [],
+        level: 0,
+        sortOrder: 0
       }
 
       const task = await createTask(taskData)
@@ -74,7 +75,6 @@ export const TimeBlockModal: React.FC<TimeBlockModalProps> = ({
       // Reset form and close
       setTitle('')
       setDescription('')
-      setPriority('medium')
       setStartTime('')
       setEndTime('')
       setColor('#3B82F6')
@@ -152,19 +152,6 @@ export const TimeBlockModal: React.FC<TimeBlockModalProps> = ({
           </div>
 
           <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="priority">Priority</label>
-              <select
-                id="priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as 'low' | 'medium' | 'high')}
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </div>
-
             <div className="form-group">
               <label htmlFor="color">Color</label>
               <input

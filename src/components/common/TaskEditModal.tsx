@@ -196,7 +196,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
         title: newSubTaskTitle.trim(),
         description: '',
         completed: false,
-        priority: 'medium',
         tags: [],
         horizon: task.horizon,
         childrenIds: []
@@ -210,32 +209,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
     }
   }
 
-  const handleSubTaskToggle = async (subTask: Task, completed: boolean) => {
-    try {
-      await updateTask(subTask.id, { completed })
-      setSubTasks(prev =>
-        prev.map(t => t.id === subTask.id ? { ...t, completed } : t)
-      )
-    } catch (error) {
-      console.error('Failed to update subtask:', error)
-    }
-  }
-
-  const handleSubTaskDelete = async (subTaskId: string) => {
-    if (!task || !window.confirm('Are you sure you want to delete this subtask?')) return
-    
-    try {
-      // 从当前任务的childrenIds中移除
-      const updatedChildrenIds = task.childrenIds.filter(id => id !== subTaskId)
-      await updateTask(task.id, { childrenIds: updatedChildrenIds })
-      
-      // 刷新子任务列表
-      await loadSubTasks(task.id)
-    } catch (error) {
-      console.error('Failed to delete subtask:', error)
-    }
-  }
-
+  
   const renderBreadcrumb = () => {
     // 如果是子任务，显示可点击的面包屑路径
     if (task?.parentId && parentPath.length > 0) {
@@ -403,7 +377,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
           title: newChildSubTaskTitle.trim(),
           description: '',
           completed: false,
-          priority: 'medium',
           tags: [],
           horizon: subTask.horizon,
           childrenIds: []
@@ -637,7 +610,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                         title,
                         description: '',
                         completed: false,
-                        priority: 'medium',
                         tags: [],
                         horizon: task?.horizon || 'day',
                         childrenIds: []

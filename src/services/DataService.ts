@@ -24,8 +24,7 @@ class DataService {
       title: task.title,
       description: task.description,
       metadata: {
-        parentTaskId: task.parentId,
-        priority: task.priority
+        parentTaskId: task.parentId
       }
     })
     
@@ -50,19 +49,38 @@ class DataService {
     
     await dbService.updateTask(id, updates)
     
-    // 如果任务状态发生变化（特别是完成状态），记录活动
-    if (oldTask && updates.completed !== undefined && oldTask.completed !== updates.completed) {
-      const updatedTask = await dbService.getTask(id)
-      if (updatedTask) {
+    // 获取更新后的任务状态
+    const updatedTask = await dbService.getTask(id)
+    
+    if (oldTask && updatedTask) {
+      let shouldLogActivity = false
+      let activityType: ActivityLog['type'] = 'task_updated'
+      
+      // 检查是否有重要字段需要记录活动
+      const importantFields = ['title', 'description', 'completed', 'dueDate', 'tags']
+      const hasImportantChanges = importantFields.some(field => 
+        updates[field as keyof Task] !== undefined && 
+        updates[field as keyof Task] !== oldTask[field as keyof Task]
+      )
+      
+      if (hasImportantChanges) {
+        shouldLogActivity = true
+        
+        // 如果是完成状态变化，使用对应的类型
+        if (updates.completed !== undefined && oldTask.completed !== updates.completed) {
+          activityType = updates.completed ? 'task_completed' : 'task_updated'
+        }
+      }
+      
+      if (shouldLogActivity) {
         await this.logActivity({
-          type: updates.completed ? 'task_completed' : 'task_updated',
+          type: activityType,
           entityType: updatedTask.parentId ? 'subtask' : 'task',
           entityId: updatedTask.id,
           title: updatedTask.title,
           description: updatedTask.description,
           metadata: {
-            parentTaskId: updatedTask.parentId,
-            priority: updatedTask.priority
+            parentTaskId: updatedTask.parentId
           }
         })
       }
@@ -86,8 +104,7 @@ class DataService {
         title: task.title,
         description: task.description,
         metadata: {
-          parentTaskId: task.parentId,
-          priority: task.priority
+          parentTaskId: task.parentId
         }
       })
     }
@@ -116,7 +133,21 @@ class DataService {
     }
 
     const id = await dbService.addTask(subTaskData)
-    return await dbService.getTask(id) as Task
+    const subTask = await dbService.getTask(id) as Task
+    
+    // 记录子任务创建活动日志
+    await this.logActivity({
+      type: 'task_created',
+      entityType: 'subtask',
+      entityId: subTask.id,
+      title: subTask.title,
+      description: subTask.description,
+      metadata: {
+        parentTaskId: parentId
+      }
+    })
+    
+    return subTask
   }
 
   async getChildTasks(parentId: string): Promise<Task[]> {

@@ -642,8 +642,14 @@
   transition: background-color 0.2s ease-out;
 }
 
-.task-item:hover,
-.task-item.menu-open {
+/* 当任务有背景颜色时，让内联样式生效 */
+.task-item.has-background {
+  background-color: var(--task-bg-color, transparent) !important;
+}
+
+
+.task-item:hover:not(.has-background),
+.task-item.menu-open:not(.has-background) {
   background-color: #f1f3f4;
 }
 
@@ -1818,15 +1824,13 @@
 }
 
 .task-menu-dropdown {
-  position: absolute;
-  top: 100%;
-  right: 0;
+  position: fixed;
   background-color: white;
   border: 1px solid #dee2e6;
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   z-index: 1000;
-  min-width: 120px;
+  min-width: 160px;
 }
 
 .menu-item {
@@ -2512,7 +2516,17 @@
   transition: background 0.15s ease;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+}
+
+.menu-item-text {
+  flex: 1;
+}
+
+.menu-item-arrow {
+  color: #9ca3af;
+  font-size: 12px;
+  margin-left: 8px;
 }
 
 .menu-item:hover {
@@ -2926,4 +2940,79 @@
 .subtask-item:hover {
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* 颜色选择器样式 */
+.color-picker-dropdown {
+  position: fixed;
+  background-color: white;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 12px;
+  min-width: 200px;
+  z-index: 1002;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.color-picker-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.color-option {
+  width: 32px;
+  height: 32px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #333;
+  transition: all 0.2s ease;
+}
+
+.color-option:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.color-option.selected {
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.color-picker-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.color-reset-btn {
+  padding: 6px 12px;
+  border: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #6c757d;
+  transition: all 0.2s ease;
+}
+
+.color-reset-btn:hover {
+  background-color: #e9ecef;
+  border-color: #adb5bd;
+  color: #495057;
 }

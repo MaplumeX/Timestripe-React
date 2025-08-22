@@ -31,7 +31,7 @@ export const MainContent: React.FC<MainContentProps> = ({
         return (
           <div className="content-body">
             <div style={{ padding: '24px', textAlign: 'center', color: '#6c757d' }}>
-              <h2>{activeModule.charAt(0).toUpperCase() + activeModule.slice(1)}</h2>
+              <h2>Unknown Module</h2>
               <p>This module is coming soon</p>
             </div>
           </div>

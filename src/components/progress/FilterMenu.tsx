@@ -1,8 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react'
 
+type ActivityType = 'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'
+
 interface FilterMenuProps {
-  selectedTypes: Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>
-  onTypeChange: (types: Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>) => void
+  selectedTypes: ActivityType[]
+  onTypeChange: (types: ActivityType[]) => void
 }
 
 export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeChange }) => {
@@ -22,11 +24,11 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
   }, [])
 
   const filterOptions = [
-    { value: 'all', label: '全部活动', icon: '📋' },
-    { value: 'task_created', label: '创建任务', icon: '➕' },
-    { value: 'task_completed', label: '完成任务', icon: '✅' },
-    { value: 'task_deleted', label: '删除任务', icon: '🗑️' },
-    { value: 'task_updated', label: '更新任务', icon: '✏️' }
+    { value: 'all' as ActivityType, label: '全部活动', icon: '📋' },
+    { value: 'task_created' as ActivityType, label: '创建任务', icon: '➕' },
+    { value: 'task_completed' as ActivityType, label: '完成任务', icon: '✅' },
+    { value: 'task_deleted' as ActivityType, label: '删除任务', icon: '🗑️' },
+    { value: 'task_updated' as ActivityType, label: '更新任务', icon: '✏️' }
   ]
 
   const getSelectedLabel = () => {
@@ -59,7 +61,7 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
               className={`filter-menu-item ${selectedTypes.includes(option.value) ? 'active' : ''}`}
               onClick={() => {
                 const isSelected = selectedTypes.includes(option.value)
-                let newSelectedTypes: Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>
+                let newSelectedTypes: ActivityType[]
                 
                 if (option.value === 'all') {
                   // 如果选择"全部"，则只选中"全部"

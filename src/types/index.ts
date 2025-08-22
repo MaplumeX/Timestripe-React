@@ -9,12 +9,12 @@ export interface BaseTask {
   createdAt: Date
   updatedAt: Date
   dueDate?: Date
-  priority: 'low' | 'medium' | 'high'
   tags: string[]
   timeBlock?: {
     startTime: Date
     endTime: Date
   }
+  backgroundColor?: string  // 任务背景颜色
   // 层级管理字段
   parentId?: string        // 父任务ID
   childrenIds: string[]    // 子任务ID数组
@@ -141,7 +141,6 @@ export interface ActivityLog {
   timestamp: Date
   metadata?: {
     parentTaskId?: string
-    priority?: 'low' | 'medium' | 'high'
     timeSpent?: number
   }
 }
