@@ -38,7 +38,7 @@ export interface YearTask extends BaseTask {
 
 export interface PinnedItem {
   id: string
-  type: 'task' | 'timeblock'
+  type: 'task'
   itemId: string
   title: string
   description?: string
@@ -48,7 +48,7 @@ export interface PinnedItem {
 
 export interface FavoriteItem {
   id: string
-  type: 'task' | 'timeblock'
+  type: 'task'
   itemId: string
   title: string
   description?: string

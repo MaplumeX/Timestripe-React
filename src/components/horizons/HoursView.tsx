@@ -24,7 +24,7 @@ export const HoursView: React.FC = () => {
           month: 'long', 
           day: 'numeric' 
         })}</p>
-        <p>时间块功能已移除</p>
+        <p>小时任务视图</p>
       </div>
       
       <div className="hours-grid">
