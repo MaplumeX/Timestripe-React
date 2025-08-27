@@ -13,6 +13,13 @@ class DataService {
   // Task operations
   async createTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<Task> {
     await this.init()
+    
+    // 如果是根任务且sortOrder为0，计算正确的sortOrder
+    if (!taskData.parentId && (taskData.sortOrder === undefined || taskData.sortOrder === 0)) {
+      const rootTasks = await dbService.getRootTasks()
+      taskData = { ...taskData, sortOrder: rootTasks.length }
+    }
+    
     const id = await dbService.addTask(taskData)
     const task = await dbService.getTask(id) as Task
     

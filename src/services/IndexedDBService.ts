@@ -306,13 +306,15 @@ class IndexedDBService {
 
   async getAllTasks(): Promise<Task[]> {
     const tasks = await this.getAll('tasks')
-    // 为旧任务添加默认的层级字段
-    return tasks.map(task => ({
+    // 为旧任务添加默认的层级字段并按sortOrder排序
+    const tasksWithDefaults = tasks.map(task => ({
       ...task,
       childrenIds: task.childrenIds || [],
       level: task.level || 0,
       sortOrder: task.sortOrder || 0
     }))
+    tasksWithDefaults.sort((a, b) => a.sortOrder - b.sortOrder)
+    return tasksWithDefaults
   }
 
   async updateTask(id: string, updates: Partial<Task>): Promise<void> {

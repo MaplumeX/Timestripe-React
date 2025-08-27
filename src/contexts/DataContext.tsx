@@ -149,7 +149,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         horizon: 'days' as const,
         childrenIds: task.childrenIds || [],
         level: task.level || 0,
-        sortOrder: task.sortOrder || 0
+        sortOrder: task.sortOrder || 0 // 传递给DataService，会被重新计算
       }
       
       const newTask = await dataService.createTask(taskWithDefaults)
@@ -170,7 +170,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         horizon: 'weeks' as const,
         childrenIds: task.childrenIds || [],
         level: task.level || 0,
-        sortOrder: task.sortOrder || 0
+        sortOrder: task.sortOrder || 0 // 传递给DataService，会被重新计算
       }
       const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
@@ -189,7 +189,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         horizon: 'months' as const,
         childrenIds: task.childrenIds || [],
         level: task.level || 0,
-        sortOrder: task.sortOrder || 0
+        sortOrder: task.sortOrder || 0 // 传递给DataService，会被重新计算
       }
       const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
@@ -208,7 +208,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         horizon: 'years' as const,
         childrenIds: task.childrenIds || [],
         level: task.level || 0,
-        sortOrder: task.sortOrder || 0
+        sortOrder: task.sortOrder || 0 // 传递给DataService，会被重新计算
       }
       const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
