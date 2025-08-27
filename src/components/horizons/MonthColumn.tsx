@@ -29,7 +29,7 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false
 }) => {
-  const { monthlyGoals, monthTasks } = useData()
+  const { monthTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
@@ -37,11 +37,6 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   const startOfMonth = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1)
   const endOfMonth = new Date(baseDate.getFullYear(), baseDate.getMonth() + 1, 0)
   
-  const currentMonthGoals = monthlyGoals.filter(goal => {
-    const goalDate = new Date(goal.targetDate)
-    return goalDate >= startOfMonth && goalDate <= endOfMonth
-  })
-
   const tasksForMonth = monthTasks.filter(task => {
     // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
     if (task.parentId) return false
@@ -50,16 +45,6 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
     const taskDate = new Date(task.createdAt)
     return taskDate >= startOfMonth && taskDate <= endOfMonth
   })
-
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'Work': return '#007bff'
-      case 'Personal': return '#28a745'
-      case 'Health': return '#dc3545'
-      case 'Learning': return '#ffc107'
-      default: return '#6c757d'
-    }
-  }
 
   const monthName = formatMonth(baseDate, dateDisplayMode)
   const year = formatYear(baseDate, dateDisplayMode)
@@ -74,30 +59,6 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
         </span>
       </div>
       <div className="column-content">
-        {currentMonthGoals.map((goal) => (
-          <div key={goal.id} className="goal-item">
-            <div className="goal-header">
-              <div className="goal-title">{goal.title}</div>
-              <div className="goal-deadline">
-                {new Date(goal.targetDate).toLocaleDateString()}
-              </div>
-            </div>
-            <div className="goal-progress">
-              <div className="progress-bar">
-                <div 
-                  className="progress-fill"
-                  style={{ 
-                    width: `${goal.completed ? 100 : 0}%`,
-                    backgroundColor: getCategoryColor('Work')
-                  }}
-                />
-              </div>
-              <div className="progress-text">
-                {goal.completed ? 'Completed' : 'In Progress'}
-              </div>
-            </div>
-          </div>
-        ))}
         {tasksForMonth.map((task) => (
           <TaskItem 
             key={task.id} 

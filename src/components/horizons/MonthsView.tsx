@@ -10,29 +10,15 @@ import { YearColumn } from './YearColumn'
 export const MonthsView: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1) // Position current month in second column
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
-  const { monthlyGoals, monthTasks } = useData()
+  const { monthTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
-  const getCategoryColor = (category?: string) => {
-    switch (category) {
-      case 'Work': return '#007bff'
-      case 'Personal': return '#28a745'
-      case 'Health': return '#dc3545'
-      case 'Learning': return '#ffc107'
-      default: return '#6c757d'
-    }
-  }
   
 
   
   const getMonthData = (monthIndex: number, year: number) => {
     const monthStart = new Date(year, monthIndex, 1)
     const monthEnd = new Date(year, monthIndex + 1, 0)
-    
-    const monthGoals = monthlyGoals.filter(goal => {
-      const goalDate = new Date(goal.targetDate)
-      return goalDate >= monthStart && goalDate <= monthEnd
-    })
     
     const tasksForMonth = monthTasks.filter(task => {
       // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
@@ -43,7 +29,7 @@ export const MonthsView: React.FC = () => {
       return taskDate >= monthStart && taskDate <= monthEnd
     })
     
-    return { monthGoals, tasksForMonth }
+    return { tasksForMonth }
   }
   
   // Calculate months to display - support cross-year display
@@ -123,7 +109,7 @@ export const MonthsView: React.FC = () => {
     <div className="months-view">
       <div className="scrollable-columns">
         {allMonths.map((monthData) => {
-          const { monthGoals, tasksForMonth } = getMonthData(monthData.monthIndex, monthData.year)
+          const { tasksForMonth } = getMonthData(monthData.monthIndex, monthData.year)
           const today = new Date()
           const isCurrentMonth = monthData.monthIndex === today.getMonth() && monthData.year === today.getFullYear()
           
@@ -134,31 +120,6 @@ export const MonthsView: React.FC = () => {
                 <span className="date-range">{formatYear(new Date(monthData.year, monthData.monthIndex), dateDisplayMode)}</span>
               </div>
               <div className="column-content">
-                {monthGoals.map((goal) => (
-                  <div key={goal.id} className="goal-item">
-                    <div className="goal-header">
-                      <div className="goal-title">{goal.title}</div>
-                      <div className="goal-deadline">
-                        {new Date(goal.targetDate).toLocaleDateString()}
-                      </div>
-                    </div>
-                    <div className="goal-progress">
-                      <div className="progress-bar">
-                        <div 
-                          className="progress-fill"
-                          style={{ 
-                            width: `${goal.completed ? 100 : 0}%`,
-                            backgroundColor: getCategoryColor('Work')
-                          }}
-                        />
-                      </div>
-                      <div className="progress-text">
-                        {goal.completed ? 'Completed' : 'In Progress'}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                
                 {tasksForMonth.map((task) => (
                   <TaskItem 
                     key={task.id} 

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { Task, DayTask, WeekTask, MonthTask, YearTask, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
+import { Task, DayTask, WeekTask, MonthTask, YearTask, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
 import { dataService } from '../services/DataService'
 
 interface DataContextType {
@@ -8,11 +8,6 @@ interface DataContextType {
   weekTasks: WeekTask[]
   monthTasks: MonthTask[]
   yearTasks: YearTask[]
-  dailyGoals: DailyGoal[]
-  weeklyGoals: WeeklyGoal[]
-  monthlyGoals: MonthlyGoal[]
-  yearlyGoals: YearlyGoal[]
-  lifeGoals: LifeGoal[]
   pinnedItems: PinnedItem[]
   favoriteItems: FavoriteItem[]
   boards: Board[]
@@ -32,11 +27,6 @@ interface DataContextType {
   getChildTasks: (parentId: string) => Promise<Task[]>
   getRootTasks: () => Promise<Task[]>
   moveTaskToParent: (taskId: string, newParentId?: string) => Promise<void>
-  createDailyGoal: (goal: Omit<DailyGoal, 'id' | 'createdAt'>) => Promise<void>
-  createWeeklyGoal: (goal: Omit<WeeklyGoal, 'id' | 'createdAt'>) => Promise<void>
-  createMonthlyGoal: (goal: Omit<MonthlyGoal, 'id' | 'createdAt'>) => Promise<void>
-  createYearlyGoal: (goal: Omit<YearlyGoal, 'id' | 'createdAt'>) => Promise<void>
-  createLifeGoal: (goal: Omit<LifeGoal, 'id' | 'createdAt'>) => Promise<void>
   pinItem: (item: Omit<PinnedItem, 'id' | 'createdAt' | 'pinnedAt'>) => Promise<void>
   unpinItem: (id: string) => Promise<void>
   favoriteItem: (item: Omit<FavoriteItem, 'id' | 'createdAt' | 'favoritedAt'>) => Promise<void>
@@ -68,11 +58,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [weekTasks, setWeekTasks] = useState<WeekTask[]>([])
   const [monthTasks, setMonthTasks] = useState<MonthTask[]>([])
   const [yearTasks, setYearTasks] = useState<YearTask[]>([])
-  const [dailyGoals, setDailyGoals] = useState<DailyGoal[]>([])
-  const [weeklyGoals, setWeeklyGoals] = useState<WeeklyGoal[]>([])
-  const [monthlyGoals, setMonthlyGoals] = useState<MonthlyGoal[]>([])
-  const [yearlyGoals, setYearlyGoals] = useState<YearlyGoal[]>([])
-  const [lifeGoals, setLifeGoals] = useState<LifeGoal[]>([])
   const [pinnedItems, setPinnedItems] = useState<PinnedItem[]>([])
   const [favoriteItems, setFavoriteItems] = useState<FavoriteItem[]>([])
   const [boards, setBoards] = useState<Board[]>([])
@@ -86,21 +71,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       
       const [
         tasksData,
-        dailyGoalsData,
-        weeklyGoalsData,
-        monthlyGoalsData,
-        yearlyGoalsData,
-        lifeGoalsData,
         pinnedItemsData,
         favoriteItemsData,
         boardsData
       ] = await Promise.all([
         dataService.getTasks(),
-        dataService.getDailyGoals(),
-        dataService.getWeeklyGoals(),
-        dataService.getMonthlyGoals(),
-        dataService.getYearlyGoals(),
-        dataService.getLifeGoals(),
         dataService.getPinnedItems(),
         dataService.getFavoriteItems(),
         dataService.getBoards()
@@ -111,11 +86,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
       setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
       setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
-      setDailyGoals(dailyGoalsData)
-      setWeeklyGoals(weeklyGoalsData)
-      setMonthlyGoals(monthlyGoalsData)
-      setYearlyGoals(yearlyGoalsData)
-      setLifeGoals(lifeGoalsData)
       setPinnedItems(pinnedItemsData)
       setFavoriteItems(favoriteItemsData)
       setBoards(boardsData)
@@ -245,56 +215,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       return await dataService.getTaskById(id)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to get task')
-      throw err
-    }
-  }
-
-  const createDailyGoal = async (goal: Omit<DailyGoal, 'id' | 'createdAt'>) => {
-    try {
-      await dataService.createDailyGoal(goal)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create daily goal')
-      throw err
-    }
-  }
-
-  const createWeeklyGoal = async (goal: Omit<WeeklyGoal, 'id' | 'createdAt'>) => {
-    try {
-      await dataService.createWeeklyGoal(goal)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create weekly goal')
-      throw err
-    }
-  }
-
-  const createMonthlyGoal = async (goal: Omit<MonthlyGoal, 'id' | 'createdAt'>) => {
-    try {
-      await dataService.createMonthlyGoal(goal)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create monthly goal')
-      throw err
-    }
-  }
-
-  const createYearlyGoal = async (goal: Omit<YearlyGoal, 'id' | 'createdAt'>) => {
-    try {
-      await dataService.createYearlyGoal(goal)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create yearly goal')
-      throw err
-    }
-  }
-
-  const createLifeGoal = async (goal: Omit<LifeGoal, 'id' | 'createdAt'>) => {
-    try {
-      await dataService.createLifeGoal(goal)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create life goal')
       throw err
     }
   }
@@ -440,11 +360,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     weekTasks,
     monthTasks,
     yearTasks,
-    dailyGoals,
-    weeklyGoals,
-    monthlyGoals,
-    yearlyGoals,
-    lifeGoals,
     pinnedItems,
     favoriteItems,
     boards,
@@ -463,11 +378,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     getChildTasks,
     getRootTasks,
     moveTaskToParent,
-    createDailyGoal,
-    createWeeklyGoal,
-    createMonthlyGoal,
-    createYearlyGoal,
-    createLifeGoal,
     pinItem,
     unpinItem,
     favoriteItem,

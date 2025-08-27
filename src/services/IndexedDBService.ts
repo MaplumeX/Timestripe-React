@@ -1,4 +1,4 @@
-import { Task, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, ActivityLog } from '../types'
+import { Task, ActivityLog } from '../types'
 
 class IndexedDBService {
   private db: IDBDatabase | null = null
@@ -47,35 +47,6 @@ class IndexedDBService {
           }
         }
 
-        if (!db.objectStoreNames.contains('dailyGoals')) {
-          const dailyGoalsStore = db.createObjectStore('dailyGoals', { keyPath: 'id' })
-          dailyGoalsStore.createIndex('targetDate', 'targetDate')
-          dailyGoalsStore.createIndex('completed', 'completed')
-        }
-
-        if (!db.objectStoreNames.contains('weeklyGoals')) {
-          const weeklyGoalsStore = db.createObjectStore('weeklyGoals', { keyPath: 'id' })
-          weeklyGoalsStore.createIndex('targetDate', 'targetDate')
-          weeklyGoalsStore.createIndex('completed', 'completed')
-        }
-
-        if (!db.objectStoreNames.contains('monthlyGoals')) {
-          const monthlyGoalsStore = db.createObjectStore('monthlyGoals', { keyPath: 'id' })
-          monthlyGoalsStore.createIndex('targetDate', 'targetDate')
-          monthlyGoalsStore.createIndex('completed', 'completed')
-        }
-
-        if (!db.objectStoreNames.contains('yearlyGoals')) {
-          const yearlyGoalsStore = db.createObjectStore('yearlyGoals', { keyPath: 'id' })
-          yearlyGoalsStore.createIndex('targetDate', 'targetDate')
-          yearlyGoalsStore.createIndex('completed', 'completed')
-        }
-
-        if (!db.objectStoreNames.contains('lifeGoals')) {
-          const lifeGoalsStore = db.createObjectStore('lifeGoals', { keyPath: 'id' })
-          lifeGoalsStore.createIndex('createdAt', 'createdAt')
-          lifeGoalsStore.createIndex('completed', 'completed')
-        }
 
         if (!db.objectStoreNames.contains('activityLogs')) {
           const activityLogsStore = db.createObjectStore('activityLogs', { keyPath: 'id' })
@@ -394,62 +365,6 @@ class IndexedDBService {
         resolve(rootTasksWithDefaults)
       }
     })
-  }
-
-  // Goal methods for different time horizons
-  async addDailyGoal(goal: Omit<DailyGoal, 'id' | 'createdAt'>): Promise<string> {
-    const id = crypto.randomUUID()
-    const newGoal: DailyGoal = { ...goal, id, createdAt: new Date() }
-    await this.add('dailyGoals', newGoal)
-    return id
-  }
-
-  async getDailyGoals(): Promise<DailyGoal[]> {
-    return await this.getAll('dailyGoals')
-  }
-
-  async addWeeklyGoal(goal: Omit<WeeklyGoal, 'id' | 'createdAt'>): Promise<string> {
-    const id = crypto.randomUUID()
-    const newGoal: WeeklyGoal = { ...goal, id, createdAt: new Date() }
-    await this.add('weeklyGoals', newGoal)
-    return id
-  }
-
-  async getWeeklyGoals(): Promise<WeeklyGoal[]> {
-    return await this.getAll('weeklyGoals')
-  }
-
-  async addMonthlyGoal(goal: Omit<MonthlyGoal, 'id' | 'createdAt'>): Promise<string> {
-    const id = crypto.randomUUID()
-    const newGoal: MonthlyGoal = { ...goal, id, createdAt: new Date() }
-    await this.add('monthlyGoals', newGoal)
-    return id
-  }
-
-  async getMonthlyGoals(): Promise<MonthlyGoal[]> {
-    return await this.getAll('monthlyGoals')
-  }
-
-  async addYearlyGoal(goal: Omit<YearlyGoal, 'id' | 'createdAt'>): Promise<string> {
-    const id = crypto.randomUUID()
-    const newGoal: YearlyGoal = { ...goal, id, createdAt: new Date() }
-    await this.add('yearlyGoals', newGoal)
-    return id
-  }
-
-  async getYearlyGoals(): Promise<YearlyGoal[]> {
-    return await this.getAll('yearlyGoals')
-  }
-
-  async addLifeGoal(goal: Omit<LifeGoal, 'id' | 'createdAt'>): Promise<string> {
-    const id = crypto.randomUUID()
-    const newGoal: LifeGoal = { ...goal, id, createdAt: new Date() }
-    await this.add('lifeGoals', newGoal)
-    return id
-  }
-
-  async getLifeGoals(): Promise<LifeGoal[]> {
-    return await this.getAll('lifeGoals')
   }
 
   // Activity Log operations

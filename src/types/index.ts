@@ -36,58 +36,9 @@ export interface YearTask extends BaseTask {
   horizon: 'years'
 }
 
-export interface DailyGoal {
-  id: string
-  title: string
-  description?: string
-  completed: boolean
-  createdAt: Date
-  targetDate: Date
-}
-
-export interface WeeklyGoal {
-  id: string
-  title: string
-  description?: string
-  completed: boolean
-  createdAt: Date
-  targetDate: Date
-  tasks: string[]
-}
-
-export interface MonthlyGoal {
-  id: string
-  title: string
-  description?: string
-  completed: boolean
-  createdAt: Date
-  targetDate: Date
-  weeklyGoals: string[]
-}
-
-export interface YearlyGoal {
-  id: string
-  title: string
-  description?: string
-  completed: boolean
-  createdAt: Date
-  targetDate: Date
-  monthlyGoals: string[]
-}
-
-export interface LifeGoal {
-  id: string
-  title: string
-  description?: string
-  completed: boolean
-  createdAt: Date
-  targetDate?: Date
-  yearlyGoals: string[]
-}
-
 export interface PinnedItem {
   id: string
-  type: 'task' | 'goal' | 'timeblock'
+  type: 'task' | 'timeblock'
   itemId: string
   title: string
   description?: string
@@ -97,7 +48,7 @@ export interface PinnedItem {
 
 export interface FavoriteItem {
   id: string
-  type: 'task' | 'goal' | 'timeblock'
+  type: 'task' | 'timeblock'
   itemId: string
   title: string
   description?: string

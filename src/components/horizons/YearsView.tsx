@@ -8,34 +8,13 @@ import { formatYear } from '../../utils/dateUtils'
 
 export const YearsView: React.FC = () => {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear() + 1) // Position current year in second column
-  const { yearlyGoals, lifeGoals, yearTasks } = useData()
+  const { yearTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
-  const getCategoryColor = (category?: string) => {
-    switch (category) {
-      case 'Work': return '#007bff'
-      case 'Personal': return '#28a745'
-      case 'Health': return '#dc3545'
-      case 'Learning': return '#ffc107'
-      case 'Life': return '#6f42c1'
-      default: return '#6c757d'
-    }
-  }
   
   const getYearData = (year: number) => {
     const yearStart = new Date(year, 0, 1)
     const yearEnd = new Date(year, 11, 31, 23, 59, 59, 999)
-    
-    const yearGoals = yearlyGoals.filter(goal => {
-      const goalDate = new Date(goal.targetDate)
-      return goalDate >= yearStart && goalDate <= yearEnd
-    })
-    
-    const lifeGoalsForYear = lifeGoals.filter(goal => {
-      if (!goal.targetDate) return false
-      const goalDate = new Date(goal.targetDate)
-      return goalDate >= yearStart && goalDate <= yearEnd
-    })
     
     const tasksForYear = yearTasks.filter(task => {
       // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
@@ -46,7 +25,7 @@ export const YearsView: React.FC = () => {
       return taskDate >= yearStart && taskDate <= yearEnd
     })
     
-    return { yearGoals, lifeGoalsForYear, tasksForYear }
+    return { tasksForYear }
   }
   
   // Calculate years to display
@@ -94,7 +73,7 @@ export const YearsView: React.FC = () => {
     <div className="years-view">
       <div className="scrollable-columns">
         {allYears.map(year => {
-          const { yearGoals, lifeGoalsForYear, tasksForYear } = getYearData(year)
+          const { tasksForYear } = getYearData(year)
           const today = new Date()
           const isCurrentYear = year === today.getFullYear()
           
@@ -105,61 +84,6 @@ export const YearsView: React.FC = () => {
                 <span className="date-range">&nbsp;</span>
               </div>
               <div className="column-content">
-                {lifeGoalsForYear.map((goal) => (
-                  <div key={goal.id} className="goal-item">
-                    <div className="goal-header">
-                      <div className="goal-title">{goal.title}</div>
-                      <div className="goal-deadline">
-                        {goal.targetDate ? new Date(goal.targetDate).toLocaleDateString() : 'No deadline'}
-                      </div>
-                    </div>
-                    <div className="goal-progress">
-                      <div className="progress-bar">
-                        <div 
-                          className="progress-fill"
-                          style={{ 
-                            width: `${goal.completed ? 100 : 0}%`,
-                            backgroundColor: getCategoryColor('Life')
-                          }}
-                        />
-                      </div>
-                      <div className="progress-text">
-                        {goal.completed ? 'Completed' : 'In Progress'}
-                      </div>
-                    </div>
-                    {goal.description && (
-                      <div className="goal-description">
-                        {goal.description}
-                      </div>
-                    )}
-                  </div>
-                ))}
-                
-                {yearGoals.map((goal) => (
-                  <div key={goal.id} className="goal-item">
-                    <div className="goal-header">
-                      <div className="goal-title">{goal.title}</div>
-                      <div className="goal-deadline">
-                        {goal.targetDate ? new Date(goal.targetDate).toLocaleDateString() : 'No deadline'}
-                      </div>
-                    </div>
-                    <div className="goal-progress">
-                      <div className="progress-bar">
-                        <div 
-                          className="progress-fill"
-                          style={{ 
-                            width: `${goal.completed ? 100 : 0}%`,
-                            backgroundColor: getCategoryColor('Work')
-                          }}
-                        />
-                      </div>
-                      <div className="progress-text">
-                        {goal.completed ? 'Completed' : 'In Progress'}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                
                 {tasksForYear.map((task) => (
                   <TaskItem 
                     key={task.id} 

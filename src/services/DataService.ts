@@ -1,5 +1,5 @@
 import { dbService } from './IndexedDBService'
-import { Task, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
+import { Task, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
 
 class DataService {
   private initialized = false
@@ -223,67 +223,6 @@ class DataService {
     })
   }
 
-  // Goal operations
-  async createDailyGoal(goalData: Omit<DailyGoal, 'id' | 'createdAt'>): Promise<DailyGoal> {
-    await this.init()
-    const id = await dbService.addDailyGoal(goalData)
-    const goals = await dbService.getDailyGoals()
-    return goals.find(g => g.id === id) as DailyGoal
-  }
-
-  async getDailyGoals(): Promise<DailyGoal[]> {
-    await this.init()
-    return await dbService.getDailyGoals()
-  }
-
-  async createWeeklyGoal(goalData: Omit<WeeklyGoal, 'id' | 'createdAt'>): Promise<WeeklyGoal> {
-    await this.init()
-    const id = await dbService.addWeeklyGoal(goalData)
-    const goals = await dbService.getWeeklyGoals()
-    return goals.find(g => g.id === id) as WeeklyGoal
-  }
-
-  async getWeeklyGoals(): Promise<WeeklyGoal[]> {
-    await this.init()
-    return await dbService.getWeeklyGoals()
-  }
-
-  async createMonthlyGoal(goalData: Omit<MonthlyGoal, 'id' | 'createdAt'>): Promise<MonthlyGoal> {
-    await this.init()
-    const id = await dbService.addMonthlyGoal(goalData)
-    const goals = await dbService.getMonthlyGoals()
-    return goals.find(g => g.id === id) as MonthlyGoal
-  }
-
-  async getMonthlyGoals(): Promise<MonthlyGoal[]> {
-    await this.init()
-    return await dbService.getMonthlyGoals()
-  }
-
-  async createYearlyGoal(goalData: Omit<YearlyGoal, 'id' | 'createdAt'>): Promise<YearlyGoal> {
-    await this.init()
-    const id = await dbService.addYearlyGoal(goalData)
-    const goals = await dbService.getYearlyGoals()
-    return goals.find(g => g.id === id) as YearlyGoal
-  }
-
-  async getYearlyGoals(): Promise<YearlyGoal[]> {
-    await this.init()
-    return await dbService.getYearlyGoals()
-  }
-
-  async createLifeGoal(goalData: Omit<LifeGoal, 'id' | 'createdAt'>): Promise<LifeGoal> {
-    await this.init()
-    const id = await dbService.addLifeGoal(goalData)
-    const goals = await dbService.getLifeGoals()
-    return goals.find(g => g.id === id) as LifeGoal
-  }
-
-  async getLifeGoals(): Promise<LifeGoal[]> {
-    await this.init()
-    return await dbService.getLifeGoals()
-  }
-
   // Curation operations
   async getPinnedItems(): Promise<PinnedItem[]> {
     await this.init()
@@ -389,26 +328,6 @@ class DataService {
     return []
   }
 
-  async getGoalsForDate(date: Date): Promise<{ daily: DailyGoal[], weekly: WeeklyGoal[], monthly: MonthlyGoal[] }> {
-    const dailyGoals = await this.getDailyGoals()
-    const weeklyGoals = await this.getWeeklyGoals()
-    const monthlyGoals = await this.getMonthlyGoals()
-    
-    const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    const endOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
-    
-    return {
-      daily: dailyGoals.filter(goal => 
-        goal.targetDate >= startOfDay && goal.targetDate < endOfDay
-      ),
-      weekly: weeklyGoals.filter(goal => 
-        goal.targetDate >= startOfDay && goal.targetDate < endOfDay
-      ),
-      monthly: monthlyGoals.filter(goal => 
-        goal.targetDate >= startOfDay && goal.targetDate < endOfDay
-      )
-    }
-  }
 }
 
 export const dataService = new DataService()

@@ -29,7 +29,7 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false
 }) => {
-  const { weekTasks, weeklyGoals } = useData()
+  const { weekTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
@@ -54,14 +54,6 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
     return taskDate >= startOfWeek && taskDate <= endOfWeek
   })
 
-  const getCategoryColor = (category?: string) => {
-    switch (category) {
-      case 'Work': return '#007bff'
-      case 'Personal': return '#28a745'
-      case 'Health': return '#dc3545'
-      default: return '#6c757d'
-    }
-  }
 
   // Get week number for display
   const getWeekNumber = (date: Date) => {
@@ -91,30 +83,6 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
         </span>
       </div>
       <div className="column-content">
-        {weeklyGoals.map((goal) => (
-          <div key={goal.id} className="goal-item">
-            <div className="goal-header">
-              <div className="goal-title">{goal.title}</div>
-              <div className="goal-deadline">
-                {new Date(goal.targetDate).toLocaleDateString()}
-              </div>
-            </div>
-            <div className="goal-progress">
-              <div className="progress-bar">
-                <div 
-                  className="progress-fill" 
-                  style={{ 
-                    width: `${goal.completed ? 100 : 0}%`,
-                    backgroundColor: getCategoryColor('Work')
-                  }}
-                />
-              </div>
-              <div className="progress-text">
-                {goal.completed ? 'Completed' : 'In Progress'}
-              </div>
-            </div>
-          </div>
-        ))}
         {tasksForWeek.map((task) => (
           <TaskItem 
             key={task.id} 

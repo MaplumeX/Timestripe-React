@@ -29,18 +29,9 @@ export const WeeksView: React.FC = () => {
     return getCurrentWeekNumber() + 1 // Position current week in second column
   })
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
-  const { weeklyGoals, weekTasks } = useData()
+  const { weekTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
-  const getCategoryColor = (category?: string) => {
-    switch (category) {
-      case 'Work': return '#007bff'
-      case 'Personal': return '#28a745'
-      case 'Health': return '#dc3545'
-      case 'Learning': return '#ffc107'
-      default: return '#6c757d'
-    }
-  }
   
   const getWeekDates = (weekNumber: number, year: number) => {
     const firstDayOfYear = new Date(year, 0, 1)
@@ -63,11 +54,6 @@ export const WeeksView: React.FC = () => {
   const getWeekData = (weekNumber: number, year: number) => {
     const { weekStart, weekEnd } = getWeekDates(weekNumber, year)
     
-    const weekGoals = weeklyGoals.filter(goal => {
-      const goalDate = new Date(goal.targetDate)
-      return goalDate >= weekStart && goalDate <= weekEnd
-    })
-    
     const tasksForWeek = weekTasks.filter(task => {
       // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
       if (task.parentId) return false
@@ -77,7 +63,7 @@ export const WeeksView: React.FC = () => {
       return taskDate >= weekStart && taskDate <= weekEnd
     })
     
-    return { weekGoals, tasksForWeek, weekStart, weekEnd }
+    return { tasksForWeek, weekStart, weekEnd }
   }
   
   // Calculate weeks to display - support cross-year display
@@ -174,7 +160,7 @@ export const WeeksView: React.FC = () => {
     <div className="weeks-view">
       <div className="scrollable-columns">
         {allWeeks.map((weekData) => {
-          const { weekGoals, tasksForWeek, weekStart, weekEnd } = getWeekData(weekData.weekNumber, weekData.year)
+          const { tasksForWeek, weekStart, weekEnd } = getWeekData(weekData.weekNumber, weekData.year)
           const isCurrent = isCurrentWeek(weekStart, weekEnd)
           
           return (
@@ -186,31 +172,6 @@ export const WeeksView: React.FC = () => {
                 </span>
               </div>
               <div className="column-content">
-                {weekGoals.map((goal) => (
-                  <div key={goal.id} className="goal-item">
-                    <div className="goal-header">
-                      <div className="goal-title">{goal.title}</div>
-                      <div className="goal-deadline">
-                        {new Date(goal.targetDate).toLocaleDateString()}
-                      </div>
-                    </div>
-                    <div className="goal-progress">
-                      <div className="progress-bar">
-                        <div 
-                          className="progress-fill"
-                          style={{ 
-                            width: `${goal.completed ? 100 : 0}%`,
-                            backgroundColor: getCategoryColor('Work')
-                          }}
-                        />
-                      </div>
-                      <div className="progress-text">
-                        {goal.completed ? 'Completed' : 'In Progress'}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                
                 {tasksForWeek.map((task) => (
                   <TaskItem 
                     key={task.id} 
