@@ -15,7 +15,7 @@ interface TaskInputProps {
 export const TaskInput: React.FC<TaskInputProps> = ({
   onTaskCreated,
   placeholder = "Add a task...",
-  defaultDate,
+  defaultDate: _defaultDate,
   className = "",
   horizon = 'days',
   parentTaskId,
@@ -46,8 +46,6 @@ export const TaskInput: React.FC<TaskInputProps> = ({
         title: title.trim(),
         description: undefined,
         completed: false,
-        tags: [],
-        dueDate: defaultDate,
         childrenIds: [],
         level: 0,
         sortOrder: 0

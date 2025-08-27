@@ -34,8 +34,8 @@ export const DayColumn: React.FC<DayColumnProps> = ({
   normalizedDate.setHours(0, 0, 0, 0)
   
   const dayTasks = allDayTasks.filter(task => {
-    if (!task.dueDate) return false
-    const taskDate = new Date(task.dueDate)
+    // 由于移除了dueDate，暂时返回今天创建的任务
+    const taskDate = new Date(task.createdAt)
     taskDate.setHours(0, 0, 0, 0)
     return taskDate.getTime() === normalizedDate.getTime()
   })

@@ -8,12 +8,6 @@ export interface BaseTask {
   completed: boolean
   createdAt: Date
   updatedAt: Date
-  dueDate?: Date
-  tags: string[]
-  timeBlock?: {
-    startTime: Date
-    endTime: Date
-  }
   backgroundColor?: string  // 任务背景颜色
   // 层级管理字段
   parentId?: string        // 父任务ID
@@ -40,16 +34,6 @@ export interface MonthTask extends BaseTask {
 
 export interface YearTask extends BaseTask {
   horizon: 'years'
-}
-
-export interface TimeBlock {
-  id: string
-  taskId: string
-  startTime: Date
-  endTime: Date
-  title: string
-  description?: string
-  color?: string
 }
 
 export interface DailyGoal {

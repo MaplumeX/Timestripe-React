@@ -69,8 +69,8 @@ export const WeeksView: React.FC = () => {
     })
     
     const tasksForWeek = weekTasks.filter(task => {
-      if (!task.dueDate) return false
-      const taskDate = new Date(task.dueDate)
+      if (!task.createdAt) return false
+      const taskDate = new Date(task.createdAt)
       return taskDate >= weekStart && taskDate <= weekEnd
     })
     

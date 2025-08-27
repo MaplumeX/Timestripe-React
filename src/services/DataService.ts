@@ -1,5 +1,5 @@
 import { dbService } from './IndexedDBService'
-import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
+import { Task, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
 
 class DataService {
   private initialized = false
@@ -57,7 +57,7 @@ class DataService {
       let activityType: ActivityLog['type'] = 'task_updated'
       
       // 检查是否有重要字段需要记录活动
-      const importantFields = ['title', 'description', 'completed', 'dueDate', 'tags']
+      const importantFields = ['title', 'description', 'completed']
       const hasImportantChanges = importantFields.some(field => 
         updates[field as keyof Task] !== undefined && 
         updates[field as keyof Task] !== oldTask[field as keyof Task]
@@ -214,33 +214,6 @@ class DataService {
       level: newLevel,
       sortOrder: newSortOrder
     })
-  }
-
-  // TimeBlock operations
-  async createTimeBlock(timeBlockData: Omit<TimeBlock, 'id'>): Promise<TimeBlock> {
-    await this.init()
-    const id = await dbService.addTimeBlock(timeBlockData)
-    return await dbService.getTimeBlock(id) as TimeBlock
-  }
-
-  async getTimeBlocks(): Promise<TimeBlock[]> {
-    await this.init()
-    return await dbService.getAllTimeBlocks()
-  }
-
-  async getTimeBlockById(id: string): Promise<TimeBlock | null> {
-    await this.init()
-    return await dbService.getTimeBlock(id)
-  }
-
-  async updateTimeBlock(id: string, updates: Partial<TimeBlock>): Promise<void> {
-    await this.init()
-    await dbService.updateTimeBlock(id, updates)
-  }
-
-  async deleteTimeBlock(id: string): Promise<void> {
-    await this.init()
-    await dbService.deleteTimeBlock(id)
   }
 
   // Goal operations
@@ -403,27 +376,10 @@ class DataService {
   }
 
   // Utility methods
-  async getTasksForDate(date: Date): Promise<Task[]> {
-    const tasks = await this.getTasks()
-    const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    const endOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
-    
-    return tasks.filter(task => {
-      if (task.dueDate) {
-        return task.dueDate >= startOfDay && task.dueDate < endOfDay
-      }
-      return false
-    })
-  }
-
-  async getTimeBlocksForDate(date: Date): Promise<TimeBlock[]> {
-    const timeBlocks = await this.getTimeBlocks()
-    const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    const endOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
-    
-    return timeBlocks.filter(block => 
-      block.startTime >= startOfDay && block.startTime < endOfDay
-    )
+  async getTasksForDate(_date: Date): Promise<Task[]> {
+    // 由于移除了dueDate，返回空数组
+    // 将来可以根据其他标准（如创建日期）来筛选任务
+    return []
   }
 
   async getGoalsForDate(date: Date): Promise<{ daily: DailyGoal[], weekly: WeeklyGoal[], monthly: MonthlyGoal[] }> {

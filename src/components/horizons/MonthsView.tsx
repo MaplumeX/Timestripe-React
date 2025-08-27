@@ -35,8 +35,8 @@ export const MonthsView: React.FC = () => {
     })
     
     const tasksForMonth = monthTasks.filter(task => {
-      if (!task.dueDate) return false
-      const taskDate = new Date(task.dueDate)
+      if (!task.createdAt) return false
+      const taskDate = new Date(task.createdAt)
       return taskDate >= monthStart && taskDate <= monthEnd
     })
     

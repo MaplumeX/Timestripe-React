@@ -158,78 +158,7 @@
   gap: 8px;
 }
 
-/* Time Block Styles */
-.time-block {
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  border-radius: 4px;
-  padding: 8px;
-  font-size: 12px;
-  cursor: pointer;
-  z-index: 1;
-}
-
-.time-block:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.time-block-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.time-block-time {
-  font-weight: 600;
-  font-size: 11px;
-  color: #666;
-}
-
-.time-block-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.time-block:hover .time-block-actions {
-}
-
-.time-block-actions button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 2px;
-  border-radius: 2px;
-  font-size: 10px;
-}
-
-.time-block-actions button:hover {
-  background-color: rgba(0, 0, 0, 0.1);
-}
-
-.time-block-content {
-  color: #333;
-}
-
-.time-block-title {
-  margin: 0 0 2px 0;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.time-block-description {
-  margin: 0;
-  font-size: 10px;
-  color: #666;
-  line-height: 1.3;
-}
-
-.hour-time-blocks {
-  position: relative;
-  min-height: 60px;
-}
-
+/* Hours Grid Styles */
 .hours-grid {
   display: flex;
   flex-direction: column;
@@ -336,10 +265,6 @@
 
 .close-btn:hover {
   background-color: #f0f0f0;
-}
-
-.time-block-form {
-  padding: 20px;
 }
 
 .form-group {
@@ -691,27 +616,6 @@
   color: #6c757d;
 }
 
-.task-meta {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.task-day {
-  font-size: 12px;
-  color: #6c757d;
-  background-color: #f8f9fa;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.task-category {
-  font-size: 10px;
-  color: white;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 500;
-}
 
 .task-priority {
   width: 8px;
@@ -1714,23 +1618,20 @@
   gap: 12px;
 }
 
-.task-edit-priority,
-.task-edit-date {
+.task-edit-priority {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.task-edit-priority label,
-.task-edit-date label {
+.task-edit-priority label {
   font-size: 12px;
   font-weight: 600;
   color: #495057;
 }
 
-.task-edit-select,
-.task-edit-date-input {
+.task-edit-select {
   padding: 6px 8px;
   border: 1px solid #dee2e6;
   border-radius: 4px;
@@ -1738,8 +1639,7 @@
   outline: none;
 }
 
-.task-edit-select:focus,
-.task-edit-date-input:focus {
+.task-edit-select:focus {
   border-color: #007bff;
 }
 
@@ -1863,14 +1763,6 @@
   line-height: 1.4;
 }
 
-.task-more-tags {
-  font-size: 10px;
-  color: #6c757d;
-  background-color: #f8f9fa;
-  padding: 2px 4px;
-  border-radius: 3px;
-  margin-left: 4px;
-}
 
 /* View Navigation Styles */
 .view-navigation {

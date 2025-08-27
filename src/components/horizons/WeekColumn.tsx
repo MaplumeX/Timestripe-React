@@ -46,8 +46,8 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
   endOfWeek.setHours(23, 59, 59, 999)
   
   const tasksForWeek = weekTasks.filter(task => {
-    if (!task.dueDate) return false
-    const taskDate = new Date(task.dueDate)
+    if (!task.createdAt) return false
+    const taskDate = new Date(task.createdAt)
     return taskDate >= startOfWeek && taskDate <= endOfWeek
   })
 

@@ -30,8 +30,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const [showColorPicker, setShowColorPicker] = useState(false)
   const [editTitle, setEditTitle] = useState(task.title)
   const [editDescription, setEditDescription] = useState(task.description || '')
-  const [editTags, setEditTags] = useState(task.tags)
-  const [editDueDate, setEditDueDate] = useState(task.dueDate)
   const [showEditModal, setShowEditModal] = useState(false)
   const [showChildren, setShowChildren] = useState(true)
   const [childTasks, setChildTasks] = useState<Task[]>([])
@@ -168,9 +166,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     try {
       await updateTask(task.id, {
         title: editTitle.trim(),
-        description: editDescription.trim() || undefined,
-        tags: editTags,
-        dueDate: editDueDate
+        description: editDescription.trim() || undefined
       })
       setIsEditing(false)
       onTaskUpdated?.()
@@ -183,8 +179,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const handleCancel = () => {
     setEditTitle(task.title)
     setEditDescription(task.description || '')
-    setEditTags(task.tags)
-    setEditDueDate(task.dueDate)
     setIsEditing(false)
   }
 
@@ -205,15 +199,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
     setShowChildren(!showChildren)
   }
 
-  const getCategoryColor = (category?: string) => {
-    switch (category) {
-      case 'Work': return '#007bff'
-      case 'Personal': return '#28a745'
-      case 'Health': return '#dc3545'
-      case 'Learning': return '#ffc107'
-      default: return '#6c757d'
-    }
-  }
 
   
   const availableColors = [
@@ -278,16 +263,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             placeholder="Description..."
             rows={2}
           />
-          
-          <div className="task-edit-date">
-            <label>Due Date:</label>
-            <input
-              type="date"
-              value={editDueDate ? editDueDate.toISOString().split('T')[0] : ''}
-              onChange={(e) => setEditDueDate(e.target.value ? new Date(e.target.value) : undefined)}
-              className="task-edit-date-input"
-            />
-          </div>
 
           <div className="task-edit-actions">
             <button onClick={handleCancel} className="task-edit-btn cancel">
@@ -353,27 +328,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         {task.description && (
           <div className="task-description">{task.description}</div>
         )}
-        
-        <div className="task-meta">
-          {showDate && task.dueDate && (
-            <span className="task-day">
-              {new Date(task.dueDate).toLocaleDateString()}
-            </span>
-          )}
-          
-          {task.tags.length > 0 && (
-            <span 
-              className="task-category"
-              style={{ backgroundColor: getCategoryColor(task.tags[0]) }}
-            >
-              {task.tags[0]}
-            </span>
-          )}
-          
-          {task.tags.length > 1 && (
-            <span className="task-more-tags">+{task.tags.length - 1}</span>
-          )}
-        </div>
       </div>
 
       <div className="task-actions">

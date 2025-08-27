@@ -1,4 +1,4 @@
-import { Task, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, ActivityLog } from '../types'
+import { Task, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, ActivityLog } from '../types'
 
 class IndexedDBService {
   private db: IDBDatabase | null = null
@@ -25,7 +25,6 @@ class IndexedDBService {
           // 创建新的 tasks 存储
           tasksStore = db.createObjectStore('tasks', { keyPath: 'id' })
           tasksStore.createIndex('createdAt', 'createdAt')
-          tasksStore.createIndex('dueDate', 'dueDate')
           tasksStore.createIndex('completed', 'completed')
           // 层级管理索引
           tasksStore.createIndex('parentId', 'parentId')
@@ -46,12 +45,6 @@ class IndexedDBService {
           if (!tasksStore.indexNames.contains('sortOrder')) {
             tasksStore.createIndex('sortOrder', 'sortOrder')
           }
-        }
-
-        if (!db.objectStoreNames.contains('timeBlocks')) {
-          const timeBlocksStore = db.createObjectStore('timeBlocks', { keyPath: 'id' })
-          timeBlocksStore.createIndex('startTime', 'startTime')
-          timeBlocksStore.createIndex('taskId', 'taskId')
         }
 
         if (!db.objectStoreNames.contains('dailyGoals')) {
@@ -399,34 +392,6 @@ class IndexedDBService {
         resolve(rootTasksWithDefaults)
       }
     })
-  }
-
-  // TimeBlock methods
-  async addTimeBlock(timeBlock: Omit<TimeBlock, 'id'>): Promise<string> {
-    const id = crypto.randomUUID()
-    const newTimeBlock: TimeBlock = { ...timeBlock, id }
-    await this.add('timeBlocks', newTimeBlock)
-    return id
-  }
-
-  async getTimeBlock(id: string): Promise<TimeBlock | null> {
-    return await this.get('timeBlocks', id)
-  }
-
-  async getAllTimeBlocks(): Promise<TimeBlock[]> {
-    return await this.getAll('timeBlocks')
-  }
-
-  async updateTimeBlock(id: string, updates: Partial<TimeBlock>): Promise<void> {
-    const existing = await this.getTimeBlock(id)
-    if (!existing) {
-      throw new Error('TimeBlock not found')
-    }
-    await this.update('timeBlocks', id, { ...existing, ...updates })
-  }
-
-  async deleteTimeBlock(id: string): Promise<void> {
-    await this.delete('timeBlocks', id)
   }
 
   // Goal methods for different time horizons

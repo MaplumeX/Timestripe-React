@@ -196,7 +196,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
         title: newSubTaskTitle.trim(),
         description: '',
         completed: false,
-        tags: [],
         horizon: task.horizon,
         childrenIds: []
       })
@@ -232,8 +231,8 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
       )
     }
     
-    // 否则显示日期
-    const date = task?.dueDate ? new Date(task.dueDate) : new Date()
+    // 显示任务创建日期
+    const date = task?.createdAt ? new Date(task.createdAt) : new Date()
     return date.toLocaleDateString('en-US', { 
       month: 'long', 
       day: 'numeric'
@@ -377,7 +376,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
           title: newChildSubTaskTitle.trim(),
           description: '',
           completed: false,
-          tags: [],
           horizon: subTask.horizon,
           childrenIds: []
         })
@@ -610,7 +608,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                         title,
                         description: '',
                         completed: false,
-                        tags: [],
                         horizon: task?.horizon || 'day',
                         childrenIds: []
                       });

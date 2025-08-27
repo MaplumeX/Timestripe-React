@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { Task, DayTask, WeekTask, MonthTask, YearTask, TimeBlock, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
+import { Task, DayTask, WeekTask, MonthTask, YearTask, DailyGoal, WeeklyGoal, MonthlyGoal, YearlyGoal, LifeGoal, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
 import { dataService } from '../services/DataService'
 
 interface DataContextType {
@@ -8,7 +8,6 @@ interface DataContextType {
   weekTasks: WeekTask[]
   monthTasks: MonthTask[]
   yearTasks: YearTask[]
-  timeBlocks: TimeBlock[]
   dailyGoals: DailyGoal[]
   weeklyGoals: WeeklyGoal[]
   monthlyGoals: MonthlyGoal[]
@@ -33,9 +32,6 @@ interface DataContextType {
   getChildTasks: (parentId: string) => Promise<Task[]>
   getRootTasks: () => Promise<Task[]>
   moveTaskToParent: (taskId: string, newParentId?: string) => Promise<void>
-  createTimeBlock: (timeBlock: Omit<TimeBlock, 'id'>) => Promise<void>
-  updateTimeBlock: (id: string, updates: Partial<TimeBlock>) => Promise<void>
-  deleteTimeBlock: (id: string) => Promise<void>
   createDailyGoal: (goal: Omit<DailyGoal, 'id' | 'createdAt'>) => Promise<void>
   createWeeklyGoal: (goal: Omit<WeeklyGoal, 'id' | 'createdAt'>) => Promise<void>
   createMonthlyGoal: (goal: Omit<MonthlyGoal, 'id' | 'createdAt'>) => Promise<void>
@@ -72,7 +68,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [weekTasks, setWeekTasks] = useState<WeekTask[]>([])
   const [monthTasks, setMonthTasks] = useState<MonthTask[]>([])
   const [yearTasks, setYearTasks] = useState<YearTask[]>([])
-  const [timeBlocks, setTimeBlocks] = useState<TimeBlock[]>([])
   const [dailyGoals, setDailyGoals] = useState<DailyGoal[]>([])
   const [weeklyGoals, setWeeklyGoals] = useState<WeeklyGoal[]>([])
   const [monthlyGoals, setMonthlyGoals] = useState<MonthlyGoal[]>([])
@@ -91,7 +86,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       
       const [
         tasksData,
-        timeBlocksData,
         dailyGoalsData,
         weeklyGoalsData,
         monthlyGoalsData,
@@ -102,7 +96,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         boardsData
       ] = await Promise.all([
         dataService.getTasks(),
-        dataService.getTimeBlocks(),
         dataService.getDailyGoals(),
         dataService.getWeeklyGoals(),
         dataService.getMonthlyGoals(),
@@ -118,7 +111,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
       setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
       setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
-      setTimeBlocks(timeBlocksData)
       setDailyGoals(dailyGoalsData)
       setWeeklyGoals(weeklyGoalsData)
       setMonthlyGoals(monthlyGoalsData)
@@ -253,36 +245,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       return await dataService.getTaskById(id)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to get task')
-      throw err
-    }
-  }
-
-  const createTimeBlock = async (timeBlock: Omit<TimeBlock, 'id'>) => {
-    try {
-      await dataService.createTimeBlock(timeBlock)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create time block')
-      throw err
-    }
-  }
-
-  const updateTimeBlock = async (id: string, updates: Partial<TimeBlock>) => {
-    try {
-      await dataService.updateTimeBlock(id, updates)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update time block')
-      throw err
-    }
-  }
-
-  const deleteTimeBlock = async (id: string) => {
-    try {
-      await dataService.deleteTimeBlock(id)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete time block')
       throw err
     }
   }
@@ -462,7 +424,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     weekTasks,
     monthTasks,
     yearTasks,
-    timeBlocks,
     dailyGoals,
     weeklyGoals,
     monthlyGoals,
@@ -486,9 +447,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     getChildTasks,
     getRootTasks,
     moveTaskToParent,
-    createTimeBlock,
-    updateTimeBlock,
-    deleteTimeBlock,
     createDailyGoal,
     createWeeklyGoal,
     createMonthlyGoal,
