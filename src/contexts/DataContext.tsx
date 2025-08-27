@@ -382,7 +382,23 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const createSubTask = async (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder'>): Promise<Task> => {
     try {
       const newTask = await dataService.createSubTask(parentId, taskData)
-      await refreshData()
+      // 增量更新而不是完全刷新，避免竞态条件
+      setTasks(prev => [...prev, newTask])
+      // 根据horizon更新对应的任务列表
+      switch (newTask.horizon) {
+        case 'days':
+          setDayTasks(prev => [...prev, newTask as DayTask])
+          break
+        case 'weeks':
+          setWeekTasks(prev => [...prev, newTask as WeekTask])
+          break
+        case 'months':
+          setMonthTasks(prev => [...prev, newTask as MonthTask])
+          break
+        case 'years':
+          setYearTasks(prev => [...prev, newTask as YearTask])
+          break
+      }
       return newTask
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create sub task')

@@ -43,6 +43,9 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   })
 
   const tasksForMonth = monthTasks.filter(task => {
+    // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
+    if (task.parentId) return false
+    
     if (!task.createdAt) return false
     const taskDate = new Date(task.createdAt)
     return taskDate >= startOfMonth && taskDate <= endOfMonth
