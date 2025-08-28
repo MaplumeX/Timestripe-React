@@ -41,6 +41,9 @@ export const DayColumn: React.FC<DayColumnProps> = ({
     // 使用新的时间匹配逻辑
     return matchesTimeContext(task, normalizedDate, 'day')
   })
+  
+  // 按sortOrder排序（新的时间段排序逻辑）
+  dayTasks.sort((a, b) => a.sortOrder - b.sortOrder)
 
   return (
     <div className={`time-column ${onPrev && onToday && onNext ? 'day-column-with-navigation' : ''}`}>

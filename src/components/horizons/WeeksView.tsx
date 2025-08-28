@@ -6,6 +6,7 @@ import { TaskItem } from '../task/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { MonthColumn } from './MonthColumn'
 import { formatMonth } from '../../utils/dateUtils'
+import { matchesTimeContext } from '../../utils/taskTimeUtils'
 
 export const WeeksView: React.FC = () => {
   // 获取当前真实周数（用于导航定位）
@@ -58,9 +59,8 @@ export const WeeksView: React.FC = () => {
       // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
       if (task.parentId) return false
       
-      if (!task.createdAt) return false
-      const taskDate = new Date(task.createdAt)
-      return taskDate >= weekStart && taskDate <= weekEnd
+      // 使用计划时间匹配逻辑
+      return matchesTimeContext(task, weekStart, 'week')
     })
     
     return { tasksForWeek, weekStart, weekEnd }

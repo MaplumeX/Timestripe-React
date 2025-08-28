@@ -6,6 +6,7 @@ import { TaskItem } from '../task/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatMonth, formatYear } from '../../utils/dateUtils'
 import { YearColumn } from './YearColumn'
+import { matchesTimeContext } from '../../utils/taskTimeUtils'
 
 export const MonthsView: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1) // Position current month in second column
@@ -17,16 +18,12 @@ export const MonthsView: React.FC = () => {
 
   
   const getMonthData = (monthIndex: number, year: number) => {
-    const monthStart = new Date(year, monthIndex, 1)
-    const monthEnd = new Date(year, monthIndex + 1, 0)
-    
     const tasksForMonth = monthTasks.filter(task => {
       // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
       if (task.parentId) return false
       
-      if (!task.createdAt) return false
-      const taskDate = new Date(task.createdAt)
-      return taskDate >= monthStart && taskDate <= monthEnd
+      // 使用计划时间匹配逻辑
+      return matchesTimeContext(task, new Date(year, monthIndex, 1), 'month')
     })
     
     return { tasksForMonth }

@@ -154,10 +154,8 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
 
   const handleDelete = () => {
     if (!task) return
-    if (window.confirm('Are you sure you want to delete this task?')) {
-      onTaskDeleted(task.id)
-      onClose()
-    }
+    onTaskDeleted(task.id)
+    onClose()
   }
 
   const handleFavorite = async () => {

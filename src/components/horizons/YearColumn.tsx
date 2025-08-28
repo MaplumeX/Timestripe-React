@@ -45,6 +45,9 @@ export const YearColumn: React.FC<YearColumnProps> = ({
     // 使用新的时间匹配逻辑
     return matchesTimeContext(task, baseDate, 'year')
   })
+  
+  // 按sortOrder排序（新的时间段排序逻辑）
+  tasksForYear.sort((a, b) => a.sortOrder - b.sortOrder)
 
 
   const defaultTitle = formatYear(baseDate, dateDisplayMode)

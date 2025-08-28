@@ -3,15 +3,29 @@ import { Task, ActivityLog } from '../types'
 class IndexedDBService {
   private db: IDBDatabase | null = null
   private readonly dbName = 'TimestripeDB'
-  private readonly version = 4  // 增加版本号以触发数据库升级，添加activityLogs存储
+  private readonly version = 5  // 增加版本号以触发sortOrder迁移
 
   async init(): Promise<void> {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(this.dbName, this.version)
 
       request.onerror = () => reject(request.error)
-      request.onsuccess = () => {
+      request.onsuccess = async () => {
         this.db = request.result
+        
+        // 在数据库初始化完成后检查并执行迁移
+        try {
+          const { needsSortOrderMigration, migrateSortOrderToTimeSegmentBased } = await import('../utils/sortOrderMigration')
+          
+          if (await needsSortOrderMigration()) {
+            console.log('检测到需要进行sortOrder迁移，开始迁移...')
+            await migrateSortOrderToTimeSegmentBased()
+          }
+        } catch (error) {
+          console.warn('sortOrder迁移检查或执行失败:', error)
+          // 不阻断数据库初始化，继续正常运行
+        }
+        
         resolve()
       }
 
@@ -406,6 +420,89 @@ class IndexedDBService {
 
       request.onerror = () => reject(request.error)
     })
+  }
+
+  // 时间段管理方法
+  /**
+   * 获取指定时间段内的任务
+   * @param timeSegmentKey 时间段标识符，如 "days:2024-08-27"
+   * @returns 该时间段内的任务数组，按sortOrder排序
+   */
+  async getTasksInTimeSegment(timeSegmentKey: string): Promise<Task[]> {
+    const allTasks = await this.getAllTasks()
+    const [horizon, timeValue] = timeSegmentKey.split(':')
+    
+    const tasksInSegment = allTasks.filter(task => {
+      try {
+        // 根据horizon类型匹配任务
+        switch (horizon) {
+          case 'days':
+          case 'hours':
+            if (!task.plannedDay) return false
+            const taskDate = task.plannedDay.toISOString().split('T')[0]
+            return taskDate === timeValue && task.horizon === horizon
+          
+          case 'weeks': {
+            if (!task.plannedWeek || task.horizon !== 'weeks') return false
+            const taskWeekKey = `${task.plannedYear}-W${String(task.plannedWeek).padStart(2, '0')}`
+            return taskWeekKey === timeValue
+          }
+          
+          case 'months': {
+            if (!task.plannedMonth || task.horizon !== 'months') return false
+            const taskMonthKey = `${task.plannedYear}-${String(task.plannedMonth).padStart(2, '0')}`
+            return taskMonthKey === timeValue
+          }
+          
+          case 'years':
+            if (task.horizon !== 'years') return false
+            return String(task.plannedYear) === timeValue
+          
+          default:
+            return false
+        }
+      } catch (error) {
+        console.warn('Error filtering task for time segment:', error)
+        return false
+      }
+    })
+    
+    // 按sortOrder排序
+    tasksInSegment.sort((a, b) => a.sortOrder - b.sortOrder)
+    return tasksInSegment
+  }
+
+  /**
+   * 获取指定时间段内任务的最大sortOrder值
+   * @param timeSegmentKey 时间段标识符
+   * @returns 最大sortOrder值，如果没有任务则返回-1
+   */
+  async getMaxSortOrderInTimeSegment(timeSegmentKey: string): Promise<number> {
+    const tasks = await this.getTasksInTimeSegment(timeSegmentKey)
+    if (tasks.length === 0) return -1
+    return Math.max(...tasks.map(task => task.sortOrder))
+  }
+
+  /**
+   * 重新排序指定时间段内的任务
+   * @param timeSegmentKey 时间段标识符
+   * @param taskIds 重新排序后的任务ID数组
+   */
+  async reorderTasksInTimeSegment(timeSegmentKey: string, taskIds: string[]): Promise<void> {
+    // 验证所有任务都属于该时间段
+    const tasksInSegment = await this.getTasksInTimeSegment(timeSegmentKey)
+    const segmentTaskIds = new Set(tasksInSegment.map(task => task.id))
+    
+    for (const taskId of taskIds) {
+      if (!segmentTaskIds.has(taskId)) {
+        throw new Error(`Task ${taskId} does not belong to time segment ${timeSegmentKey}`)
+      }
+    }
+    
+    // 更新sortOrder
+    for (let i = 0; i < taskIds.length; i++) {
+      await this.updateTask(taskIds[i], { sortOrder: i })
+    }
   }
 }
 

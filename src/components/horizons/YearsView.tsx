@@ -5,6 +5,7 @@ import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatYear } from '../../utils/dateUtils'
+import { matchesTimeContext } from '../../utils/taskTimeUtils'
 
 export const YearsView: React.FC = () => {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear() + 1) // Position current year in second column
@@ -13,16 +14,12 @@ export const YearsView: React.FC = () => {
   
   
   const getYearData = (year: number) => {
-    const yearStart = new Date(year, 0, 1)
-    const yearEnd = new Date(year, 11, 31, 23, 59, 59, 999)
-    
     const tasksForYear = yearTasks.filter(task => {
       // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
       if (task.parentId) return false
       
-      if (!task.createdAt) return false
-      const taskDate = new Date(task.createdAt)
-      return taskDate >= yearStart && taskDate <= yearEnd
+      // 使用计划时间匹配逻辑
+      return matchesTimeContext(task, new Date(year, 0, 1), 'year')
     })
     
     return { tasksForYear }

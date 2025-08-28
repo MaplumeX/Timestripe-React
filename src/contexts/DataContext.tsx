@@ -406,21 +406,58 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       delete (taskWithTimeFields as any).defaultDate
 
       const newTask = await dataService.createSubTask(parentId, taskWithTimeFields)
-      // 增量更新而不是完全刷新，避免竞态条件
-      setTasks(prev => [...prev, newTask])
-      // 根据horizon更新对应的任务列表
+      
+      // 1. 更新全局任务列表：添加新子任务 + 同步更新父任务的 childrenIds
+      setTasks(prev => {
+        const updatedTasks = prev.map(task => 
+          task.id === parentId 
+            ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
+            : task
+        )
+        return [...updatedTasks, newTask]
+      })
+      
+      // 2. 根据horizon更新对应的任务列表，同样需要同步更新父任务
       switch (newTask.horizon) {
         case 'days':
-          setDayTasks(prev => [...prev, newTask as DayTask])
+          setDayTasks(prev => {
+            const updatedTasks = prev.map(task => 
+              task.id === parentId 
+                ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
+                : task
+            )
+            return [...updatedTasks, newTask as DayTask]
+          })
           break
         case 'weeks':
-          setWeekTasks(prev => [...prev, newTask as WeekTask])
+          setWeekTasks(prev => {
+            const updatedTasks = prev.map(task => 
+              task.id === parentId 
+                ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
+                : task
+            )
+            return [...updatedTasks, newTask as WeekTask]
+          })
           break
         case 'months':
-          setMonthTasks(prev => [...prev, newTask as MonthTask])
+          setMonthTasks(prev => {
+            const updatedTasks = prev.map(task => 
+              task.id === parentId 
+                ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
+                : task
+            )
+            return [...updatedTasks, newTask as MonthTask]
+          })
           break
         case 'years':
-          setYearTasks(prev => [...prev, newTask as YearTask])
+          setYearTasks(prev => {
+            const updatedTasks = prev.map(task => 
+              task.id === parentId 
+                ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
+                : task
+            )
+            return [...updatedTasks, newTask as YearTask]
+          })
           break
       }
       return newTask

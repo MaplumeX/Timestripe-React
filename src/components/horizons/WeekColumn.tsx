@@ -47,6 +47,9 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
     // 使用新的时间匹配逻辑
     return matchesTimeContext(task, baseDate, 'week')
   })
+  
+  // 按sortOrder排序（新的时间段排序逻辑）
+  tasksForWeek.sort((a, b) => a.sortOrder - b.sortOrder)
 
   const weekNumber = getWeekNumber(startOfWeek)
   const defaultTitle = `W${weekNumber}, ${baseDate.getFullYear()}`

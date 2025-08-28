@@ -1,5 +1,6 @@
 import { dbService } from './IndexedDBService'
 import { Task, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
+import { generateTimeSegmentKey } from '../utils/timeSegmentUtils'
 
 class DataService {
   private initialized = false
@@ -14,10 +15,16 @@ class DataService {
   async createTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<Task> {
     await this.init()
     
-    // 如果是根任务且sortOrder为0，计算正确的sortOrder
-    if (!taskData.parentId && (taskData.sortOrder === undefined || taskData.sortOrder === 0)) {
-      const rootTasks = await dbService.getRootTasks()
-      taskData = { ...taskData, sortOrder: rootTasks.length }
+    // 基于时间段计算sortOrder
+    if (taskData.sortOrder === undefined || taskData.sortOrder === 0) {
+      try {
+        const timeSegmentKey = generateTimeSegmentKey(taskData as Task)
+        const maxSortOrder = await dbService.getMaxSortOrderInTimeSegment(timeSegmentKey)
+        taskData = { ...taskData, sortOrder: maxSortOrder + 1 }
+      } catch (error) {
+        console.warn('Error calculating sortOrder for new task:', error)
+        taskData = { ...taskData, sortOrder: 0 }
+      }
     }
     
     const id = await dbService.addTask(taskData)
@@ -127,16 +134,28 @@ class DataService {
       throw new Error('Parent task not found')
     }
 
-    // 获取同级子任务数量以确定排序序号
-    const siblings = await dbService.getChildTasks(parentId)
-    
     const subTaskData = {
       ...taskData,
       parentId,
       level: parentTask.level + 1,
-      sortOrder: siblings.length,
       childrenIds: [],
-      horizon: parentTask.horizon // 子任务继承父任务的时间地平线
+      horizon: parentTask.horizon, // 子任务继承父任务的时间地平线
+      // 继承父任务的时间字段
+      plannedYear: parentTask.plannedYear,
+      plannedMonth: parentTask.plannedMonth,
+      plannedWeek: parentTask.plannedWeek,
+      plannedDay: parentTask.plannedDay,
+      sortOrder: 0 // 临时设置，下面会重新计算
+    }
+
+    // 基于时间段计算sortOrder（子任务也按时间段排序，而不是按层级）
+    try {
+      const timeSegmentKey = generateTimeSegmentKey(subTaskData as unknown as Task)
+      const maxSortOrder = await dbService.getMaxSortOrderInTimeSegment(timeSegmentKey)
+      subTaskData.sortOrder = maxSortOrder + 1
+    } catch (error) {
+      console.warn('Error calculating sortOrder for subtask:', error)
+      subTaskData.sortOrder = 0
     }
 
     const id = await dbService.addTask(subTaskData)
@@ -326,6 +345,83 @@ class DataService {
     // 由于移除了dueDate，返回空数组
     // 将来可以根据其他标准（如创建日期）来筛选任务
     return []
+  }
+
+  // 时间段管理方法
+  /**
+   * 获取指定时间段内的任务
+   */
+  async getTasksInTimeSegment(timeSegmentKey: string): Promise<Task[]> {
+    await this.init()
+    return await dbService.getTasksInTimeSegment(timeSegmentKey)
+  }
+
+  /**
+   * 重新排序指定时间段内的任务
+   */
+  async reorderTasksInTimeSegment(timeSegmentKey: string, taskIds: string[]): Promise<void> {
+    await this.init()
+    await dbService.reorderTasksInTimeSegment(timeSegmentKey, taskIds)
+  }
+
+  /**
+   * 将任务移动到新的时间段
+   */
+  async moveTaskToTimeSegment(taskId: string, newTimeSegmentKey: string): Promise<void> {
+    await this.init()
+    
+    const task = await dbService.getTask(taskId)
+    if (!task) {
+      throw new Error('Task not found')
+    }
+
+    // 解析新时间段的时间信息
+    const [horizon, timeValue] = newTimeSegmentKey.split(':')
+    
+    let updateData: Partial<Task> = { horizon: horizon as Task['horizon'] }
+    
+    switch (horizon) {
+      case 'days':
+      case 'hours': {
+        const newDate = new Date(timeValue)
+        updateData.plannedDay = newDate
+        updateData.plannedYear = newDate.getFullYear()
+        updateData.plannedMonth = newDate.getMonth() + 1
+        break
+      }
+      case 'weeks': {
+        const [yearStr, weekStr] = timeValue.split('-W')
+        updateData.plannedYear = parseInt(yearStr)
+        updateData.plannedWeek = parseInt(weekStr)
+        // 清除日和月信息
+        updateData.plannedDay = undefined
+        updateData.plannedMonth = undefined
+        break
+      }
+      case 'months': {
+        const [yearStr, monthStr] = timeValue.split('-')
+        updateData.plannedYear = parseInt(yearStr)
+        updateData.plannedMonth = parseInt(monthStr)
+        // 清除日和周信息
+        updateData.plannedDay = undefined
+        updateData.plannedWeek = undefined
+        break
+      }
+      case 'years': {
+        updateData.plannedYear = parseInt(timeValue)
+        // 清除其他时间信息
+        updateData.plannedDay = undefined
+        updateData.plannedMonth = undefined
+        updateData.plannedWeek = undefined
+        break
+      }
+    }
+
+    // 计算新时间段内的sortOrder
+    const maxSortOrder = await dbService.getMaxSortOrderInTimeSegment(newTimeSegmentKey)
+    updateData.sortOrder = maxSortOrder + 1
+
+    await dbService.updateTask(taskId, updateData)
   }
 
 }

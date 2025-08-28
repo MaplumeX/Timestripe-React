@@ -6,6 +6,7 @@ import { TaskItem } from '../task/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { WeekColumn } from './WeekColumn'
 import { formatDay, formatMonth } from '../../utils/dateUtils'
+import { matchesTimeContext } from '../../utils/taskTimeUtils'
 
 interface DayColumnProps {
   date: Date
@@ -16,19 +17,12 @@ const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
   const { dayTasks: allDayTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
-  const dayStart = new Date(date)
-  dayStart.setHours(0, 0, 0, 0)
-  
-  const dayEnd = new Date(date)
-  dayEnd.setHours(23, 59, 59, 999)
-  
   const dayTasks = allDayTasks.filter(task => {
     // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
     if (task.parentId) return false
     
-    if (!task.createdAt) return false
-    const taskDate = new Date(task.createdAt)
-    return taskDate >= dayStart && taskDate <= dayEnd
+    // 使用计划时间匹配逻辑
+    return matchesTimeContext(task, date, 'day')
   })
 
   return (

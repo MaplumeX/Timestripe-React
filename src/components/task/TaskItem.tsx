@@ -8,6 +8,24 @@ import { TaskInlineEdit } from './TaskInlineEdit'
 import { TaskEditModal } from '../common/TaskEditModal'
 import { TaskInput } from '../common/TaskInput'
 
+/**
+ * 从父任务的时间字段推导出子任务的 defaultDate
+ * 基于父任务的计划时间字段，按精度优先级返回合适的日期
+ */
+function getDefaultDateFromTask(task: Task): Date {
+  // 优先使用最精确的时间字段
+  if (task.plannedDay) {
+    return new Date(task.plannedDay)
+  }
+  
+  if (task.plannedMonth) {
+    return new Date(task.plannedYear, task.plannedMonth - 1, 1)
+  }
+  
+  // 兜底使用年份
+  return new Date(task.plannedYear, 0, 1)
+}
+
 interface TaskItemProps {
   task: Task
   onTaskUpdated?: () => void
@@ -99,13 +117,11 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   }, [hierarchy])
 
   const handleDelete = useCallback(async () => {
-    if (window.confirm('Are you sure you want to delete this task?')) {
-      try {
-        actions.setUIState('loading')
-        await taskActions.deleteCurrentTask()
-      } catch (error) {
-        actions.setError('Failed to delete task')
-      }
+    try {
+      actions.setUIState('loading')
+      await taskActions.deleteCurrentTask()
+    } catch (error) {
+      actions.setError('Failed to delete task')
     }
   }, [taskActions, actions])
 
@@ -269,6 +285,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
           horizon={task.horizon === 'hours' ? 'days' : task.horizon}
           level={level + 1}
           autoExpand={true}
+          defaultDate={getDefaultDateFromTask(task)}
         />
       )}
       

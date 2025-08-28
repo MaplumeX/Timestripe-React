@@ -44,6 +44,9 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
     // 使用新的时间匹配逻辑
     return matchesTimeContext(task, baseDate, 'month')
   })
+  
+  // 按sortOrder排序（新的时间段排序逻辑）
+  tasksForMonth.sort((a, b) => a.sortOrder - b.sortOrder)
 
   const monthName = formatMonth(baseDate, dateDisplayMode)
   const year = formatYear(baseDate, dateDisplayMode)
