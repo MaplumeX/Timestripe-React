@@ -3,7 +3,7 @@ import { Task, ActivityLog } from '../types'
 class IndexedDBService {
   private db: IDBDatabase | null = null
   private readonly dbName = 'TimestripeDB'
-  private readonly version = 5  // 增加版本号以触发sortOrder迁移
+  private readonly version = 6  // 增加版本号以触发混合排序模式迁移
 
   async init(): Promise<void> {
     return new Promise((resolve, reject) => {

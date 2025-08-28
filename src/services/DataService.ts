@@ -148,15 +148,10 @@ class DataService {
       sortOrder: 0 // 临时设置，下面会重新计算
     }
 
-    // 基于时间段计算sortOrder（子任务也按时间段排序，而不是按层级）
-    try {
-      const timeSegmentKey = generateTimeSegmentKey(subTaskData as unknown as Task)
-      const maxSortOrder = await dbService.getMaxSortOrderInTimeSegment(timeSegmentKey)
-      subTaskData.sortOrder = maxSortOrder + 1
-    } catch (error) {
-      console.warn('Error calculating sortOrder for subtask:', error)
-      subTaskData.sortOrder = 0
-    }
+    // 基于层级计算sortOrder（恢复子任务的层级排序）
+    // 获取同级子任务数量以确定排序序号
+    const siblings = await dbService.getChildTasks(parentId)
+    subTaskData.sortOrder = siblings.length
 
     const id = await dbService.addTask(subTaskData)
     const subTask = await dbService.getTask(id) as Task

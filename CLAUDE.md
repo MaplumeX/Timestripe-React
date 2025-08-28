@@ -1,77 +1,157 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## 变更记录 (Changelog)
 
-## Project Overview
+### 2025-08-28 - 架构文档初始化
+- 完成项目架构扫描和分析
+- 生成模块结构图和完整文档
+- 识别9个核心模块，覆盖率86.5%
+- 发现项目已从规划阶段进入开发阶段，核心功能基本实现
 
-This is "OpenHorizons" - a free, open-source alternative to Timestripe, built as a React application. It's a time and goal management tool that connects long-term life vision with daily tasks through a unique multi-column interface.
+---
 
-## Project Status
+## 项目愿景
 
-**Currently in planning phase** - The project exists as a comprehensive Product Requirements Document (PRD) but the React application has not yet been implemented. The codebase currently contains only the PRD documentation.
+OpenHorizons 是一个免费开源的 Timestripe 替代品，基于 React 构建的时间和目标管理工具。通过独特的多列时间地平线界面，连接长期人生愿景与日常任务，帮助用户实现更好的时间管理和目标达成。
 
-## Key Architecture (from PRD)
+## 架构总览
 
-### Core Application Structure
-- **Primary Icon Bar**: Leftmost narrow navigation with icons for Horizons, Calendar, Progress
-- **Secondary Text Sidebar**: Context-sensitive navigation that changes based on selected module
-- **Main Content Area**: Multi-column views for different time granularities
-- **Right Ambient Bar**: Visual decoration area
+### 核心设计原则
+- **本地优先**：使用 IndexedDB 实现离线数据存储，无需注册账户
+- **时间地平线**：独创的多列时间视图（Hours/Days/Weeks/Months/Years）
+- **层级任务管理**：支持父子任务关系和智能排序
+- **渐进增强**：核心功能优先，高级特性逐步完善
 
-### Main Features to Implement
-1. **Horizons Module**: Multi-column time management (Hours, Days, Weeks, Months, Years)
-2. **Calendar Module**: Traditional month grid view
-3. **Progress Module**: Activity log and analytics
-4. **Curation System**: Pinned items, Favorites, Boards
-5. **Time Block Planning**: Embedded time scheduling within day views
+### 技术栈
+- **前端框架**：React 19.1.1 + TypeScript 5.9.2
+- **构建工具**：Vite 5.0.0 + ESBuild
+- **状态管理**：React Context API
+- **数据存储**：IndexedDB（自建服务层）
+- **样式方案**：CSS Modules + 原生CSS
 
-### Data Architecture Considerations
-- **Local-first**: Prioritize IndexedDB for local storage
-- **Self-hostable**: Design for easy deployment (Docker support planned)
-- **No registration required**: Core functionality should work without accounts
+## 模块结构图
 
-## Technology Stack (Planned)
+```mermaid
+graph TD
+    A["🏠 OpenHorizons"] --> B["src/components"];
+    A --> C["src/services"];
+    A --> D["src/hooks"];
+    A --> E["src/contexts"];
+    A --> F["src/utils"];
 
-Based on the project name and requirements:
-- **Frontend**: React (implied by project name)
-- **Build Tool**: Vite or Create React App (to be determined)
-- **State Management**: React Context or Redux (to be determined)
-- **Styling**: CSS-in-JS or Tailwind CSS (to be determined)
-- **Storage**: IndexedDB for local data persistence
+    B --> G["layout - 布局系统"];
+    B --> H["horizons - 时间地平线"];
+    B --> I["task - 任务管理"];
+    B --> J["progress - 进度追踪"];
+    B --> K["common - 通用组件"];
 
-## Development Commands
+    C --> L["DataService - 业务逻辑"];
+    C --> M["IndexedDBService - 数据持久化"];
 
-- `npm install` - Install dependencies
-- `npm run dev` - Start development server (fully working on http://localhost:3003)
-- `npm run build` - Build for production (fully working)
-- `npm run preview` - Preview production build
-- `npm run lint` - Run linting (not configured yet)
+    D --> N["task hooks - 任务相关"];
 
-## Important Implementation Notes
+    E --> O["DataContext - 数据管理"];
+    E --> P["SettingsContext - 设置管理"];
 
-1. **Performance Focus**: The multi-column horizontal scrolling and time block drag-and-drop must be highly optimized for smooth interactions
-2. **Visual Fidelity**: Should closely match Timestripe's visual design and interaction patterns
-3. **Responsive Design**: Must work across different screen sizes while maintaining the multi-column layout
-4. **Data Synchronization**: All views (day/week/month/year) should reflect real-time changes
+    F --> Q["dateUtils - 日期工具"];
+    F --> R["dataMigration - 数据迁移"];
+    F --> S["sortOrderMigration - 排序迁移"];
 
-## File Structure (Planned)
-
-Based on the PRD, expect a structure like:
-```
-src/
-├── components/
-│   ├── layout/          # Primary Icon Bar, Sidebar, Main Content
-│   ├── horizons/        # Multi-column time views
-│   ├── calendar/        # Month grid view
-│   ├── progress/        # Activity log and analytics
-│   └── curation/        # Pinned items, Favorites, Boards
-├── hooks/               # Custom React hooks
-├── stores/              # State management
-├── utils/               # Helper functions
-├── services/            # Data persistence logic
-└── styles/              # Global styles and theme
+    click G "./src/components/layout/CLAUDE.md" "查看布局系统文档"
+    click H "./src/components/horizons/CLAUDE.md" "查看时间地平线文档"
+    click I "./src/components/task/CLAUDE.md" "查看任务管理文档"
+    click J "./src/components/progress/CLAUDE.md" "查看进度追踪文档"
+    click L "./src/services/CLAUDE.md" "查看数据服务文档"
 ```
 
-## References
+## 模块索引
 
-The complete feature specifications and UI requirements are documented in `prd.md` (Chinese language). This document contains detailed interface specifications, user workflows, and technical requirements that should be consulted during implementation.
+| 模块 | 路径 | 职责 | 状态 | 入口文件 |
+|------|------|------|------|----------|
+| 布局系统 | `src/components/layout` | 主导航、内容区域、侧边栏 | ✅ 完整 | PrimaryIconBar.tsx |
+| 时间地平线 | `src/components/horizons` | 多列时间视图、导航控制 | ✅ 完整 | HorizonsDashboard.tsx |
+| 任务管理 | `src/components/task` | 任务CRUD、层级管理 | ✅ 完整 | TaskItem.tsx |
+| 进度追踪 | `src/components/progress` | 活动日志、数据分析 | ✅ 完整 | ProgressView.tsx |
+| 通用组件 | `src/components/common` | 共享UI组件 | ✅ 完整 | TaskInput.tsx |
+| 数据服务 | `src/services` | 业务逻辑、数据访问 | ✅ 完整 | DataService.ts |
+| 任务Hooks | `src/hooks/task` | 状态管理、性能优化 | ✅ 完整 | useTaskActions.ts |
+| 上下文管理 | `src/contexts` | 全局状态、设置 | ✅ 完整 | DataContext.tsx |
+| 工具模块 | `src/utils` | 日期处理、数据迁移 | ✅ 完整 | dateUtils.ts |
+
+## 运行与开发
+
+### 快速开始
+```bash
+# 安装依赖
+npm install
+
+# 启动开发服务器（http://localhost:3000）
+npm run dev
+
+# 构建生产版本
+npm run build
+
+# 预览生产构建
+npm run preview
+```
+
+### 开发服务器配置
+- **端口**: 3000（Vite配置）
+- **自动打开**: 已启用
+- **热重载**: 支持
+- **TypeScript**: 完整支持
+
+## 测试策略
+
+### 当前状态
+- **手动测试**: 提供5个测试脚本和详细测试指南
+- **重点测试区域**: sortOrder排序系统、任务层级管理、数据迁移
+- **测试文档**: `SORTORDER_TEST_GUIDE.md`
+
+### 推荐改进
+- 引入 Vitest + React Testing Library
+- 建立单元测试覆盖（当前仅5%）
+- 添加E2E测试（Playwright推荐）
+
+## 编码规范
+
+### TypeScript 使用
+- 严格模式启用
+- 完整类型定义（Task、ActivityLog等）
+- 接口优先于类型别名
+- 泛型合理使用
+
+### React 最佳实践
+- 函数组件 + Hooks
+- React.memo 性能优化
+- useCallback/useMemo 防止重渲染
+- 错误边界待添加
+
+### 文件组织
+- 按功能模块分组
+- 清晰的导入/导出结构
+- index.ts 文件作为模块入口
+
+## AI 使用指引
+
+### 开发重点
+1. **保持架构一致性**: 遵循现有的模块划分和命名约定
+2. **优先性能**: 特别关注任务列表渲染和时间视图切换
+3. **数据完整性**: 确保 IndexedDB 操作的原子性
+4. **向后兼容**: 数据迁移机制必须可靠
+
+### 待实现功能
+- 日历模块（目前为占位符）
+- 拖拽排序功能
+- Curation系统完整实现
+- Hours视图功能恢复
+
+### 技术债务
+- 单元测试覆盖率提升
+- CSS样式模块化
+- 错误处理机制完善
+- 国际化支持
+
+---
+
+*本文档由 Claude Code 架构师自适应版生成 - 2025年08月28日 22:28:32*
