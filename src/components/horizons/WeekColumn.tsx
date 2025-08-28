@@ -2,7 +2,7 @@ import React from 'react'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
-import { TaskItem } from '../common/TaskItem'
+import { TaskItem } from '../task/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatMonth } from '../../utils/dateUtils'
 

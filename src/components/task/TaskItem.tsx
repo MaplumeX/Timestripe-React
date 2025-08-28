@@ -1,0 +1,265 @@
+import React, { useRef, useEffect, useCallback, useState } from 'react'
+import { Task } from '../../types'
+import { useTaskActions } from '../../hooks/task/useTaskActions'
+import { useTaskHierarchy } from '../../hooks/task/useTaskHierarchy'
+import { useTaskState } from '../../hooks/task/useTaskState'
+import { TaskMenu } from './TaskMenu'
+import { TaskInlineEdit } from './TaskInlineEdit'
+import { TaskHierarchy } from './TaskHierarchy'
+import { TaskEditModal } from '../common/TaskEditModal'
+import { TaskInput } from '../common/TaskInput'
+
+interface TaskItemProps {
+  task: Task
+  onTaskUpdated?: () => void
+  showDate?: boolean
+  level?: number
+  onTaskSwitch?: (task: Task) => void
+}
+
+export const TaskItem: React.FC<TaskItemProps> = React.memo(({ 
+  task, 
+  onTaskUpdated, 
+  showDate = false,
+  level = 0,
+  onTaskSwitch
+}) => {
+  const taskItemRef = useRef<HTMLDivElement>(null)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [colorPickerTimeout, setColorPickerTimeout] = useState<number | null>(null)
+
+  // 自定义hooks
+  const { state, actions } = useTaskState(task)
+  const taskActions = useTaskActions({ task, onTaskUpdated })
+  const hierarchy = useTaskHierarchy({ task, onTaskUpdated })
+
+  // 清理定时器
+  useEffect(() => {
+    return () => {
+      if (colorPickerTimeout) {
+        window.clearTimeout(colorPickerTimeout)
+      }
+    }
+  }, [colorPickerTimeout])
+
+  // 同步任务变化到状态
+  useEffect(() => {
+    actions.resetEditForm(task)
+  }, [task, actions])
+
+  // 处理点击外部关闭菜单
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (taskItemRef.current && 
+          !taskItemRef.current.contains(event.target as Node) && 
+          state.isMenuOpen) {
+        actions.closeMenu()
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [state.isMenuOpen, actions])
+
+  // 任务操作处理
+  const handleToggleComplete = useCallback(async () => {
+    try {
+      actions.setUIState('loading')
+      await taskActions.toggleComplete()
+      actions.setUIState('idle')
+    } catch (error) {
+      actions.setError('Failed to update task')
+    }
+  }, [taskActions, actions])
+
+  const handleInlineEditSave = useCallback(async () => {
+    try {
+      actions.setUIState('loading')
+      await taskActions.updateBatch({
+        title: state.editTitle.trim(),
+        description: state.editDescription.trim() || undefined
+      })
+      actions.setUIState('idle')
+    } catch (error) {
+      actions.setError('Failed to save task')
+    }
+  }, [taskActions, actions, state.editTitle, state.editDescription])
+
+  const handleInlineEditCancel = useCallback(() => {
+    actions.resetEditForm(task)
+    actions.setUIState('idle')
+  }, [task, actions])
+
+  // 菜单操作处理
+  const handleEdit = useCallback(() => {
+    setShowEditModal(true)
+  }, [])
+
+  const handleAddSubTask = useCallback(() => {
+    hierarchy.toggleAddSubTaskInput()
+  }, [hierarchy])
+
+  const handleDelete = useCallback(async () => {
+    if (window.confirm('Are you sure you want to delete this task?')) {
+      try {
+        actions.setUIState('loading')
+        await taskActions.deleteCurrentTask()
+      } catch (error) {
+        actions.setError('Failed to delete task')
+      }
+    }
+  }, [taskActions, actions])
+
+  const handleColorChange = useCallback(async (color: string) => {
+    try {
+      await taskActions.updateBackgroundColor(color)
+    } catch (error) {
+      actions.setError('Failed to update color')
+    }
+  }, [taskActions, actions])
+
+  // 颜色选择器延迟处理
+  const handleColorPickerMouseEnter = useCallback(() => {
+    if (colorPickerTimeout) {
+      window.clearTimeout(colorPickerTimeout)
+      setColorPickerTimeout(null)
+    }
+    actions.showColorPicker()
+  }, [actions, colorPickerTimeout])
+
+  const handleColorPickerMouseLeave = useCallback(() => {
+    const timeout = window.setTimeout(() => {
+      actions.hideColorPicker()
+      setColorPickerTimeout(null)
+    }, 50)
+    setColorPickerTimeout(timeout)
+  }, [actions])
+
+  // 模态框处理
+  const handleTaskSwitch = useCallback((targetTask: Task) => {
+    actions.setCurrentEditingTask(targetTask)
+  }, [actions])
+
+  const handleModalTaskUpdated = useCallback((updatedTask: Partial<Task>) => {
+    taskActions.updateBatch(updatedTask)
+    onTaskUpdated?.()
+  }, [taskActions, onTaskUpdated])
+
+  const handleModalTaskDeleted = useCallback((_taskId: string) => {
+    taskActions.deleteCurrentTask()
+    setShowEditModal(false)
+    onTaskUpdated?.()
+  }, [taskActions, onTaskUpdated])
+
+  // 渲染内联编辑状态
+  if (state.uiState === 'editing') {
+    return (
+      <TaskInlineEdit
+        title={state.editTitle}
+        description={state.editDescription}
+        onTitleChange={actions.setEditTitle}
+        onDescriptionChange={actions.setEditDescription}
+        onSave={handleInlineEditSave}
+        onCancel={handleInlineEditCancel}
+        level={level}
+      />
+    )
+  }
+
+  // 主要任务显示
+  return (
+    <div className="task-item-container">
+      <div 
+        ref={taskItemRef}
+        className={`task-item ${task.completed ? 'completed' : ''} ${state.isMenuOpen ? 'menu-open' : ''} ${task.backgroundColor ? 'has-background' : ''}`}
+        style={{ 
+          marginLeft: `${level * 20}px`,
+          '--task-bg-color': task.backgroundColor || 'transparent',
+          opacity: task.completed ? 0.7 : 1
+        } as React.CSSProperties}
+        tabIndex={state.isMenuOpen ? 0 : -1}
+      >
+        {/* 层级控制 */}
+        <TaskHierarchy
+          hasChildren={hierarchy.hasChildren}
+          showChildren={hierarchy.showChildren}
+          childTasks={hierarchy.childTasks}
+          loading={hierarchy.loading}
+          onToggleVisibility={hierarchy.toggleChildrenVisibility}
+          TaskItemComponent={TaskItem as any}
+          onTaskUpdated={hierarchy.handleChildTaskUpdated}
+          showDate={showDate}
+          level={level}
+          onTaskSwitch={onTaskSwitch}
+          showAddSubTaskInput={hierarchy.showAddSubTaskInput}
+          TaskInputComponent={TaskInput}
+          parentTaskId={task.id}
+          horizon={task.horizon}
+        />
+
+        {/* 复选框 */}
+        <div className="task-checkbox">
+          <input
+            type="checkbox"
+            checked={task.completed}
+            onChange={handleToggleComplete}
+            disabled={state.uiState === 'loading'}
+            aria-label={`Mark task "${task.title}" as ${task.completed ? 'incomplete' : 'complete'}`}
+          />
+        </div>
+      
+        {/* 任务内容 */}
+        <div 
+          className="task-content"
+          onClick={() => setShowEditModal(true)}
+          style={{ cursor: 'pointer' }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setShowEditModal(true)
+            }
+          }}
+        >
+          <div className="task-title">{task.title}</div>
+          {task.description && (
+            <div className="task-description">{task.description}</div>
+          )}
+        </div>
+
+        {/* 任务操作菜单 */}
+        <div className="task-actions">
+          <TaskMenu
+            isOpen={state.isMenuOpen}
+            onToggle={actions.toggleMenu}
+            onClose={actions.closeMenu}
+            onEdit={handleEdit}
+            onAddSubTask={handleAddSubTask}
+            onDelete={handleDelete}
+            showColorPicker={state.showColorPicker}
+            onShowColorPicker={handleColorPickerMouseEnter}
+            onHideColorPicker={handleColorPickerMouseLeave}
+            currentBackgroundColor={task.backgroundColor}
+            onColorChange={handleColorChange}
+          />
+        </div>
+      </div>
+      
+      {/* 编辑模态框 */}
+      <TaskEditModal
+        isOpen={showEditModal}
+        onClose={() => {
+          setShowEditModal(false)
+          actions.setCurrentEditingTask(task)
+        }}
+        task={state.currentEditingTask}
+        onTaskUpdated={handleModalTaskUpdated}
+        onTaskDeleted={handleModalTaskDeleted}
+        onTaskSwitch={handleTaskSwitch}
+      />
+    </div>
+  )
+})
+
+TaskItem.displayName = 'TaskItem'
