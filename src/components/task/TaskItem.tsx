@@ -42,10 +42,10 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
     }
   }, [colorPickerTimeout])
 
-  // 同步任务变化到状态
+  // 同步任务变化到状态 - 只在任务ID或关键字段变化时更新
   useEffect(() => {
     actions.resetEditForm(task)
-  }, [task, actions])
+  }, [task.id, task.title, task.description, actions.resetEditForm])
 
   // 处理点击外部关闭菜单
   useEffect(() => {

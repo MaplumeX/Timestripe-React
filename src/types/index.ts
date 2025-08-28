@@ -9,6 +9,11 @@ export interface BaseTask {
   createdAt: Date
   updatedAt: Date
   backgroundColor?: string  // 任务背景颜色
+  // 递增时间字段设计
+  plannedYear: number         // 必选：所有任务都有年份
+  plannedMonth?: number       // 可选：月级及以下精度任务才有 (1-12)
+  plannedWeek?: number        // 可选：周级任务才有（年内第几周）
+  plannedDay?: Date          // 可选：日级任务才有（完整日期）
   // 层级管理字段
   parentId?: string        // 父任务ID
   childrenIds: string[]    // 子任务ID数组

@@ -5,6 +5,7 @@ import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatDay, formatMonth } from '../../utils/dateUtils'
+import { matchesTimeContext } from '../../utils/taskTimeUtils'
 
 interface DayColumnProps {
   referenceDate?: Date
@@ -37,10 +38,8 @@ export const DayColumn: React.FC<DayColumnProps> = ({
     // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
     if (task.parentId) return false
     
-    // 由于移除了dueDate，暂时返回今天创建的任务
-    const taskDate = new Date(task.createdAt)
-    taskDate.setHours(0, 0, 0, 0)
-    return taskDate.getTime() === normalizedDate.getTime()
+    // 使用新的时间匹配逻辑
+    return matchesTimeContext(task, normalizedDate, 'day')
   })
 
   return (

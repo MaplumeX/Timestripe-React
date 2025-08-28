@@ -1,4 +1,4 @@
-import { useReducer, useCallback } from 'react'
+import { useReducer, useCallback, useMemo } from 'react'
 import { Task } from '../../types'
 
 // 任务状态类型
@@ -96,52 +96,52 @@ export const useTaskState = (initialTask: Task) => {
 
   const [state, dispatch] = useReducer(taskStateReducer, initialState)
 
-  // 封装的动作函数
-  const actions = {
-    setUIState: useCallback((uiState: TaskUIState) => {
+  // 封装的动作函数 - 使用useMemo确保引用稳定性
+  const actions = useMemo(() => ({
+    setUIState: (uiState: TaskUIState) => {
       dispatch({ type: 'SET_UI_STATE', payload: uiState })
-    }, []),
+    },
 
-    toggleMenu: useCallback(() => {
+    toggleMenu: () => {
       dispatch({ type: 'TOGGLE_MENU' })
-    }, []),
+    },
 
-    closeMenu: useCallback(() => {
+    closeMenu: () => {
       dispatch({ type: 'CLOSE_MENU' })
-    }, []),
+    },
 
-    showColorPicker: useCallback(() => {
+    showColorPicker: () => {
       dispatch({ type: 'SHOW_COLOR_PICKER' })
-    }, []),
+    },
 
-    hideColorPicker: useCallback(() => {
+    hideColorPicker: () => {
       dispatch({ type: 'HIDE_COLOR_PICKER' })
-    }, []),
+    },
 
-    setEditTitle: useCallback((title: string) => {
+    setEditTitle: (title: string) => {
       dispatch({ type: 'SET_EDIT_TITLE', payload: title })
-    }, []),
+    },
 
-    setEditDescription: useCallback((description: string) => {
+    setEditDescription: (description: string) => {
       dispatch({ type: 'SET_EDIT_DESCRIPTION', payload: description })
-    }, []),
+    },
 
-    resetEditForm: useCallback((task: Task) => {
+    resetEditForm: (task: Task) => {
       dispatch({ type: 'RESET_EDIT_FORM', payload: task })
-    }, []),
+    },
 
-    setCurrentEditingTask: useCallback((task: Task) => {
+    setCurrentEditingTask: (task: Task) => {
       dispatch({ type: 'SET_CURRENT_EDITING_TASK', payload: task })
-    }, []),
+    },
 
-    setError: useCallback((error?: string) => {
+    setError: (error?: string) => {
       dispatch({ type: 'SET_ERROR', payload: error })
-    }, []),
+    },
 
-    clearError: useCallback(() => {
+    clearError: () => {
       dispatch({ type: 'CLEAR_ERROR' })
-    }, [])
-  }
+    }
+  }), []) // 空依赖数组确保actions对象引用稳定
 
   return {
     state,

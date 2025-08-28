@@ -36,8 +36,26 @@ export const useTaskHierarchy = ({ task, onTaskUpdated }: UseTaskHierarchyProps)
 
   // 初始加载和依赖更新时重新加载
   useEffect(() => {
-    loadChildTasks()
-  }, [loadChildTasks])
+    const loadData = async () => {
+      if (!task.childrenIds.length) {
+        setChildTasks([])
+        return
+      }
+
+      try {
+        setLoading(true)
+        const children = await getChildTasks(task.id)
+        setChildTasks(children)
+      } catch (error) {
+        console.error('Failed to load child tasks:', error)
+        setChildTasks([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    
+    loadData()
+  }, [task.id, task.childrenIds.length, getChildTasks])
 
   // 切换子任务显示/隐藏
   const toggleChildrenVisibility = useCallback(() => {

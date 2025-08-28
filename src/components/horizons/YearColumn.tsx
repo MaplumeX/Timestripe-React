@@ -5,6 +5,7 @@ import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatYear } from '../../utils/dateUtils'
+import { matchesTimeContext } from '../../utils/taskTimeUtils'
 
 interface YearColumnProps {
   referenceDate?: Date
@@ -42,9 +43,8 @@ export const YearColumn: React.FC<YearColumnProps> = ({
     // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
     if (task.parentId) return false
     
-    if (!task.createdAt) return false
-    const taskDate = new Date(task.createdAt)
-    return taskDate >= yearStart && taskDate <= yearEnd
+    // 使用新的时间匹配逻辑
+    return matchesTimeContext(task, baseDate, 'year')
   })
 
 

@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { Task, DayTask, WeekTask, MonthTask, YearTask, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
 import { dataService } from '../services/DataService'
+import { createTaskTimeFields } from '../utils/taskTimeUtils'
+import { migrateAllTasks, needsMigration } from '../utils/dataMigration'
 
 interface DataContextType {
   tasks: Task[]
@@ -81,11 +83,37 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         dataService.getBoards()
       ])
 
-      setTasks(tasksData)
-      setDayTasks(tasksData.filter(task => task.horizon === 'days') as DayTask[])
-      setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
-      setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
-      setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
+      // 检查是否需要数据迁移
+      const needsMigrationTasks = tasksData.filter(needsMigration)
+      
+      let finalTasksData = tasksData
+      if (needsMigrationTasks.length > 0) {
+        console.log(`正在迁移 ${needsMigrationTasks.length} 个任务到新的时间字段格式...`)
+        
+        // 执行迁移
+        const migratedTasks = migrateAllTasks(tasksData)
+        
+        // 批量更新到数据库
+        for (const migratedTask of migratedTasks) {
+          if (needsMigration(migratedTask)) continue // 跳过未迁移的任务
+          
+          await dataService.updateTask(migratedTask.id, {
+            plannedYear: migratedTask.plannedYear,
+            plannedMonth: migratedTask.plannedMonth,
+            plannedWeek: migratedTask.plannedWeek,
+            plannedDay: migratedTask.plannedDay
+          })
+        }
+        
+        finalTasksData = migratedTasks
+        console.log('数据迁移完成!')
+      }
+
+      setTasks(finalTasksData)
+      setDayTasks(finalTasksData.filter(task => task.horizon === 'days') as DayTask[])
+      setWeekTasks(finalTasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
+      setMonthTasks(finalTasksData.filter(task => task.horizon === 'months') as MonthTask[])
+      setYearTasks(finalTasksData.filter(task => task.horizon === 'years') as YearTask[])
       setPinnedItems(pinnedItemsData)
       setFavoriteItems(favoriteItemsData)
       setBoards(boardsData)
@@ -113,14 +141,22 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<DayTask> => {
     try {
-      // 确保层级字段有默认值
+      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
+      const referenceDate = (task as any).defaultDate || new Date()
+      const timeFields = createTaskTimeFields(referenceDate, 'day')
+      
+      // 确保层级字段有默认值，并添加时间字段
       const taskWithDefaults = {
         ...task,
         horizon: 'days' as const,
+        ...timeFields,
         childrenIds: task.childrenIds || [],
         level: task.level || 0,
-        sortOrder: task.sortOrder || 0 // 传递给DataService，会被重新计算
+        sortOrder: task.sortOrder || 0
       }
+      
+      // 移除辅助字段
+      delete (taskWithDefaults as any).defaultDate
       
       const newTask = await dataService.createTask(taskWithDefaults)
       // Incremental update instead of full refresh to avoid component re-rendering
@@ -135,13 +171,22 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<WeekTask> => {
     try {
+      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
+      const referenceDate = (task as any).defaultDate || new Date()
+      const timeFields = createTaskTimeFields(referenceDate, 'week')
+      
       const taskWithDefaults = {
         ...task,
         horizon: 'weeks' as const,
+        ...timeFields,
         childrenIds: task.childrenIds || [],
         level: task.level || 0,
-        sortOrder: task.sortOrder || 0 // 传递给DataService，会被重新计算
+        sortOrder: task.sortOrder || 0
       }
+      
+      // 移除辅助字段
+      delete (taskWithDefaults as any).defaultDate
+      
       const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
       setWeekTasks(prev => [...prev, newTask as WeekTask])
@@ -154,13 +199,22 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<MonthTask> => {
     try {
+      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
+      const referenceDate = (task as any).defaultDate || new Date()
+      const timeFields = createTaskTimeFields(referenceDate, 'month')
+      
       const taskWithDefaults = {
         ...task,
         horizon: 'months' as const,
+        ...timeFields,
         childrenIds: task.childrenIds || [],
         level: task.level || 0,
-        sortOrder: task.sortOrder || 0 // 传递给DataService，会被重新计算
+        sortOrder: task.sortOrder || 0
       }
+      
+      // 移除辅助字段
+      delete (taskWithDefaults as any).defaultDate
+      
       const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
       setMonthTasks(prev => [...prev, newTask as MonthTask])
@@ -173,13 +227,22 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<YearTask> => {
     try {
+      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
+      const referenceDate = (task as any).defaultDate || new Date()
+      const timeFields = createTaskTimeFields(referenceDate, 'year')
+      
       const taskWithDefaults = {
         ...task,
         horizon: 'years' as const,
+        ...timeFields,
         childrenIds: task.childrenIds || [],
         level: task.level || 0,
-        sortOrder: task.sortOrder || 0 // 传递给DataService，会被重新计算
+        sortOrder: task.sortOrder || 0
       }
+      
+      // 移除辅助字段
+      delete (taskWithDefaults as any).defaultDate
+      
       const newTask = await dataService.createTask(taskWithDefaults)
       setTasks(prev => [...prev, newTask])
       setYearTasks(prev => [...prev, newTask as YearTask])

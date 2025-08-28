@@ -48,7 +48,8 @@ export const TaskInput: React.FC<TaskInputProps> = ({
         completed: false,
         childrenIds: [],
         level: 0,
-        sortOrder: 0 // 临时设置，DataService会自动重新计算正确值
+        sortOrder: 0, // 临时设置，DataService会自动重新计算正确值
+        defaultDate: _defaultDate || new Date() // 传递defaultDate给DataContext方法
       }
 
       // 如果有父任务ID，创建子任务
