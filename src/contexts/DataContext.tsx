@@ -16,16 +16,16 @@ interface DataContextType {
   loading: boolean
   error: string | null
   refreshData: () => Promise<void>
-  createTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Task>
-  createDayTask: (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<DayTask>
-  createWeekTask: (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<WeekTask>
-  createMonthTask: (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<MonthTask>
-  createYearTask: (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<YearTask>
+  createTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<Task>
+  createDayTask: (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<DayTask>
+  createWeekTask: (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<WeekTask>
+  createMonthTask: (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<MonthTask>
+  createYearTask: (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<YearTask>
   updateTask: (id: string, updates: Partial<Task>) => Promise<void>
   deleteTask: (id: string) => Promise<void>
   getTaskById: (id: string) => Promise<Task | null>
   // 层级管理方法
-  createSubTask: (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder'>) => Promise<Task>
+  createSubTask: (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<Task>
   getChildTasks: (parentId: string) => Promise<Task[]>
   getRootTasks: () => Promise<Task[]>
   moveTaskToParent: (taskId: string, newParentId?: string) => Promise<void>
@@ -128,9 +128,32 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     refreshData()
   }, [])
 
-  const createTask = async (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<Task> => {
+  const createTask = async (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<Task> => {
     try {
-      const newTask = await dataService.createTask(task)
+      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
+      const referenceDate = (task as any).defaultDate || new Date()
+      
+      // 根据horizon确定精度
+      let precision: 'day' | 'week' | 'month' | 'year'
+      switch (task.horizon) {
+        case 'days': precision = 'day'; break
+        case 'weeks': precision = 'week'; break
+        case 'months': precision = 'month'; break
+        case 'years': precision = 'year'; break
+        default: precision = 'day'
+      }
+      
+      const timeFields = createTaskTimeFields(referenceDate, precision)
+      
+      const taskWithDefaults = {
+        ...task,
+        ...timeFields
+      }
+      
+      // 移除辅助字段
+      delete (taskWithDefaults as any).defaultDate
+      
+      const newTask = await dataService.createTask(taskWithDefaults)
       await refreshData()
       return newTask
     } catch (err) {
@@ -139,7 +162,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<DayTask> => {
+  const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<DayTask> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -169,7 +192,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<WeekTask> => {
+  const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<WeekTask> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -197,7 +220,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<MonthTask> => {
+  const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<MonthTask> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -225,7 +248,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt'>): Promise<YearTask> => {
+  const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<YearTask> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -362,9 +385,27 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   }
 
   // 层级管理方法实现
-  const createSubTask = async (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder'>): Promise<Task> => {
+  const createSubTask = async (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<Task> => {
     try {
-      const newTask = await dataService.createSubTask(parentId, taskData)
+      // 获取父任务信息以确定时间字段
+      const parentTask = await dataService.getTaskById(parentId)
+      if (!parentTask) {
+        throw new Error('Parent task not found')
+      }
+
+      // 子任务继承父任务的时间字段
+      const taskWithTimeFields = {
+        ...taskData,
+        plannedYear: parentTask.plannedYear,
+        plannedMonth: parentTask.plannedMonth,
+        plannedWeek: parentTask.plannedWeek,
+        plannedDay: parentTask.plannedDay
+      }
+
+      // 移除辅助字段
+      delete (taskWithTimeFields as any).defaultDate
+
+      const newTask = await dataService.createSubTask(parentId, taskWithTimeFields)
       // 增量更新而不是完全刷新，避免竞态条件
       setTasks(prev => [...prev, newTask])
       // 根据horizon更新对应的任务列表

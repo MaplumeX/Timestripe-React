@@ -36,7 +36,6 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   // Use referenceDate if provided, otherwise use today
   const baseDate = referenceDate || new Date()
   const startOfMonth = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1)
-  const endOfMonth = new Date(baseDate.getFullYear(), baseDate.getMonth() + 1, 0)
   
   const tasksForMonth = monthTasks.filter(task => {
     // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染

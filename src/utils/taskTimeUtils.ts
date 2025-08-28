@@ -53,7 +53,7 @@ export const matchesTimeContext = (task: Task, referenceDate: Date, expectedPrec
   
   switch (expectedPrecision) {
     case 'day':
-      return task.plannedDay && isSameDay(task.plannedDay, referenceDate)
+      return task.plannedDay ? isSameDay(task.plannedDay, referenceDate) : false
       
     case 'week':
       const referenceWeekNumber = getWeekNumber(referenceDate)

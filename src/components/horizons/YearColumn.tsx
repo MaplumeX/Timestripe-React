@@ -37,7 +37,6 @@ export const YearColumn: React.FC<YearColumnProps> = ({
   const baseDate = referenceDate || new Date()
   const year = baseDate.getFullYear()
   const yearStart = new Date(year, 0, 1)
-  const yearEnd = new Date(year, 11, 31, 23, 59, 59, 999)
   
   const tasksForYear = yearTasks.filter(task => {
     // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染

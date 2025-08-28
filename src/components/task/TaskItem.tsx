@@ -5,7 +5,6 @@ import { useTaskHierarchy } from '../../hooks/task/useTaskHierarchy'
 import { useTaskState } from '../../hooks/task/useTaskState'
 import { TaskMenu } from './TaskMenu'
 import { TaskInlineEdit } from './TaskInlineEdit'
-import { TaskHierarchy } from './TaskHierarchy'
 import { TaskEditModal } from '../common/TaskEditModal'
 import { TaskInput } from '../common/TaskInput'
 
@@ -168,7 +167,8 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
 
   // 主要任务显示
   return (
-    <div className="task-item-container">
+    <>
+      {/* 父任务主体 */}
       <div 
         ref={taskItemRef}
         className={`task-item ${task.completed ? 'completed' : ''} ${state.isMenuOpen ? 'menu-open' : ''} ${task.backgroundColor ? 'has-background' : ''}`}
@@ -179,23 +179,23 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         } as React.CSSProperties}
         tabIndex={state.isMenuOpen ? 0 : -1}
       >
-        {/* 层级控制 */}
-        <TaskHierarchy
-          hasChildren={hierarchy.hasChildren}
-          showChildren={hierarchy.showChildren}
-          childTasks={hierarchy.childTasks}
-          loading={hierarchy.loading}
-          onToggleVisibility={hierarchy.toggleChildrenVisibility}
-          TaskItemComponent={TaskItem as any}
-          onTaskUpdated={hierarchy.handleChildTaskUpdated}
-          showDate={showDate}
-          level={level}
-          onTaskSwitch={onTaskSwitch}
-          showAddSubTaskInput={hierarchy.showAddSubTaskInput}
-          TaskInputComponent={TaskInput}
-          parentTaskId={task.id}
-          horizon={task.horizon}
-        />
+        {/* 层级控制按钮 */}
+        <div className="task-hierarchy-controls">
+          {hierarchy.hasChildren ? (
+            <button
+              onClick={hierarchy.toggleChildrenVisibility}
+              className="hierarchy-toggle"
+              title={hierarchy.showChildren ? 'Collapse subtasks' : 'Expand subtasks'}
+              type="button"
+              aria-expanded={hierarchy.showChildren}
+              disabled={hierarchy.loading}
+            >
+              {hierarchy.loading ? '⏳' : hierarchy.showChildren ? '▼' : '▶'}
+            </button>
+          ) : (
+            <div className="hierarchy-spacer" />
+          )}
+        </div>
 
         {/* 复选框 */}
         <div className="task-checkbox">
@@ -245,6 +245,32 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
           />
         </div>
       </div>
+
+      {/* 子任务列表 - 渲染在父任务下方 */}
+      {hierarchy.showChildren && hierarchy.childTasks.map((childTask) => (
+        <TaskItem
+          key={childTask.id}
+          task={childTask}
+          onTaskUpdated={hierarchy.handleChildTaskUpdated}
+          showDate={showDate}
+          level={level + 1}
+          onTaskSwitch={onTaskSwitch}
+        />
+      ))}
+      
+      {/* 添加子任务输入框 */}
+      {hierarchy.showAddSubTaskInput && (
+        <TaskInput
+          onTaskCreated={() => {
+            hierarchy.handleChildTaskUpdated()
+          }}
+          placeholder="Add a subtask..."
+          parentTaskId={task.id}
+          horizon={task.horizon === 'hours' ? 'days' : task.horizon}
+          level={level + 1}
+          autoExpand={true}
+        />
+      )}
       
       {/* 编辑模态框 */}
       <TaskEditModal
@@ -258,7 +284,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         onTaskDeleted={handleModalTaskDeleted}
         onTaskSwitch={handleTaskSwitch}
       />
-    </div>
+    </>
   )
 })
 
