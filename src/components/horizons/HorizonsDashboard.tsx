@@ -1,4 +1,19 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
+import {
+  useSensors,
+  useSensor,
+  PointerSensor,
+  KeyboardSensor,
+  DndContext,
+  closestCorners,
+  DragEndEvent,
+  DragStartEvent,
+  DragOverEvent,
+  DragOverlay,
+  DropAnimation,
+  defaultDropAnimation,
+} from '@dnd-kit/core'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { ActiveView } from '../../types'
 import { DayColumn } from './DayColumn'
@@ -10,6 +25,14 @@ import { DaysView } from './DaysView'
 import { WeeksView } from './WeeksView'
 import { MonthsView } from './MonthsView'
 import { YearsView } from './YearsView'
+import {
+  generateContainerIds,
+  findTaskContainer,
+  updateTaskTimeFields,
+  isValidCrossColumnMove
+} from '../../utils/crossColumnDrag'
+import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { reorderTasks } from '../../utils/taskSorting'
 
 interface HorizonsDashboardProps {
   activeView: ActiveView
@@ -18,8 +41,9 @@ interface HorizonsDashboardProps {
 export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   activeView
 }) => {
-  const { loading, error } = useData()
+  const { loading, error, dayTasks, weekTasks, monthTasks, yearTasks, updateTask } = useData()
   const [currentDate, setCurrentDate] = useState(new Date())
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
 
   // Helper function to get week start (Monday)
   const getWeekStart = (date: Date) => {
@@ -165,6 +189,186 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     return currentDateNormalized.toDateString() === today.toDateString()
   }
 
+  // 拖拽传感器配置
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  // 生成容器IDs
+  const containerIds = useMemo(() => {
+    const ids = generateContainerIds(currentDate)
+    console.log('Generated container IDs:', ids)
+    return ids
+  }, [currentDate])
+
+  // 组织容器任务数据
+  const containerTasks = useMemo(() => {
+    const dayTasksFiltered = dayTasks.filter(task => 
+      !task.parentId && matchesTimeContext(task, currentDate, 'day')
+    ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+
+    const weekTasksFiltered = weekTasks.filter(task => 
+      !task.parentId && matchesTimeContext(task, currentDate, 'week')
+    ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+
+    const monthTasksFiltered = monthTasks.filter(task => 
+      !task.parentId && matchesTimeContext(task, currentDate, 'month')
+    ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+
+    const yearTasksFiltered = yearTasks.filter(task => 
+      !task.parentId && matchesTimeContext(task, currentDate, 'year')
+    ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+
+    const tasks = {
+      [containerIds.day]: dayTasksFiltered,
+      [containerIds.week]: weekTasksFiltered,
+      [containerIds.month]: monthTasksFiltered,
+      [containerIds.year]: yearTasksFiltered
+    }
+    
+    console.log('Container tasks:', tasks)
+    return tasks
+  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds])
+
+  // 拖拽开始处理
+  const handleDragStart = ({ active }: DragStartEvent) => {
+    console.log('Drag started:', active.id)
+    setActiveTaskId(active.id as string)
+  }
+
+  // 拖拽悬停处理（跨列移动预览）
+  const handleDragOver = ({ active, over }: DragOverEvent) => {
+    if (!over) return
+
+    const activeContainer = findTaskContainer(active.id as string, containerTasks)
+    const overContainer = over.id as string
+    
+    console.log('Drag over:', {
+      active: active.id,
+      over: over.id,
+      activeContainer,
+      overContainer
+    })
+
+    // 检查是否是跨列移动且有效
+    if (activeContainer && 
+        activeContainer !== overContainer && 
+        isValidCrossColumnMove(activeContainer, overContainer)) {
+      
+      console.log('Valid cross-column move detected')
+      // 这里可以添加实时预览逻辑
+      // 暂时不实现，留给后续优化
+    }
+  }
+
+  // 拖拽结束处理
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    const activeTaskId = active.id as string
+    const activeContainer = findTaskContainer(activeTaskId, containerTasks)
+    
+    if (!over || !activeContainer) {
+      setActiveTaskId(null)
+      return
+    }
+
+    // 尝试将over.id作为容器ID，如果不是则查找任务所属容器
+    let overContainer = over.id as string
+    
+    // 检查over.id是否是有效的容器ID
+    if (!containerTasks.hasOwnProperty(overContainer)) {
+      // 如果不是容器ID，则查找这个任务ID所属的容器
+      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
+    }
+
+    console.log('Drag end - Active container:', activeContainer, 'Over container:', overContainer)
+
+    // 跨列移动
+    if (activeContainer !== overContainer && 
+        isValidCrossColumnMove(activeContainer, overContainer)) {
+      
+      const task = containerTasks[activeContainer].find(t => t.id === activeTaskId)
+      if (!task) {
+        setActiveTaskId(null)
+        return
+      }
+
+      try {
+        console.log('Moving task across columns:', {
+          task: task.title,
+          from: activeContainer,
+          to: overContainer
+        })
+        
+        // 更新任务的时间字段
+        const timeFieldUpdates = updateTaskTimeFields(task, overContainer, currentDate)
+        console.log('Time field updates:', timeFieldUpdates)
+        
+        // 更新任务到数据库
+        await updateTask(activeTaskId, timeFieldUpdates)
+      } catch (error) {
+        console.error('Failed to move task across columns:', error)
+      }
+    } 
+    // 栏内排序
+    else if (activeContainer === overContainer && over.id !== active.id) {
+      console.log('Reordering within same container:', activeContainer)
+      
+      const tasksInContainer = containerTasks[activeContainer]
+      if (!tasksInContainer || tasksInContainer.length <= 1) {
+        console.log('Not enough tasks to reorder')
+        setActiveTaskId(null)
+        return
+      }
+
+      try {
+        // 使用 reorderTasks 工具函数重新排序
+        // 使用类型断言来处理联合类型的问题
+        const reorderedTasks = reorderTasks(
+          tasksInContainer as any[],
+          activeTaskId, 
+          over.id as string
+        ) as typeof tasksInContainer
+        console.log('Reordered tasks:', reorderedTasks.map(t => ({ id: t.id, title: t.title })))
+        
+        // 为重新排序的任务设置新的 createdAt 时间戳来反映新顺序
+        // 这是一个简单的排序策略，基于拖拽后的数组顺序更新时间戳
+        const now = new Date()
+        const updates = reorderedTasks.map((task, index) => {
+          const newTimestamp = new Date(now.getTime() - (reorderedTasks.length - index) * 1000)
+          return updateTask(task.id, { createdAt: newTimestamp })
+        })
+
+        await Promise.all(updates)
+        console.log('Successfully reordered tasks within container')
+      } catch (error) {
+        console.error('Failed to reorder tasks within container:', error)
+      }
+    } else {
+      console.log('No action needed - same position or invalid move')
+    }
+
+    setActiveTaskId(null)
+  }
+
+  // 获取活动任务用于DragOverlay
+  const activeTask = useMemo(() => {
+    if (!activeTaskId) return null
+    
+    for (const tasks of Object.values(containerTasks)) {
+      const task = tasks.find(t => t.id === activeTaskId)
+      if (task) return task
+    }
+    return null
+  }, [activeTaskId, containerTasks])
+
+  // 拖拽动画配置
+  const dropAnimation: DropAnimation = {
+    ...defaultDropAnimation,
+  }
+
   const renderDashboardView = () => {
     if (loading) {
       return (
@@ -187,46 +391,72 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     }
 
     return (
-      <div className="horizons-dashboard">
-        <div className="dashboard-columns">
-          <DayColumn 
-            referenceDate={currentDate}
-            onPrev={goToPrevDay}
-            onToday={goToToday}
-            onNext={goToNextDay}
-            prevDisabled={isPrevDisabled}
-            nextDisabled={isNextDisabled}
-            todayDisabled={isTodayDisabled()}
-          />
-          <WeekColumn 
-            referenceDate={currentDate}
-            onPrev={goToPrevWeek}
-            onToday={goToToday}
-            onNext={goToNextWeek}
-            prevDisabled={isPrevDisabled}
-            nextDisabled={isNextDisabled}
-            todayDisabled={isTodayDisabled()}
-          />
-          <MonthColumn 
-            referenceDate={currentDate}
-            onPrev={goToPrevMonth}
-            onToday={goToToday}
-            onNext={goToNextMonth}
-            prevDisabled={isPrevDisabled}
-            nextDisabled={isNextDisabled}
-            todayDisabled={isTodayDisabled()}
-          />
-          <YearColumn 
-            referenceDate={currentDate}
-            onPrev={goToPrevYear}
-            onToday={goToToday}
-            onNext={goToNextYear}
-            prevDisabled={isPrevDisabled}
-            nextDisabled={isNextDisabled}
-            todayDisabled={isTodayDisabled()}
-          />
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="horizons-dashboard">
+          <div className="dashboard-columns">
+            <DayColumn 
+              referenceDate={currentDate}
+              containerId={containerIds.day}
+              onPrev={goToPrevDay}
+              onToday={goToToday}
+              onNext={goToNextDay}
+              prevDisabled={isPrevDisabled}
+              nextDisabled={isNextDisabled}
+              todayDisabled={isTodayDisabled()}
+            />
+            <WeekColumn 
+              referenceDate={currentDate}
+              containerId={containerIds.week}
+              onPrev={goToPrevWeek}
+              onToday={goToToday}
+              onNext={goToNextWeek}
+              prevDisabled={isPrevDisabled}
+              nextDisabled={isNextDisabled}
+              todayDisabled={isTodayDisabled()}
+            />
+            <MonthColumn 
+              referenceDate={currentDate}
+              containerId={containerIds.month}
+              onPrev={goToPrevMonth}
+              onToday={goToToday}
+              onNext={goToNextMonth}
+              prevDisabled={isPrevDisabled}
+              nextDisabled={isNextDisabled}
+              todayDisabled={isTodayDisabled()}
+            />
+            <YearColumn 
+              referenceDate={currentDate}
+              containerId={containerIds.year}
+              onPrev={goToPrevYear}
+              onToday={goToToday}
+              onNext={goToNextYear}
+              prevDisabled={isPrevDisabled}
+              nextDisabled={isNextDisabled}
+              todayDisabled={isTodayDisabled()}
+            />
+          </div>
         </div>
-      </div>
+        <DragOverlay dropAnimation={dropAnimation}>
+          {activeTask ? (
+            <div style={{ 
+              padding: '8px 12px', 
+              backgroundColor: 'white', 
+              border: '1px solid #ddd',
+              borderRadius: '4px',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+              opacity: 0.9
+            }}>
+              {activeTask.title}
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
     )
   }
 

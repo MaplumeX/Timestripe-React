@@ -1,5 +1,5 @@
 import React from 'react'
-import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
@@ -9,10 +9,10 @@ import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatDay, formatMonth } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { reorderTasks } from '../../utils/taskSorting'
 
 interface DayColumnProps {
   referenceDate?: Date
+  containerId?: string
   onPrev?: () => void
   onToday?: () => void
   onNext?: () => void
@@ -23,6 +23,7 @@ interface DayColumnProps {
 
 export const DayColumn: React.FC<DayColumnProps> = ({ 
   referenceDate, 
+  containerId,
   onPrev, 
   onToday, 
   onNext, 
@@ -30,7 +31,7 @@ export const DayColumn: React.FC<DayColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false
 }) => {
-  const { dayTasks: allDayTasks, updateTask } = useData()
+  const { dayTasks: allDayTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
@@ -49,23 +50,10 @@ export const DayColumn: React.FC<DayColumnProps> = ({
   // 按创建时间排序
   dayTasks.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event
-    
-    if (!over || active.id === over.id) {
-      return
-    }
-    
-    const reorderedTasks = reorderTasks(dayTasks, active.id as string, over.id as string)
-    
-    // 更新任务的创建时间以反映新的顺序
-    const now = Date.now()
-    for (let i = 0; i < reorderedTasks.length; i++) {
-      const task = reorderedTasks[i]
-      const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
-      await updateTask(task.id, { createdAt: newCreatedAt })
-    }
-  }
+  // 设置可拖放区域
+  const { setNodeRef } = useDroppable({
+    id: containerId || 'day-default',
+  })
 
   return (
     <div className={`time-column ${onPrev && onToday && onNext ? 'day-column-with-navigation' : ''}`}>
@@ -73,28 +61,24 @@ export const DayColumn: React.FC<DayColumnProps> = ({
         <h3>{formatDay(displayDate, dateDisplayMode)}</h3>
         <span className="date">{formatMonth(displayDate, dateDisplayMode)} {displayDate.getDate()}</span>
       </div>
-      <div className="column-content">
-        <DndContext 
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
+      <div className="column-content" ref={setNodeRef}>
+        <SortableContext 
+          id={containerId || 'day-default'}
+          items={dayTasks.map(task => task.id)}
+          strategy={verticalListSortingStrategy}
         >
-          <SortableContext 
-            items={dayTasks.map(task => task.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {dayTasks.map((task) => (
-              <SortableTaskItem key={task.id} id={task.id}>
-                <TaskItem 
-                  task={task} 
-                  onTaskUpdated={() => {
-                    // Force refresh of tasks for today
-                  }}
-                  showDate={false}
-                />
-              </SortableTaskItem>
-            ))}
-          </SortableContext>
-        </DndContext>
+          {dayTasks.map((task) => (
+            <SortableTaskItem key={task.id} id={task.id}>
+              <TaskItem 
+                task={task} 
+                onTaskUpdated={() => {
+                  // Force refresh of tasks for today
+                }}
+                showDate={false}
+              />
+            </SortableTaskItem>
+          ))}
+        </SortableContext>
         <TaskInput 
           placeholder="Add..."
           defaultDate={displayDate}

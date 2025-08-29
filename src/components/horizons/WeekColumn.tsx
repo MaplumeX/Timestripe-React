@@ -1,5 +1,5 @@
 import React from 'react'
-import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
@@ -9,12 +9,12 @@ import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatMonth } from '../../utils/dateUtils'
 import { matchesTimeContext, getWeekStart, getWeekNumber } from '../../utils/taskTimeUtils'
-import { reorderTasks } from '../../utils/taskSorting'
 
 interface WeekColumnProps {
   referenceDate?: Date
   title?: string
   className?: string
+  containerId?: string
   onPrev?: () => void
   onToday?: () => void
   onNext?: () => void
@@ -27,6 +27,7 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
   referenceDate, 
   title,
   className = '',
+  containerId,
   onPrev,
   onToday,
   onNext,
@@ -34,7 +35,7 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false
 }) => {
-  const { weekTasks, updateTask } = useData()
+  const { weekTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
@@ -55,23 +56,10 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
   // 按创建时间排序
   tasksForWeek.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event
-    
-    if (!over || active.id === over.id) {
-      return
-    }
-    
-    const reorderedTasks = reorderTasks(tasksForWeek, active.id as string, over.id as string)
-    
-    // 更新任务的创建时间以反映新的顺序
-    const now = Date.now()
-    for (let i = 0; i < reorderedTasks.length; i++) {
-      const task = reorderedTasks[i]
-      const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
-      await updateTask(task.id, { createdAt: newCreatedAt })
-    }
-  }
+  // 设置可拖放区域
+  const { setNodeRef } = useDroppable({
+    id: containerId || 'week-default',
+  })
 
   const weekNumber = getWeekNumber(startOfWeek)
   const defaultTitle = `W${weekNumber}, ${baseDate.getFullYear()}`
@@ -84,28 +72,24 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
           {formatMonth(startOfWeek, dateDisplayMode)} {startOfWeek.getDate()} – {formatMonth(endOfWeek, dateDisplayMode)} {endOfWeek.getDate()}
         </span>
       </div>
-      <div className="column-content">
-        <DndContext 
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
+      <div className="column-content" ref={setNodeRef}>
+        <SortableContext 
+          id={containerId || 'week-default'}
+          items={tasksForWeek.map(task => task.id)}
+          strategy={verticalListSortingStrategy}
         >
-          <SortableContext 
-            items={tasksForWeek.map(task => task.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {tasksForWeek.map((task) => (
-              <SortableTaskItem key={task.id} id={task.id}>
-                <TaskItem 
-                  task={task} 
-                  onTaskUpdated={() => {
-                    // Force refresh of tasks for this week
-                  }}
-                  showDate={false}
-                />
-              </SortableTaskItem>
-            ))}
-          </SortableContext>
-        </DndContext>
+          {tasksForWeek.map((task) => (
+            <SortableTaskItem key={task.id} id={task.id}>
+              <TaskItem 
+                task={task} 
+                onTaskUpdated={() => {
+                  // Force refresh of tasks for this week
+                }}
+                showDate={false}
+              />
+            </SortableTaskItem>
+          ))}
+        </SortableContext>
         <TaskInput 
           placeholder="Add..."
           defaultDate={startOfWeek}

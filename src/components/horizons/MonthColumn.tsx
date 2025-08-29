@@ -1,5 +1,5 @@
 import React from 'react'
-import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
@@ -9,12 +9,12 @@ import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatMonth, formatYear } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { reorderTasks } from '../../utils/taskSorting'
 
 interface MonthColumnProps {
   referenceDate?: Date
   title?: string
   className?: string
+  containerId?: string
   onPrev?: () => void
   onToday?: () => void
   onNext?: () => void
@@ -27,6 +27,7 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   referenceDate, 
   title,
   className = '',
+  containerId,
   onPrev,
   onToday,
   onNext,
@@ -34,7 +35,7 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false
 }) => {
-  const { monthTasks, updateTask } = useData()
+  const { monthTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
@@ -52,23 +53,10 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   // 按创建时间排序
   tasksForMonth.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event
-    
-    if (!over || active.id === over.id) {
-      return
-    }
-    
-    const reorderedTasks = reorderTasks(tasksForMonth, active.id as string, over.id as string)
-    
-    // 更新任务的创建时间以反映新的顺序
-    const now = Date.now()
-    for (let i = 0; i < reorderedTasks.length; i++) {
-      const task = reorderedTasks[i]
-      const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
-      await updateTask(task.id, { createdAt: newCreatedAt })
-    }
-  }
+  // 设置可拖放区域
+  const { setNodeRef } = useDroppable({
+    id: containerId || 'month-default',
+  })
 
   const monthName = formatMonth(baseDate, dateDisplayMode)
   const year = formatYear(baseDate, dateDisplayMode)
@@ -82,28 +70,24 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
           {year}
         </span>
       </div>
-      <div className="column-content">
-        <DndContext 
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
+      <div className="column-content" ref={setNodeRef}>
+        <SortableContext 
+          id={containerId || 'month-default'}
+          items={tasksForMonth.map(task => task.id)}
+          strategy={verticalListSortingStrategy}
         >
-          <SortableContext 
-            items={tasksForMonth.map(task => task.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {tasksForMonth.map((task) => (
-              <SortableTaskItem key={task.id} id={task.id}>
-                <TaskItem 
-                  task={task} 
-                  onTaskUpdated={() => {
-                    // Force refresh of tasks for this month
-                  }}
-                  showDate={false}
-                />
-              </SortableTaskItem>
-            ))}
-          </SortableContext>
-        </DndContext>
+          {tasksForMonth.map((task) => (
+            <SortableTaskItem key={task.id} id={task.id}>
+              <TaskItem 
+                task={task} 
+                onTaskUpdated={() => {
+                  // Force refresh of tasks for this month
+                }}
+                showDate={false}
+              />
+            </SortableTaskItem>
+          ))}
+        </SortableContext>
         <TaskInput 
           placeholder="Add..."
           defaultDate={startOfMonth}
