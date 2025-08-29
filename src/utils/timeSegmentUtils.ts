@@ -123,9 +123,9 @@ export function groupTasksByTimeSegment(tasks: Task[]): Record<string, Task[]> {
     }
   }
   
-  // 对每个时间段内的任务按sortOrder排序
+  // 对每个时间段内的任务按创建时间排序
   for (const timeSegmentKey in groups) {
-    groups[timeSegmentKey].sort((a, b) => a.sortOrder - b.sortOrder)
+    groups[timeSegmentKey].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
   }
   
   return groups

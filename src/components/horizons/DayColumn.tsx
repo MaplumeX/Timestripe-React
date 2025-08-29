@@ -1,11 +1,15 @@
 import React from 'react'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
+import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatDay, formatMonth } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { reorderTasks } from '../../utils/taskSorting'
 
 interface DayColumnProps {
   referenceDate?: Date
@@ -26,7 +30,7 @@ export const DayColumn: React.FC<DayColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false
 }) => {
-  const { dayTasks: allDayTasks } = useData()
+  const { dayTasks: allDayTasks, updateTask } = useData()
   const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
@@ -42,8 +46,26 @@ export const DayColumn: React.FC<DayColumnProps> = ({
     return matchesTimeContext(task, normalizedDate, 'day')
   })
   
-  // 按sortOrder排序（新的时间段排序逻辑）
-  dayTasks.sort((a, b) => a.sortOrder - b.sortOrder)
+  // 按创建时间排序
+  dayTasks.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event
+    
+    if (!over || active.id === over.id) {
+      return
+    }
+    
+    const reorderedTasks = reorderTasks(dayTasks, active.id as string, over.id as string)
+    
+    // 更新任务的创建时间以反映新的顺序
+    const now = Date.now()
+    for (let i = 0; i < reorderedTasks.length; i++) {
+      const task = reorderedTasks[i]
+      const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
+      await updateTask(task.id, { createdAt: newCreatedAt })
+    }
+  }
 
   return (
     <div className={`time-column ${onPrev && onToday && onNext ? 'day-column-with-navigation' : ''}`}>
@@ -52,16 +74,27 @@ export const DayColumn: React.FC<DayColumnProps> = ({
         <span className="date">{formatMonth(displayDate, dateDisplayMode)} {displayDate.getDate()}</span>
       </div>
       <div className="column-content">
-        {dayTasks.map((task) => (
-          <TaskItem 
-            key={task.id} 
-            task={task} 
-            onTaskUpdated={() => {
-              // Force refresh of tasks for today
-            }}
-            showDate={false}
-          />
-        ))}
+        <DndContext 
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext 
+            items={dayTasks.map(task => task.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {dayTasks.map((task) => (
+              <SortableTaskItem key={task.id} id={task.id}>
+                <TaskItem 
+                  task={task} 
+                  onTaskUpdated={() => {
+                    // Force refresh of tasks for today
+                  }}
+                  showDate={false}
+                />
+              </SortableTaskItem>
+            ))}
+          </SortableContext>
+        </DndContext>
         <TaskInput 
           placeholder="Add..."
           defaultDate={displayDate}

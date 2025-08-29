@@ -1,11 +1,15 @@
 import React from 'react'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
+import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatYear } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { reorderTasks } from '../../utils/taskSorting'
 
 interface YearColumnProps {
   referenceDate?: Date
@@ -30,7 +34,7 @@ export const YearColumn: React.FC<YearColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false
 }) => {
-  const { yearTasks } = useData()
+  const { yearTasks, updateTask } = useData()
   const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use current year
@@ -46,8 +50,26 @@ export const YearColumn: React.FC<YearColumnProps> = ({
     return matchesTimeContext(task, baseDate, 'year')
   })
   
-  // 按sortOrder排序（新的时间段排序逻辑）
-  tasksForYear.sort((a, b) => a.sortOrder - b.sortOrder)
+  // 按创建时间排序
+  tasksForYear.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event
+    
+    if (!over || active.id === over.id) {
+      return
+    }
+    
+    const reorderedTasks = reorderTasks(tasksForYear, active.id as string, over.id as string)
+    
+    // 更新任务的创建时间以反映新的顺序
+    const now = Date.now()
+    for (let i = 0; i < reorderedTasks.length; i++) {
+      const task = reorderedTasks[i]
+      const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
+      await updateTask(task.id, { createdAt: newCreatedAt })
+    }
+  }
 
 
   const defaultTitle = formatYear(baseDate, dateDisplayMode)
@@ -59,17 +81,27 @@ export const YearColumn: React.FC<YearColumnProps> = ({
         <span className="date-range">&nbsp;</span>
       </div>
       <div className="column-content">
-        {tasksForYear.map((task) => (
-          <TaskItem 
-            key={task.id} 
-            task={task} 
-            onTaskUpdated={() => {
-              // Force refresh of tasks for this year
-            }}
-            showDate={false}
-          />
-        ))}
-        
+        <DndContext 
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext 
+            items={tasksForYear.map(task => task.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {tasksForYear.map((task) => (
+              <SortableTaskItem key={task.id} id={task.id}>
+                <TaskItem 
+                  task={task} 
+                  onTaskUpdated={() => {
+                    // Force refresh of tasks for this year
+                  }}
+                  showDate={false}
+                />
+              </SortableTaskItem>
+            ))}
+          </SortableContext>
+        </DndContext>
         <TaskInput 
           placeholder="Add..."
           defaultDate={yearStart}

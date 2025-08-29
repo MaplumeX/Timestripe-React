@@ -1,6 +1,5 @@
 import { dbService } from './IndexedDBService'
 import { Task, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
-import { generateTimeSegmentKey } from '../utils/timeSegmentUtils'
 
 class DataService {
   private initialized = false
@@ -14,18 +13,6 @@ class DataService {
   // Task operations
   async createTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<Task> {
     await this.init()
-    
-    // 基于时间段计算sortOrder
-    if (taskData.sortOrder === undefined || taskData.sortOrder === 0) {
-      try {
-        const timeSegmentKey = generateTimeSegmentKey(taskData as Task)
-        const maxSortOrder = await dbService.getMaxSortOrderInTimeSegment(timeSegmentKey)
-        taskData = { ...taskData, sortOrder: maxSortOrder + 1 }
-      } catch (error) {
-        console.warn('Error calculating sortOrder for new task:', error)
-        taskData = { ...taskData, sortOrder: 0 }
-      }
-    }
     
     const id = await dbService.addTask(taskData)
     const task = await dbService.getTask(id) as Task
@@ -125,7 +112,7 @@ class DataService {
   }
 
   // 层级管理方法
-  async createSubTask(parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder'>): Promise<Task> {
+  async createSubTask(parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level'>): Promise<Task> {
     await this.init()
     
     // 获取父任务以确定子任务的层级和排序
@@ -144,14 +131,8 @@ class DataService {
       plannedYear: parentTask.plannedYear,
       plannedMonth: parentTask.plannedMonth,
       plannedWeek: parentTask.plannedWeek,
-      plannedDay: parentTask.plannedDay,
-      sortOrder: 0 // 临时设置，下面会重新计算
+      plannedDay: parentTask.plannedDay
     }
-
-    // 基于层级计算sortOrder（恢复子任务的层级排序）
-    // 获取同级子任务数量以确定排序序号
-    const siblings = await dbService.getChildTasks(parentId)
-    subTaskData.sortOrder = siblings.length
 
     const id = await dbService.addTask(subTaskData)
     const subTask = await dbService.getTask(id) as Task
@@ -211,7 +192,6 @@ class DataService {
     }
 
     let newLevel = 0
-    let newSortOrder = 0
 
     if (newParentId) {
       const newParent = await dbService.getTask(newParentId)
@@ -219,21 +199,13 @@ class DataService {
         throw new Error('New parent task not found')
       }
       
-      // 获取新父任务的子任务数量
-      const newSiblings = await dbService.getChildTasks(newParentId)
       newLevel = newParent.level + 1
-      newSortOrder = newSiblings.length
-    } else {
-      // 移动到根级别
-      const rootTasks = await dbService.getRootTasks()
-      newSortOrder = rootTasks.length
     }
 
     // 更新任务的父任务关系
     await dbService.updateTask(taskId, {
       parentId: newParentId,
-      level: newLevel,
-      sortOrder: newSortOrder
+      level: newLevel
     })
   }
 
@@ -351,13 +323,6 @@ class DataService {
     return await dbService.getTasksInTimeSegment(timeSegmentKey)
   }
 
-  /**
-   * 重新排序指定时间段内的任务
-   */
-  async reorderTasksInTimeSegment(timeSegmentKey: string, taskIds: string[]): Promise<void> {
-    await this.init()
-    await dbService.reorderTasksInTimeSegment(timeSegmentKey, taskIds)
-  }
 
   /**
    * 将任务移动到新的时间段
@@ -411,10 +376,6 @@ class DataService {
         break
       }
     }
-
-    // 计算新时间段内的sortOrder
-    const maxSortOrder = await dbService.getMaxSortOrderInTimeSegment(newTimeSegmentKey)
-    updateData.sortOrder = maxSortOrder + 1
 
     await dbService.updateTask(taskId, updateData)
   }

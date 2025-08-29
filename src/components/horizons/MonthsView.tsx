@@ -1,17 +1,21 @@
 import React, { useState } from 'react'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
+import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatMonth, formatYear } from '../../utils/dateUtils'
 import { YearColumn } from './YearColumn'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { reorderTasks } from '../../utils/taskSorting'
 
 export const MonthsView: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1) // Position current month in second column
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
-  const { monthTasks } = useData()
+  const { monthTasks, updateTask } = useData()
   const { dateDisplayMode } = useSettings()
   
   
@@ -25,6 +29,9 @@ export const MonthsView: React.FC = () => {
       // 使用计划时间匹配逻辑
       return matchesTimeContext(task, new Date(year, monthIndex, 1), 'month')
     })
+    
+    // 按创建时间排序
+    tasksForMonth.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
     
     return { tasksForMonth }
   }
@@ -102,6 +109,27 @@ export const MonthsView: React.FC = () => {
   const secondMonthData = allMonths.length > 1 ? allMonths[1] : allMonths[0]
   const secondMonthDate = secondMonthData ? new Date(secondMonthData.year, secondMonthData.monthIndex, 1) : new Date()
 
+  // 拖拽事件处理函数需要根据具体的月份数据来创建
+  const createDragEndHandler = (monthTasks: any[]) => {
+    return async (event: DragEndEvent) => {
+      const { active, over } = event
+      
+      if (!over || active.id === over.id) {
+        return
+      }
+      
+      const reorderedTasks = reorderTasks(monthTasks, active.id as string, over.id as string)
+      
+      // 更新任务的创建时间以反映新的顺序
+      const now = Date.now()
+      for (let i = 0; i < reorderedTasks.length; i++) {
+        const task = reorderedTasks[i]
+        const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
+        await updateTask(task.id, { createdAt: newCreatedAt })
+      }
+    }
+  }
+
   return (
     <div className="months-view">
       <div className="scrollable-columns">
@@ -117,16 +145,27 @@ export const MonthsView: React.FC = () => {
                 <span className="date-range">{formatYear(new Date(monthData.year, monthData.monthIndex), dateDisplayMode)}</span>
               </div>
               <div className="column-content">
-                {tasksForMonth.map((task) => (
-                  <TaskItem 
-                    key={task.id} 
-                    task={task} 
-                    onTaskUpdated={() => {
-                      // Force refresh of tasks for this month
-                    }}
-                    showDate={false}
-                  />
-                ))}
+                <DndContext 
+                  collisionDetection={closestCenter}
+                  onDragEnd={createDragEndHandler(tasksForMonth)}
+                >
+                  <SortableContext 
+                    items={tasksForMonth.map(task => task.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {tasksForMonth.map((task) => (
+                      <SortableTaskItem key={task.id} id={task.id}>
+                        <TaskItem 
+                          task={task} 
+                          onTaskUpdated={() => {
+                            // Force refresh of tasks for this month
+                          }}
+                          showDate={false}
+                        />
+                      </SortableTaskItem>
+                    ))}
+                  </SortableContext>
+                </DndContext>
                 
                 <TaskInput 
                   placeholder="Add..."

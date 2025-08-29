@@ -59,7 +59,7 @@ export const useTaskFilters = () => {
   // 获取特定父任务的子任务
   const getChildTasksById = useCallback((tasks: Task[], parentId: string): Task[] => {
     return tasks.filter(task => task.parentId === parentId)
-      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
   }, [])
 
   return {

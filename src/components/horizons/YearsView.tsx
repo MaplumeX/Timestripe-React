@@ -1,15 +1,19 @@
 import React, { useState } from 'react'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
+import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatYear } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { reorderTasks } from '../../utils/taskSorting'
 
 export const YearsView: React.FC = () => {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear() + 1) // Position current year in second column
-  const { yearTasks } = useData()
+  const { yearTasks, updateTask } = useData()
   const { dateDisplayMode } = useSettings()
   
   
@@ -21,6 +25,9 @@ export const YearsView: React.FC = () => {
       // 使用计划时间匹配逻辑
       return matchesTimeContext(task, new Date(year, 0, 1), 'year')
     })
+    
+    // 按创建时间排序
+    tasksForYear.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
     
     return { tasksForYear }
   }
@@ -65,6 +72,27 @@ export const YearsView: React.FC = () => {
     return currentYear === currentYearNum + 1
   }
 
+  // 拖拽事件处理函数需要根据具体的年份数据来创建
+  const createDragEndHandler = (yearTasks: any[]) => {
+    return async (event: DragEndEvent) => {
+      const { active, over } = event
+      
+      if (!over || active.id === over.id) {
+        return
+      }
+      
+      const reorderedTasks = reorderTasks(yearTasks, active.id as string, over.id as string)
+      
+      // 更新任务的创建时间以反映新的顺序
+      const now = Date.now()
+      for (let i = 0; i < reorderedTasks.length; i++) {
+        const task = reorderedTasks[i]
+        const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
+        await updateTask(task.id, { createdAt: newCreatedAt })
+      }
+    }
+  }
+
   
   return (
     <div className="years-view">
@@ -81,16 +109,27 @@ export const YearsView: React.FC = () => {
                 <span className="date-range">&nbsp;</span>
               </div>
               <div className="column-content">
-                {tasksForYear.map((task) => (
-                  <TaskItem 
-                    key={task.id} 
-                    task={task} 
-                    onTaskUpdated={() => {
-                      // Force refresh of tasks for this year
-                    }}
-                    showDate={false}
-                  />
-                ))}
+                <DndContext 
+                  collisionDetection={closestCenter}
+                  onDragEnd={createDragEndHandler(tasksForYear)}
+                >
+                  <SortableContext 
+                    items={tasksForYear.map(task => task.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {tasksForYear.map((task) => (
+                      <SortableTaskItem key={task.id} id={task.id}>
+                        <TaskItem 
+                          task={task} 
+                          onTaskUpdated={() => {
+                            // Force refresh of tasks for this year
+                          }}
+                          showDate={false}
+                        />
+                      </SortableTaskItem>
+                    ))}
+                  </SortableContext>
+                </DndContext>
                 
                 <TaskInput 
                   placeholder="Add..."

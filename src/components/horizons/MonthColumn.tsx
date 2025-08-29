@@ -1,11 +1,15 @@
 import React from 'react'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
-import { formatMonth, formatYear } from '../../utils/dateUtils'
+import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { formatMonth, formatYear } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { reorderTasks } from '../../utils/taskSorting'
 
 interface MonthColumnProps {
   referenceDate?: Date
@@ -30,7 +34,7 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false
 }) => {
-  const { monthTasks } = useData()
+  const { monthTasks, updateTask } = useData()
   const { dateDisplayMode } = useSettings()
   
   // Use referenceDate if provided, otherwise use today
@@ -45,8 +49,26 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
     return matchesTimeContext(task, baseDate, 'month')
   })
   
-  // 按sortOrder排序（新的时间段排序逻辑）
-  tasksForMonth.sort((a, b) => a.sortOrder - b.sortOrder)
+  // 按创建时间排序
+  tasksForMonth.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event
+    
+    if (!over || active.id === over.id) {
+      return
+    }
+    
+    const reorderedTasks = reorderTasks(tasksForMonth, active.id as string, over.id as string)
+    
+    // 更新任务的创建时间以反映新的顺序
+    const now = Date.now()
+    for (let i = 0; i < reorderedTasks.length; i++) {
+      const task = reorderedTasks[i]
+      const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
+      await updateTask(task.id, { createdAt: newCreatedAt })
+    }
+  }
 
   const monthName = formatMonth(baseDate, dateDisplayMode)
   const year = formatYear(baseDate, dateDisplayMode)
@@ -61,16 +83,27 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
         </span>
       </div>
       <div className="column-content">
-        {tasksForMonth.map((task) => (
-          <TaskItem 
-            key={task.id} 
-            task={task} 
-            onTaskUpdated={() => {
-              // Force refresh of tasks for this month
-            }}
-            showDate={false}
-          />
-        ))}
+        <DndContext 
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext 
+            items={tasksForMonth.map(task => task.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            {tasksForMonth.map((task) => (
+              <SortableTaskItem key={task.id} id={task.id}>
+                <TaskItem 
+                  task={task} 
+                  onTaskUpdated={() => {
+                    // Force refresh of tasks for this month
+                  }}
+                  showDate={false}
+                />
+              </SortableTaskItem>
+            ))}
+          </SortableContext>
+        </DndContext>
         <TaskInput 
           placeholder="Add..."
           defaultDate={startOfMonth}

@@ -3,29 +3,15 @@ import { Task, ActivityLog } from '../types'
 class IndexedDBService {
   private db: IDBDatabase | null = null
   private readonly dbName = 'TimestripeDB'
-  private readonly version = 6  // 增加版本号以触发混合排序模式迁移
+  private readonly version = 7  // 移除sortOrder排序机制
 
   async init(): Promise<void> {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(this.dbName, this.version)
 
       request.onerror = () => reject(request.error)
-      request.onsuccess = async () => {
+      request.onsuccess = () => {
         this.db = request.result
-        
-        // 在数据库初始化完成后检查并执行迁移
-        try {
-          const { needsSortOrderMigration, migrateSortOrderToTimeSegmentBased } = await import('../utils/sortOrderMigration')
-          
-          if (await needsSortOrderMigration()) {
-            console.log('检测到需要进行sortOrder迁移，开始迁移...')
-            await migrateSortOrderToTimeSegmentBased()
-          }
-        } catch (error) {
-          console.warn('sortOrder迁移检查或执行失败:', error)
-          // 不阻断数据库初始化，继续正常运行
-        }
-        
         resolve()
       }
 
@@ -43,7 +29,6 @@ class IndexedDBService {
           // 层级管理索引
           tasksStore.createIndex('parentId', 'parentId')
           tasksStore.createIndex('level', 'level')
-          tasksStore.createIndex('sortOrder', 'sortOrder')
         } else {
           // 获取现有的 tasks 存储并添加新索引
           const transaction = (event.target as IDBOpenDBRequest).transaction!
@@ -55,9 +40,6 @@ class IndexedDBService {
           }
           if (!tasksStore.indexNames.contains('level')) {
             tasksStore.createIndex('level', 'level')
-          }
-          if (!tasksStore.indexNames.contains('sortOrder')) {
-            tasksStore.createIndex('sortOrder', 'sortOrder')
           }
         }
 
@@ -192,8 +174,7 @@ class IndexedDBService {
       updatedAt: new Date(),
       // 层级字段默认值
       childrenIds: task.childrenIds || [],
-      level: task.level || 0,
-      sortOrder: task.sortOrder || 0
+      level: task.level || 0
     }
     
     await this.add('tasks', newTask)
@@ -216,7 +197,6 @@ class IndexedDBService {
         ...parent,
         childrenIds: [...existingChildrenIds, childId],
         level: parent.level || 0,
-        sortOrder: parent.sortOrder || 0,
         updatedAt: new Date()
       }
       await this.update('tasks', parentId, updatedParent)
@@ -233,7 +213,6 @@ class IndexedDBService {
         ...parent,
         childrenIds: existingChildrenIds.filter(id => id !== childId),
         level: parent.level || 0,
-        sortOrder: parent.sortOrder || 0,
         updatedAt: new Date()
       }
       await this.update('tasks', parentId, updatedParent)
@@ -284,21 +263,19 @@ class IndexedDBService {
     return {
       ...task,
       childrenIds: task.childrenIds || [],
-      level: task.level || 0,
-      sortOrder: task.sortOrder || 0
+      level: task.level || 0
     }
   }
 
   async getAllTasks(): Promise<Task[]> {
     const tasks = await this.getAll('tasks')
-    // 为旧任务添加默认的层级字段并按sortOrder排序
+    // 为旧任务添加默认的层级字段并按创建时间排序
     const tasksWithDefaults = tasks.map(task => ({
       ...task,
       childrenIds: task.childrenIds || [],
-      level: task.level || 0,
-      sortOrder: task.sortOrder || 0
+      level: task.level || 0
     }))
-    tasksWithDefaults.sort((a, b) => a.sortOrder - b.sortOrder)
+    tasksWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
     return tasksWithDefaults
   }
 
@@ -343,10 +320,9 @@ class IndexedDBService {
         const tasksWithDefaults = tasks.map(task => ({
           ...task,
           childrenIds: task.childrenIds || [],
-          level: task.level || 0,
-          sortOrder: task.sortOrder || 0
+          level: task.level || 0
         }))
-        tasksWithDefaults.sort((a, b) => a.sortOrder - b.sortOrder)
+        tasksWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
         resolve(tasksWithDefaults)
       }
     })
@@ -372,10 +348,9 @@ class IndexedDBService {
         const rootTasksWithDefaults = rootTasks.map(task => ({
           ...task,
           childrenIds: task.childrenIds || [],
-          level: task.level || 0,
-          sortOrder: task.sortOrder || 0
+          level: task.level || 0
         }))
-        rootTasksWithDefaults.sort((a, b) => a.sortOrder - b.sortOrder)
+        rootTasksWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
         resolve(rootTasksWithDefaults)
       }
     })
@@ -467,43 +442,11 @@ class IndexedDBService {
       }
     })
     
-    // 按sortOrder排序
-    tasksInSegment.sort((a, b) => a.sortOrder - b.sortOrder)
+    // 按创建时间排序
+    tasksInSegment.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
     return tasksInSegment
   }
 
-  /**
-   * 获取指定时间段内任务的最大sortOrder值
-   * @param timeSegmentKey 时间段标识符
-   * @returns 最大sortOrder值，如果没有任务则返回-1
-   */
-  async getMaxSortOrderInTimeSegment(timeSegmentKey: string): Promise<number> {
-    const tasks = await this.getTasksInTimeSegment(timeSegmentKey)
-    if (tasks.length === 0) return -1
-    return Math.max(...tasks.map(task => task.sortOrder))
-  }
-
-  /**
-   * 重新排序指定时间段内的任务
-   * @param timeSegmentKey 时间段标识符
-   * @param taskIds 重新排序后的任务ID数组
-   */
-  async reorderTasksInTimeSegment(timeSegmentKey: string, taskIds: string[]): Promise<void> {
-    // 验证所有任务都属于该时间段
-    const tasksInSegment = await this.getTasksInTimeSegment(timeSegmentKey)
-    const segmentTaskIds = new Set(tasksInSegment.map(task => task.id))
-    
-    for (const taskId of taskIds) {
-      if (!segmentTaskIds.has(taskId)) {
-        throw new Error(`Task ${taskId} does not belong to time segment ${timeSegmentKey}`)
-      }
-    }
-    
-    // 更新sortOrder
-    for (let i = 0; i < taskIds.length; i++) {
-      await this.updateTask(taskIds[i], { sortOrder: i })
-    }
-  }
 }
 
 export const dbService = new IndexedDBService()

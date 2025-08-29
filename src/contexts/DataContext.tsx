@@ -174,8 +174,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         horizon: 'days' as const,
         ...timeFields,
         childrenIds: task.childrenIds || [],
-        level: task.level || 0,
-        sortOrder: task.sortOrder || 0
+        level: task.level || 0
       }
       
       // 移除辅助字段
@@ -203,8 +202,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         horizon: 'weeks' as const,
         ...timeFields,
         childrenIds: task.childrenIds || [],
-        level: task.level || 0,
-        sortOrder: task.sortOrder || 0
+        level: task.level || 0
       }
       
       // 移除辅助字段
@@ -231,8 +229,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         horizon: 'months' as const,
         ...timeFields,
         childrenIds: task.childrenIds || [],
-        level: task.level || 0,
-        sortOrder: task.sortOrder || 0
+        level: task.level || 0
       }
       
       // 移除辅助字段
@@ -259,8 +256,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         horizon: 'years' as const,
         ...timeFields,
         childrenIds: task.childrenIds || [],
-        level: task.level || 0,
-        sortOrder: task.sortOrder || 0
+        level: task.level || 0
       }
       
       // 移除辅助字段

@@ -1,12 +1,16 @@
 import React, { useState } from 'react'
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
+import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { MonthColumn } from './MonthColumn'
 import { formatMonth } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { reorderTasks } from '../../utils/taskSorting'
 
 export const WeeksView: React.FC = () => {
   // 获取当前真实周数（用于导航定位）
@@ -30,7 +34,7 @@ export const WeeksView: React.FC = () => {
     return getCurrentWeekNumber() + 1 // Position current week in second column
   })
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
-  const { weekTasks } = useData()
+  const { weekTasks, updateTask } = useData()
   const { dateDisplayMode } = useSettings()
   
   
@@ -62,6 +66,9 @@ export const WeeksView: React.FC = () => {
       // 使用计划时间匹配逻辑
       return matchesTimeContext(task, weekStart, 'week')
     })
+    
+    // 按创建时间排序
+    tasksForWeek.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
     
     return { tasksForWeek, weekStart, weekEnd }
   }
@@ -156,6 +163,27 @@ export const WeeksView: React.FC = () => {
   const secondWeekData = secondWeekInfo ? getWeekData(secondWeekInfo.weekNumber, secondWeekInfo.year) : null
   const secondWeekStart = secondWeekData?.weekStart
 
+  // 拖拽事件处理函数需要根据具体的周数据来创建
+  const createDragEndHandler = (weekTasks: any[]) => {
+    return async (event: DragEndEvent) => {
+      const { active, over } = event
+      
+      if (!over || active.id === over.id) {
+        return
+      }
+      
+      const reorderedTasks = reorderTasks(weekTasks, active.id as string, over.id as string)
+      
+      // 更新任务的创建时间以反映新的顺序
+      const now = Date.now()
+      for (let i = 0; i < reorderedTasks.length; i++) {
+        const task = reorderedTasks[i]
+        const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
+        await updateTask(task.id, { createdAt: newCreatedAt })
+      }
+    }
+  }
+
   return (
     <div className="weeks-view">
       <div className="scrollable-columns">
@@ -172,15 +200,26 @@ export const WeeksView: React.FC = () => {
                 </span>
               </div>
               <div className="column-content">
-                {tasksForWeek.map((task) => (
-                  <TaskItem 
-                    key={task.id} 
-                    task={task} 
-                    onTaskUpdated={() => {
-                      // Force refresh of tasks for this week
-                    }}
-                  />
-                ))}
+                <DndContext 
+                  collisionDetection={closestCenter}
+                  onDragEnd={createDragEndHandler(tasksForWeek)}
+                >
+                  <SortableContext 
+                    items={tasksForWeek.map(task => task.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {tasksForWeek.map((task) => (
+                      <SortableTaskItem key={task.id} id={task.id}>
+                        <TaskItem 
+                          task={task} 
+                          onTaskUpdated={() => {
+                            // Force refresh of tasks for this week
+                          }}
+                        />
+                      </SortableTaskItem>
+                    ))}
+                  </SortableContext>
+                </DndContext>
                 
                 <TaskInput 
                   placeholder="Add..."
