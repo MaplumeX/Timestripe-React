@@ -128,6 +128,9 @@ export const TaskInput: React.FC<TaskInputProps> = ({
           className="task-input-trigger"
           onClick={() => setIsExpanded(true)}
         >
+          {/* 拖拽句柄占位空间 - 保持与TaskItem布局一致 */}
+          <div className="drag-handle-spacer"></div>
+          
           {/* 层级控制 - 留出箭头位置以确保对齐 */}
           <div className="task-hierarchy-controls">
             <div className="hierarchy-spacer"></div>
@@ -144,6 +147,9 @@ export const TaskInput: React.FC<TaskInputProps> = ({
       className={`task-item task-input-active ${className}`}
       style={{ marginLeft: `${level * 20}px` }}
     >
+      {/* 拖拽句柄占位空间 - 保持与TaskItem布局一致 */}
+      <div className="drag-handle-spacer"></div>
+      
       {/* 层级控制 - 留出箭头位置以确保对齐 */}
       <div className="task-hierarchy-controls">
         <div className="hierarchy-spacer"></div>

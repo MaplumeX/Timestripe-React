@@ -2591,26 +2591,31 @@
 
 /* 拖拽句柄样式 */
 .drag-handle {
-  /* display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 12px;
-  height: 100%;
-  margin-right: 8px;
-  flex-shrink: 0; */
-  cursor: grab;
-  /* color: #9ca3af;
-  font-size: 12px;
-  line-height: 1;
-  user-select: none;
+  /* cursor: grab; */
+  opacity: 0;
+  width: 8px; /* 明确设置宽度 */
+  margin-right: 4px; /* 给⋮⋮字符一个小的右边距 */
+  flex-shrink: 0;
+  text-align: center; /* 居中⋮⋮字符 */
+}
+
+/* 拖拽句柄占位空间 - 为TaskInput提供与TaskItem一致的布局 */
+.drag-handle-spacer {
+  width: 8px; /* 匹配drag-handle宽度 */
+  margin-right: 4px; /* 匹配drag-handle右边距 */
+  flex-shrink: 0;
+  /* 不显示任何内容，只是占位空间 */
+}
+
+/* 任务项被hover时显示拖拽句柄 */
+.task-item:hover .drag-handle {
   opacity: 0.6;
-  transition: opacity 0.2s ease, color 0.2s ease; */
 }
 
 .drag-handle:hover {
-  opacity: 1;
+  opacity: 1 !important;
   color: #6b7280;
-  cursor: grab;
+  /* cursor: grab; */
 }
 
 .drag-handle:active {
@@ -2619,7 +2624,7 @@
 
 .sortable-task-item.dragging .drag-handle {
   cursor: grabbing;
-  opacity: 1;
+  opacity: 1 !important;
   color: #374151;
 }
 
