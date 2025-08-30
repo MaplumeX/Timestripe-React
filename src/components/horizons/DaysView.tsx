@@ -32,68 +32,6 @@ import {
   updateTaskTimeFieldsForDaysView
 } from '../../utils/singleViewCrossColumnDrag'
 
-interface DayColumnProps {
-  date: Date
-  isToday?: boolean
-}
-
-const DayColumn: React.FC<DayColumnProps & { containerId: string }> = ({ date, isToday, containerId }) => {
-  const { dayTasks: allDayTasks } = useData()
-  const { dateDisplayMode } = useSettings()
-  
-  const dayTasks = allDayTasks.filter(task => {
-    // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
-    if (task.parentId) return false
-    
-    // 使用计划时间匹配逻辑
-    return matchesTimeContext(task, date, 'day')
-  })
-
-  // 按创建时间排序
-  dayTasks.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-
-  // 设置可拖放区域
-  const { setNodeRef } = useDroppable({
-    id: containerId,
-  })
-
-  return (
-    <div className={`time-column ${isToday ? 'today-column' : ''}`}>
-      <div className="column-header">
-        <h3>{formatDay(date, dateDisplayMode)}</h3>
-        <span className="date">{formatMonth(date, dateDisplayMode)} {date.getDate()}</span>
-      </div>
-      <div className="column-content">
-        <SortableContext 
-          items={dayTasks.map(task => task.id)}
-          strategy={verticalListSortingStrategy}
-        >
-          <div ref={setNodeRef}>
-            {dayTasks.map((task) => (
-              <SortableTaskItem key={task.id} id={task.id}>
-                <TaskItem 
-                  task={task} 
-                  onTaskUpdated={() => {
-                    // Force refresh of tasks for this day
-                  }}
-                  showDate={false}
-                />
-              </SortableTaskItem>
-            ))}
-          </div>
-        </SortableContext>
-        <TaskInput 
-          placeholder="Add..."
-          defaultDate={date}
-          horizon="days"
-          onTaskCreated={() => {
-            // Force refresh of tasks for this day
-          }}
-        />
-      </div>
-    </div>
-  )
-}
 
 export const DaysView: React.FC = () => {
   const [currentDate, setCurrentDate] = useState(() => {
@@ -103,7 +41,23 @@ export const DaysView: React.FC = () => {
   })
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const { dayTasks: allDayTasks, weekTasks: allWeekTasks, updateTask } = useData()
+  const { dateDisplayMode } = useSettings()
   const today = new Date()
+  
+  const getDayData = (date: Date) => {
+    const tasksForDay = allDayTasks.filter(task => {
+      // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
+      if (task.parentId) return false
+      
+      // 使用计划时间匹配逻辑
+      return matchesTimeContext(task, date, 'day')
+    })
+    
+    // 按创建时间排序
+    tasksForDay.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    
+    return { tasksForDay }
+  }
 
   // Calculate days to display (current date and some surrounding days)
   const getAllDays = () => {
@@ -396,21 +350,58 @@ export const DaysView: React.FC = () => {
   const weekNumber = getWeekNumber(weekStart)
   const currentYear = referenceDay.getFullYear()
 
-  // Check if this week is current week
-  // const isCurrentWeek = (weekStart: Date, weekEnd: Date) => {
-  //   const today = new Date()
-  //   today.setHours(0, 0, 0, 0)
-  //   
-  //   const start = new Date(weekStart)
-  //   start.setHours(0, 0, 0, 0)
-  //   
-  //   const end = new Date(weekEnd)
-  //   end.setHours(23, 59, 59, 999)
-  //   
-  //   return today >= start && today <= end
-  // }
+  // 拖拽事件处理函数需要根据具体的日期数据来创建
+  const DayColumnWithDroppable: React.FC<{ 
+    date: Date, 
+    tasksForDay: any[], 
+    isToday: boolean 
+  }> = ({ date, tasksForDay, isToday }) => {
+    const dateStr = date.toISOString().split('T')[0]
+    const containerId = `single-day-${dateStr}`
+    
+    // 设置可拖放区域
+    const { setNodeRef } = useDroppable({
+      id: containerId,
+    })
 
-  // const isCurrent = isCurrentWeek(weekStart, weekEnd)
+    return (
+      <div className={`time-column ${isToday ? 'today-column' : ''}`}>
+        <div className="column-header">
+          <h3>{formatDay(date, dateDisplayMode)}</h3>
+          <span className="date">{formatMonth(date, dateDisplayMode)} {date.getDate()}</span>
+        </div>
+        <div className="column-content">
+          <SortableContext 
+            items={tasksForDay.map(task => task.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div ref={setNodeRef}>
+              {tasksForDay.map((task) => (
+                <SortableTaskItem key={task.id} id={task.id}>
+                  <TaskItem 
+                    task={task} 
+                    onTaskUpdated={() => {
+                      // Force refresh of tasks for this day
+                    }}
+                    showDate={false}
+                  />
+                </SortableTaskItem>
+              ))}
+            </div>
+          </SortableContext>
+          
+          <TaskInput 
+            placeholder="Add..."
+            defaultDate={date}
+            horizon="days"
+            onTaskCreated={() => {
+              // Force refresh of tasks for this day
+            }}
+          />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <DndContext
@@ -423,16 +414,15 @@ export const DaysView: React.FC = () => {
       <div className="days-view">
         <div className="scrollable-columns">
           {allDays.map((date, index) => {
+            const { tasksForDay } = getDayData(date)
             const isToday = date.toDateString() === today.toDateString()
-            const dateStr = date.toISOString().split('T')[0]
-            const containerId = `single-day-${dateStr}`
             
             return (
-              <DayColumn 
-                key={index} 
-                date={date} 
+              <DayColumnWithDroppable
+                key={index}
+                date={date}
+                tasksForDay={tasksForDay}
                 isToday={isToday}
-                containerId={containerId}
               />
             )
           })}
