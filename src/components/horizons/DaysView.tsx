@@ -185,12 +185,17 @@ export const DaysView: React.FC = () => {
     setActiveTaskId(active.id as string)
   }
 
-  // 拖拽悬停处理
+  // 拖拽悬停处理 - 借鉴 example 实现实时反馈
   const handleDragOver = ({ active, over }: DragOverEvent) => {
     if (!over) return
 
     const activeContainer = findTaskContainerInSingleView(active.id as string, containerTasks)
-    const overContainer = over.id as string
+    let overContainer = over.id as string
+    
+    // 优化容器识别：采用 example 的双重检查策略
+    if (!containerTasks.hasOwnProperty(overContainer)) {
+      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+    }
     
     console.log('DaysView drag over:', {
       active: active.id,
@@ -204,11 +209,16 @@ export const DaysView: React.FC = () => {
         activeContainer !== overContainer && 
         isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
       
-      console.log('Valid cross-column move detected in DaysView')
+      console.log('Valid cross-column move detected in DaysView - 实时反馈激活')
+      
+      // TODO: 可以在这里实现实时视觉反馈
+      // 例如：显示任务在目标列的预览位置
+      // 暂时通过更详细的控制台信息提供反馈
+      console.log(`任务将从 ${activeContainer} 移动到 ${overContainer}`)
     }
   }
 
-  // 拖拽结束处理
+  // 拖拽结束处理 - 优化容器识别逻辑
   const handleDragEnd = async ({ active, over }: DragEndEvent) => {
     const activeTaskId = active.id as string
     const activeContainer = findTaskContainerInSingleView(activeTaskId, containerTasks)
@@ -218,12 +228,9 @@ export const DaysView: React.FC = () => {
       return
     }
 
-    // 尝试将over.id作为容器ID，如果不是则查找任务所属容器
+    // 借鉴 example 的容器识别策略：统一处理逻辑
     let overContainer = over.id as string
-    
-    // 检查over.id是否是有效的容器ID
     if (!containerTasks.hasOwnProperty(overContainer)) {
-      // 如果不是容器ID，则查找这个任务ID所属的容器
       overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
     }
 
@@ -252,8 +259,10 @@ export const DaysView: React.FC = () => {
         
         // 更新任务到数据库
         await updateTask(activeTaskId, timeFieldUpdates)
+        
+        console.log('✅ 跨列移动完成')
       } catch (error) {
-        console.error('Failed to move task across columns in DaysView:', error)
+        console.error('❌ 跨列移动失败:', error)
       }
     } 
     // 栏内排序
@@ -284,9 +293,9 @@ export const DaysView: React.FC = () => {
         })
 
         await Promise.all(updates)
-        console.log('Successfully reordered tasks within container in DaysView')
+        console.log('✅ 栏内排序完成')
       } catch (error) {
-        console.error('Failed to reorder tasks within container in DaysView:', error)
+        console.error('❌ 栏内排序失败:', error)
       }
     } else {
       console.log('No action needed in DaysView - same position or invalid move')

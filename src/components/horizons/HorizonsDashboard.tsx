@@ -239,12 +239,17 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     setActiveTaskId(active.id as string)
   }
 
-  // 拖拽悬停处理（跨列移动预览）
+  // 拖拽悬停处理（跨列移动预览）- 借鉴 example 实现实时反馈
   const handleDragOver = ({ active, over }: DragOverEvent) => {
     if (!over) return
 
     const activeContainer = findTaskContainer(active.id as string, containerTasks)
-    const overContainer = over.id as string
+    let overContainer = over.id as string
+    
+    // 优化容器识别：先检查是否是容器ID，再查找任务所属容器
+    if (!containerTasks.hasOwnProperty(overContainer)) {
+      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
+    }
     
     console.log('Drag over:', {
       active: active.id,
@@ -258,9 +263,17 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         activeContainer !== overContainer && 
         isValidCrossColumnMove(activeContainer, overContainer)) {
       
-      console.log('Valid cross-column move detected')
-      // 这里可以添加实时预览逻辑
-      // 暂时不实现，留给后续优化
+      console.log('Valid cross-column move detected - 实时视觉反馈激活')
+      
+      // TODO: 这里可以添加实时预览逻辑
+      // 例如：高亮目标容器、显示插入指示器等
+      // 暂时通过console提供反馈，未来可扩展为视觉效果
+      
+      // 示例：可以添加临时CSS类来高亮目标容器
+      // const targetElement = document.querySelector(`[data-container-id="${overContainer}"]`)
+      // if (targetElement) {
+      //   targetElement.classList.add('drag-over-highlight')
+      // }
     }
   }
 

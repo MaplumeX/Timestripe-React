@@ -128,15 +128,21 @@ export function getSingleViewHorizonFromContainerId(containerId: string): Single
 }
 
 /**
- * 查找任务所属的容器ID（单View版本）
+ * 查找任务所属的容器ID（单View版本）- 优化版本
+ * 借鉴 example 的双重检查策略
  */
 export function findTaskContainerInSingleView(taskId: string, containerTasks: Record<string, Task[]>): string | null {
-  for (const [containerId, tasks] of Object.entries(containerTasks)) {
-    if (tasks.some(task => task.id === taskId)) {
-      return containerId
-    }
+  // 首先检查taskId是否本身就是容器ID（快速路径）
+  if (taskId in containerTasks) {
+    return taskId
   }
-  return null
+  
+  // 然后查找包含该任务ID的容器（遍历查找）
+  const container = Object.keys(containerTasks).find(containerId =>
+    containerTasks[containerId].some(task => task.id === taskId)
+  )
+  
+  return container || null
 }
 
 /**
