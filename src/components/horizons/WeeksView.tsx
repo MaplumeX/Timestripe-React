@@ -489,15 +489,45 @@ export const WeeksView: React.FC = () => {
       
       <DragOverlay dropAnimation={dropAnimation}>
         {activeTask ? (
-          <div style={{ 
-            padding: '8px 12px', 
-            backgroundColor: 'white', 
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-            opacity: 0.9
-          }}>
-            {activeTask.title}
+          <div className="task-item" style={{ 
+            padding: '6px 1px',
+            backgroundColor: activeTask.backgroundColor || '#f1f3f4',
+            border: '1px solid transparent',
+            borderRadius: '6px',
+            cursor: 'grabbing',
+            display: 'flex',
+            alignItems: 'flex-start',
+            minWidth: '200px',
+            boxSizing: 'border-box',
+            '--task-bg-color': activeTask.backgroundColor || 'transparent'
+          } as React.CSSProperties}>
+            {/* 拖拽句柄区域 */}
+            <div className="drag-handle" style={{ opacity: 1, color: '#374151' }}>
+              ⋮⋮
+            </div>
+
+            {/* 层级控制占位 */}
+            <div className="task-hierarchy-controls">
+              <div className="hierarchy-spacer" />
+            </div>
+
+            {/* 复选框 */}
+            <div className="task-checkbox">
+              <input
+                type="checkbox"
+                checked={activeTask.completed}
+                readOnly
+                style={{ pointerEvents: 'none' }}
+              />
+            </div>
+          
+            {/* 任务内容 */}
+            <div className="task-content" style={{ cursor: 'grabbing' }}>
+              <div className="task-title">{activeTask.title}</div>
+              {activeTask.description && (
+                <div className="task-description">{activeTask.description}</div>
+              )}
+            </div>
           </div>
         ) : null}
       </DragOverlay>
