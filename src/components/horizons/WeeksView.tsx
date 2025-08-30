@@ -396,21 +396,23 @@ export const WeeksView: React.FC = () => {
             {formatMonth(weekStart, dateDisplayMode)} {weekStart.getDate()} – {formatMonth(weekEnd, dateDisplayMode)} {weekEnd.getDate()}
           </span>
         </div>
-        <div className="column-content" ref={setNodeRef}>
+        <div className="column-content">
           <SortableContext 
             items={tasksForWeek.map(task => task.id)}
             strategy={verticalListSortingStrategy}
           >
-            {tasksForWeek.map((task) => (
-              <SortableTaskItem key={task.id} id={task.id}>
-                <TaskItem 
-                  task={task} 
-                  onTaskUpdated={() => {
-                    // Force refresh of tasks for this week
-                  }}
-                />
-              </SortableTaskItem>
-            ))}
+            <div ref={setNodeRef}>
+              {tasksForWeek.map((task) => (
+                <SortableTaskItem key={task.id} id={task.id}>
+                  <TaskItem 
+                    task={task} 
+                    onTaskUpdated={() => {
+                      // Force refresh of tasks for this week
+                    }}
+                  />
+                </SortableTaskItem>
+              ))}
+            </div>
           </SortableContext>
           
           <TaskInput 

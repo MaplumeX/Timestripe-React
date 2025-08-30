@@ -63,22 +63,24 @@ const DayColumn: React.FC<DayColumnProps & { containerId: string }> = ({ date, i
         <h3>{formatDay(date, dateDisplayMode)}</h3>
         <span className="date">{formatMonth(date, dateDisplayMode)} {date.getDate()}</span>
       </div>
-      <div className="column-content" ref={setNodeRef}>
+      <div className="column-content">
         <SortableContext 
           items={dayTasks.map(task => task.id)}
           strategy={verticalListSortingStrategy}
         >
-          {dayTasks.map((task) => (
-            <SortableTaskItem key={task.id} id={task.id}>
-              <TaskItem 
-                task={task} 
-                onTaskUpdated={() => {
-                  // Force refresh of tasks for this day
-                }}
-                showDate={false}
-              />
-            </SortableTaskItem>
-          ))}
+          <div ref={setNodeRef}>
+            {dayTasks.map((task) => (
+              <SortableTaskItem key={task.id} id={task.id}>
+                <TaskItem 
+                  task={task} 
+                  onTaskUpdated={() => {
+                    // Force refresh of tasks for this day
+                  }}
+                  showDate={false}
+                />
+              </SortableTaskItem>
+            ))}
+          </div>
         </SortableContext>
         <TaskInput 
           placeholder="Add..."

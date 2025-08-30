@@ -67,23 +67,25 @@ export const YearColumn: React.FC<YearColumnProps> = ({
         <h3>{title || defaultTitle}</h3>
         <span className="date-range">&nbsp;</span>
       </div>
-      <div className="column-content" ref={setNodeRef}>
+      <div className="column-content">
         <SortableContext 
           id={containerId || 'year-default'}
           items={tasksForYear.map(task => task.id)}
           strategy={verticalListSortingStrategy}
         >
-          {tasksForYear.map((task) => (
-            <SortableTaskItem key={task.id} id={task.id}>
-              <TaskItem 
-                task={task} 
-                onTaskUpdated={() => {
-                  // Force refresh of tasks for this year
-                }}
-                showDate={false}
-              />
-            </SortableTaskItem>
-          ))}
+          <div ref={setNodeRef}>
+            {tasksForYear.map((task) => (
+              <SortableTaskItem key={task.id} id={task.id}>
+                <TaskItem 
+                  task={task} 
+                  onTaskUpdated={() => {
+                    // Force refresh of tasks for this year
+                  }}
+                  showDate={false}
+                />
+              </SortableTaskItem>
+            ))}
+          </div>
         </SortableContext>
         <TaskInput 
           placeholder="Add..."

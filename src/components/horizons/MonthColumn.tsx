@@ -70,23 +70,25 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
           {year}
         </span>
       </div>
-      <div className="column-content" ref={setNodeRef}>
+      <div className="column-content">
         <SortableContext 
           id={containerId || 'month-default'}
           items={tasksForMonth.map(task => task.id)}
           strategy={verticalListSortingStrategy}
         >
-          {tasksForMonth.map((task) => (
-            <SortableTaskItem key={task.id} id={task.id}>
-              <TaskItem 
-                task={task} 
-                onTaskUpdated={() => {
-                  // Force refresh of tasks for this month
-                }}
-                showDate={false}
-              />
-            </SortableTaskItem>
-          ))}
+          <div ref={setNodeRef}>
+            {tasksForMonth.map((task) => (
+              <SortableTaskItem key={task.id} id={task.id}>
+                <TaskItem 
+                  task={task} 
+                  onTaskUpdated={() => {
+                    // Force refresh of tasks for this month
+                  }}
+                  showDate={false}
+                />
+              </SortableTaskItem>
+            ))}
+          </div>
         </SortableContext>
         <TaskInput 
           placeholder="Add..."

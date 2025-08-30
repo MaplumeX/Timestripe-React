@@ -72,23 +72,25 @@ export const WeekColumn: React.FC<WeekColumnProps> = ({
           {formatMonth(startOfWeek, dateDisplayMode)} {startOfWeek.getDate()} – {formatMonth(endOfWeek, dateDisplayMode)} {endOfWeek.getDate()}
         </span>
       </div>
-      <div className="column-content" ref={setNodeRef}>
+      <div className="column-content">
         <SortableContext 
           id={containerId || 'week-default'}
           items={tasksForWeek.map(task => task.id)}
           strategy={verticalListSortingStrategy}
         >
-          {tasksForWeek.map((task) => (
-            <SortableTaskItem key={task.id} id={task.id}>
-              <TaskItem 
-                task={task} 
-                onTaskUpdated={() => {
-                  // Force refresh of tasks for this week
-                }}
-                showDate={false}
-              />
-            </SortableTaskItem>
-          ))}
+          <div ref={setNodeRef}>
+            {tasksForWeek.map((task) => (
+              <SortableTaskItem key={task.id} id={task.id}>
+                <TaskItem 
+                  task={task} 
+                  onTaskUpdated={() => {
+                    // Force refresh of tasks for this week
+                  }}
+                  showDate={false}
+                />
+              </SortableTaskItem>
+            ))}
+          </div>
         </SortableContext>
         <TaskInput 
           placeholder="Add..."

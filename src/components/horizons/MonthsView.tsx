@@ -329,22 +329,24 @@ export const MonthsView: React.FC = () => {
           <h3>{formatMonth(new Date(monthData.year, monthData.monthIndex), dateDisplayMode)}</h3>
           <span className="date-range">{formatYear(new Date(monthData.year, monthData.monthIndex), dateDisplayMode)}</span>
         </div>
-        <div className="column-content" ref={setNodeRef}>
+        <div className="column-content">
           <SortableContext 
             items={tasksForMonth.map(task => task.id)}
             strategy={verticalListSortingStrategy}
           >
-            {tasksForMonth.map((task) => (
-              <SortableTaskItem key={task.id} id={task.id}>
-                <TaskItem 
-                  task={task} 
-                  onTaskUpdated={() => {
-                    // Force refresh of tasks for this month
-                  }}
-                  showDate={false}
-                />
-              </SortableTaskItem>
-            ))}
+            <div ref={setNodeRef}>
+              {tasksForMonth.map((task) => (
+                <SortableTaskItem key={task.id} id={task.id}>
+                  <TaskItem 
+                    task={task} 
+                    onTaskUpdated={() => {
+                      // Force refresh of tasks for this month
+                    }}
+                    showDate={false}
+                  />
+                </SortableTaskItem>
+              ))}
+            </div>
           </SortableContext>
           
           <TaskInput 
