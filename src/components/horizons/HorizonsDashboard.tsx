@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import {
   useSensors,
   useSensor,
@@ -15,6 +15,7 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { ActiveView } from '../../types'
 import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
@@ -32,7 +33,7 @@ import {
   isValidCrossColumnMove
 } from '../../utils/crossColumnDrag'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { reorderTasks } from '../../utils/taskSorting'
+import { reorderTasks, sortTasksByField, SortType } from '../../utils/taskSorting'
 
 interface HorizonsDashboardProps {
   activeView: ActiveView
@@ -41,7 +42,8 @@ interface HorizonsDashboardProps {
 export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   activeView
 }) => {
-  const { loading, error, dayTasks, weekTasks, monthTasks, yearTasks, updateTask } = useData()
+  const { loading, error, dayTasks, weekTasks, monthTasks, yearTasks, updateTask, refreshData } = useData()
+  const { columnSortStates, updateColumnSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
 
@@ -173,6 +175,91 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     })
   }
 
+  // 根据容器ID获取列类型的辅助函数
+  const getColumnTypeFromContainer = (containerId: string): string | null => {
+    if (containerId.includes('day-')) return 'day'
+    if (containerId.includes('week-')) return 'week' 
+    if (containerId.includes('month-')) return 'month'
+    if (containerId.includes('year-')) return 'year'
+    return null
+  }
+
+  // 生成容器IDs
+  const containerIds = useMemo(() => {
+    const ids = generateContainerIds(currentDate)
+    console.log('Generated container IDs:', ids)
+    return ids
+  }, [currentDate])
+
+  // 容器任务数据（根据各列排序状态应用排序）
+  const containerTasks = useMemo(() => {
+    // 按照各列的排序状态对任务进行排序
+    const dayTasksFiltered = dayTasks.filter(task => 
+      !task.parentId && matchesTimeContext(task, currentDate, 'day')
+    )
+    const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day, 'asc')
+
+    const weekTasksFiltered = weekTasks.filter(task => 
+      !task.parentId && matchesTimeContext(task, currentDate, 'week')
+    )
+    const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week, 'asc')
+
+    const monthTasksFiltered = monthTasks.filter(task => 
+      !task.parentId && matchesTimeContext(task, currentDate, 'month')
+    )
+    const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month, 'asc')
+
+    const yearTasksFiltered = yearTasks.filter(task => 
+      !task.parentId && matchesTimeContext(task, currentDate, 'year')
+    )
+    const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year, 'asc')
+
+    const tasks = {
+      [containerIds.day]: sortedDayTasks,
+      [containerIds.week]: sortedWeekTasks,
+      [containerIds.month]: sortedMonthTasks,
+      [containerIds.year]: sortedYearTasks
+    }
+    
+    console.log('Container tasks with column-specific sorting:', tasks)
+    return tasks
+  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates])
+
+  // 排序状态变更处理函数（支持自定义排序的特殊处理）
+  const handleSortChange = useCallback(async (columnType: keyof typeof columnSortStates, sortType: SortType) => {
+    // 特殊处理自定义排序：先为当前顺序设置customOrder，保持视觉顺序不变
+    if (sortType === 'custom') {
+      const containerKey = containerIds[columnType]
+      const currentTasks = containerTasks[containerKey] || []
+      
+      if (currentTasks.length > 0) {
+        console.log(`切换到自定义排序，为${columnType}列的${currentTasks.length}个任务设置customOrder`)
+        
+        try {
+          // 为当前显示顺序的任务批量设置customOrder
+          const updatePromises = currentTasks.map((task, index) => 
+            updateTask(task.id, {
+              customOrder: (index + 1) * 100,  // 100, 200, 300...
+              updatedAt: new Date()
+            })
+          )
+          
+          await Promise.all(updatePromises)
+          console.log(`${columnType}列自定义排序字段设置完成`)
+          
+          // 刷新数据以反映customOrder的更改
+          await refreshData()
+        } catch (error) {
+          console.error('设置自定义排序失败:', error)
+          return // 失败时不切换排序状态
+        }
+      }
+    }
+    
+    // 更新排序状态
+    updateColumnSort(columnType, sortType)
+  }, [updateColumnSort, containerIds, containerTasks, updateTask, refreshData])
+
   // Check if navigation buttons should be disabled
   const isPrevDisabled = currentDate <= new Date(2020, 0, 1)
   const isNextDisabled = currentDate >= new Date(2050, 11, 31)
@@ -197,50 +284,14 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     })
   )
 
-  // 生成容器IDs
-  const containerIds = useMemo(() => {
-    const ids = generateContainerIds(currentDate)
-    console.log('Generated container IDs:', ids)
-    return ids
-  }, [currentDate])
-
-  // 组织容器任务数据
-  const containerTasks = useMemo(() => {
-    const dayTasksFiltered = dayTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'day')
-    ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-
-    const weekTasksFiltered = weekTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'week')
-    ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-
-    const monthTasksFiltered = monthTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'month')
-    ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-
-    const yearTasksFiltered = yearTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'year')
-    ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-
-    const tasks = {
-      [containerIds.day]: dayTasksFiltered,
-      [containerIds.week]: weekTasksFiltered,
-      [containerIds.month]: monthTasksFiltered,
-      [containerIds.year]: yearTasksFiltered
-    }
-    
-    console.log('Container tasks:', tasks)
-    return tasks
-  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds])
-
-  // 拖拽开始处理
-  const handleDragStart = ({ active }: DragStartEvent) => {
+  // 拖拽开始处理（优化版本）
+  const handleDragStart = useCallback(({ active }: DragStartEvent) => {
     console.log('Drag started:', active.id)
     setActiveTaskId(active.id as string)
-  }
+  }, [])
 
-  // 拖拽悬停处理（跨列移动预览）- 借鉴 example 实现实时反馈
-  const handleDragOver = ({ active, over }: DragOverEvent) => {
+  // 拖拽悬停处理（优化版本）
+  const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
     if (!over) return
 
     const activeContainer = findTaskContainer(active.id as string, containerTasks)
@@ -268,14 +319,8 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
       // TODO: 这里可以添加实时预览逻辑
       // 例如：高亮目标容器、显示插入指示器等
       // 暂时通过console提供反馈，未来可扩展为视觉效果
-      
-      // 示例：可以添加临时CSS类来高亮目标容器
-      // const targetElement = document.querySelector(`[data-container-id="${overContainer}"]`)
-      // if (targetElement) {
-      //   targetElement.classList.add('drag-over-highlight')
-      // }
     }
-  }
+  }, [containerTasks])
 
   // 拖拽结束处理
   const handleDragEnd = async ({ active, over }: DragEndEvent) => {
@@ -338,7 +383,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
 
       try {
         // 使用 reorderTasks 工具函数重新排序
-        // 使用类型断言来处理联合类型的问题
         const reorderedTasks = reorderTasks(
           tasksInContainer as any[],
           activeTaskId, 
@@ -346,16 +390,25 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         ) as typeof tasksInContainer
         console.log('Reordered tasks:', reorderedTasks.map(t => ({ id: t.id, title: t.title })))
         
-        // 为重新排序的任务设置新的 createdAt 时间戳来反映新顺序
-        // 这是一个简单的排序策略，基于拖拽后的数组顺序更新时间戳
+        // 为重新排序的任务设置 customOrder 字段和更新时间
         const now = new Date()
         const updates = reorderedTasks.map((task, index) => {
-          const newTimestamp = new Date(now.getTime() - (reorderedTasks.length - index) * 1000)
-          return updateTask(task.id, { createdAt: newTimestamp })
+          return updateTask(task.id, { 
+            customOrder: (index + 1) * 100,  // 100, 200, 300... 便于后续插入
+            updatedAt: now
+          })
         })
 
         await Promise.all(updates)
-        console.log('Successfully reordered tasks within container')
+        
+        // 关键：拖拽排序后，自动将该列的排序状态切换为"自定义排序"
+        const columnType = getColumnTypeFromContainer(activeContainer)
+        if (columnType && (columnType === 'day' || columnType === 'week' || columnType === 'month' || columnType === 'year')) {
+          updateColumnSort(columnType as keyof typeof columnSortStates, 'custom')
+          console.log(`Column ${columnType} sort state changed to 'custom'`)
+        }
+        
+        console.log('Successfully reordered tasks within container, customOrder updated')
       } catch (error) {
         console.error('Failed to reorder tasks within container:', error)
       }
@@ -422,6 +475,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
+              sortType={columnSortStates.day}
+              onSortChange={(sortType) => handleSortChange('day', sortType)}
+              tasks={containerTasks[containerIds.day]}
             />
             <WeekColumn 
               referenceDate={currentDate}
@@ -432,6 +488,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
+              sortType={columnSortStates.week}
+              onSortChange={(sortType) => handleSortChange('week', sortType)}
+              tasks={containerTasks[containerIds.week]}
             />
             <MonthColumn 
               referenceDate={currentDate}
@@ -442,6 +501,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
+              sortType={columnSortStates.month}
+              onSortChange={(sortType) => handleSortChange('month', sortType)}
+              tasks={containerTasks[containerIds.month]}
             />
             <YearColumn 
               referenceDate={currentDate}
@@ -452,6 +514,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
+              sortType={columnSortStates.year}
+              onSortChange={(sortType) => handleSortChange('year', sortType)}
+              tasks={containerTasks[containerIds.year]}
             />
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useMemo, memo, useCallback } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
@@ -6,9 +6,11 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
+import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatDay, formatMonth } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { sortTasksByField, SortType } from '../../utils/taskSorting'
 
 interface DayColumnProps {
   referenceDate?: Date
@@ -19,9 +21,15 @@ interface DayColumnProps {
   prevDisabled?: boolean
   nextDisabled?: boolean
   todayDisabled?: boolean
+  // 排序相关props
+  sortType?: SortType
+  onSortChange?: (sortType: SortType) => void
+  onManualSort?: () => void  // 拖拽排序时的回调
+  // 预排序的任务数据（由父组件传递）
+  tasks?: any[]  // 如果传递了tasks，优先使用；否则使用内部数据
 }
 
-export const DayColumn: React.FC<DayColumnProps> = ({ 
+export const DayColumn: React.FC<DayColumnProps> = memo(({ 
   referenceDate, 
   containerId,
   onPrev, 
@@ -29,26 +37,61 @@ export const DayColumn: React.FC<DayColumnProps> = ({
   onNext, 
   prevDisabled = false, 
   nextDisabled = false,
-  todayDisabled = false
+  todayDisabled = false,
+  sortType: externalSortType,
+  onSortChange: externalOnSortChange,
+  onManualSort,
+  tasks: externalTasks  // 接收外部传递的任务数据
 }) => {
   const { dayTasks: allDayTasks } = useData()
   const { dateDisplayMode } = useSettings()
+  
+  // 内部排序状态（当没有外部控制时使用）
+  const [internalSortType, setInternalSortType] = useState<SortType>('createdAt')
+  
+  // 使用外部排序状态或内部状态
+  const currentSortType = externalSortType || internalSortType
+  const handleSortChange = useCallback(
+    externalOnSortChange || setInternalSortType,
+    [externalOnSortChange]
+  )
   
   // Use referenceDate if provided, otherwise use today
   const displayDate = referenceDate || new Date()
   const normalizedDate = new Date(displayDate)
   normalizedDate.setHours(0, 0, 0, 0)
   
-  const dayTasks = allDayTasks.filter(task => {
-    // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
-    if (task.parentId) return false
+  // 按当前日期过滤任务（如果有外部tasks，优先使用；否则使用内部数据）
+  const dayTasks = useMemo(() => {
+    // 如果有外部传递的任务数据，直接使用（已经过滤和排序）
+    if (externalTasks) {
+      return externalTasks
+    }
     
-    // 使用新的时间匹配逻辑
-    return matchesTimeContext(task, normalizedDate, 'day')
-  })
+    // 否则使用内部数据并过滤（后备方案，用于独立使用DayColumn时）
+    return allDayTasks.filter(task => {
+      // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
+      if (task.parentId) return false
+      
+      // 使用新的时间匹配逻辑
+      return matchesTimeContext(task, normalizedDate, 'day')
+    })
+  }, [allDayTasks, normalizedDate, externalTasks])
   
-  // 按创建时间排序
-  dayTasks.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+  // 仅在没有外部排序控制时才应用排序（保持向后兼容）
+  const sortedTasks = useMemo(() => {
+    // 如果有外部传递的任务数据，说明父组件已经处理了排序，直接使用
+    if (externalTasks) {
+      return dayTasks
+    }
+    // 否则使用内部排序（单独使用DayColumn时的后备方案）
+    return sortTasksByField(dayTasks, currentSortType, 'asc')
+  }, [dayTasks, currentSortType, externalTasks])
+
+  // 任务ID列表（为 SortableContext 缓存）
+  const taskIds = useMemo(() => {
+    return sortedTasks.map(task => task.id)
+  }, [sortedTasks])
 
   // 设置可拖放区域
   const { setNodeRef } = useDroppable({
@@ -58,17 +101,24 @@ export const DayColumn: React.FC<DayColumnProps> = ({
   return (
     <div className={`time-column ${onPrev && onToday && onNext ? 'day-column-with-navigation' : ''}`}>
       <div className="column-header">
-        <h3>{formatDay(displayDate, dateDisplayMode)}</h3>
-        <span className="date">{formatMonth(displayDate, dateDisplayMode)} {displayDate.getDate()}</span>
+        <div className="column-title">
+          <h3>{formatDay(displayDate, dateDisplayMode)}</h3>
+          <span className="date">{formatMonth(displayDate, dateDisplayMode)} {displayDate.getDate()}</span>
+        </div>
+        <ColumnSortMenu
+          currentSort={currentSortType}
+          onSortChange={handleSortChange}
+          className="day-column-sort"
+        />
       </div>
       <div className="column-content">
         <SortableContext 
           id={containerId || 'day-default'}
-          items={dayTasks.map(task => task.id)}
+          items={taskIds}
           strategy={verticalListSortingStrategy}
         >
           <div ref={setNodeRef}>
-            {dayTasks.map((task) => (
+            {sortedTasks.map((task) => (
               <SortableTaskItem key={task.id} id={task.id}>
                 <TaskItem 
                   task={task} 
@@ -104,4 +154,7 @@ export const DayColumn: React.FC<DayColumnProps> = ({
       )}
     </div>
   )
-}
+})
+
+// 设置组件名称以便调试
+DayColumn.displayName = 'DayColumn'

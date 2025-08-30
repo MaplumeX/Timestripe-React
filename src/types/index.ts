@@ -18,6 +18,8 @@ export interface BaseTask {
   parentId?: string        // 父任务ID
   childrenIds: string[]    // 子任务ID数组
   level: number           // 层级深度 (0=根任务, 1=一级子任务...)
+  // 排序字段
+  customOrder?: number    // 用户拖拽排序后的自定义序号
 }
 
 export interface Task extends BaseTask {
