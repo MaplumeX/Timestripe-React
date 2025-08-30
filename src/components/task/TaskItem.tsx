@@ -195,6 +195,11 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         } as React.CSSProperties}
         tabIndex={state.isMenuOpen ? 0 : -1}
       >
+        {/* 拖拽句柄区域 */}
+        <div className="drag-handle" title="Drag to reorder">
+          ⋮⋮
+        </div>
+
         {/* 层级控制按钮 */}
         <div className="task-hierarchy-controls">
           {hierarchy.hasChildren ? (
@@ -214,7 +219,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         </div>
 
         {/* 复选框 */}
-        <div className="task-checkbox">
+        <div className="task-checkbox" data-no-drag>
           <input
             type="checkbox"
             checked={task.completed}
@@ -227,6 +232,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         {/* 任务内容 */}
         <div 
           className="task-content"
+          data-no-drag
           onClick={() => setShowEditModal(true)}
           style={{ cursor: 'pointer' }}
           role="button"
@@ -245,7 +251,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         </div>
 
         {/* 任务操作菜单 */}
-        <div className="task-actions">
+        <div className="task-actions" data-no-drag>
           <TaskMenu
             isOpen={state.isMenuOpen}
             onToggle={actions.toggleMenu}

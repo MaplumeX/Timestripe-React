@@ -2589,6 +2589,40 @@
   flex-shrink: 0;
 }
 
+/* 拖拽句柄样式 */
+.drag-handle {
+  /* display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 100%;
+  margin-right: 8px;
+  flex-shrink: 0; */
+  cursor: grab;
+  /* color: #9ca3af;
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+  opacity: 0.6;
+  transition: opacity 0.2s ease, color 0.2s ease; */
+}
+
+.drag-handle:hover {
+  opacity: 1;
+  color: #6b7280;
+  cursor: grab;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.sortable-task-item.dragging .drag-handle {
+  cursor: grabbing;
+  opacity: 1;
+  color: #374151;
+}
+
 .hierarchy-toggle:hover {
   background-color: #f8f9fa;
   color: #495057;
