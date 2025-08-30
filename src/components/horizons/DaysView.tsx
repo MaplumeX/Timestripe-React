@@ -1,6 +1,20 @@
-import React, { useState } from 'react'
-import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import React, { useState, useMemo } from 'react'
+import { 
+  DndContext, 
+  closestCenter, 
+  DragEndEvent, 
+  DragStartEvent, 
+  DragOverEvent,
+  DragOverlay,
+  DropAnimation,
+  defaultDropAnimation,
+  useSensors,
+  useSensor,
+  PointerSensor,
+  KeyboardSensor
+} from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
+import { useDroppable } from '@dnd-kit/core'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { TaskInput } from '../common/TaskInput'
@@ -9,16 +23,22 @@ import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { WeekColumn } from './WeekColumn'
 import { formatDay, formatMonth } from '../../utils/dateUtils'
-import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { matchesTimeContext, getWeekNumber } from '../../utils/taskTimeUtils'
 import { reorderTasks } from '../../utils/taskSorting'
+import {
+  generateDaysViewContainerIds,
+  findTaskContainerInSingleView,
+  isValidSingleViewCrossColumnMove,
+  updateTaskTimeFieldsForDaysView
+} from '../../utils/singleViewCrossColumnDrag'
 
 interface DayColumnProps {
   date: Date
   isToday?: boolean
 }
 
-const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
-  const { dayTasks: allDayTasks, updateTask } = useData()
+const DayColumn: React.FC<DayColumnProps & { containerId: string }> = ({ date, isToday, containerId }) => {
+  const { dayTasks: allDayTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
   const dayTasks = allDayTasks.filter(task => {
@@ -32,23 +52,10 @@ const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
   // 按创建时间排序
   dayTasks.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event
-    
-    if (!over || active.id === over.id) {
-      return
-    }
-    
-    const reorderedTasks = reorderTasks(dayTasks, active.id as string, over.id as string)
-    
-    // 更新任务的创建时间以反映新的顺序
-    const now = Date.now()
-    for (let i = 0; i < reorderedTasks.length; i++) {
-      const task = reorderedTasks[i]
-      const newCreatedAt = new Date(now + i * 1000) // 每个任务间隔1秒
-      await updateTask(task.id, { createdAt: newCreatedAt })
-    }
-  }
+  // 设置可拖放区域
+  const { setNodeRef } = useDroppable({
+    id: containerId,
+  })
 
   return (
     <div className={`time-column ${isToday ? 'today-column' : ''}`}>
@@ -56,28 +63,23 @@ const DayColumn: React.FC<DayColumnProps> = ({ date, isToday }) => {
         <h3>{formatDay(date, dateDisplayMode)}</h3>
         <span className="date">{formatMonth(date, dateDisplayMode)} {date.getDate()}</span>
       </div>
-      <div className="column-content">
-        <DndContext 
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
+      <div className="column-content" ref={setNodeRef}>
+        <SortableContext 
+          items={dayTasks.map(task => task.id)}
+          strategy={verticalListSortingStrategy}
         >
-          <SortableContext 
-            items={dayTasks.map(task => task.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {dayTasks.map((task) => (
-              <SortableTaskItem key={task.id} id={task.id}>
-                <TaskItem 
-                  task={task} 
-                  onTaskUpdated={() => {
-                    // Force refresh of tasks for this day
-                  }}
-                  showDate={false}
-                />
-              </SortableTaskItem>
-            ))}
-          </SortableContext>
-        </DndContext>
+          {dayTasks.map((task) => (
+            <SortableTaskItem key={task.id} id={task.id}>
+              <TaskItem 
+                task={task} 
+                onTaskUpdated={() => {
+                  // Force refresh of tasks for this day
+                }}
+                showDate={false}
+              />
+            </SortableTaskItem>
+          ))}
+        </SortableContext>
         <TaskInput 
           placeholder="Add..."
           defaultDate={date}
@@ -97,6 +99,8 @@ export const DaysView: React.FC = () => {
     tomorrow.setDate(tomorrow.getDate() + 1)
     return tomorrow // Position today in second column
   })
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
+  const { dayTasks: allDayTasks, weekTasks: allWeekTasks, updateTask } = useData()
   const today = new Date()
 
   // Calculate days to display (current date and some surrounding days)
@@ -132,6 +136,180 @@ export const DaysView: React.FC = () => {
   }
 
   const allDays = getAllDays()
+
+  // 拖拽传感器配置
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  // 组织容器任务数据
+  const containerTasks = useMemo(() => {
+    const tasks: Record<string, any[]> = {}
+    
+    // 为每个日期容器收集任务
+    allDays.forEach((date) => {
+      const dateStr = date.toISOString().split('T')[0]
+      const containerId = `single-day-${dateStr}`
+      
+      const dayTasks = allDayTasks.filter(task => 
+        !task.parentId && matchesTimeContext(task, date, 'day')
+      ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+      
+      tasks[containerId] = dayTasks
+    })
+    
+    // 为周容器收集任务（使用第二天作为参考）
+    if (allDays.length > 1) {
+      const referenceDay = allDays[1]
+      const year = referenceDay.getFullYear()
+      const weekNumber = getWeekNumber(referenceDay)
+      const weekContainerId = `single-week-in-days-${year}-${weekNumber}`
+      
+      const weekTasks = allWeekTasks.filter(task => 
+        !task.parentId && matchesTimeContext(task, referenceDay, 'week')
+      ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+      
+      tasks[weekContainerId] = weekTasks
+    }
+    
+    console.log('DaysView container tasks:', tasks)
+    return tasks
+  }, [allDays, allDayTasks, allWeekTasks])
+
+  // 拖拽开始处理
+  const handleDragStart = ({ active }: DragStartEvent) => {
+    console.log('DaysView drag started:', active.id)
+    setActiveTaskId(active.id as string)
+  }
+
+  // 拖拽悬停处理
+  const handleDragOver = ({ active, over }: DragOverEvent) => {
+    if (!over) return
+
+    const activeContainer = findTaskContainerInSingleView(active.id as string, containerTasks)
+    const overContainer = over.id as string
+    
+    console.log('DaysView drag over:', {
+      active: active.id,
+      over: over.id,
+      activeContainer,
+      overContainer
+    })
+
+    // 检查是否是跨列移动且有效
+    if (activeContainer && 
+        activeContainer !== overContainer && 
+        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+      
+      console.log('Valid cross-column move detected in DaysView')
+    }
+  }
+
+  // 拖拽结束处理
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    const activeTaskId = active.id as string
+    const activeContainer = findTaskContainerInSingleView(activeTaskId, containerTasks)
+    
+    if (!over || !activeContainer) {
+      setActiveTaskId(null)
+      return
+    }
+
+    // 尝试将over.id作为容器ID，如果不是则查找任务所属容器
+    let overContainer = over.id as string
+    
+    // 检查over.id是否是有效的容器ID
+    if (!containerTasks.hasOwnProperty(overContainer)) {
+      // 如果不是容器ID，则查找这个任务ID所属的容器
+      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+    }
+
+    console.log('DaysView drag end - Active container:', activeContainer, 'Over container:', overContainer)
+
+    // 跨列移动
+    if (activeContainer !== overContainer && 
+        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+      
+      const task = containerTasks[activeContainer].find(t => t.id === activeTaskId)
+      if (!task) {
+        setActiveTaskId(null)
+        return
+      }
+
+      try {
+        console.log('Moving task across columns in DaysView:', {
+          task: task.title,
+          from: activeContainer,
+          to: overContainer
+        })
+        
+        // 更新任务的时间字段
+        const timeFieldUpdates = updateTaskTimeFieldsForDaysView(task, overContainer, allDays)
+        console.log('Time field updates:', timeFieldUpdates)
+        
+        // 更新任务到数据库
+        await updateTask(activeTaskId, timeFieldUpdates)
+      } catch (error) {
+        console.error('Failed to move task across columns in DaysView:', error)
+      }
+    } 
+    // 栏内排序
+    else if (activeContainer === overContainer && over.id !== active.id) {
+      console.log('Reordering within same container in DaysView:', activeContainer)
+      
+      const tasksInContainer = containerTasks[activeContainer]
+      if (!tasksInContainer || tasksInContainer.length <= 1) {
+        console.log('Not enough tasks to reorder in DaysView')
+        setActiveTaskId(null)
+        return
+      }
+
+      try {
+        // 使用 reorderTasks 工具函数重新排序
+        const reorderedTasks = reorderTasks(
+          tasksInContainer as any[],
+          activeTaskId, 
+          over.id as string
+        ) as typeof tasksInContainer
+        console.log('Reordered tasks in DaysView:', reorderedTasks.map(t => ({ id: t.id, title: t.title })))
+        
+        // 为重新排序的任务设置新的 createdAt 时间戳来反映新顺序
+        const now = new Date()
+        const updates = reorderedTasks.map((task, index) => {
+          const newTimestamp = new Date(now.getTime() - (reorderedTasks.length - index) * 1000)
+          return updateTask(task.id, { createdAt: newTimestamp })
+        })
+
+        await Promise.all(updates)
+        console.log('Successfully reordered tasks within container in DaysView')
+      } catch (error) {
+        console.error('Failed to reorder tasks within container in DaysView:', error)
+      }
+    } else {
+      console.log('No action needed in DaysView - same position or invalid move')
+    }
+
+    setActiveTaskId(null)
+  }
+
+  // 获取活动任务用于DragOverlay
+  const activeTask = useMemo(() => {
+    if (!activeTaskId) return null
+    
+    for (const tasks of Object.values(containerTasks)) {
+      const task = tasks.find(t => t.id === activeTaskId)
+      if (task) return task
+    }
+    return null
+  }, [activeTaskId, containerTasks])
+
+  // 拖拽动画配置
+  const dropAnimation: DropAnimation = {
+    ...defaultDropAnimation,
+  }
 
   const goToPrev = () => {
     setCurrentDate(prevDate => {
@@ -201,31 +379,6 @@ export const DaysView: React.FC = () => {
     return { weekStart, weekEnd }
   }
 
-  const getWeekNumber = (date: Date) => {
-    const startOfYear = new Date(date.getFullYear(), 0, 1)
-    
-    // Find first Monday of the year
-    const firstDayOfWeek = startOfYear.getDay()
-    const mondayOffset = firstDayOfWeek === 0 ? -6 : -(firstDayOfWeek - 1)
-    const firstMonday = new Date(startOfYear)
-    firstMonday.setDate(startOfYear.getDate() + mondayOffset)
-    
-    // Calculate week number based on Monday start
-    const diff = date.getTime() - firstMonday.getTime()
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-    return Math.floor(days / 7) + 1
-  }
-
-  // const getCategoryColor = (category?: string) => {
-  //   switch (category) {
-  //     case 'Work': return '#007bff'
-  //     case 'Personal': return '#28a745'
-  //     case 'Health': return '#dc3545'
-  //     case 'Learning': return '#ffc107'
-  //     default: return '#6c757d'
-  //   }
-  // }
-
   // Use second day (index 1) for week context instead of first day
   const referenceDay = allDays.length > 1 ? allDays[1] : allDays[0]
   const { weekStart } = getWeekDates(referenceDay)
@@ -249,36 +402,64 @@ export const DaysView: React.FC = () => {
   // const isCurrent = isCurrentWeek(weekStart, weekEnd)
 
   return (
-    <div className="days-view">
-      <div className="scrollable-columns">
-        {allDays.map((date, index) => {
-          const isToday = date.toDateString() === today.toDateString()
-          return (
-            <DayColumn 
-              key={index} 
-              date={date} 
-              isToday={isToday}
-            />
-          )
-        })}
-        
-        {/* Week column using same structure as WeeksView */}
-        <WeekColumn 
-          referenceDate={referenceDay} 
-          title={`W${weekNumber}, ${currentYear}`}
-          className="week-context-in-days"
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
+    >
+      <div className="days-view">
+        <div className="scrollable-columns">
+          {allDays.map((date, index) => {
+            const isToday = date.toDateString() === today.toDateString()
+            const dateStr = date.toISOString().split('T')[0]
+            const containerId = `single-day-${dateStr}`
+            
+            return (
+              <DayColumn 
+                key={index} 
+                date={date} 
+                isToday={isToday}
+                containerId={containerId}
+              />
+            )
+          })}
+          
+          {/* Week column using same structure as WeeksView */}
+          <WeekColumn 
+            referenceDate={referenceDay} 
+            title={`W${weekNumber}, ${currentYear}`}
+            className="week-context-in-days"
+            containerId={`single-week-in-days-${currentYear}-${weekNumber}`}
+          />
+        </div>
+
+        <ViewNavigation
+          onPrev={goToPrev}
+          onToday={goToToday}
+          onNext={goToNext}
+          todayLabel="Today"
+          prevDisabled={isPrevDisabled}
+          nextDisabled={isNextDisabled}
+          todayDisabled={isTodayDisabled()}
         />
       </div>
-
-      <ViewNavigation
-        onPrev={goToPrev}
-        onToday={goToToday}
-        onNext={goToNext}
-        todayLabel="Today"
-        prevDisabled={isPrevDisabled}
-        nextDisabled={isNextDisabled}
-        todayDisabled={isTodayDisabled()}
-      />
-    </div>
+      
+      <DragOverlay dropAnimation={dropAnimation}>
+        {activeTask ? (
+          <div style={{ 
+            padding: '8px 12px', 
+            backgroundColor: 'white', 
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+            opacity: 0.9
+          }}>
+            {activeTask.title}
+          </div>
+        ) : null}
+      </DragOverlay>
+    </DndContext>
   )
 }
