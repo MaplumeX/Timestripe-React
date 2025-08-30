@@ -24,7 +24,7 @@ import { ViewNavigation } from '../common/ViewNavigation'
 import { WeekColumn } from './WeekColumn'
 import { formatDay, formatMonth } from '../../utils/dateUtils'
 import { matchesTimeContext, getWeekNumber } from '../../utils/taskTimeUtils'
-import { reorderTasks } from '../../utils/taskSorting'
+import { reorderTasks, arrayMove } from '../../utils/taskSorting'
 import {
   generateDaysViewContainerIds,
   findTaskContainerInSingleView,
@@ -174,8 +174,9 @@ export const DaysView: React.FC = () => {
     }
   }
 
-  // 拖拽结束处理 - 优化容器识别逻辑
-  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+  // 拖拽结束处理 - 方案2：借鉴Example的简洁处理
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    // ✅ 移除 async，确保同步处理
     const activeTaskId = active.id as string
     const activeContainer = findTaskContainerInSingleView(activeTaskId, containerTasks)
     
@@ -202,26 +203,20 @@ export const DaysView: React.FC = () => {
         return
       }
 
-      try {
-        console.log('Moving task across columns in DaysView:', {
-          task: task.title,
-          from: activeContainer,
-          to: overContainer
-        })
-        
-        // 更新任务的时间字段
-        const timeFieldUpdates = updateTaskTimeFieldsForDaysView(task, overContainer, allDays)
-        console.log('Time field updates:', timeFieldUpdates)
-        
-        // 更新任务到数据库
-        await updateTask(activeTaskId, timeFieldUpdates)
-        
-        console.log('✅ 跨列移动完成')
-      } catch (error) {
-        console.error('❌ 跨列移动失败:', error)
-      }
+      console.log('Moving task across columns in DaysView:', {
+        task: task.title,
+        from: activeContainer,
+        to: overContainer
+      })
+      
+      // ✅ 立即进行时间字段更新（同步方式）
+      const timeFieldUpdates = updateTaskTimeFieldsForDaysView(task, overContainer, allDays)
+      console.log('Time field updates:', timeFieldUpdates)
+      
+      // 🔄 后台持久化（不阻塞UI）
+      persistCrossColumnMove(activeTaskId, timeFieldUpdates)
     } 
-    // 栏内排序
+    // 栏内排序 - ✅ 借鉴 Example 的直接处理方式
     else if (activeContainer === overContainer && over.id !== active.id) {
       console.log('Reordering within same container in DaysView:', activeContainer)
       
@@ -232,32 +227,50 @@ export const DaysView: React.FC = () => {
         return
       }
 
-      try {
-        // 使用 reorderTasks 工具函数重新排序
-        const reorderedTasks = reorderTasks(
-          tasksInContainer as any[],
-          activeTaskId, 
-          over.id as string
-        ) as typeof tasksInContainer
+      const activeIndex = tasksInContainer.findIndex(task => task.id === activeTaskId)
+      const overIndex = tasksInContainer.findIndex(task => task.id === over.id)
+      
+      if (activeIndex !== overIndex) {
+        console.log(`Moving task from index ${activeIndex} to ${overIndex}`)
+        
+        // ✅ 直接使用 arrayMove，简洁高效
+        const reorderedTasks = arrayMove(tasksInContainer, activeIndex, overIndex)
         console.log('Reordered tasks in DaysView:', reorderedTasks.map(t => ({ id: t.id, title: t.title })))
         
-        // 为重新排序的任务设置新的 createdAt 时间戳来反映新顺序
-        const now = new Date()
-        const updates = reorderedTasks.map((task, index) => {
-          const newTimestamp = new Date(now.getTime() - (reorderedTasks.length - index) * 1000)
-          return updateTask(task.id, { createdAt: newTimestamp })
-        })
-
-        await Promise.all(updates)
-        console.log('✅ 栏内排序完成')
-      } catch (error) {
-        console.error('❌ 栏内排序失败:', error)
+        // 🔄 后台持久化任务顺序（不阻塞UI）
+        persistTaskOrder(reorderedTasks)
       }
     } else {
       console.log('No action needed in DaysView - same position or invalid move')
     }
 
+    // ✅ 立即清理状态
     setActiveTaskId(null)
+  }
+
+  // 后台持久化函数 - 不阻塞UI的异步操作
+  const persistTaskOrder = async (reorderedTasks: any[]) => {
+    try {
+      const now = new Date()
+      const updates = reorderedTasks.map((task, index) => {
+        const newTimestamp = new Date(now.getTime() - (reorderedTasks.length - index) * 1000)
+        return updateTask(task.id, { createdAt: newTimestamp })
+      })
+      
+      await Promise.all(updates)
+      console.log('✅ 栏内排序持久化完成')
+    } catch (error) {
+      console.error('❌ 栏内排序持久化失败:', error)
+    }
+  }
+
+  const persistCrossColumnMove = async (taskId: string, timeFieldUpdates: any) => {
+    try {
+      await updateTask(taskId, timeFieldUpdates)
+      console.log('✅ 跨列移动持久化完成')
+    } catch (error) {
+      console.error('❌ 跨列移动持久化失败:', error)
+    }
   }
 
   // 获取活动任务用于DragOverlay

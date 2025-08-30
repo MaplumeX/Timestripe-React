@@ -23,16 +23,15 @@ export const SortableTaskItem: React.FC<SortableTaskItemProps> = ({
   } = useSortable({ 
     id,
     disabled,
-    // 添加激活约束，避免意外拖拽
-    activationConstraint: {
-      distance: 8, // 需要拖拽8px才激活
-    }
+    // ✅ 简化激活约束，类似Example项目
+    // 移除距离限制，使用默认行为
   })
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0 : 1,
+    // ✅ 简化样式，专注核心动画效果
   }
 
   // 智能事件过滤：检查是否应该禁用拖拽
