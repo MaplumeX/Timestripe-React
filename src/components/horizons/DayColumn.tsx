@@ -14,6 +14,7 @@ import { sortTasksByField, SortType } from '../../utils/taskSorting'
 
 interface DayColumnProps {
   referenceDate?: Date
+  className?: string
   containerId?: string
   onPrev?: () => void
   onToday?: () => void
@@ -31,6 +32,7 @@ interface DayColumnProps {
 
 export const DayColumn: React.FC<DayColumnProps> = memo(({ 
   referenceDate, 
+  className = '',
   containerId,
   onPrev, 
   onToday, 
@@ -99,7 +101,7 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
   })
 
   return (
-    <div className={`time-column ${onPrev && onToday && onNext ? 'day-column-with-navigation' : ''}`}>
+    <div className={`time-column ${className} ${onPrev && onToday && onNext ? 'day-column-with-navigation' : ''}`}>
       <div className="column-header">
         <div className="column-title">
           <h3>{formatDay(displayDate, dateDisplayMode)}</h3>

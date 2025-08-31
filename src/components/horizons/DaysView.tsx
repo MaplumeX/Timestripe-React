@@ -13,20 +13,15 @@ import {
   PointerSensor,
   KeyboardSensor
 } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import { useDroppable } from '@dnd-kit/core'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
-import { TaskInput } from '../common/TaskInput'
-import { TaskItem } from '../task/TaskItem'
-import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
-import { formatDay, formatMonth } from '../../utils/dateUtils'
 import { matchesTimeContext, getWeekNumber } from '../../utils/taskTimeUtils'
-import { reorderTasks, arrayMove } from '../../utils/taskSorting'
+import { arrayMove } from '../../utils/taskSorting'
 import {
-  generateDaysViewContainerIds,
   findTaskContainerInSingleView,
   isValidSingleViewCrossColumnMove,
   updateTaskTimeFieldsForDaysView
@@ -41,23 +36,7 @@ export const DaysView: React.FC = () => {
   })
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const { dayTasks: allDayTasks, weekTasks: allWeekTasks, updateTask } = useData()
-  const { dateDisplayMode } = useSettings()
   const today = new Date()
-  
-  const getDayData = (date: Date) => {
-    const tasksForDay = allDayTasks.filter(task => {
-      // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
-      if (task.parentId) return false
-      
-      // 使用计划时间匹配逻辑
-      return matchesTimeContext(task, date, 'day')
-    })
-    
-    // 按创建时间排序
-    tasksForDay.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-    
-    return { tasksForDay }
-  }
 
   // Calculate days to display (current date and some surrounding days)
   const getAllDays = () => {
@@ -341,80 +320,10 @@ export const DaysView: React.FC = () => {
     return currentDateNormalized.toDateString() === tomorrowNormalized.toDateString()
   }
 
-  // Get week data for the first day (same logic as WeeksView)
-  const getWeekDates = (date: Date) => {
-    const weekStart = new Date(date)
-    // Make Monday the start of week (getDay() returns 0 for Sunday, 1 for Monday, etc.)
-    const dayOfWeek = date.getDay()
-    const mondayOffset = dayOfWeek === 0 ? -6 : -(dayOfWeek - 1) // If Sunday (0), go back 6 days, otherwise go back (dayOfWeek - 1) days
-    weekStart.setDate(date.getDate() + mondayOffset)
-    weekStart.setHours(0, 0, 0, 0)
-    
-    const weekEnd = new Date(weekStart)
-    weekEnd.setDate(weekStart.getDate() + 6)
-    weekEnd.setHours(23, 59, 59, 999)
-    
-    return { weekStart, weekEnd }
-  }
-
   // Use second day (index 1) for week context instead of first day
   const referenceDay = allDays.length > 1 ? allDays[1] : allDays[0]
-  const { weekStart } = getWeekDates(referenceDay)
-  const weekNumber = getWeekNumber(weekStart)
+  const weekNumber = getWeekNumber(referenceDay)
   const currentYear = referenceDay.getFullYear()
-
-  // 拖拽事件处理函数需要根据具体的日期数据来创建
-  const DayColumnWithDroppable: React.FC<{ 
-    date: Date, 
-    tasksForDay: any[], 
-    isToday: boolean 
-  }> = ({ date, tasksForDay, isToday }) => {
-    const dateStr = date.toISOString().split('T')[0]
-    const containerId = `single-day-${dateStr}`
-    
-    // 设置可拖放区域
-    const { setNodeRef } = useDroppable({
-      id: containerId,
-    })
-
-    return (
-      <div className={`time-column ${isToday ? 'today-column' : ''}`}>
-        <div className="column-header">
-          <h3>{formatDay(date, dateDisplayMode)}</h3>
-          <span className="date">{formatMonth(date, dateDisplayMode)} {date.getDate()}</span>
-        </div>
-        <div className="column-content">
-          <SortableContext 
-            items={tasksForDay.map(task => task.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            <div ref={setNodeRef}>
-              {tasksForDay.map((task) => (
-                <SortableTaskItem key={task.id} id={task.id}>
-                  <TaskItem 
-                    task={task} 
-                    onTaskUpdated={() => {
-                      // Force refresh of tasks for this day
-                    }}
-                    showDate={false}
-                  />
-                </SortableTaskItem>
-              ))}
-            </div>
-          </SortableContext>
-          
-          <TaskInput 
-            placeholder="Add..."
-            defaultDate={date}
-            horizon="days"
-            onTaskCreated={() => {
-              // Force refresh of tasks for this day
-            }}
-          />
-        </div>
-      </div>
-    )
-  }
 
   return (
     <DndContext
@@ -427,15 +336,18 @@ export const DaysView: React.FC = () => {
       <div className="days-view">
         <div className="scrollable-columns">
           {allDays.map((date, index) => {
-            const { tasksForDay } = getDayData(date)
+            const dateStr = date.toISOString().split('T')[0]
+            const containerId = `single-day-${dateStr}`
+            const tasksForDay = containerTasks[containerId] || []
             const isToday = date.toDateString() === today.toDateString()
             
             return (
-              <DayColumnWithDroppable
+              <DayColumn
                 key={index}
-                date={date}
-                tasksForDay={tasksForDay}
-                isToday={isToday}
+                referenceDate={date}
+                containerId={containerId}
+                tasks={tasksForDay}
+                className={isToday ? 'today-column' : ''}
               />
             )
           })}
@@ -446,6 +358,7 @@ export const DaysView: React.FC = () => {
             title={`W${weekNumber}, ${currentYear}`}
             className="week-context-in-days"
             containerId={`single-week-in-days-${currentYear}-${weekNumber}`}
+            tasks={containerTasks[`single-week-in-days-${currentYear}-${weekNumber}`]}
           />
         </div>
 
