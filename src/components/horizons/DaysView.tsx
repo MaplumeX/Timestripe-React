@@ -22,10 +22,10 @@ import { WeekColumn } from './WeekColumn'
 import { matchesTimeContext, getWeekNumber } from '../../utils/taskTimeUtils'
 import { reorderTasks, sortTasksByField, SortType } from '../../utils/taskSorting'
 import {
-  findTaskContainerInSingleView,
-  isValidSingleViewCrossColumnMove,
-  updateTaskTimeFieldsForDaysView
-} from '../../utils/singleViewCrossColumnDrag'
+  findTaskContainer,
+  isValidCrossColumnMove,
+  updateTaskTimeFields
+} from '../../utils/crossColumnDrag'
 
 
 export const DaysView: React.FC = () => {
@@ -88,7 +88,7 @@ export const DaysView: React.FC = () => {
     // 为每个日期容器收集任务
     allDays.forEach((date) => {
       const dateStr = date.toISOString().split('T')[0]
-      const containerId = `single-day-${dateStr}`
+      const containerId = `day-${dateStr}`
       
       const dayTasks = allDayTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, date, 'day')
@@ -103,7 +103,7 @@ export const DaysView: React.FC = () => {
       const referenceDay = allDays[1]
       const year = referenceDay.getFullYear()
       const weekNumber = getWeekNumber(referenceDay)
-      const weekContainerId = `single-week-in-days-${year}-${weekNumber}`
+      const weekContainerId = `week-${year}-${weekNumber}`
       
       const weekTasks = allWeekTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, referenceDay, 'week')
@@ -161,12 +161,12 @@ export const DaysView: React.FC = () => {
   const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
     if (!over) return
 
-    const activeContainer = findTaskContainerInSingleView(active.id as string, containerTasks)
+    const activeContainer = findTaskContainer(active.id as string, containerTasks)
     let overContainer = over.id as string
     
     // 优化容器识别：先检查是否是容器ID，再查找任务所属容器
     if (!containerTasks.hasOwnProperty(overContainer)) {
-      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
     }
     
     console.log('DaysView drag over:', {
@@ -179,7 +179,7 @@ export const DaysView: React.FC = () => {
     // 检查是否是跨列移动且有效
     if (activeContainer && 
         activeContainer !== overContainer && 
-        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+        isValidCrossColumnMove(activeContainer, overContainer)) {
       
       console.log('Valid cross-column move detected in DaysView - 实时视觉反馈激活')
       
@@ -192,7 +192,7 @@ export const DaysView: React.FC = () => {
   // 拖拽结束处理 - 标准实现
   const handleDragEnd = async ({ active, over }: DragEndEvent) => {
     const activeTaskId = active.id as string
-    const activeContainer = findTaskContainerInSingleView(activeTaskId, containerTasks)
+    const activeContainer = findTaskContainer(activeTaskId, containerTasks)
     
     if (!over || !activeContainer) {
       setActiveTaskId(null)
@@ -202,14 +202,14 @@ export const DaysView: React.FC = () => {
     // 容器识别逻辑
     let overContainer = over.id as string
     if (!containerTasks.hasOwnProperty(overContainer)) {
-      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
     }
 
     console.log('DaysView drag end - Active container:', activeContainer, 'Over container:', overContainer)
 
     // 跨列移动
     if (activeContainer !== overContainer && 
-        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+        isValidCrossColumnMove(activeContainer, overContainer)) {
       
       const task = containerTasks[activeContainer].find(t => t.id === activeTaskId)
       if (!task) {
@@ -224,8 +224,32 @@ export const DaysView: React.FC = () => {
           to: overContainer
         })
         
-        // 更新任务的时间字段
-        const timeFieldUpdates = updateTaskTimeFieldsForDaysView(task, overContainer, allDays)
+        // 更新任务的时间字段 - 使用统一的函数签名
+        // 根据目标容器类型确定参考日期
+        let referenceDate: Date
+        if (overContainer.startsWith('day-')) {
+          // day-2025-08-31 格式，直接提取日期
+          const dateStr = overContainer.replace('day-', '')
+          referenceDate = new Date(dateStr)
+        } else if (overContainer.startsWith('week-')) {
+          // week-2025-35 格式，提取年份和周数
+          const parts = overContainer.replace('week-', '').split('-')
+          const year = parseInt(parts[0])
+          const weekNumber = parseInt(parts[1])
+          // 计算该周的开始日期作为参考
+          const firstDayOfYear = new Date(year, 0, 1)
+          const firstDayOfWeek = firstDayOfYear.getDay()
+          const mondayOffset = firstDayOfWeek === 0 ? -6 : -(firstDayOfWeek - 1)
+          const firstMonday = new Date(firstDayOfYear)
+          firstMonday.setDate(firstDayOfYear.getDate() + mondayOffset)
+          referenceDate = new Date(firstMonday)
+          referenceDate.setDate(firstMonday.getDate() + (weekNumber - 1) * 7)
+        } else {
+          // 默认使用当前日期
+          referenceDate = new Date()
+        }
+        
+        const timeFieldUpdates = updateTaskTimeFields(task, overContainer, referenceDate)
         console.log('Time field updates:', timeFieldUpdates)
         
         // 更新任务到数据库
@@ -267,10 +291,10 @@ export const DaysView: React.FC = () => {
         console.log('Successfully reordered tasks within container in DaysView, customOrder updated')
         
         // 更新排序状态为自定义排序
-        if (activeContainer.startsWith('single-day-')) {
+        if (activeContainer.startsWith('day-')) {
           updateContainerSort(activeContainer, 'custom')
           console.log('DaysView: Day container sort state changed to custom:', activeContainer)
-        } else if (activeContainer.startsWith('single-week-in-days-')) {
+        } else if (activeContainer.startsWith('week-')) {
           updateContainerSort(activeContainer, 'custom')
           console.log('DaysView: Week container sort state changed to custom:', activeContainer)
         }
@@ -370,7 +394,7 @@ export const DaysView: React.FC = () => {
         <div className="scrollable-columns">
           {allDays.map((date, index) => {
             const dateStr = date.toISOString().split('T')[0]
-            const containerId = `single-day-${dateStr}`
+            const containerId = `day-${dateStr}`
             const tasksForDay = containerTasks[containerId] || []
             const isToday = date.toDateString() === today.toDateString()
             
@@ -382,6 +406,7 @@ export const DaysView: React.FC = () => {
                 tasks={tasksForDay}
                 sortType={getContainerSort(containerId)}
                 onSortChange={(sortType) => handleSortChange(containerId, sortType)}
+                className={isToday ? 'today-column' : ''}
               />
             )
           })}
@@ -391,10 +416,10 @@ export const DaysView: React.FC = () => {
             referenceDate={referenceDay} 
             title={`W${weekNumber}, ${currentYear}`}
             className="week-context-in-days"
-            containerId={`single-week-in-days-${currentYear}-${weekNumber}`}
-            tasks={containerTasks[`single-week-in-days-${currentYear}-${weekNumber}`]}
-            sortType={getContainerSort(`single-week-in-days-${currentYear}-${weekNumber}`)}
-            onSortChange={(sortType) => handleSortChange(`single-week-in-days-${currentYear}-${weekNumber}`, sortType)}
+            containerId={`week-${currentYear}-${weekNumber}`}
+            tasks={containerTasks[`week-${currentYear}-${weekNumber}`]}
+            sortType={getContainerSort(`week-${currentYear}-${weekNumber}`)}
+            onSortChange={(sortType) => handleSortChange(`week-${currentYear}-${weekNumber}`, sortType)}
           />
         </div>
 

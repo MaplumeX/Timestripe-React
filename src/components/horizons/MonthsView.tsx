@@ -22,10 +22,10 @@ import { YearColumn } from './YearColumn'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
 import { reorderTasks, sortTasksByField, SortType } from '../../utils/taskSorting'
 import {
-  findTaskContainerInSingleView,
-  isValidSingleViewCrossColumnMove,
-  updateTaskTimeFieldsForMonthsView
-} from '../../utils/singleViewCrossColumnDrag'
+  findTaskContainer,
+  isValidCrossColumnMove,
+  updateTaskTimeFields
+} from '../../utils/crossColumnDrag'
 
 export const MonthsView: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1) // Position current month in second column
@@ -78,7 +78,7 @@ export const MonthsView: React.FC = () => {
     // 为每个月容器收集任务
     allMonths.forEach((monthData) => {
       const month = monthData.monthIndex + 1 // 转换为1-12
-      const containerId = `single-month-${monthData.year}-${month}`
+      const containerId = `month-${monthData.year}-${month}`
       
       const monthTasksFiltered = monthTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, new Date(monthData.year, monthData.monthIndex, 1), 'month')
@@ -91,7 +91,7 @@ export const MonthsView: React.FC = () => {
     // 为年容器收集任务（使用第二月作为参考）
     if (allMonths.length > 1) {
       const referenceMonth = allMonths[1]
-      const yearContainerId = `single-year-in-months-${referenceMonth.year}`
+      const yearContainerId = `year-${referenceMonth.year}`
       
       const yearTasksFiltered = yearTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, new Date(referenceMonth.year, 0, 1), 'year')
@@ -147,12 +147,12 @@ export const MonthsView: React.FC = () => {
   const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
     if (!over) return
 
-    const activeContainer = findTaskContainerInSingleView(active.id as string, containerTasks)
+    const activeContainer = findTaskContainer(active.id as string, containerTasks)
     let overContainer = over.id as string
     
     // 优化容器识别：先检查是否是容器ID，再查找任务所属容器
     if (!containerTasks.hasOwnProperty(overContainer)) {
-      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
     }
     
     console.log('MonthsView drag over:', {
@@ -165,7 +165,7 @@ export const MonthsView: React.FC = () => {
     // 检查是否是跨列移动且有效
     if (activeContainer && 
         activeContainer !== overContainer && 
-        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+        isValidCrossColumnMove(activeContainer, overContainer)) {
       
       console.log('Valid cross-column move detected in MonthsView - 实时视觉反馈激活')
       
@@ -177,7 +177,7 @@ export const MonthsView: React.FC = () => {
 
   const handleDragEnd = async ({ active, over }: DragEndEvent) => {
     const activeTaskId = active.id as string
-    const activeContainer = findTaskContainerInSingleView(activeTaskId, containerTasks)
+    const activeContainer = findTaskContainer(activeTaskId, containerTasks)
     
     if (!over || !activeContainer) {
       setActiveTaskId(null)
@@ -190,14 +190,14 @@ export const MonthsView: React.FC = () => {
     // 检查over.id是否是有效的容器ID
     if (!containerTasks.hasOwnProperty(overContainer)) {
       // 如果不是容器ID，则查找这个任务ID所属的容器
-      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
     }
 
     console.log('MonthsView drag end - Active container:', activeContainer, 'Over container:', overContainer)
 
     // 跨列移动
     if (activeContainer !== overContainer && 
-        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+        isValidCrossColumnMove(activeContainer, overContainer)) {
       
       const task = containerTasks[activeContainer].find(t => t.id === activeTaskId)
       if (!task) {
@@ -212,8 +212,25 @@ export const MonthsView: React.FC = () => {
           to: overContainer
         })
         
-        // 更新任务的时间字段
-        const timeFieldUpdates = updateTaskTimeFieldsForMonthsView(task, overContainer, allMonths)
+        // 更新任务的时间字段 - 使用统一的函数签名
+        // 根据目标容器类型确定参考日期
+        let referenceDate: Date
+        if (overContainer.startsWith('month-')) {
+          // month-2025-8 格式，提取年份和月份
+          const parts = overContainer.replace('month-', '').split('-')
+          const year = parseInt(parts[0])
+          const month = parseInt(parts[1])
+          referenceDate = new Date(year, month - 1, 1) // 月份从0开始
+        } else if (overContainer.startsWith('year-')) {
+          // year-2025 格式，提取年份
+          const year = parseInt(overContainer.replace('year-', ''))
+          referenceDate = new Date(year, 0, 1) // 年份的开始日期
+        } else {
+          // 默认使用当前日期
+          referenceDate = new Date()
+        }
+        
+        const timeFieldUpdates = updateTaskTimeFields(task, overContainer, referenceDate)
         console.log('Time field updates:', timeFieldUpdates)
         
         // 更新任务到数据库
@@ -255,10 +272,10 @@ export const MonthsView: React.FC = () => {
         console.log('Successfully reordered tasks within container in MonthsView, customOrder updated')
         
         // 更新排序状态为自定义排序
-        if (activeContainer.startsWith('single-month-')) {
+        if (activeContainer.startsWith('month-')) {
           updateContainerSort(activeContainer, 'custom')
           console.log('MonthsView: Month container sort state changed to custom:', activeContainer)
-        } else if (activeContainer.startsWith('single-year-in-months-')) {
+        } else if (activeContainer.startsWith('year-')) {
           updateContainerSort(activeContainer, 'custom')
           console.log('MonthsView: Year container sort state changed to custom:', activeContainer)
         }
@@ -338,7 +355,7 @@ export const MonthsView: React.FC = () => {
         <div className="scrollable-columns">
           {allMonths.map((monthData) => {
             const month = monthData.monthIndex + 1 // 转换为1-12
-            const containerId = `single-month-${monthData.year}-${month}`
+            const containerId = `month-${monthData.year}-${month}`
             const tasksForMonth = containerTasks[containerId] || []
             const today = new Date()
             const isCurrentMonth = monthData.monthIndex === today.getMonth() && monthData.year === today.getFullYear()
@@ -360,10 +377,10 @@ export const MonthsView: React.FC = () => {
           <YearColumn 
             referenceDate={secondMonthDate} 
             className="year-context-in-months"
-            containerId={`single-year-in-months-${secondMonthData?.year}`}
-            tasks={containerTasks[`single-year-in-months-${secondMonthData?.year}`]}
-            sortType={getContainerSort(`single-year-in-months-${secondMonthData?.year}`)}
-            onSortChange={(sortType) => handleSortChange(`single-year-in-months-${secondMonthData?.year}`, sortType)}
+            containerId={`year-${secondMonthData?.year}`}
+            tasks={containerTasks[`year-${secondMonthData?.year}`]}
+            sortType={getContainerSort(`year-${secondMonthData?.year}`)}
+            onSortChange={(sortType) => handleSortChange(`year-${secondMonthData?.year}`, sortType)}
           />
         </div>
 

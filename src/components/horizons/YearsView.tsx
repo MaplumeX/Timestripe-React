@@ -21,10 +21,10 @@ import { YearColumn } from './YearColumn'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
 import { reorderTasks, sortTasksByField, SortType } from '../../utils/taskSorting'
 import {
-  findTaskContainerInSingleView,
-  isValidSingleViewCrossColumnMove,
-  updateTaskTimeFieldsForYearsView
-} from '../../utils/singleViewCrossColumnDrag'
+  findTaskContainer,
+  isValidCrossColumnMove,
+  updateTaskTimeFields
+} from '../../utils/crossColumnDrag'
 
 export const YearsView: React.FC = () => {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear() + 1) // Position current year in second column
@@ -62,7 +62,7 @@ export const YearsView: React.FC = () => {
     
     // 为每个年容器收集任务
     allYears.forEach((year) => {
-      const containerId = `single-year-${year}`
+      const containerId = `year-${year}`
       
       const yearTasksFiltered = yearTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, new Date(year, 0, 1), 'year')
@@ -118,12 +118,12 @@ export const YearsView: React.FC = () => {
   const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
     if (!over) return
 
-    const activeContainer = findTaskContainerInSingleView(active.id as string, containerTasks)
+    const activeContainer = findTaskContainer(active.id as string, containerTasks)
     let overContainer = over.id as string
     
     // 优化容器识别：先检查是否是容器ID，再查找任务所属容器
     if (!containerTasks.hasOwnProperty(overContainer)) {
-      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
     }
     
     console.log('YearsView drag over:', {
@@ -136,7 +136,7 @@ export const YearsView: React.FC = () => {
     // 检查是否是跨列移动且有效
     if (activeContainer && 
         activeContainer !== overContainer && 
-        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+        isValidCrossColumnMove(activeContainer, overContainer)) {
       
       console.log('Valid cross-column move detected in YearsView - 实时视觉反馈激活')
       
@@ -148,7 +148,7 @@ export const YearsView: React.FC = () => {
 
   const handleDragEnd = async ({ active, over }: DragEndEvent) => {
     const activeTaskId = active.id as string
-    const activeContainer = findTaskContainerInSingleView(activeTaskId, containerTasks)
+    const activeContainer = findTaskContainer(activeTaskId, containerTasks)
     
     if (!over || !activeContainer) {
       setActiveTaskId(null)
@@ -161,14 +161,14 @@ export const YearsView: React.FC = () => {
     // 检查over.id是否是有效的容器ID
     if (!containerTasks.hasOwnProperty(overContainer)) {
       // 如果不是容器ID，则查找这个任务ID所属的容器
-      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
     }
 
     console.log('YearsView drag end - Active container:', activeContainer, 'Over container:', overContainer)
 
     // 跨列移动
     if (activeContainer !== overContainer && 
-        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+        isValidCrossColumnMove(activeContainer, overContainer)) {
       
       const task = containerTasks[activeContainer].find(t => t.id === activeTaskId)
       if (!task) {
@@ -183,8 +183,11 @@ export const YearsView: React.FC = () => {
           to: overContainer
         })
         
-        // 更新任务的时间字段
-        const timeFieldUpdates = updateTaskTimeFieldsForYearsView(task, overContainer)
+        // 更新任务的时间字段 - 使用统一的函数签名
+        // 从目标容器ID中提取年份信息
+        const targetYear = parseInt(overContainer.replace('year-', ''))
+        const referenceDate = new Date(targetYear, 0, 1) // 年份的参考日期
+        const timeFieldUpdates = updateTaskTimeFields(task, overContainer, referenceDate)
         console.log('Time field updates:', timeFieldUpdates)
         
         // 更新任务到数据库
@@ -226,7 +229,7 @@ export const YearsView: React.FC = () => {
         console.log('Successfully reordered tasks within container in YearsView, customOrder updated')
         
         // 更新排序状态为自定义排序
-        if (activeContainer.startsWith('single-year-')) {
+        if (activeContainer.startsWith('year-')) {
           updateContainerSort(activeContainer, 'custom')
           console.log('YearsView: Year container sort state changed to custom:', activeContainer)
         }
@@ -287,7 +290,7 @@ export const YearsView: React.FC = () => {
       <div className="years-view">
         <div className="scrollable-columns">
           {allYears.map(year => {
-            const containerId = `single-year-${year}`
+            const containerId = `year-${year}`
             const tasksForYear = containerTasks[containerId] || []
             const today = new Date()
             const isCurrentYear = year === today.getFullYear()
