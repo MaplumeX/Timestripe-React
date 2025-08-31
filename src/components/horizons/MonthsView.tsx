@@ -1,11 +1,13 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import { 
   DndContext, 
-  closestCenter, 
+  closestCorners, 
   DragEndEvent, 
   DragStartEvent, 
   DragOverEvent,
   DragOverlay,
+  DropAnimation,
+  defaultDropAnimation,
   useSensors,
   useSensor,
   PointerSensor,
@@ -13,16 +15,24 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { MonthColumn } from './MonthColumn'
 import { YearColumn } from './YearColumn'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { reorderTasks, sortTasksByField, SortType } from '../../utils/taskSorting'
+import {
+  findTaskContainerInSingleView,
+  isValidSingleViewCrossColumnMove,
+  updateTaskTimeFieldsForMonthsView
+} from '../../utils/singleViewCrossColumnDrag'
 
 export const MonthsView: React.FC = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1) // Position current month in second column
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
-  const { monthTasks, yearTasks, updateTask } = useData()
+  const { monthTasks, yearTasks, updateTask, refreshData } = useData()
+  const { getContainerSort, updateContainerSort } = useSettings()
   
   // Calculate months to display - support cross-year display
   const getAllMonths = () => {
@@ -72,9 +82,10 @@ export const MonthsView: React.FC = () => {
       
       const monthTasksFiltered = monthTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, new Date(monthData.year, monthData.monthIndex, 1), 'month')
-      ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+      )
+      const sortedMonthTasks = sortTasksByField(monthTasksFiltered, getContainerSort(containerId), 'asc')
       
-      tasks[containerId] = monthTasksFiltered
+      tasks[containerId] = sortedMonthTasks
     })
     
     // 为年容器收集任务（使用第二月作为参考）
@@ -84,30 +95,180 @@ export const MonthsView: React.FC = () => {
       
       const yearTasksFiltered = yearTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, new Date(referenceMonth.year, 0, 1), 'year')
-      ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+      )
+      const sortedYearTasks = sortTasksByField(yearTasksFiltered, getContainerSort(yearContainerId), 'asc')
       
-      tasks[yearContainerId] = yearTasksFiltered
+      tasks[yearContainerId] = sortedYearTasks
     }
     
     return tasks
-  }, [allMonths, monthTasks, yearTasks])
+  }, [allMonths, monthTasks, yearTasks, getContainerSort])
 
-  // 拖拽处理函数 - 简化版本
-  const handleDragStart = ({ active }: DragStartEvent) => {
+  // 排序状态变更处理函数（支持自定义排序的特殊处理）
+  const handleSortChange = useCallback(async (containerId: string, sortType: SortType) => {
+    if (sortType === 'custom') {
+      const targetTasks = containerTasks[containerId] || []
+      
+      if (targetTasks.length > 0) {
+        console.log(`MonthsView切换到自定义排序，为容器${containerId}的${targetTasks.length}个任务设置customOrder`)
+        
+        try {
+          const updatePromises = targetTasks.map((task, index) => 
+            updateTask(task.id, {
+              customOrder: (index + 1) * 100,
+              updatedAt: new Date()
+            })
+          )
+          
+          await Promise.all(updatePromises)
+          console.log(`MonthsView 容器${containerId}自定义排序字段设置完成`)
+          await refreshData()
+        } catch (error) {
+          console.error('MonthsView设置自定义排序失败:', error)
+          return
+        }
+      }
+    }
+    
+    updateContainerSort(containerId, sortType)
+  }, [updateContainerSort, containerTasks, updateTask, refreshData])
+
+  // 拖拽动画配置 - 与HorizonsDashboard保持一致
+  const dropAnimation: DropAnimation = {
+    ...defaultDropAnimation,
+  }
+
+  // 拖拽处理函数（优化版本）
+  const handleDragStart = useCallback(({ active }: DragStartEvent) => {
+    console.log('MonthsView drag started:', active.id)
     setActiveTaskId(active.id as string)
-  }
+  }, [])
 
-  const handleDragOver = ({ active, over }: DragOverEvent) => {
+  const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
     if (!over) return
-    // 简化的悬停处理
-  }
+
+    const activeContainer = findTaskContainerInSingleView(active.id as string, containerTasks)
+    let overContainer = over.id as string
+    
+    // 优化容器识别：先检查是否是容器ID，再查找任务所属容器
+    if (!containerTasks.hasOwnProperty(overContainer)) {
+      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+    }
+    
+    console.log('MonthsView drag over:', {
+      active: active.id,
+      over: over.id,
+      activeContainer,
+      overContainer
+    })
+
+    // 检查是否是跨列移动且有效
+    if (activeContainer && 
+        activeContainer !== overContainer && 
+        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+      
+      console.log('Valid cross-column move detected in MonthsView - 实时视觉反馈激活')
+      
+      // TODO: 这里可以添加实时预览逻辑
+      // 例如：高亮目标容器、显示插入指示器等
+      // 暂时通过console提供反馈，未来可扩展为视觉效果
+    }
+  }, [containerTasks])
 
   const handleDragEnd = async ({ active, over }: DragEndEvent) => {
-    if (!over) {
+    const activeTaskId = active.id as string
+    const activeContainer = findTaskContainerInSingleView(activeTaskId, containerTasks)
+    
+    if (!over || !activeContainer) {
       setActiveTaskId(null)
       return
     }
-    // 简化的拖拽结束处理
+
+    // 尝试将over.id作为容器ID，如果不是则查找任务所属容器
+    let overContainer = over.id as string
+    
+    // 检查over.id是否是有效的容器ID
+    if (!containerTasks.hasOwnProperty(overContainer)) {
+      // 如果不是容器ID，则查找这个任务ID所属的容器
+      overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
+    }
+
+    console.log('MonthsView drag end - Active container:', activeContainer, 'Over container:', overContainer)
+
+    // 跨列移动
+    if (activeContainer !== overContainer && 
+        isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
+      
+      const task = containerTasks[activeContainer].find(t => t.id === activeTaskId)
+      if (!task) {
+        setActiveTaskId(null)
+        return
+      }
+
+      try {
+        console.log('Moving task across columns in MonthsView:', {
+          task: task.title,
+          from: activeContainer,
+          to: overContainer
+        })
+        
+        // 更新任务的时间字段
+        const timeFieldUpdates = updateTaskTimeFieldsForMonthsView(task, overContainer, allMonths)
+        console.log('Time field updates:', timeFieldUpdates)
+        
+        // 更新任务到数据库
+        await updateTask(activeTaskId, timeFieldUpdates)
+      } catch (error) {
+        console.error('Failed to move task across columns in MonthsView:', error)
+      }
+    } 
+    // 栏内排序
+    else if (activeContainer === overContainer && over.id !== active.id) {
+      console.log('Reordering within same container in MonthsView:', activeContainer)
+      
+      const tasksInContainer = containerTasks[activeContainer]
+      if (!tasksInContainer || tasksInContainer.length <= 1) {
+        console.log('Not enough tasks to reorder')
+        setActiveTaskId(null)
+        return
+      }
+
+      try {
+        // 使用 reorderTasks 工具函数重新排序
+        const reorderedTasks = reorderTasks(
+          tasksInContainer as any[],
+          activeTaskId, 
+          over.id as string
+        ) as typeof tasksInContainer
+        console.log('Reordered tasks in MonthsView:', reorderedTasks.map(t => ({ id: t.id, title: t.title })))
+        
+        // 为重新排序的任务设置 customOrder 字段和更新时间
+        const now = new Date()
+        const updates = reorderedTasks.map((task, index) => {
+          return updateTask(task.id, { 
+            customOrder: (index + 1) * 100,  // 100, 200, 300... 便于后续插入
+            updatedAt: now
+          })
+        })
+
+        await Promise.all(updates)
+        console.log('Successfully reordered tasks within container in MonthsView, customOrder updated')
+        
+        // 更新排序状态为自定义排序
+        if (activeContainer.startsWith('single-month-')) {
+          updateContainerSort(activeContainer, 'custom')
+          console.log('MonthsView: Month container sort state changed to custom:', activeContainer)
+        } else if (activeContainer.startsWith('single-year-in-months-')) {
+          updateContainerSort(activeContainer, 'custom')
+          console.log('MonthsView: Year container sort state changed to custom:', activeContainer)
+        }
+      } catch (error) {
+        console.error('Failed to reorder tasks within container in MonthsView:', error)
+      }
+    } else {
+      console.log('No action needed in MonthsView - same position or invalid move')
+    }
+
     setActiveTaskId(null)
   }
 
@@ -168,7 +329,7 @@ export const MonthsView: React.FC = () => {
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={closestCorners}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
@@ -189,6 +350,8 @@ export const MonthsView: React.FC = () => {
                 containerId={containerId}
                 tasks={tasksForMonth}
                 className={isCurrentMonth ? 'current-month' : ''}
+                sortType={getContainerSort(containerId)}
+                onSortChange={(sortType) => handleSortChange(containerId, sortType)}
               />
             )
           })}
@@ -199,6 +362,8 @@ export const MonthsView: React.FC = () => {
             className="year-context-in-months"
             containerId={`single-year-in-months-${secondMonthData?.year}`}
             tasks={containerTasks[`single-year-in-months-${secondMonthData?.year}`]}
+            sortType={getContainerSort(`single-year-in-months-${secondMonthData?.year}`)}
+            onSortChange={(sortType) => handleSortChange(`single-year-in-months-${secondMonthData?.year}`, sortType)}
           />
         </div>
 
@@ -213,7 +378,7 @@ export const MonthsView: React.FC = () => {
         />
       </div>
       
-      <DragOverlay>
+      <DragOverlay dropAnimation={dropAnimation}>
         {activeTask ? (
           <div className="task-item" style={{ 
             padding: '6px 1px',
@@ -224,14 +389,31 @@ export const MonthsView: React.FC = () => {
             display: 'flex',
             alignItems: 'flex-start',
             minWidth: '200px',
-            boxSizing: 'border-box'
-          }}>
-            <div className="drag-handle" style={{ opacity: 1, color: '#374151' }}>⋮⋮</div>
-            <div className="task-hierarchy-controls"><div className="hierarchy-spacer" /></div>
-            <div className="task-checkbox">
-              <input type="checkbox" checked={activeTask.completed} readOnly />
+            boxSizing: 'border-box',
+            '--task-bg-color': activeTask.backgroundColor || 'transparent'
+          } as React.CSSProperties}>
+            {/* 拖拽句柄区域 */}
+            <div className="drag-handle" style={{ opacity: 1, color: '#374151' }}>
+              ⋮⋮
             </div>
-            <div className="task-content">
+
+            {/* 层级控制占位 */}
+            <div className="task-hierarchy-controls">
+              <div className="hierarchy-spacer" />
+            </div>
+
+            {/* 复选框 */}
+            <div className="task-checkbox">
+              <input
+                type="checkbox"
+                checked={activeTask.completed}
+                readOnly
+                style={{ pointerEvents: 'none' }}
+              />
+            </div>
+          
+            {/* 任务内容 */}
+            <div className="task-content" style={{ cursor: 'grabbing' }}>
               <div className="task-title">{activeTask.title}</div>
               {activeTask.description && (
                 <div className="task-description">{activeTask.description}</div>

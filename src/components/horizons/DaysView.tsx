@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import { 
   DndContext, 
-  closestCenter, 
+  closestCorners, 
   DragEndEvent, 
   DragStartEvent, 
   DragOverEvent,
@@ -20,7 +20,7 @@ import { ViewNavigation } from '../common/ViewNavigation'
 import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
 import { matchesTimeContext, getWeekNumber } from '../../utils/taskTimeUtils'
-import { arrayMove } from '../../utils/taskSorting'
+import { reorderTasks, sortTasksByField, SortType } from '../../utils/taskSorting'
 import {
   findTaskContainerInSingleView,
   isValidSingleViewCrossColumnMove,
@@ -35,7 +35,8 @@ export const DaysView: React.FC = () => {
     return tomorrow // Position today in second column
   })
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
-  const { dayTasks: allDayTasks, weekTasks: allWeekTasks, updateTask } = useData()
+  const { dayTasks: allDayTasks, weekTasks: allWeekTasks, updateTask, refreshData } = useData()
+  const { getContainerSort, updateContainerSort } = useSettings()
   const today = new Date()
 
   // Calculate days to display (current date and some surrounding days)
@@ -91,9 +92,10 @@ export const DaysView: React.FC = () => {
       
       const dayTasks = allDayTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, date, 'day')
-      ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+      )
+      const sortedDayTasks = sortTasksByField(dayTasks, getContainerSort(containerId), 'asc')
       
-      tasks[containerId] = dayTasks
+      tasks[containerId] = sortedDayTasks
     })
     
     // 为周容器收集任务（使用第二天作为参考）
@@ -105,29 +107,64 @@ export const DaysView: React.FC = () => {
       
       const weekTasks = allWeekTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, referenceDay, 'week')
-      ).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+      )
+      const sortedWeekTasks = sortTasksByField(weekTasks, getContainerSort(weekContainerId), 'asc')
       
-      tasks[weekContainerId] = weekTasks
+      tasks[weekContainerId] = sortedWeekTasks
     }
     
     console.log('DaysView container tasks:', tasks)
     return tasks
-  }, [allDays, allDayTasks, allWeekTasks])
+  }, [allDays, allDayTasks, allWeekTasks, getContainerSort])
 
-  // 拖拽开始处理
-  const handleDragStart = ({ active }: DragStartEvent) => {
+  // 排序状态变更处理函数（支持自定义排序的特殊处理）
+  const handleSortChange = useCallback(async (containerId: string, sortType: SortType) => {
+    // 特殊处理自定义排序：先为当前顺序设置customOrder，保持视觉顺序不变
+    if (sortType === 'custom') {
+      const targetTasks = containerTasks[containerId] || []
+      
+      if (targetTasks.length > 0) {
+        console.log(`DaysView切换到自定义排序，为容器${containerId}的${targetTasks.length}个任务设置customOrder`)
+        
+        try {
+          // 为当前显示顺序的任务批量设置customOrder
+          const updatePromises = targetTasks.map((task, index) => 
+            updateTask(task.id, {
+              customOrder: (index + 1) * 100,  // 100, 200, 300...
+              updatedAt: new Date()
+            })
+          )
+          
+          await Promise.all(updatePromises)
+          console.log(`DaysView 容器${containerId}自定义排序字段设置完成`)
+          
+          // 刷新数据以反映customOrder的更改
+          await refreshData()
+        } catch (error) {
+          console.error('DaysView设置自定义排序失败:', error)
+          return // 失败时不切换排序状态
+        }
+      }
+    }
+    
+    // 更新排序状态
+    updateContainerSort(containerId, sortType)
+  }, [updateContainerSort, containerTasks, updateTask, refreshData])
+
+  // 拖拽开始处理（优化版本）
+  const handleDragStart = useCallback(({ active }: DragStartEvent) => {
     console.log('DaysView drag started:', active.id)
     setActiveTaskId(active.id as string)
-  }
+  }, [])
 
-  // 拖拽悬停处理 - 借鉴 example 实现实时反馈
-  const handleDragOver = ({ active, over }: DragOverEvent) => {
+  // 拖拽悬停处理（优化版本）
+  const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
     if (!over) return
 
     const activeContainer = findTaskContainerInSingleView(active.id as string, containerTasks)
     let overContainer = over.id as string
     
-    // 优化容器识别：采用 example 的双重检查策略
+    // 优化容器识别：先检查是否是容器ID，再查找任务所属容器
     if (!containerTasks.hasOwnProperty(overContainer)) {
       overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
     }
@@ -144,18 +181,16 @@ export const DaysView: React.FC = () => {
         activeContainer !== overContainer && 
         isValidSingleViewCrossColumnMove(activeContainer, overContainer)) {
       
-      console.log('Valid cross-column move detected in DaysView - 实时反馈激活')
+      console.log('Valid cross-column move detected in DaysView - 实时视觉反馈激活')
       
-      // TODO: 可以在这里实现实时视觉反馈
-      // 例如：显示任务在目标列的预览位置
-      // 暂时通过更详细的控制台信息提供反馈
-      console.log(`任务将从 ${activeContainer} 移动到 ${overContainer}`)
+      // TODO: 这里可以添加实时预览逻辑
+      // 例如：高亮目标容器、显示插入指示器等
+      // 暂时通过console提供反馈，未来可扩展为视觉效果
     }
-  }
+  }, [containerTasks])
 
-  // 拖拽结束处理 - 方案2：借鉴Example的简洁处理
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    // ✅ 移除 async，确保同步处理
+  // 拖拽结束处理 - 标准实现
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
     const activeTaskId = active.id as string
     const activeContainer = findTaskContainerInSingleView(activeTaskId, containerTasks)
     
@@ -164,7 +199,7 @@ export const DaysView: React.FC = () => {
       return
     }
 
-    // 借鉴 example 的容器识别策略：统一处理逻辑
+    // 容器识别逻辑
     let overContainer = over.id as string
     if (!containerTasks.hasOwnProperty(overContainer)) {
       overContainer = findTaskContainerInSingleView(over.id as string, containerTasks) || overContainer
@@ -182,75 +217,73 @@ export const DaysView: React.FC = () => {
         return
       }
 
-      console.log('Moving task across columns in DaysView:', {
-        task: task.title,
-        from: activeContainer,
-        to: overContainer
-      })
-      
-      // ✅ 立即进行时间字段更新（同步方式）
-      const timeFieldUpdates = updateTaskTimeFieldsForDaysView(task, overContainer, allDays)
-      console.log('Time field updates:', timeFieldUpdates)
-      
-      // 🔄 后台持久化（不阻塞UI）
-      persistCrossColumnMove(activeTaskId, timeFieldUpdates)
+      try {
+        console.log('Moving task across columns in DaysView:', {
+          task: task.title,
+          from: activeContainer,
+          to: overContainer
+        })
+        
+        // 更新任务的时间字段
+        const timeFieldUpdates = updateTaskTimeFieldsForDaysView(task, overContainer, allDays)
+        console.log('Time field updates:', timeFieldUpdates)
+        
+        // 更新任务到数据库
+        await updateTask(activeTaskId, timeFieldUpdates)
+      } catch (error) {
+        console.error('Failed to move task across columns in DaysView:', error)
+      }
     } 
-    // 栏内排序 - ✅ 借鉴 Example 的直接处理方式
+    // 栏内排序
     else if (activeContainer === overContainer && over.id !== active.id) {
       console.log('Reordering within same container in DaysView:', activeContainer)
       
       const tasksInContainer = containerTasks[activeContainer]
       if (!tasksInContainer || tasksInContainer.length <= 1) {
-        console.log('Not enough tasks to reorder in DaysView')
+        console.log('Not enough tasks to reorder')
         setActiveTaskId(null)
         return
       }
 
-      const activeIndex = tasksInContainer.findIndex(task => task.id === activeTaskId)
-      const overIndex = tasksInContainer.findIndex(task => task.id === over.id)
-      
-      if (activeIndex !== overIndex) {
-        console.log(`Moving task from index ${activeIndex} to ${overIndex}`)
-        
-        // ✅ 直接使用 arrayMove，简洁高效
-        const reorderedTasks = arrayMove(tasksInContainer, activeIndex, overIndex)
+      try {
+        // 使用 reorderTasks 工具函数重新排序
+        const reorderedTasks = reorderTasks(
+          tasksInContainer as any[],
+          activeTaskId, 
+          over.id as string
+        ) as typeof tasksInContainer
         console.log('Reordered tasks in DaysView:', reorderedTasks.map(t => ({ id: t.id, title: t.title })))
         
-        // 🔄 后台持久化任务顺序（不阻塞UI）
-        persistTaskOrder(reorderedTasks)
+        // 为重新排序的任务设置 customOrder 字段和更新时间
+        const now = new Date()
+        const updates = reorderedTasks.map((task, index) => {
+          return updateTask(task.id, { 
+            customOrder: (index + 1) * 100,  // 100, 200, 300... 便于后续插入
+            updatedAt: now
+          })
+        })
+
+        await Promise.all(updates)
+        console.log('Successfully reordered tasks within container in DaysView, customOrder updated')
+        
+        // 更新排序状态为自定义排序
+        if (activeContainer.startsWith('single-day-')) {
+          updateContainerSort(activeContainer, 'custom')
+          console.log('DaysView: Day container sort state changed to custom:', activeContainer)
+        } else if (activeContainer.startsWith('single-week-in-days-')) {
+          updateContainerSort(activeContainer, 'custom')
+          console.log('DaysView: Week container sort state changed to custom:', activeContainer)
+        }
+      } catch (error) {
+        console.error('Failed to reorder tasks within container in DaysView:', error)
       }
     } else {
       console.log('No action needed in DaysView - same position or invalid move')
     }
 
-    // ✅ 立即清理状态
     setActiveTaskId(null)
   }
 
-  // 后台持久化函数 - 不阻塞UI的异步操作
-  const persistTaskOrder = async (reorderedTasks: any[]) => {
-    try {
-      const now = new Date()
-      const updates = reorderedTasks.map((task, index) => {
-        const newTimestamp = new Date(now.getTime() - (reorderedTasks.length - index) * 1000)
-        return updateTask(task.id, { createdAt: newTimestamp })
-      })
-      
-      await Promise.all(updates)
-      console.log('✅ 栏内排序持久化完成')
-    } catch (error) {
-      console.error('❌ 栏内排序持久化失败:', error)
-    }
-  }
-
-  const persistCrossColumnMove = async (taskId: string, timeFieldUpdates: any) => {
-    try {
-      await updateTask(taskId, timeFieldUpdates)
-      console.log('✅ 跨列移动持久化完成')
-    } catch (error) {
-      console.error('❌ 跨列移动持久化失败:', error)
-    }
-  }
 
   // 获取活动任务用于DragOverlay
   const activeTask = useMemo(() => {
@@ -328,7 +361,7 @@ export const DaysView: React.FC = () => {
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={closestCorners}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
@@ -347,7 +380,8 @@ export const DaysView: React.FC = () => {
                 referenceDate={date}
                 containerId={containerId}
                 tasks={tasksForDay}
-                className={isToday ? 'today-column' : ''}
+                sortType={getContainerSort(containerId)}
+                onSortChange={(sortType) => handleSortChange(containerId, sortType)}
               />
             )
           })}
@@ -359,6 +393,8 @@ export const DaysView: React.FC = () => {
             className="week-context-in-days"
             containerId={`single-week-in-days-${currentYear}-${weekNumber}`}
             tasks={containerTasks[`single-week-in-days-${currentYear}-${weekNumber}`]}
+            sortType={getContainerSort(`single-week-in-days-${currentYear}-${weekNumber}`)}
+            onSortChange={(sortType) => handleSortChange(`single-week-in-days-${currentYear}-${weekNumber}`, sortType)}
           />
         </div>
 
