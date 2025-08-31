@@ -177,9 +177,10 @@ export const WeeksView: React.FC = () => {
     updateContainerSort(containerId, sortType)
   }, [updateContainerSort, containerTasks, updateTask, refreshData])
 
-  // 拖拽动画配置 - 与HorizonsDashboard保持一致
+  // 拖拽动画配置 - 统一150ms流畅动画
   const dropAnimation: DropAnimation = {
     ...defaultDropAnimation,
+    duration: 150,
   }
 
   // 拖拽处理函数（优化版本）

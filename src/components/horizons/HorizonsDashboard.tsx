@@ -42,7 +42,7 @@ interface HorizonsDashboardProps {
 export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   activeView
 }) => {
-  const { loading, error, dayTasks, weekTasks, monthTasks, yearTasks, updateTask, refreshData } = useData()
+  const { dayTasks, weekTasks, monthTasks, yearTasks, updateTask, refreshData } = useData()
   const { columnSortStates, updateColumnSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
@@ -430,32 +430,13 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     return null
   }, [activeTaskId, containerTasks])
 
-  // 拖拽动画配置
+  // 拖拽动画配置 - 统一150ms流畅动画
   const dropAnimation: DropAnimation = {
     ...defaultDropAnimation,
+    duration: 150,
   }
 
   const renderDashboardView = () => {
-    if (loading) {
-      return (
-        <div className="horizons-dashboard">
-          <div className="loading">
-            <div>Loading dashboard...</div>
-          </div>
-        </div>
-      )
-    }
-
-    if (error) {
-      return (
-        <div className="horizons-dashboard">
-          <div className="error-state">
-            <div>Error loading data: {error}</div>
-          </div>
-        </div>
-      )
-    }
-
     return (
       <DndContext
         sensors={sensors}

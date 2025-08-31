@@ -320,9 +320,10 @@ export const DaysView: React.FC = () => {
     return null
   }, [activeTaskId, containerTasks])
 
-  // 拖拽动画配置
+  // 拖拽动画配置 - 统一150ms流畅动画
   const dropAnimation: DropAnimation = {
     ...defaultDropAnimation,
+    duration: 150,
   }
 
   const goToPrev = () => {
