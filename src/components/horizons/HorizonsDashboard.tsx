@@ -27,7 +27,6 @@ import { WeeksView } from './WeeksView'
 import { MonthsView } from './MonthsView'
 import { YearsView } from './YearsView'
 import { TaskDragOverlay } from '../common/TaskDragOverlay'
-import { useTimeNavigation } from '../../hooks/useTimeNavigation'
 import {
   generateContainerIds,
   findTaskContainer,
@@ -49,18 +48,67 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
 
-  // 使用时间导航Hook for Dashboard mode
-  const navigation = useTimeNavigation({
-    timeUnit: 'day', // Dashboard使用day作为主要时间单位
-    positionOffset: 0 // Dashboard以今天为基准
-  })
+  // 内联时间导航逻辑 (移除Hook依赖)
+  const [currentDate, setCurrentDate] = useState(() => new Date())
+  
+  // 年份边界常量
+  const MIN_YEAR = 2020
+  const MAX_YEAR = 2050
+  
+  // 边界检查函数
+  const isWithinBounds = useCallback((date: Date): boolean => {
+    const year = date.getFullYear()
+    return year >= MIN_YEAR && year <= MAX_YEAR
+  }, [])
+  
+  // 前进导航
+  const goToPrev = useCallback(() => {
+    setCurrentDate(prevDate => {
+      const newDate = new Date(prevDate)
+      newDate.setDate(prevDate.getDate() - 1)
+      return isWithinBounds(newDate) ? newDate : new Date(MIN_YEAR, 0, 1)
+    })
+  }, [isWithinBounds])
+  
+  // 后退导航
+  const goToNext = useCallback(() => {
+    setCurrentDate(prevDate => {
+      const newDate = new Date(prevDate)
+      newDate.setDate(prevDate.getDate() + 1)
+      return isWithinBounds(newDate) ? newDate : new Date(MAX_YEAR, 11, 31)
+    })
+  }, [isWithinBounds])
+  
+  // 回到今天
+  const goToToday = useCallback(() => {
+    setCurrentDate(new Date())
+  }, [])
+  
+  // 边界状态检查
+  const isPrevDisabled = useMemo(() => currentDate <= new Date(MIN_YEAR, 0, 1), [currentDate])
+  const isNextDisabled = useMemo(() => currentDate >= new Date(MAX_YEAR, 11, 31), [currentDate])
+  
+  // 今天按钮禁用状态检查
+  const isTodayDisabled = useCallback(() => {
+    const today = new Date()
+    const normalizeDate = (date: Date) => {
+      const normalized = new Date(date)
+      normalized.setHours(0, 0, 0, 0)
+      return normalized
+    }
+    
+    const currentNormalized = normalizeDate(currentDate)
+    const todayNormalized = normalizeDate(today)
+    
+    return currentNormalized.getTime() === todayNormalized.getTime()
+  }, [currentDate])
 
   // 生成容器IDs
   const containerIds = useMemo(() => {
-    const ids = generateContainerIds(navigation.currentDate)
+    const ids = generateContainerIds(currentDate)
     console.log('Generated container IDs:', ids)
     return ids
-  }, [navigation.currentDate])
+  }, [currentDate])
 
   // 容器任务数据（根据各列排序状态应用排序）
   const containerTasks: Record<string, Task[]> = useMemo(() => {
@@ -73,22 +121,22 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     // 否则返回实际数据（现有逻辑保持不变）
     // 按照各列的排序状态对任务进行排序
     const dayTasksFiltered = dayTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, navigation.currentDate, 'day')
+      !task.parentId && matchesTimeContext(task, currentDate, 'day')
     )
     const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day, 'asc')
 
     const weekTasksFiltered = weekTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, navigation.currentDate, 'week')
+      !task.parentId && matchesTimeContext(task, currentDate, 'week')
     )
     const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week, 'asc')
 
     const monthTasksFiltered = monthTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, navigation.currentDate, 'month')
+      !task.parentId && matchesTimeContext(task, currentDate, 'month')
     )
     const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month, 'asc')
 
     const yearTasksFiltered = yearTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, navigation.currentDate, 'year')
+      !task.parentId && matchesTimeContext(task, currentDate, 'year')
     )
     const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year, 'asc')
 
@@ -101,7 +149,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     
     console.log('Container tasks with column-specific sorting:', tasks)
     return tasks
-  }, [dayTasks, weekTasks, monthTasks, yearTasks, navigation.currentDate, containerIds, columnSortStates, dragPreviewTasks])
+  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates, dragPreviewTasks])
 
   // 排序状态变更处理函数（支持自定义排序的特殊处理）
   const handleSortChange = useCallback(async (columnType: keyof typeof columnSortStates, sortType: SortType) => {
@@ -138,13 +186,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     updateColumnSort(columnType, sortType)
   }, [updateColumnSort, containerIds, containerTasks, updateTask, refreshData])
 
-  // Check if navigation buttons should be disabled
-  const isPrevDisabled = navigation.isPrevDisabled
-  const isNextDisabled = navigation.isNextDisabled
-
-  // Helper function to check if Today button should be disabled
-  // All navigation levels use the same logic: check if current date is today
-  const isTodayDisabled = () => navigation.isTodayDisabled
+  // 导航状态检查函数已内联到前面的代码中
 
   // 根据容器ID获取列类型的辅助函数
   const getColumnTypeFromContainer = (containerId: string): string | null => {
@@ -475,11 +517,11 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         <div className="horizons-dashboard">
           <div className="dashboard-columns">
             <DayColumn 
-              referenceDate={navigation.currentDate}
+              referenceDate={currentDate}
               containerId={containerIds.day}
-              onPrev={navigation.goToPrev}
-              onToday={navigation.goToToday}
-              onNext={navigation.goToNext}
+              onPrev={goToPrev}
+              onToday={goToToday}
+              onNext={goToNext}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -488,11 +530,11 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               tasks={containerTasks[containerIds.day]}
             />
             <WeekColumn 
-              referenceDate={navigation.currentDate}
+              referenceDate={currentDate}
               containerId={containerIds.week}
-              onPrev={navigation.goToPrev}
-              onToday={navigation.goToToday}
-              onNext={navigation.goToNext}
+              onPrev={goToPrev}
+              onToday={goToToday}
+              onNext={goToNext}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -501,11 +543,11 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               tasks={containerTasks[containerIds.week]}
             />
             <MonthColumn 
-              referenceDate={navigation.currentDate}
+              referenceDate={currentDate}
               containerId={containerIds.month}
-              onPrev={navigation.goToPrev}
-              onToday={navigation.goToToday}
-              onNext={navigation.goToNext}
+              onPrev={goToPrev}
+              onToday={goToToday}
+              onNext={goToNext}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -514,11 +556,11 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               tasks={containerTasks[containerIds.month]}
             />
             <YearColumn 
-              referenceDate={navigation.currentDate}
+              referenceDate={currentDate}
               containerId={containerIds.year}
-              onPrev={navigation.goToPrev}
-              onToday={navigation.goToToday}
-              onNext={navigation.goToNext}
+              onPrev={goToPrev}
+              onToday={goToToday}
+              onNext={goToNext}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
