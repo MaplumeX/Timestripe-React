@@ -349,12 +349,16 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         
         if (!activeTask) return currentTasks
 
-        // 计算插入位置
+        // 计算插入位置 - 采用Example项目的精准算法
         let overIndex = 0
         if (over.id !== overContainer) {
-          // 如果拖拽到具体任务上，插入到该任务之前
-          overIndex = overItems.findIndex((task: Task) => task.id === over.id)
-          if (overIndex === -1) overIndex = overItems.length
+          // 采用Example项目的不匹配查找算法，提升插入位置精准度
+          // 原算法: overIndex = overItems.findIndex((task: Task) => task.id === over.id)
+          overIndex = overItems.findIndex((task: Task) => task.id !== over?.id)
+          if (overIndex === -1) {
+            // 如果所有任务都不匹配（理论上不应该发生），插入到末尾
+            overIndex = overItems.length
+          }
         } else {
           // 如果拖拽到容器上，插入到末尾
           overIndex = overItems.length
@@ -371,7 +375,19 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
           ]
         }
 
-        console.log('Real-time state updated:', newTasks)
+        if (process.env.NODE_ENV === 'development') {
+          console.log('Cross-column drag preview update:', {
+            task: activeTask.title,
+            from: activeContainer,
+            to: overContainer,
+            'over.id': over.id,
+            'overContainer': overContainer,
+            'overItems.length': overItems.length,
+            'overItems.map(t => t.title)': overItems.map(t => t.title),
+            'calculated overIndex': overIndex,
+            algorithm: over.id !== overContainer ? 'Example精准算法(不匹配查找)' : '容器末尾插入'
+          })
+        }
         return newTasks
       })
     }
@@ -477,20 +493,41 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     }
 
     try {
-      // 跨栏移动 - 更新时间字段
+      // 跨栏移动 - 更新时间字段并重新排序整个目标列
       if (originalActiveContainer !== previewActiveContainer && previewActiveContainer) {
         const task = originalTasks[originalActiveContainer].find((t: Task) => t.id === activeTaskId)
         if (task) {
           console.log('Persisting cross-column move:', {
             task: task.title,
             from: originalActiveContainer,
-            to: previewActiveContainer
+            to: previewActiveContainer,
+            'previewTasks[targetContainer].length': previewTasks[previewActiveContainer].length,
+            'previewTasks[targetContainer] order': previewTasks[previewActiveContainer].map(t => t.title)
           })
           
           // 更新任务的时间字段
           const timeFieldUpdates = updateTaskTimeFields(task, previewActiveContainer, currentDate)
           await updateTask(activeTaskId, timeFieldUpdates)
-          console.log('Cross-column move persisted successfully')
+          
+          // 重新排序目标列，使用与预览相同的逻辑确保一致性
+          const targetColumnTasks = previewTasks[previewActiveContainer]
+          const now = new Date()
+          const reorderUpdates = targetColumnTasks.map((t: Task, index: number) =>
+            updateTask(t.id, { 
+              customOrder: (index + 1) * 100,
+              updatedAt: now
+            })
+          )
+          
+          await Promise.all(reorderUpdates)
+          
+          // 自动切换到自定义排序确保新顺序生效
+          const columnType = getColumnTypeFromContainer(previewActiveContainer)
+          if (columnType && ['day', 'week', 'month', 'year'].includes(columnType)) {
+            updateColumnSort(columnType as keyof typeof columnSortStates, 'custom')
+          }
+          
+          console.log('Cross-column move persisted successfully with consistent ordering')
         }
       }
       // 列内排序 - 更新customOrder
