@@ -1,9 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import {
-  useSensors,
-  useSensor,
-  PointerSensor,
-  KeyboardSensor,
   DndContext,
   closestCorners,
   DragEndEvent,
@@ -12,6 +8,10 @@ import {
   DragOverlay,
   DropAnimation,
   defaultDropAnimation,
+  useSensors,
+  useSensor,
+  PointerSensor,
+  KeyboardSensor
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
@@ -26,6 +26,8 @@ import { DaysView } from './DaysView'
 import { WeeksView } from './WeeksView'
 import { MonthsView } from './MonthsView'
 import { YearsView } from './YearsView'
+import { TaskDragOverlay } from '../common/TaskDragOverlay'
+import { useTimeNavigation } from '../../hooks/useTimeNavigation'
 import {
   generateContainerIds,
   findTaskContainer,
@@ -44,153 +46,21 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
 }) => {
   const { dayTasks, weekTasks, monthTasks, yearTasks, updateTask, refreshData } = useData()
   const { columnSortStates, updateColumnSort } = useSettings()
-  const [currentDate, setCurrentDate] = useState(new Date())
-  const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
   const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
 
-  // Helper function to get week start (Monday)
-  const getWeekStart = (date: Date) => {
-    const weekStart = new Date(date)
-    const dayOfWeek = date.getDay()
-    const mondayOffset = dayOfWeek === 0 ? -6 : -(dayOfWeek - 1) // If Sunday (0), go back 6 days, otherwise go back (dayOfWeek - 1) days
-    weekStart.setDate(date.getDate() + mondayOffset)
-    weekStart.setHours(0, 0, 0, 0)
-    return weekStart
-  }
-
-  // Day Navigation functions
-  const goToPrevDay = () => {
-    setCurrentDate(prevDate => {
-      const newDate = new Date(prevDate)
-      newDate.setDate(prevDate.getDate() - 1)
-      
-      // 添加年份限制
-      if (newDate.getFullYear() < 2020) {
-        return new Date(2020, 0, 1) // 限制最早到2020年1月1日
-      }
-      
-      return newDate
-    })
-  }
-
-  const goToToday = () => {
-    setCurrentDate(new Date())
-  }
-
-  const goToNextDay = () => {
-    setCurrentDate(prevDate => {
-      const newDate = new Date(prevDate)
-      newDate.setDate(prevDate.getDate() + 1)
-      
-      // 添加年份限制
-      if (newDate.getFullYear() > 2050) {
-        return new Date(2050, 11, 31) // 限制最晚到2050年12月31日
-      }
-      
-      return newDate
-    })
-  }
-
-  // Week Navigation functions
-  const goToPrevWeek = () => {
-    setCurrentDate(prevDate => {
-      const currentWeekStart = getWeekStart(prevDate)
-      const prevWeekStart = new Date(currentWeekStart)
-      prevWeekStart.setDate(currentWeekStart.getDate() - 7)
-      
-      // 添加年份限制
-      if (prevWeekStart.getFullYear() < 2020) {
-        return new Date(2020, 0, 1)
-      }
-      
-      return prevWeekStart // Day列切换到前一周的第一天（周一）
-    })
-  }
-
-  const goToNextWeek = () => {
-    setCurrentDate(prevDate => {
-      const currentWeekStart = getWeekStart(prevDate)
-      const nextWeekStart = new Date(currentWeekStart)
-      nextWeekStart.setDate(currentWeekStart.getDate() + 7)
-      
-      // 添加年份限制
-      if (nextWeekStart.getFullYear() > 2050) {
-        return new Date(2050, 11, 31)
-      }
-      
-      return nextWeekStart // Day列切换到下一周的第一天（周一）
-    })
-  }
-
-  // Month Navigation functions
-  const goToPrevMonth = () => {
-    setCurrentDate(prevDate => {
-      const prevMonth = new Date(prevDate.getFullYear(), prevDate.getMonth() - 1, 1)
-      
-      // 添加年份限制
-      if (prevMonth.getFullYear() < 2020) {
-        return new Date(2020, 0, 1)
-      }
-      
-      return prevMonth // Day列切换到前一月的第一天
-    })
-  }
-
-  const goToNextMonth = () => {
-    setCurrentDate(prevDate => {
-      const nextMonth = new Date(prevDate.getFullYear(), prevDate.getMonth() + 1, 1)
-      
-      // 添加年份限制
-      if (nextMonth.getFullYear() > 2050) {
-        return new Date(2050, 11, 31)
-      }
-      
-      return nextMonth // Day列切换到下一月的第一天
-    })
-  }
-
-  // Year Navigation functions
-  const goToPrevYear = () => {
-    setCurrentDate(prevDate => {
-      const prevYear = new Date(prevDate.getFullYear() - 1, 0, 1)
-      
-      // 添加年份限制
-      if (prevYear.getFullYear() < 2020) {
-        return new Date(2020, 0, 1)
-      }
-      
-      return prevYear // Day列切换到前一年的第一天（1月1日）
-    })
-  }
-
-  const goToNextYear = () => {
-    setCurrentDate(prevDate => {
-      const nextYear = new Date(prevDate.getFullYear() + 1, 0, 1)
-      
-      // 添加年份限制
-      if (nextYear.getFullYear() > 2050) {
-        return new Date(2050, 11, 31)
-      }
-      
-      return nextYear // Day列切换到下一年的第一天（1月1日）
-    })
-  }
-
-  // 根据容器ID获取列类型的辅助函数
-  const getColumnTypeFromContainer = (containerId: string): string | null => {
-    if (containerId.includes('day-')) return 'day'
-    if (containerId.includes('week-')) return 'week' 
-    if (containerId.includes('month-')) return 'month'
-    if (containerId.includes('year-')) return 'year'
-    return null
-  }
+  // 使用时间导航Hook for Dashboard mode
+  const navigation = useTimeNavigation({
+    timeUnit: 'day', // Dashboard使用day作为主要时间单位
+    positionOffset: 0 // Dashboard以今天为基准
+  })
 
   // 生成容器IDs
   const containerIds = useMemo(() => {
-    const ids = generateContainerIds(currentDate)
+    const ids = generateContainerIds(navigation.currentDate)
     console.log('Generated container IDs:', ids)
     return ids
-  }, [currentDate])
+  }, [navigation.currentDate])
 
   // 容器任务数据（根据各列排序状态应用排序）
   const containerTasks: Record<string, Task[]> = useMemo(() => {
@@ -203,22 +73,22 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     // 否则返回实际数据（现有逻辑保持不变）
     // 按照各列的排序状态对任务进行排序
     const dayTasksFiltered = dayTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'day')
+      !task.parentId && matchesTimeContext(task, navigation.currentDate, 'day')
     )
     const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day, 'asc')
 
     const weekTasksFiltered = weekTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'week')
+      !task.parentId && matchesTimeContext(task, navigation.currentDate, 'week')
     )
     const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week, 'asc')
 
     const monthTasksFiltered = monthTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'month')
+      !task.parentId && matchesTimeContext(task, navigation.currentDate, 'month')
     )
     const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month, 'asc')
 
     const yearTasksFiltered = yearTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'year')
+      !task.parentId && matchesTimeContext(task, navigation.currentDate, 'year')
     )
     const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year, 'asc')
 
@@ -231,7 +101,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     
     console.log('Container tasks with column-specific sorting:', tasks)
     return tasks
-  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates, dragPreviewTasks])
+  }, [dayTasks, weekTasks, monthTasks, yearTasks, navigation.currentDate, containerIds, columnSortStates, dragPreviewTasks])
 
   // 排序状态变更处理函数（支持自定义排序的特殊处理）
   const handleSortChange = useCallback(async (columnType: keyof typeof columnSortStates, sortType: SortType) => {
@@ -269,19 +139,20 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   }, [updateColumnSort, containerIds, containerTasks, updateTask, refreshData])
 
   // Check if navigation buttons should be disabled
-  const isPrevDisabled = currentDate <= new Date(2020, 0, 1)
-  const isNextDisabled = currentDate >= new Date(2050, 11, 31)
+  const isPrevDisabled = navigation.isPrevDisabled
+  const isNextDisabled = navigation.isNextDisabled
 
   // Helper function to check if Today button should be disabled
   // All navigation levels use the same logic: check if current date is today
-  const isTodayDisabled = () => {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    
-    const currentDateNormalized = new Date(currentDate)
-    currentDateNormalized.setHours(0, 0, 0, 0)
-    
-    return currentDateNormalized.toDateString() === today.toDateString()
+  const isTodayDisabled = () => navigation.isTodayDisabled
+
+  // 根据容器ID获取列类型的辅助函数
+  const getColumnTypeFromContainer = (containerId: string): string | null => {
+    if (containerId.includes('day-')) return 'day'
+    if (containerId.includes('week-')) return 'week' 
+    if (containerId.includes('month-')) return 'month'
+    if (containerId.includes('year-')) return 'year'
+    return null
   }
 
   // 拖拽传感器配置
@@ -604,11 +475,11 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         <div className="horizons-dashboard">
           <div className="dashboard-columns">
             <DayColumn 
-              referenceDate={currentDate}
+              referenceDate={navigation.currentDate}
               containerId={containerIds.day}
-              onPrev={goToPrevDay}
-              onToday={goToToday}
-              onNext={goToNextDay}
+              onPrev={navigation.goToPrev}
+              onToday={navigation.goToToday}
+              onNext={navigation.goToNext}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -617,11 +488,11 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               tasks={containerTasks[containerIds.day]}
             />
             <WeekColumn 
-              referenceDate={currentDate}
+              referenceDate={navigation.currentDate}
               containerId={containerIds.week}
-              onPrev={goToPrevWeek}
-              onToday={goToToday}
-              onNext={goToNextWeek}
+              onPrev={navigation.goToPrev}
+              onToday={navigation.goToToday}
+              onNext={navigation.goToNext}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -630,11 +501,11 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               tasks={containerTasks[containerIds.week]}
             />
             <MonthColumn 
-              referenceDate={currentDate}
+              referenceDate={navigation.currentDate}
               containerId={containerIds.month}
-              onPrev={goToPrevMonth}
-              onToday={goToToday}
-              onNext={goToNextMonth}
+              onPrev={navigation.goToPrev}
+              onToday={navigation.goToToday}
+              onNext={navigation.goToNext}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -643,11 +514,11 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               tasks={containerTasks[containerIds.month]}
             />
             <YearColumn 
-              referenceDate={currentDate}
+              referenceDate={navigation.currentDate}
               containerId={containerIds.year}
-              onPrev={goToPrevYear}
-              onToday={goToToday}
-              onNext={goToNextYear}
+              onPrev={navigation.goToPrev}
+              onToday={navigation.goToToday}
+              onNext={navigation.goToNext}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -657,50 +528,10 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             />
           </div>
         </div>
-        <DragOverlay dropAnimation={dropAnimation}>
-          {activeTask ? (
-            <div className="task-item" style={{ 
-              padding: '6px 1px',
-              backgroundColor: activeTask.backgroundColor || '#f1f3f4',
-              border: '1px solid transparent',
-              borderRadius: '6px',
-              cursor: 'grabbing',
-              display: 'flex',
-              alignItems: 'flex-start',
-              minWidth: '200px',
-              boxSizing: 'border-box',
-              '--task-bg-color': activeTask.backgroundColor || 'transparent'
-            } as React.CSSProperties}>
-              {/* 拖拽句柄区域 */}
-              <div className="drag-handle" style={{ opacity: 1, color: '#374151' }}>
-                ⋮⋮
-              </div>
-
-              {/* 层级控制占位 */}
-              <div className="task-hierarchy-controls">
-                <div className="hierarchy-spacer" />
-              </div>
-
-              {/* 复选框 */}
-              <div className="task-checkbox">
-                <input
-                  type="checkbox"
-                  checked={activeTask.completed}
-                  readOnly
-                  style={{ pointerEvents: 'none' }}
-                />
-              </div>
-            
-              {/* 任务内容 */}
-              <div className="task-content" style={{ cursor: 'grabbing' }}>
-                <div className="task-title">{activeTask.title}</div>
-                {activeTask.description && (
-                  <div className="task-description">{activeTask.description}</div>
-                )}
-              </div>
-            </div>
-          ) : null}
-        </DragOverlay>
+        <TaskDragOverlay 
+          activeTask={activeTask}
+          dropAnimation={dropAnimation}
+        />
       </DndContext>
     )
   }
