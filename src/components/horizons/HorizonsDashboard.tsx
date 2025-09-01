@@ -48,40 +48,139 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
 
-  // 内联时间导航逻辑 (移除Hook依赖)
+  // 独立导航逻辑 (每列都有自己的导航行为)
   const [currentDate, setCurrentDate] = useState(() => new Date())
   
   // 年份边界常量
   const MIN_YEAR = 2020
   const MAX_YEAR = 2050
   
-  // 边界检查函数
-  const isWithinBounds = useCallback((date: Date): boolean => {
-    const year = date.getFullYear()
-    return year >= MIN_YEAR && year <= MAX_YEAR
+  // Helper function to get week start (Monday)
+  const getWeekStart = useCallback((date: Date) => {
+    const weekStart = new Date(date)
+    const dayOfWeek = date.getDay()
+    const mondayOffset = dayOfWeek === 0 ? -6 : -(dayOfWeek - 1) // If Sunday (0), go back 6 days, otherwise go back (dayOfWeek - 1) days
+    weekStart.setDate(date.getDate() + mondayOffset)
+    weekStart.setHours(0, 0, 0, 0)
+    return weekStart
   }, [])
-  
-  // 前进导航
-  const goToPrev = useCallback(() => {
+
+  // Day Navigation functions
+  const goToPrevDay = useCallback(() => {
     setCurrentDate(prevDate => {
       const newDate = new Date(prevDate)
       newDate.setDate(prevDate.getDate() - 1)
-      return isWithinBounds(newDate) ? newDate : new Date(MIN_YEAR, 0, 1)
+      
+      // 添加年份限制
+      if (newDate.getFullYear() < MIN_YEAR) {
+        return new Date(MIN_YEAR, 0, 1) // 限制最早到2020年1月1日
+      }
+      
+      return newDate
     })
-  }, [isWithinBounds])
-  
-  // 后退导航
-  const goToNext = useCallback(() => {
+  }, [])
+
+  const goToToday = useCallback(() => {
+    setCurrentDate(new Date())
+  }, [])
+
+  const goToNextDay = useCallback(() => {
     setCurrentDate(prevDate => {
       const newDate = new Date(prevDate)
       newDate.setDate(prevDate.getDate() + 1)
-      return isWithinBounds(newDate) ? newDate : new Date(MAX_YEAR, 11, 31)
+      
+      // 添加年份限制
+      if (newDate.getFullYear() > MAX_YEAR) {
+        return new Date(MAX_YEAR, 11, 31) // 限制最晚到2050年12月31日
+      }
+      
+      return newDate
     })
-  }, [isWithinBounds])
-  
-  // 回到今天
-  const goToToday = useCallback(() => {
-    setCurrentDate(new Date())
+  }, [])
+
+  // Week Navigation functions
+  const goToPrevWeek = useCallback(() => {
+    setCurrentDate(prevDate => {
+      const currentWeekStart = getWeekStart(prevDate)
+      const prevWeekStart = new Date(currentWeekStart)
+      prevWeekStart.setDate(currentWeekStart.getDate() - 7)
+      
+      // 添加年份限制
+      if (prevWeekStart.getFullYear() < MIN_YEAR) {
+        return new Date(MIN_YEAR, 0, 1)
+      }
+      
+      return prevWeekStart // Day列切换到前一周的第一天（周一）
+    })
+  }, [getWeekStart])
+
+  const goToNextWeek = useCallback(() => {
+    setCurrentDate(prevDate => {
+      const currentWeekStart = getWeekStart(prevDate)
+      const nextWeekStart = new Date(currentWeekStart)
+      nextWeekStart.setDate(currentWeekStart.getDate() + 7)
+      
+      // 添加年份限制
+      if (nextWeekStart.getFullYear() > MAX_YEAR) {
+        return new Date(MAX_YEAR, 11, 31)
+      }
+      
+      return nextWeekStart // Day列切换到下一周的第一天（周一）
+    })
+  }, [getWeekStart])
+
+  // Month Navigation functions
+  const goToPrevMonth = useCallback(() => {
+    setCurrentDate(prevDate => {
+      const prevMonth = new Date(prevDate.getFullYear(), prevDate.getMonth() - 1, 1)
+      
+      // 添加年份限制
+      if (prevMonth.getFullYear() < MIN_YEAR) {
+        return new Date(MIN_YEAR, 0, 1)
+      }
+      
+      return prevMonth // Day列切换到前一月的第一天
+    })
+  }, [])
+
+  const goToNextMonth = useCallback(() => {
+    setCurrentDate(prevDate => {
+      const nextMonth = new Date(prevDate.getFullYear(), prevDate.getMonth() + 1, 1)
+      
+      // 添加年份限制
+      if (nextMonth.getFullYear() > MAX_YEAR) {
+        return new Date(MAX_YEAR, 11, 31)
+      }
+      
+      return nextMonth // Day列切换到下一月的第一天
+    })
+  }, [])
+
+  // Year Navigation functions
+  const goToPrevYear = useCallback(() => {
+    setCurrentDate(prevDate => {
+      const prevYear = new Date(prevDate.getFullYear() - 1, 0, 1)
+      
+      // 添加年份限制
+      if (prevYear.getFullYear() < MIN_YEAR) {
+        return new Date(MIN_YEAR, 0, 1)
+      }
+      
+      return prevYear // Day列切换到前一年的第一天（1月1日）
+    })
+  }, [])
+
+  const goToNextYear = useCallback(() => {
+    setCurrentDate(prevDate => {
+      const nextYear = new Date(prevDate.getFullYear() + 1, 0, 1)
+      
+      // 添加年份限制
+      if (nextYear.getFullYear() > MAX_YEAR) {
+        return new Date(MAX_YEAR, 11, 31)
+      }
+      
+      return nextYear // Day列切换到下一年的第一天（1月1日）
+    })
   }, [])
   
   // 边界状态检查
@@ -91,16 +190,12 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   // 今天按钮禁用状态检查
   const isTodayDisabled = useCallback(() => {
     const today = new Date()
-    const normalizeDate = (date: Date) => {
-      const normalized = new Date(date)
-      normalized.setHours(0, 0, 0, 0)
-      return normalized
-    }
+    today.setHours(0, 0, 0, 0)
     
-    const currentNormalized = normalizeDate(currentDate)
-    const todayNormalized = normalizeDate(today)
+    const currentDateNormalized = new Date(currentDate)
+    currentDateNormalized.setHours(0, 0, 0, 0)
     
-    return currentNormalized.getTime() === todayNormalized.getTime()
+    return currentDateNormalized.toDateString() === today.toDateString()
   }, [currentDate])
 
   // 生成容器IDs
@@ -186,7 +281,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     updateColumnSort(columnType, sortType)
   }, [updateColumnSort, containerIds, containerTasks, updateTask, refreshData])
 
-  // 导航状态检查函数已内联到前面的代码中
+  // 导航状态检查函数已定义在上面
 
   // 根据容器ID获取列类型的辅助函数
   const getColumnTypeFromContainer = (containerId: string): string | null => {
@@ -519,9 +614,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             <DayColumn 
               referenceDate={currentDate}
               containerId={containerIds.day}
-              onPrev={goToPrev}
+              onPrev={goToPrevDay}
               onToday={goToToday}
-              onNext={goToNext}
+              onNext={goToNextDay}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -532,9 +627,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             <WeekColumn 
               referenceDate={currentDate}
               containerId={containerIds.week}
-              onPrev={goToPrev}
+              onPrev={goToPrevWeek}
               onToday={goToToday}
-              onNext={goToNext}
+              onNext={goToNextWeek}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -545,9 +640,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             <MonthColumn 
               referenceDate={currentDate}
               containerId={containerIds.month}
-              onPrev={goToPrev}
+              onPrev={goToPrevMonth}
               onToday={goToToday}
-              onNext={goToNext}
+              onNext={goToNextMonth}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
@@ -558,9 +653,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             <YearColumn 
               referenceDate={currentDate}
               containerId={containerIds.year}
-              onPrev={goToPrev}
+              onPrev={goToPrevYear}
               onToday={goToToday}
-              onNext={goToNext}
+              onNext={goToNextYear}
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
