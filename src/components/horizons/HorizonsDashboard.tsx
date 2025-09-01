@@ -16,7 +16,7 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
-import { ActiveView } from '../../types'
+import { ActiveView, Task } from '../../types'
 import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
 import { MonthColumn } from './MonthColumn'
@@ -33,7 +33,7 @@ import {
   isValidCrossColumnMove
 } from '../../utils/crossColumnDrag'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { reorderTasks, sortTasksByField, SortType } from '../../utils/taskSorting'
+import { sortTasksByField, SortType, arrayMove } from '../../utils/taskSorting'
 
 interface HorizonsDashboardProps {
   activeView: ActiveView
@@ -46,6 +46,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   const { columnSortStates, updateColumnSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
+  const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
 
   // Helper function to get week start (Monday)
   const getWeekStart = (date: Date) => {
@@ -192,7 +193,14 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   }, [currentDate])
 
   // 容器任务数据（根据各列排序状态应用排序）
-  const containerTasks = useMemo(() => {
+  const containerTasks: Record<string, Task[]> = useMemo(() => {
+    // 如果存在拖拽预览状态，使用预览数据
+    if (dragPreviewTasks) {
+      console.log('Using drag preview tasks:', dragPreviewTasks)
+      return dragPreviewTasks
+    }
+    
+    // 否则返回实际数据（现有逻辑保持不变）
     // 按照各列的排序状态对任务进行排序
     const dayTasksFiltered = dayTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'day')
@@ -223,7 +231,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     
     console.log('Container tasks with column-specific sorting:', tasks)
     return tasks
-  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates])
+  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates, dragPreviewTasks])
 
   // 排序状态变更处理函数（支持自定义排序的特殊处理）
   const handleSortChange = useCallback(async (columnType: keyof typeof columnSortStates, sortType: SortType) => {
@@ -237,7 +245,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         
         try {
           // 为当前显示顺序的任务批量设置customOrder
-          const updatePromises = currentTasks.map((task, index) => 
+          const updatePromises = currentTasks.map((task: Task, index: number) => 
             updateTask(task.id, {
               customOrder: (index + 1) * 100,  // 100, 200, 300...
               updatedAt: new Date()
@@ -284,139 +292,250 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     })
   )
 
-  // 拖拽开始处理（优化版本）
+  // 拖拽开始处理（初始化预览状态版本）
   const handleDragStart = useCallback(({ active }: DragStartEvent) => {
     console.log('Drag started:', active.id)
     setActiveTaskId(active.id as string)
-  }, [])
+    // 初始化预览状态为当前状态的深拷贝，避免引用污染
+    const previewState: Record<string, Task[]> = {}
+    Object.keys(containerTasks).forEach(key => {
+      previewState[key] = [...containerTasks[key]]  // 深拷贝数组
+    })
+    setDragPreviewTasks(previewState)
+    console.log('Drag preview state initialized with deep copy')
+  }, [containerTasks])
 
-  // 拖拽悬停处理（优化版本）
+  // 拖拽悬停处理（实时DOM更新版本 - 参考Example项目）
   const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
     if (!over) return
 
-    const activeContainer = findTaskContainer(active.id as string, containerTasks)
+    const baseTasks = dragPreviewTasks || containerTasks
+    const activeContainer = findTaskContainer(active.id as string, baseTasks)
     let overContainer = over.id as string
     
     // 优化容器识别：先检查是否是容器ID，再查找任务所属容器
-    if (!containerTasks.hasOwnProperty(overContainer)) {
-      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
+    if (!baseTasks.hasOwnProperty(overContainer)) {
+      overContainer = findTaskContainer(over.id as string, baseTasks) || overContainer
     }
     
-    console.log('Drag over:', {
+    console.log('Drag over - Real-time update:', {
       active: active.id,
       over: over.id,
       activeContainer,
-      overContainer
+      overContainer,
+      isContainerDrop: baseTasks.hasOwnProperty(overContainer)
     })
 
-    // 检查是否是跨列移动且有效
-    if (activeContainer && 
-        activeContainer !== overContainer && 
-        isValidCrossColumnMove(activeContainer, overContainer)) {
-      
-      console.log('Valid cross-column move detected - 实时视觉反馈激活')
-      
-      // TODO: 这里可以添加实时预览逻辑
-      // 例如：高亮目标容器、显示插入指示器等
-      // 暂时通过console提供反馈，未来可扩展为视觉效果
-    }
-  }, [containerTasks])
-
-  // 拖拽结束处理
-  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
-    const activeTaskId = active.id as string
-    const activeContainer = findTaskContainer(activeTaskId, containerTasks)
-    
-    if (!over || !activeContainer) {
-      setActiveTaskId(null)
+    if (!activeContainer || !overContainer) {
       return
     }
 
-    // 尝试将over.id作为容器ID，如果不是则查找任务所属容器
-    let overContainer = over.id as string
-    
-    // 检查over.id是否是有效的容器ID
-    if (!containerTasks.hasOwnProperty(overContainer)) {
-      // 如果不是容器ID，则查找这个任务ID所属的容器
-      overContainer = findTaskContainer(over.id as string, containerTasks) || overContainer
-    }
-
-    console.log('Drag end - Active container:', activeContainer, 'Over container:', overContainer)
-
-    // 跨列移动
+    // 跨栏拖拽 - 实时移动任务
     if (activeContainer !== overContainer && 
         isValidCrossColumnMove(activeContainer, overContainer)) {
       
-      const task = containerTasks[activeContainer].find(t => t.id === activeTaskId)
-      if (!task) {
-        setActiveTaskId(null)
-        return
-      }
+      console.log('Real-time cross-column move:', {
+        from: activeContainer,
+        to: overContainer
+      })
 
-      try {
-        console.log('Moving task across columns:', {
-          task: task.title,
-          from: activeContainer,
-          to: overContainer
-        })
+      setDragPreviewTasks((prevTasks: Record<string, Task[]> | null) => {
+        const currentTasks = prevTasks || containerTasks
         
-        // 更新任务的时间字段
-        const timeFieldUpdates = updateTaskTimeFields(task, overContainer, currentDate)
-        console.log('Time field updates:', timeFieldUpdates)
+        // 找到被拖拽的任务
+        const activeItems = currentTasks[activeContainer]
+        const overItems = currentTasks[overContainer]
+        const activeTask = activeItems.find((task: Task) => task.id === active.id)
         
-        // 更新任务到数据库
-        await updateTask(activeTaskId, timeFieldUpdates)
-      } catch (error) {
-        console.error('Failed to move task across columns:', error)
-      }
-    } 
-    // 栏内排序
-    else if (activeContainer === overContainer && over.id !== active.id) {
-      console.log('Reordering within same container:', activeContainer)
-      
-      const tasksInContainer = containerTasks[activeContainer]
-      if (!tasksInContainer || tasksInContainer.length <= 1) {
-        console.log('Not enough tasks to reorder')
-        setActiveTaskId(null)
-        return
-      }
+        if (!activeTask) return currentTasks
 
-      try {
-        // 使用 reorderTasks 工具函数重新排序
-        const reorderedTasks = reorderTasks(
-          tasksInContainer as any[],
-          activeTaskId, 
-          over.id as string
-        ) as typeof tasksInContainer
-        console.log('Reordered tasks:', reorderedTasks.map(t => ({ id: t.id, title: t.title })))
-        
-        // 为重新排序的任务设置 customOrder 字段和更新时间
-        const now = new Date()
-        const updates = reorderedTasks.map((task, index) => {
-          return updateTask(task.id, { 
-            customOrder: (index + 1) * 100,  // 100, 200, 300... 便于后续插入
-            updatedAt: now
-          })
-        })
-
-        await Promise.all(updates)
-        
-        // 关键：拖拽排序后，自动将该列的排序状态切换为"自定义排序"
-        const columnType = getColumnTypeFromContainer(activeContainer)
-        if (columnType && (columnType === 'day' || columnType === 'week' || columnType === 'month' || columnType === 'year')) {
-          updateColumnSort(columnType as keyof typeof columnSortStates, 'custom')
-          console.log(`Column ${columnType} sort state changed to 'custom'`)
+        // 计算插入位置
+        let overIndex = 0
+        if (over.id !== overContainer) {
+          // 如果拖拽到具体任务上，插入到该任务之前
+          overIndex = overItems.findIndex((task: Task) => task.id === over.id)
+          if (overIndex === -1) overIndex = overItems.length
+        } else {
+          // 如果拖拽到容器上，插入到末尾
+          overIndex = overItems.length
         }
+
+        // 创建新的容器状态 - 实时移动任务
+        const newTasks = {
+          ...currentTasks,
+          [activeContainer]: activeItems.filter((task: Task) => task.id !== active.id),
+          [overContainer]: [
+            ...overItems.slice(0, overIndex),
+            activeTask,
+            ...overItems.slice(overIndex)
+          ]
+        }
+
+        console.log('Real-time state updated:', newTasks)
+        return newTasks
+      })
+    }
+    // 列内排序 - 实时重排序（修复版本）
+    else if (activeContainer === overContainer && over.id !== active.id) {
+      console.log('Real-time within-column reorder:', activeContainer)
+
+      setDragPreviewTasks((prevTasks: Record<string, Task[]> | null) => {
+        const currentTasks = prevTasks || containerTasks
+        const containerItems = currentTasks[activeContainer]
         
-        console.log('Successfully reordered tasks within container, customOrder updated')
-      } catch (error) {
-        console.error('Failed to reorder tasks within container:', error)
-      }
-    } else {
-      console.log('No action needed - same position or invalid move')
+        if (!containerItems || containerItems.length <= 1) {
+          return currentTasks
+        }
+
+        // 简化排序逻辑，直接使用 arrayMove
+        const activeIndex = containerItems.findIndex((task: Task) => task.id === active.id)
+        const overIndex = containerItems.findIndex((task: Task) => task.id === over.id)
+        
+        if (activeIndex === -1 || overIndex === -1 || activeIndex === overIndex) {
+          return currentTasks
+        }
+
+        // 直接使用 arrayMove 进行重排序（更可靠）
+        const reorderedItems = arrayMove(containerItems, activeIndex, overIndex)
+
+        const newTasks = {
+          ...currentTasks,
+          [activeContainer]: reorderedItems
+        }
+
+        console.log('Real-time reorder updated:', {
+          container: activeContainer,
+          activeIndex,
+          overIndex,
+          reorderedCount: reorderedItems.length
+        })
+        return newTasks
+      })
+    }
+  }, [containerTasks, dragPreviewTasks])
+
+  // 拖拽结束处理（简化版本 - 主要负责持久化预览状态）
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    const activeTaskId = active.id as string
+    
+    console.log('Drag end - Finalizing changes:', {
+      active: activeTaskId,
+      over: over?.id,
+      hasPreviewState: !!dragPreviewTasks
+    })
+    
+    setActiveTaskId(null)
+    
+    // 如果没有预览状态或没有有效放置目标，直接退出
+    if (!dragPreviewTasks || !over) {
+      console.log('No preview changes to persist')
+      setDragPreviewTasks(null)
+      return
     }
 
-    setActiveTaskId(null)
+    // 获取实际的原始数据（不包含预览状态）
+    const getOriginalTasks = () => {
+      // 手动重新计算原始任务数据，忽略预览状态
+      const dayTasksFiltered = dayTasks.filter(task => 
+        !task.parentId && matchesTimeContext(task, currentDate, 'day')
+      )
+      const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day, 'asc')
+
+      const weekTasksFiltered = weekTasks.filter(task => 
+        !task.parentId && matchesTimeContext(task, currentDate, 'week')
+      )
+      const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week, 'asc')
+
+      const monthTasksFiltered = monthTasks.filter(task => 
+        !task.parentId && matchesTimeContext(task, currentDate, 'month')
+      )
+      const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month, 'asc')
+
+      const yearTasksFiltered = yearTasks.filter(task => 
+        !task.parentId && matchesTimeContext(task, currentDate, 'year')
+      )
+      const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year, 'asc')
+
+      return {
+        [containerIds.day]: sortedDayTasks,
+        [containerIds.week]: sortedWeekTasks,
+        [containerIds.month]: sortedMonthTasks,
+        [containerIds.year]: sortedYearTasks
+      }
+    }
+
+    const originalTasks = getOriginalTasks()
+    const previewTasks = dragPreviewTasks
+    
+    const originalActiveContainer = findTaskContainer(activeTaskId, originalTasks)
+    const previewActiveContainer = findTaskContainer(activeTaskId, previewTasks)
+    
+    if (!originalActiveContainer) {
+      console.log('Cannot find original container for task:', activeTaskId)
+      setDragPreviewTasks(null)
+      return
+    }
+
+    try {
+      // 跨栏移动 - 更新时间字段
+      if (originalActiveContainer !== previewActiveContainer && previewActiveContainer) {
+        const task = originalTasks[originalActiveContainer].find((t: Task) => t.id === activeTaskId)
+        if (task) {
+          console.log('Persisting cross-column move:', {
+            task: task.title,
+            from: originalActiveContainer,
+            to: previewActiveContainer
+          })
+          
+          // 更新任务的时间字段
+          const timeFieldUpdates = updateTaskTimeFields(task, previewActiveContainer, currentDate)
+          await updateTask(activeTaskId, timeFieldUpdates)
+          console.log('Cross-column move persisted successfully')
+        }
+      }
+      // 列内排序 - 更新customOrder
+      else if (originalActiveContainer === previewActiveContainer) {
+        const originalOrder = originalTasks[originalActiveContainer]
+        const previewOrder = previewTasks[originalActiveContainer]
+        
+        // 检查顺序是否真的发生了变化
+        const orderChanged = originalOrder.length !== previewOrder.length || 
+                           originalOrder.some((task: Task, index: number) => 
+                             task.id !== previewOrder[index]?.id
+                           )
+        
+        if (orderChanged) {
+          console.log('Persisting within-column reorder:', originalActiveContainer)
+          
+          // 批量更新customOrder
+          const now = new Date()
+          const updates = previewOrder.map((task: Task, index: number) =>
+            updateTask(task.id, { 
+              customOrder: (index + 1) * 100,
+              updatedAt: now
+            })
+          )
+
+          await Promise.all(updates)
+          
+          // 自动切换到自定义排序
+          const columnType = getColumnTypeFromContainer(originalActiveContainer)
+          if (columnType && ['day', 'week', 'month', 'year'].includes(columnType)) {
+            updateColumnSort(columnType as keyof typeof columnSortStates, 'custom')
+          }
+          
+          console.log('Within-column reorder persisted successfully')
+        } else {
+          console.log('No actual order change detected')
+        }
+      }
+    } catch (error) {
+      console.error('Failed to persist drag changes:', error)
+    } finally {
+      // 清空预览状态
+      setDragPreviewTasks(null)
+      console.log('Drag operation completed, preview state cleared')
+    }
   }
 
   // 获取活动任务用于DragOverlay
@@ -424,7 +543,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     if (!activeTaskId) return null
     
     for (const tasks of Object.values(containerTasks)) {
-      const task = tasks.find(t => t.id === activeTaskId)
+      const task = (tasks as Task[]).find((t: Task) => t.id === activeTaskId)
       if (task) return task
     }
     return null
