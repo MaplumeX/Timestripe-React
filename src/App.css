@@ -374,8 +374,8 @@
 /* Layout Components */
 .primary-icon-bar {
   width: 48px;
-  background-color: #f8f9fa;
-  border-right: 1px solid #e9ecef;
+  background-color: #f2f2f2;
+  border-right: 1px solid #e3e3e3;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -385,8 +385,8 @@
 
 .secondary-sidebar {
   width: 200px;
-  background-color: #ffffff;
-  border-right: 1px solid #e9ecef;
+  background-color: #f2f2f2;
+  border-right: 1px solid #e3e3e3;
   padding: 16px;
   overflow-y: auto;
 }
@@ -446,7 +446,7 @@
   display: block;
   width: 100%;
   padding: 8px 12px;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   border: none;
   background: none;
   border-radius: 6px;
@@ -458,12 +458,12 @@
 }
 
 .sidebar-item:hover {
-  background-color: #f1f3f4;
+  background-color: #e6e6e6;
 }
 
 .sidebar-item.active {
-  background-color: #e3f2fd;
-  color: #1976d2;
+  background-color: #e6e6e6;
+  color: #282828;
 }
 
 /* Content Styles */
@@ -524,7 +524,7 @@
   max-width: 260px;
   height: 100%;
   background-color: #f8f9fa;
-  border-right: 1px solid #dee2e6;
+  border-right: 1.5px solid #f3f3f3;
   display: flex;
   flex-direction: column;
 }
@@ -559,8 +559,9 @@
   display: flex;
   align-items: flex-start;
   padding: 6px 1px;
+  margin-bottom: 2px;
   background-color: #ffffff;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid transparent;
   cursor: pointer;
   box-sizing: border-box;
@@ -2666,6 +2667,7 @@
   padding: 12px;
   background-color: #ffffff;
   border-radius: 8px;
+  margin-bottom: 2px;
   border: 1px solid rgba(0, 0, 0, 0.06);
   transition: all 0.15s ease;
 }
@@ -2863,7 +2865,7 @@
   align-items: flex-start;
   padding: 8px 12px;
   background-color: #ffffff;
-  border-radius: 6px;
+  border-radius: 10px;
   border: 1px solid transparent;
   transition: all 0.15s ease;
 }
