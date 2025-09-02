@@ -31,7 +31,7 @@ import { sortTasksByField, SortType, arrayMove } from '../../utils/taskSorting'
 
 export const DaysView: React.FC = () => {
   const { dayTasks, weekTasks, updateTask, refreshData } = useData()
-  const { getContainerSort, updateContainerSort } = useSettings()
+  const { viewSortStates, updateViewSort } = useSettings()  // 使用视图级排序状态
   const [currentDate, setCurrentDate] = useState(new Date())
   const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
@@ -126,7 +126,7 @@ export const DaysView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 容器任务数据（根据各列排序状态应用排序）
+  // 容器任务数据（按照HorizonsDashboard模式重构）
   const containerTasks: Record<string, Task[]> = useMemo(() => {
     // 如果存在拖拽预览状态，使用预览数据
     if (dragPreviewTasks) {
@@ -136,13 +136,16 @@ export const DaysView: React.FC = () => {
     
     const tasks: Record<string, Task[]> = {}
     
-    // 处理每个时间片的任务
-    timeSlices.forEach(slice => {
+    // 按照视图级排序状态处理每个时间片的任务
+    timeSlices.forEach((slice, index) => {
       const filteredTasks = dayTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, slice.date, 'day')
       )
-      const sortType = getContainerSort(slice.containerId)
-      const sortedTasks = sortTasksByField(filteredTasks, sortType, 'asc')
+      
+      // 使用视图级排序状态，按照固定列名称获取排序设置
+      const columnName = `day${index}` as keyof typeof viewSortStates.daysView
+      const sortConfig = viewSortStates.daysView[columnName]
+      const sortedTasks = sortTasksByField(filteredTasks, sortConfig.type, sortConfig.direction)
       tasks[slice.containerId] = sortedTasks
     })
     
@@ -150,22 +153,40 @@ export const DaysView: React.FC = () => {
     const weekTasks_filtered = weekTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, weekContextColumn.date, 'week')
     )
-    const weekSortType = getContainerSort(weekContextColumn.containerId)
-    const sortedWeekTasks = sortTasksByField(weekTasks_filtered, weekSortType, 'asc')
+    const weekSortConfig = viewSortStates.daysView.weekContext
+    const sortedWeekTasks = sortTasksByField(weekTasks_filtered, weekSortConfig.type, weekSortConfig.direction)
     tasks[weekContextColumn.containerId] = sortedWeekTasks
     
-    console.log('DaysView: Container tasks computed:', tasks)
+    console.log('DaysView: Container tasks computed with view-level sorting:', tasks)
     return tasks
-  }, [dayTasks, weekTasks, timeSlices, weekContextColumn, dragPreviewTasks, getContainerSort])
+  }, [dayTasks, weekTasks, timeSlices, weekContextColumn, dragPreviewTasks, viewSortStates.daysView])
 
-  // 排序状态变更处理函数
-  const handleSortChange = useCallback(async (containerId: string, sortType: SortType) => {
+  // 排序状态变更处理函数（按照HorizonsDashboard模式重构）
+  const handleSortChange = useCallback(async (
+    columnIndex: number | 'weekContext', 
+    sortType: SortType, 
+    direction: SortDirection
+  ) => {
+    // 确定列名称
+    const columnName = columnIndex === 'weekContext' ? 'weekContext' : `day${columnIndex}`
+    
+    // 立即更新排序状态显示
+    updateViewSort('daysView', columnName, sortType, direction)
+    
     // 特殊处理自定义排序：先为当前顺序设置customOrder，保持视觉顺序不变
     if (sortType === 'custom') {
+      // 获取对应容器的任务
+      let containerId: string
+      if (columnIndex === 'weekContext') {
+        containerId = weekContextColumn.containerId
+      } else {
+        containerId = timeSlices[columnIndex].containerId
+      }
+      
       const currentTasks = containerTasks[containerId] || []
       
       if (currentTasks.length > 0) {
-        console.log(`DaysView切换到自定义排序，为容器${containerId}的${currentTasks.length}个任务设置customOrder`)
+        console.log(`DaysView切换到自定义排序，为列${columnName}的${currentTasks.length}个任务设置customOrder`)
         
         try {
           // 为当前显示顺序的任务批量设置customOrder
@@ -177,20 +198,28 @@ export const DaysView: React.FC = () => {
           )
           
           await Promise.all(updatePromises)
-          console.log(`DaysView: 容器${containerId}自定义排序字段设置完成`)
+          console.log(`DaysView: 列${columnName}自定义排序字段设置完成`)
           
           // 刷新数据以反映customOrder的更改
           await refreshData()
         } catch (error) {
           console.error('DaysView: 设置自定义排序失败:', error)
-          return // 失败时不切换排序状态
         }
       }
     }
+  }, [containerTasks, timeSlices, weekContextColumn, updateTask, refreshData, updateViewSort])
+
+  // 辅助函数：从容器ID获取列索引
+  const getColumnIndexFromContainerId = useCallback((containerId: string): number | 'weekContext' | null => {
+    // 检查是否是周上下文列
+    if (containerId === weekContextColumn.containerId) {
+      return 'weekContext'
+    }
     
-    // 更新排序状态
-    updateContainerSort(containerId, sortType)
-  }, [containerTasks, updateTask, refreshData, updateContainerSort])
+    // 检查是否是日列
+    const sliceIndex = timeSlices.findIndex(slice => slice.containerId === containerId)
+    return sliceIndex !== -1 ? sliceIndex : null
+  }, [timeSlices, weekContextColumn])
 
   // 拖拽传感器配置
   const sensors = useSensors(
@@ -345,24 +374,25 @@ export const DaysView: React.FC = () => {
       return
     }
 
-    // 获取实际的原始数据（不包含预览状态）
+    // 获取实际的原始数据（不包含预览状态，使用视图级排序状态）
     const getOriginalTasks = () => {
       const tasks: Record<string, Task[]> = {}
       
-      timeSlices.forEach(slice => {
+      timeSlices.forEach((slice, index) => {
         const filteredTasks = dayTasks.filter(task => 
           !task.parentId && matchesTimeContext(task, slice.date, 'day')
         )
-        const sortType = getContainerSort(slice.containerId)
-        const sortedTasks = sortTasksByField(filteredTasks, sortType, 'asc')
+        const columnName = `day${index}` as keyof typeof viewSortStates.daysView
+        const sortConfig = viewSortStates.daysView[columnName]
+        const sortedTasks = sortTasksByField(filteredTasks, sortConfig.type, sortConfig.direction)
         tasks[slice.containerId] = sortedTasks
       })
       
       const weekTasks_filtered = weekTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, weekContextColumn.date, 'week')
       )
-      const weekSortType = getContainerSort(weekContextColumn.containerId)
-      const sortedWeekTasks = sortTasksByField(weekTasks_filtered, weekSortType, 'asc')
+      const weekSortConfig = viewSortStates.daysView.weekContext
+      const sortedWeekTasks = sortTasksByField(weekTasks_filtered, weekSortConfig.type, weekSortConfig.direction)
       tasks[weekContextColumn.containerId] = sortedWeekTasks
       
       return tasks
@@ -417,8 +447,12 @@ export const DaysView: React.FC = () => {
           
           await Promise.all(reorderUpdates)
           
-          // 自动切换到自定义排序
-          updateContainerSort(previewActiveContainer, 'custom')
+          // 自动切换到自定义排序（使用视图级排序状态）
+          const columnIndex = getColumnIndexFromContainerId(previewActiveContainer)
+          if (columnIndex !== null) {
+            const columnName = columnIndex === 'weekContext' ? 'weekContext' : `day${columnIndex}`
+            updateViewSort('daysView', columnName, 'custom', 'asc')
+          }
           
           console.log('DaysView: Cross-column move persisted successfully')
         }
@@ -448,8 +482,12 @@ export const DaysView: React.FC = () => {
 
           await Promise.all(updates)
           
-          // 自动切换到自定义排序
-          updateContainerSort(originalActiveContainer, 'custom')
+          // 自动切换到自定义排序（使用视图级排序状态）
+          const columnIndex = getColumnIndexFromContainerId(originalActiveContainer)
+          if (columnIndex !== null) {
+            const columnName = columnIndex === 'weekContext' ? 'weekContext' : `day${columnIndex}`
+            updateViewSort('daysView', columnName, 'custom', 'asc')
+          }
           
           console.log('DaysView: Within-column reorder persisted successfully')
         } else {
@@ -492,17 +530,23 @@ export const DaysView: React.FC = () => {
     >
       <div className="days-view">
         <div className="scrollable-columns">
-          {timeSlices.map((timeSlice) => (
-            <DayColumn
-              key={timeSlice.id}
-              referenceDate={timeSlice.date}
-              containerId={timeSlice.containerId}
-              tasks={containerTasks[timeSlice.containerId]}
-              sortType={getContainerSort(timeSlice.containerId)}
-              onSortChange={(sortType) => handleSortChange(timeSlice.containerId, sortType)}
-              className={timeSlice.isToday ? 'today-column' : ''}
-            />
-          ))}
+          {timeSlices.map((timeSlice, index) => {
+            const columnName = `day${index}` as keyof typeof viewSortStates.daysView
+            const sortConfig = viewSortStates.daysView[columnName]
+            
+            return (
+              <DayColumn
+                key={timeSlice.id}
+                referenceDate={timeSlice.date}
+                containerId={timeSlice.containerId}
+                tasks={containerTasks[timeSlice.containerId]}
+                sortType={sortConfig.type}
+                sortDirection={sortConfig.direction}
+                onSortChange={(sortType, direction) => handleSortChange(index, sortType, direction)}
+                className={timeSlice.isToday ? 'today-column' : ''}
+              />
+            )
+          })}
           
           {/* Week column as context */}
           <WeekColumn 
@@ -511,8 +555,9 @@ export const DaysView: React.FC = () => {
             className="week-context-in-days"
             containerId={weekContextColumn.containerId}
             tasks={containerTasks[weekContextColumn.containerId]}
-            sortType={getContainerSort(weekContextColumn.containerId)}
-            onSortChange={(sortType) => handleSortChange(weekContextColumn.containerId, sortType)}
+            sortType={viewSortStates.daysView.weekContext.type}
+            sortDirection={viewSortStates.daysView.weekContext.direction}
+            onSortChange={(sortType, direction) => handleSortChange('weekContext', sortType, direction)}
           />
         </div>
 

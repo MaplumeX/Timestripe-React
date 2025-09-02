@@ -26,11 +26,11 @@ import {
   updateTaskTimeFields
 } from '../../utils/crossColumnDrag'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { sortTasksByField, SortType, arrayMove } from '../../utils/taskSorting'
+import { sortTasksByField, SortType, SortDirection, arrayMove } from '../../utils/taskSorting'
 
 export const YearsView: React.FC = () => {
   const { yearTasks, updateTask, refreshData } = useData()
-  const { getContainerSort, updateContainerSort } = useSettings()
+  const { viewSortStates, updateViewSort } = useSettings()  // 使用视图级排序状态
   const [currentDate, setCurrentDate] = useState(new Date())
   const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
@@ -102,7 +102,7 @@ export const YearsView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
-  // 容器任务数据（根据各列排序状态应用排序）
+  // 容器任务数据（按照HorizonsDashboard模式重构）
   const containerTasks: Record<string, Task[]> = useMemo(() => {
     // 如果存在拖拽预览状态，使用预览数据
     if (dragPreviewTasks) {
@@ -112,28 +112,42 @@ export const YearsView: React.FC = () => {
     
     const tasks: Record<string, Task[]> = {}
     
-    // 处理每个时间片的任务
-    timeSlices.forEach(slice => {
+    // 按照视图级排序状态处理每个时间片的任务
+    timeSlices.forEach((slice, index) => {
       const filteredTasks = yearTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, slice.date, 'year')
       )
-      const sortType = getContainerSort(slice.containerId)
-      const sortedTasks = sortTasksByField(filteredTasks, sortType, 'asc')
+      
+      // 使用视图级排序状态
+      const columnName = `year${index}` as keyof typeof viewSortStates.yearsView
+      const sortConfig = viewSortStates.yearsView[columnName]
+      const sortedTasks = sortTasksByField(filteredTasks, sortConfig.type, sortConfig.direction)
       tasks[slice.containerId] = sortedTasks
     })
     
-    console.log('YearsView: Container tasks computed:', tasks)
+    console.log('YearsView: Container tasks computed with view-level sorting:', tasks)
     return tasks
-  }, [yearTasks, timeSlices, dragPreviewTasks, getContainerSort])
+  }, [yearTasks, timeSlices, dragPreviewTasks, viewSortStates.yearsView])
 
-  // 排序状态变更处理函数
-  const handleSortChange = useCallback(async (containerId: string, sortType: SortType) => {
-    // 特殊处理自定义排序：先为当前顺序设置customOrder，保持视觉顺序不变
+  // 排序状态变更处理函数（按照HorizonsDashboard模式重构）
+  const handleSortChange = useCallback(async (
+    columnIndex: number, 
+    sortType: SortType, 
+    direction: SortDirection
+  ) => {
+    // 确定列名称
+    const columnName = `year${columnIndex}`
+    
+    // 立即更新排序状态显示
+    updateViewSort('yearsView', columnName, sortType, direction)
+    
+    // 特殊处理自定义排序
     if (sortType === 'custom') {
+      const containerId = timeSlices[columnIndex].containerId
       const currentTasks = containerTasks[containerId] || []
       
       if (currentTasks.length > 0) {
-        console.log(`YearsView切换到自定义排序，为容器${containerId}的${currentTasks.length}个任务设置customOrder`)
+        console.log(`YearsView切换到自定义排序，为列${columnName}的${currentTasks.length}个任务设置customOrder`)
         
         try {
           // 为当前显示顺序的任务批量设置customOrder
@@ -145,20 +159,22 @@ export const YearsView: React.FC = () => {
           )
           
           await Promise.all(updatePromises)
-          console.log(`YearsView: 容器${containerId}自定义排序字段设置完成`)
+          console.log(`YearsView: 列${columnName}自定义排序字段设置完成`)
           
           // 刷新数据以反映customOrder的更改
           await refreshData()
         } catch (error) {
           console.error('YearsView: 设置自定义排序失败:', error)
-          return // 失败时不切换排序状态
         }
       }
     }
-    
-    // 更新排序状态
-    updateContainerSort(containerId, sortType)
-  }, [containerTasks, updateTask, refreshData, updateContainerSort])
+  }, [containerTasks, timeSlices, updateTask, refreshData, updateViewSort])
+
+  // 辅助函数：从容器ID获取列索引
+  const getColumnIndexFromContainerId = useCallback((containerId: string): number | null => {
+    const sliceIndex = timeSlices.findIndex(slice => slice.containerId === containerId)
+    return sliceIndex !== -1 ? sliceIndex : null
+  }, [timeSlices])
 
   // 拖拽传感器配置
   const sensors = useSensors(
@@ -313,16 +329,17 @@ export const YearsView: React.FC = () => {
       return
     }
 
-    // 获取实际的原始数据（不包含预览状态）
+    // 获取实际的原始数据（不包含预览状态，使用视图级排序状态）
     const getOriginalTasks = () => {
       const tasks: Record<string, Task[]> = {}
       
-      timeSlices.forEach(slice => {
+      timeSlices.forEach((slice, index) => {
         const filteredTasks = yearTasks.filter(task => 
           !task.parentId && matchesTimeContext(task, slice.date, 'year')
         )
-        const sortType = getContainerSort(slice.containerId)
-        const sortedTasks = sortTasksByField(filteredTasks, sortType, 'asc')
+        const columnName = `year${index}` as keyof typeof viewSortStates.yearsView
+        const sortConfig = viewSortStates.yearsView[columnName]
+        const sortedTasks = sortTasksByField(filteredTasks, sortConfig.type, sortConfig.direction)
         tasks[slice.containerId] = sortedTasks
       })
       
@@ -375,8 +392,12 @@ export const YearsView: React.FC = () => {
           
           await Promise.all(reorderUpdates)
           
-          // 自动切换到自定义排序
-          updateContainerSort(previewActiveContainer, 'custom')
+          // 自动切换到自定义排序（使用视图级排序状态）
+          const columnIndex = getColumnIndexFromContainerId(previewActiveContainer)
+          if (columnIndex !== null) {
+            const columnName = `year${columnIndex}`
+            updateViewSort('yearsView', columnName, 'custom', 'asc')
+          }
           
           console.log('YearsView: Cross-column move persisted successfully')
         }
@@ -406,8 +427,12 @@ export const YearsView: React.FC = () => {
 
           await Promise.all(updates)
           
-          // 自动切换到自定义排序
-          updateContainerSort(originalActiveContainer, 'custom')
+          // 自动切换到自定义排序（使用视图级排序状态）
+          const columnIndex = getColumnIndexFromContainerId(originalActiveContainer)
+          if (columnIndex !== null) {
+            const columnName = `year${columnIndex}`
+            updateViewSort('yearsView', columnName, 'custom', 'asc')
+          }
           
           console.log('YearsView: Within-column reorder persisted successfully')
         } else {
@@ -450,17 +475,23 @@ export const YearsView: React.FC = () => {
     >
       <div className="years-view">
         <div className="scrollable-columns">
-          {timeSlices.map((timeSlice) => (
-            <YearColumn
-              key={timeSlice.id}
-              referenceDate={timeSlice.date}
-              containerId={timeSlice.containerId}
-              tasks={containerTasks[timeSlice.containerId]}
-              className={timeSlice.isCurrentYear ? 'current-year' : ''}
-              sortType={getContainerSort(timeSlice.containerId)}
-              onSortChange={(sortType) => handleSortChange(timeSlice.containerId, sortType)}
-            />
-          ))}
+          {timeSlices.map((timeSlice, index) => {
+            const columnName = `year${index}` as keyof typeof viewSortStates.yearsView
+            const sortConfig = viewSortStates.yearsView[columnName]
+            
+            return (
+              <YearColumn
+                key={timeSlice.id}
+                referenceDate={timeSlice.date}
+                containerId={timeSlice.containerId}
+                tasks={containerTasks[timeSlice.containerId]}
+                className={timeSlice.isCurrentYear ? 'current-year' : ''}
+                sortType={sortConfig.type}
+                sortDirection={sortConfig.direction}
+                onSortChange={(sortType, direction) => handleSortChange(index, sortType, direction)}
+              />
+            )
+          })}
         </div>
 
         <ViewNavigation

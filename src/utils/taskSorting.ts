@@ -108,14 +108,14 @@ function getOptimizedComparator<T extends {
     
     case 'custom':
       return (a: T, b: T) => {
-        // 自定义排序优化：有 customOrder 的优先，然后按数值排序
+        // 自定义排序：忽略方向参数，始终按customOrder升序排列
         if (a.customOrder !== undefined && b.customOrder !== undefined) {
-          return (a.customOrder - b.customOrder) * multiplier;
+          return a.customOrder - b.customOrder; // 不使用multiplier
         }
-        if (a.customOrder !== undefined) return -1 * multiplier;
-        if (b.customOrder !== undefined) return 1 * multiplier;
-        // fallback 到创建时间
-        return (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) * multiplier;
+        if (a.customOrder !== undefined) return -1;
+        if (b.customOrder !== undefined) return 1;
+        // fallback 到创建时间（也不使用multiplier）
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
       };
     
     default:

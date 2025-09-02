@@ -8,9 +8,10 @@ import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { useSortState } from '../../hooks/useSortState'
 import { formatDay, formatMonth } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { sortTasksByField, SortType } from '../../utils/taskSorting'
+import { sortTasksByField, SortType, SortDirection } from '../../utils/taskSorting'
 
 interface DayColumnProps {
   referenceDate?: Date
@@ -24,7 +25,8 @@ interface DayColumnProps {
   todayDisabled?: boolean
   // 排序相关props
   sortType?: SortType
-  onSortChange?: (sortType: SortType) => void
+  sortDirection?: SortDirection
+  onSortChange?: (sortType: SortType, direction: SortDirection) => void
   onManualSort?: () => void  // 拖拽排序时的回调
   // 预排序的任务数据（由父组件传递）
   tasks?: any[]  // 如果传递了tasks，优先使用；否则使用内部数据
@@ -41,6 +43,7 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
   nextDisabled = false,
   todayDisabled = false,
   sortType: externalSortType,
+  sortDirection: externalSortDirection,
   onSortChange: externalOnSortChange,
   onManualSort,
   tasks: externalTasks  // 接收外部传递的任务数据
@@ -48,15 +51,14 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
   const { dayTasks: allDayTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
-  // 内部排序状态（当没有外部控制时使用）
-  const [internalSortType, setInternalSortType] = useState<SortType>('createdAt')
-  
-  // 使用外部排序状态或内部状态
-  const currentSortType = externalSortType || internalSortType
-  const handleSortChange = useCallback(
-    externalOnSortChange || setInternalSortType,
-    [externalOnSortChange]
-  )
+  // 使用排序状态管理Hook
+  const { currentSortType, currentSortDirection, handleSortChange } = useSortState({
+    externalSortType,
+    externalSortDirection,
+    externalOnSortChange,
+    defaultSortType: 'createdAt',
+    defaultSortDirection: 'asc'
+  })
   
   // Use referenceDate if provided, otherwise use today
   const displayDate = referenceDate || new Date()
@@ -87,8 +89,8 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
       return dayTasks
     }
     // 否则使用内部排序（单独使用DayColumn时的后备方案）
-    return sortTasksByField(dayTasks, currentSortType, 'asc')
-  }, [dayTasks, currentSortType, externalTasks])
+    return sortTasksByField(dayTasks, currentSortType, currentSortDirection)
+  }, [dayTasks, currentSortType, currentSortDirection, externalTasks])
 
   // 任务ID列表（为 SortableContext 缓存）
   const taskIds = useMemo(() => {
@@ -109,6 +111,7 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
         </div>
         <ColumnSortMenu
           currentSort={currentSortType}
+          currentDirection={currentSortDirection}
           onSortChange={handleSortChange}
           className="day-column-sort"
         />

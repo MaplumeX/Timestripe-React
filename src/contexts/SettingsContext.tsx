@@ -1,19 +1,58 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { SortType } from '../utils/taskSorting'
+import { SortType, SortDirection } from '../utils/taskSorting'
 
 export type DateDisplayMode = 'chinese' | 'english'
 
 // 列排序状态类型 - 全局默认状态（用于HorizonsDashboard）
 export type ColumnSortStates = {
-  day: SortType
-  week: SortType
-  month: SortType
-  year: SortType
+  day: { type: SortType; direction: SortDirection }
+  week: { type: SortType; direction: SortDirection }
+  month: { type: SortType; direction: SortDirection }
+  year: { type: SortType; direction: SortDirection }
 }
 
-// 容器级排序状态类型 - 每个容器独立的排序状态
+// 视图级排序状态类型 - 按照HorizonsDashboard模式重构
+export type ViewSortStates = {
+  // DaysView: 5个日列 + 1个周上下文列
+  daysView: {
+    day0: { type: SortType; direction: SortDirection }  // 前2天
+    day1: { type: SortType; direction: SortDirection }  // 前1天
+    day2: { type: SortType; direction: SortDirection }  // 今天/中心
+    day3: { type: SortType; direction: SortDirection }  // 后1天
+    day4: { type: SortType; direction: SortDirection }  // 后2天
+    weekContext: { type: SortType; direction: SortDirection }  // 周上下文
+  }
+  // WeeksView: 5个周列 + 1个月上下文列
+  weeksView: {
+    week0: { type: SortType; direction: SortDirection }
+    week1: { type: SortType; direction: SortDirection }
+    week2: { type: SortType; direction: SortDirection }  // 中心周
+    week3: { type: SortType; direction: SortDirection }
+    week4: { type: SortType; direction: SortDirection }
+    monthContext: { type: SortType; direction: SortDirection }
+  }
+  // MonthsView: 5个月列 + 1个年上下文列
+  monthsView: {
+    month0: { type: SortType; direction: SortDirection }
+    month1: { type: SortType; direction: SortDirection }
+    month2: { type: SortType; direction: SortDirection }  // 中心月
+    month3: { type: SortType; direction: SortDirection }
+    month4: { type: SortType; direction: SortDirection }
+    yearContext: { type: SortType; direction: SortDirection }
+  }
+  // YearsView: 5个年列（暂时预留）
+  yearsView: {
+    year0: { type: SortType; direction: SortDirection }
+    year1: { type: SortType; direction: SortDirection }
+    year2: { type: SortType; direction: SortDirection }  // 中心年
+    year3: { type: SortType; direction: SortDirection }
+    year4: { type: SortType; direction: SortDirection }
+  }
+}
+
+// 容器级排序状态类型 - 保持向后兼容
 export type ContainerSortStates = {
-  [containerId: string]: SortType
+  [containerId: string]: { type: SortType; direction: SortDirection }
 }
 
 interface SettingsContextType {
@@ -23,13 +62,18 @@ interface SettingsContextType {
   // 全局列排序状态（用于HorizonsDashboard）
   columnSortStates: ColumnSortStates
   setColumnSortStates: (states: ColumnSortStates | ((prev: ColumnSortStates) => ColumnSortStates)) => void
-  updateColumnSort: (column: keyof ColumnSortStates, sortType: SortType) => void
+  updateColumnSort: (column: keyof ColumnSortStates, sortType: SortType, direction: SortDirection) => void
   
-  // 容器级排序状态（用于单视图中的独立列）
+  // 视图级排序状态（新增，用于Views）
+  viewSortStates: ViewSortStates
+  setViewSortStates: (states: ViewSortStates | ((prev: ViewSortStates) => ViewSortStates)) => void
+  updateViewSort: (viewName: keyof ViewSortStates, columnName: string, sortType: SortType, direction: SortDirection) => void
+  
+  // 容器级排序状态（保持向后兼容，逐步迁移）
   containerSortStates: ContainerSortStates
   setContainerSortStates: (states: ContainerSortStates | ((prev: ContainerSortStates) => ContainerSortStates)) => void
-  updateContainerSort: (containerId: string, sortType: SortType) => void
-  getContainerSort: (containerId: string, defaultSort?: SortType) => SortType
+  updateContainerSort: (containerId: string, sortType: SortType, direction: SortDirection) => void
+  getContainerSort: (containerId: string, defaultSort?: { type: SortType; direction: SortDirection }) => { type: SortType; direction: SortDirection }
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined)
@@ -49,11 +93,47 @@ interface SettingsProviderProps {
 export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) => {
   const [dateDisplayMode, setDateDisplayModeState] = useState<DateDisplayMode>('chinese')
   const [columnSortStates, setColumnSortStatesState] = useState<ColumnSortStates>({
-    day: 'createdAt',
-    week: 'createdAt',
-    month: 'createdAt',
-    year: 'createdAt'
+    day: { type: 'createdAt', direction: 'asc' },
+    week: { type: 'createdAt', direction: 'asc' },
+    month: { type: 'createdAt', direction: 'asc' },
+    year: { type: 'createdAt', direction: 'asc' }
   })
+  
+  // 新增：视图级排序状态初始化
+  const [viewSortStates, setViewSortStatesState] = useState<ViewSortStates>({
+    daysView: {
+      day0: { type: 'createdAt', direction: 'asc' },
+      day1: { type: 'createdAt', direction: 'asc' },
+      day2: { type: 'createdAt', direction: 'asc' },
+      day3: { type: 'createdAt', direction: 'asc' },
+      day4: { type: 'createdAt', direction: 'asc' },
+      weekContext: { type: 'createdAt', direction: 'asc' }
+    },
+    weeksView: {
+      week0: { type: 'createdAt', direction: 'asc' },
+      week1: { type: 'createdAt', direction: 'asc' },
+      week2: { type: 'createdAt', direction: 'asc' },
+      week3: { type: 'createdAt', direction: 'asc' },
+      week4: { type: 'createdAt', direction: 'asc' },
+      monthContext: { type: 'createdAt', direction: 'asc' }
+    },
+    monthsView: {
+      month0: { type: 'createdAt', direction: 'asc' },
+      month1: { type: 'createdAt', direction: 'asc' },
+      month2: { type: 'createdAt', direction: 'asc' },
+      month3: { type: 'createdAt', direction: 'asc' },
+      month4: { type: 'createdAt', direction: 'asc' },
+      yearContext: { type: 'createdAt', direction: 'asc' }
+    },
+    yearsView: {
+      year0: { type: 'createdAt', direction: 'asc' },
+      year1: { type: 'createdAt', direction: 'asc' },
+      year2: { type: 'createdAt', direction: 'asc' },
+      year3: { type: 'createdAt', direction: 'asc' },
+      year4: { type: 'createdAt', direction: 'asc' }
+    }
+  })
+  
   const [containerSortStates, setContainerSortStatesState] = useState<ContainerSortStates>({})
 
   // 从 localStorage 加载设置
@@ -68,12 +148,39 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     if (savedSortStates) {
       try {
         const parsedStates = JSON.parse(savedSortStates) as ColumnSortStates
-        // 验证数据完整性
+        // 验证数据完整性（兼容旧格式）
         if (parsedStates.day && parsedStates.week && parsedStates.month && parsedStates.year) {
-          setColumnSortStatesState(parsedStates)
+          // 检查是否为新格式（包含 type 和 direction）
+          if (typeof parsedStates.day === 'object' && 'type' in parsedStates.day && 'direction' in parsedStates.day) {
+            setColumnSortStatesState(parsedStates)
+          } else {
+            // 迁移旧格式数据
+            const migratedStates: ColumnSortStates = {
+              day: { type: parsedStates.day as SortType, direction: 'asc' },
+              week: { type: parsedStates.week as SortType, direction: 'asc' },
+              month: { type: parsedStates.month as SortType, direction: 'asc' },
+              year: { type: parsedStates.year as SortType, direction: 'asc' }
+            }
+            setColumnSortStatesState(migratedStates)
+            localStorage.setItem('columnSortStates', JSON.stringify(migratedStates))
+          }
         }
       } catch (error) {
         console.warn('Failed to parse column sort states from localStorage:', error)
+      }
+    }
+    
+    // 新增：加载视图级排序状态
+    const savedViewSortStates = localStorage.getItem('viewSortStates')
+    if (savedViewSortStates) {
+      try {
+        const parsedViewStates = JSON.parse(savedViewSortStates) as ViewSortStates
+        // 验证数据完整性
+        if (parsedViewStates.daysView && parsedViewStates.weeksView && parsedViewStates.monthsView) {
+          setViewSortStatesState(parsedViewStates)
+        }
+      } catch (error) {
+        console.warn('Failed to parse view sort states from localStorage:', error)
       }
     }
     
@@ -103,10 +210,28 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   }
   
   // 更新单个列的排序状态
-  const updateColumnSort = (column: keyof ColumnSortStates, sortType: SortType) => {
+  const updateColumnSort = (column: keyof ColumnSortStates, sortType: SortType, direction: SortDirection) => {
     setColumnSortStates(prev => ({
       ...prev,
-      [column]: sortType
+      [column]: { type: sortType, direction }
+    }))
+  }
+  
+  // 新增：保存视图级排序状态到 localStorage
+  const setViewSortStates = (states: ViewSortStates | ((prev: ViewSortStates) => ViewSortStates)) => {
+    const newStates = typeof states === 'function' ? states(viewSortStates) : states
+    setViewSortStatesState(newStates)
+    localStorage.setItem('viewSortStates', JSON.stringify(newStates))
+  }
+  
+  // 新增：更新视图中单个列的排序状态
+  const updateViewSort = (viewName: keyof ViewSortStates, columnName: string, sortType: SortType, direction: SortDirection) => {
+    setViewSortStates(prev => ({
+      ...prev,
+      [viewName]: {
+        ...prev[viewName],
+        [columnName]: { type: sortType, direction }
+      }
     }))
   }
   
@@ -118,15 +243,15 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   }
   
   // 更新单个容器的排序状态
-  const updateContainerSort = (containerId: string, sortType: SortType) => {
+  const updateContainerSort = (containerId: string, sortType: SortType, direction: SortDirection) => {
     setContainerSortStates(prev => ({
       ...prev,
-      [containerId]: sortType
+      [containerId]: { type: sortType, direction }
     }))
   }
   
   // 获取容器的排序状态（带默认值）
-  const getContainerSort = (containerId: string, defaultSort: SortType = 'createdAt'): SortType => {
+  const getContainerSort = (containerId: string, defaultSort: { type: SortType; direction: SortDirection } = { type: 'createdAt', direction: 'asc' }): { type: SortType; direction: SortDirection } => {
     return containerSortStates[containerId] || defaultSort
   }
 
@@ -136,6 +261,11 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     columnSortStates,
     setColumnSortStates,
     updateColumnSort,
+    // 新增：视图级排序状态
+    viewSortStates,
+    setViewSortStates,
+    updateViewSort,
+    // 保持向后兼容：容器级排序状态
     containerSortStates,
     setContainerSortStates,
     updateContainerSort,

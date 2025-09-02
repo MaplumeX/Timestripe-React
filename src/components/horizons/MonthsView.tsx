@@ -31,7 +31,7 @@ import { sortTasksByField, SortType, arrayMove } from '../../utils/taskSorting'
 
 export const MonthsView: React.FC = () => {
   const { monthTasks, yearTasks, updateTask, refreshData } = useData()
-  const { getContainerSort, updateContainerSort } = useSettings()
+  const { viewSortStates, updateViewSort } = useSettings()  // 使用视图级排序状态
   const [currentDate, setCurrentDate] = useState(new Date())
   const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
@@ -127,9 +127,8 @@ export const MonthsView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 容器任务数据（根据各列排序状态应用排序）
+  // 容器任务数据（按照HorizonsDashboard模式重构）
   const containerTasks: Record<string, Task[]> = useMemo(() => {
-    // 如果存在拖拽预览状态，使用预览数据
     if (dragPreviewTasks) {
       console.log('MonthsView: Using drag preview tasks:', dragPreviewTasks)
       return dragPreviewTasks
@@ -137,13 +136,15 @@ export const MonthsView: React.FC = () => {
     
     const tasks: Record<string, Task[]> = {}
     
-    // 处理每个时间片的任务
-    timeSlices.forEach(slice => {
+    // 按照视图级排序状态处理每个时间片的任务
+    timeSlices.forEach((slice, index) => {
       const filteredTasks = monthTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, slice.date, 'month')
       )
-      const sortType = getContainerSort(slice.containerId)
-      const sortedTasks = sortTasksByField(filteredTasks, sortType, 'asc')
+      
+      const columnName = `month${index}` as keyof typeof viewSortStates.monthsView
+      const sortConfig = viewSortStates.monthsView[columnName]
+      const sortedTasks = sortTasksByField(filteredTasks, sortConfig.type, sortConfig.direction)
       tasks[slice.containerId] = sortedTasks
     })
     
@@ -151,47 +152,53 @@ export const MonthsView: React.FC = () => {
     const yearTasks_filtered = yearTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, yearContextColumn.date, 'year')
     )
-    const yearSortType = getContainerSort(yearContextColumn.containerId)
-    const sortedYearTasks = sortTasksByField(yearTasks_filtered, yearSortType, 'asc')
+    const yearSortConfig = viewSortStates.monthsView.yearContext
+    const sortedYearTasks = sortTasksByField(yearTasks_filtered, yearSortConfig.type, yearSortConfig.direction)
     tasks[yearContextColumn.containerId] = sortedYearTasks
     
-    console.log('MonthsView: Container tasks computed:', tasks)
+    console.log('MonthsView: Container tasks computed with view-level sorting:', tasks)
     return tasks
-  }, [monthTasks, yearTasks, timeSlices, yearContextColumn, dragPreviewTasks, getContainerSort])
+  }, [monthTasks, yearTasks, timeSlices, yearContextColumn, dragPreviewTasks, viewSortStates.monthsView])
 
-  // 排序状态变更处理函数
-  const handleSortChange = useCallback(async (containerId: string, sortType: SortType) => {
-    // 特殊处理自定义排序：先为当前顺序设置customOrder，保持视觉顺序不变
+  // 排序状态变更处理函数（按照HorizonsDashboard模式重构）
+  const handleSortChange = useCallback(async (
+    columnIndex: number | 'yearContext', 
+    sortType: SortType, 
+    direction: SortDirection
+  ) => {
+    const columnName = columnIndex === 'yearContext' ? 'yearContext' : `month${columnIndex}`
+    updateViewSort('monthsView', columnName, sortType, direction)
+    
     if (sortType === 'custom') {
+      let containerId: string
+      if (columnIndex === 'yearContext') {
+        containerId = yearContextColumn.containerId
+      } else {
+        containerId = timeSlices[columnIndex].containerId
+      }
+      
       const currentTasks = containerTasks[containerId] || []
       
       if (currentTasks.length > 0) {
-        console.log(`MonthsView切换到自定义排序，为容器${containerId}的${currentTasks.length}个任务设置customOrder`)
+        console.log(`MonthsView切换到自定义排序，为列${columnName}的${currentTasks.length}个任务设置customOrder`)
         
         try {
-          // 为当前显示顺序的任务批量设置customOrder
           const updatePromises = currentTasks.map((task: Task, index: number) => 
             updateTask(task.id, {
-              customOrder: (index + 1) * 100,  // 100, 200, 300...
+              customOrder: (index + 1) * 100,
               updatedAt: new Date()
             })
           )
           
           await Promise.all(updatePromises)
-          console.log(`MonthsView: 容器${containerId}自定义排序字段设置完成`)
-          
-          // 刷新数据以反映customOrder的更改
+          console.log(`MonthsView: 列${columnName}自定义排序字段设置完成`)
           await refreshData()
         } catch (error) {
           console.error('MonthsView: 设置自定义排序失败:', error)
-          return // 失败时不切换排序状态
         }
       }
     }
-    
-    // 更新排序状态
-    updateContainerSort(containerId, sortType)
-  }, [containerTasks, updateTask, refreshData, updateContainerSort])
+  }, [containerTasks, timeSlices, yearContextColumn, updateTask, refreshData, updateViewSort])
 
   // 拖拽传感器配置
   const sensors = useSensors(
@@ -495,17 +502,23 @@ export const MonthsView: React.FC = () => {
     >
       <div className="months-view">
         <div className="scrollable-columns">
-          {timeSlices.map((timeSlice) => (
-            <MonthColumn
-              key={timeSlice.id}
-              referenceDate={timeSlice.date}
-              containerId={timeSlice.containerId}
-              tasks={containerTasks[timeSlice.containerId]}
-              className={timeSlice.isCurrentMonth ? 'current-month' : ''}
-              sortType={getContainerSort(timeSlice.containerId)}
-              onSortChange={(sortType) => handleSortChange(timeSlice.containerId, sortType)}
-            />
-          ))}
+          {timeSlices.map((timeSlice, index) => {
+            const columnName = `month${index}` as keyof typeof viewSortStates.monthsView
+            const sortConfig = viewSortStates.monthsView[columnName]
+            
+            return (
+              <MonthColumn
+                key={timeSlice.id}
+                referenceDate={timeSlice.date}
+                containerId={timeSlice.containerId}
+                tasks={containerTasks[timeSlice.containerId]}
+                className={timeSlice.isCurrentMonth ? 'current-month' : ''}
+                sortType={sortConfig.type}
+                sortDirection={sortConfig.direction}
+                onSortChange={(sortType, direction) => handleSortChange(index, sortType, direction)}
+              />
+            )
+          })}
           
           {/* Year column as context */}
           <YearColumn 
@@ -513,8 +526,9 @@ export const MonthsView: React.FC = () => {
             className="year-context-in-months"
             containerId={yearContextColumn.containerId}
             tasks={containerTasks[yearContextColumn.containerId]}
-            sortType={getContainerSort(yearContextColumn.containerId)}
-            onSortChange={(sortType) => handleSortChange(yearContextColumn.containerId, sortType)}
+            sortType={viewSortStates.monthsView.yearContext.type}
+            sortDirection={viewSortStates.monthsView.yearContext.direction}
+            onSortChange={(sortType, direction) => handleSortChange('yearContext', sortType, direction)}
           />
         </div>
 

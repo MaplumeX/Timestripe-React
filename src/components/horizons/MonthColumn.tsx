@@ -10,7 +10,7 @@ import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { formatMonth, formatYear } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { sortTasksByField, SortType } from '../../utils/taskSorting'
+import { sortTasksByField, SortType, SortDirection } from '../../utils/taskSorting'
 
 interface MonthColumnProps {
   referenceDate?: Date
@@ -25,7 +25,8 @@ interface MonthColumnProps {
   todayDisabled?: boolean
   // 排序相关props
   sortType?: SortType
-  onSortChange?: (sortType: SortType) => void
+  sortDirection?: SortDirection
+  onSortChange?: (sortType: SortType, direction: SortDirection) => void
   onManualSort?: () => void
   // 预排序的任务数据（由父组件传递）
   tasks?: any[]  // 如果传递了tasks，优先使用；否则使用内部数据
@@ -43,6 +44,7 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   nextDisabled = false,
   todayDisabled = false,
   sortType: externalSortType,
+  sortDirection: externalSortDirection,
   onSortChange: externalOnSortChange,
   onManualSort,
   tasks: externalTasks  // 接收外部传递的任务数据
@@ -52,10 +54,16 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
   
   // 内部排序状态（当没有外部控制时使用）
   const [internalSortType, setInternalSortType] = useState<SortType>('createdAt')
+  const [internalSortDirection, setInternalSortDirection] = useState<SortDirection>('asc')
   
   // 使用外部排序状态或内部状态
   const currentSortType = externalSortType || internalSortType
-  const handleSortChange = externalOnSortChange || setInternalSortType
+  const currentSortDirection = externalSortDirection || internalSortDirection
+  
+  const handleSortChange = externalOnSortChange || ((sortType: SortType, direction: SortDirection) => {
+    setInternalSortType(sortType)
+    setInternalSortDirection(direction)
+  })
   
   // Use referenceDate if provided, otherwise use today
   const baseDate = referenceDate || new Date()
@@ -85,8 +93,8 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
       return tasksForMonth
     }
     // 否则使用内部排序（单独使用MonthColumn时的后备方案）
-    return sortTasksByField(tasksForMonth, currentSortType, 'asc')
-  }, [tasksForMonth, currentSortType, externalTasks])
+    return sortTasksByField(tasksForMonth, currentSortType, currentSortDirection)
+  }, [tasksForMonth, currentSortType, currentSortDirection, externalTasks])
 
   // 设置可拖放区域
   const { setNodeRef } = useDroppable({
@@ -108,6 +116,7 @@ export const MonthColumn: React.FC<MonthColumnProps> = ({
         </div>
         <ColumnSortMenu
           currentSort={currentSortType}
+          currentDirection={currentSortDirection}
           onSortChange={handleSortChange}
           className="month-column-sort"
         />

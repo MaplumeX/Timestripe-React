@@ -1,4 +1,4 @@
-/* 列头排序菜单样式 */
+/* 列头排序菜单样式 - 增强版三点菜单 */
 .column-sort-menu {
   position: relative;
   display: inline-block;
@@ -20,68 +20,248 @@
   background-color: #fff;
 }
 
-.column-sort-menu .sort-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background: transparent;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  padding: 4px 24px 4px 8px;
+/* 三点菜单触发按钮 */
+.column-sort-menu .sort-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
   font-size: 12px;
   color: #4b5563;
-  cursor: pointer;
-  min-width: 90px;
   outline: none;
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  transition: all 0.2s ease;
+  opacity: 0;
+  visibility: hidden;
+  min-width: 24px;
+  height: 24px;
 }
 
-.column-sort-menu .sort-select:hover {
+.column-sort-menu .sort-menu-trigger:hover {
   border-color: #9ca3af;
+  background-color: #f9fafb;
 }
 
-.column-sort-menu .sort-select:focus {
+.column-sort-menu .sort-menu-trigger:focus {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.column-sort-menu .sort-select:disabled {
+.column-sort-menu .sort-menu-trigger:disabled {
   background-color: #f3f4f6;
   color: #9ca3af;
   cursor: not-allowed;
 }
 
-.column-sort-menu .sort-indicator {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
+.column-sort-menu .sort-dots {
+  font-size: 14px;
+  line-height: 1;
   color: #6b7280;
 }
 
-.column-sort-menu .sort-select:disabled + .sort-indicator {
-  color: #d1d5db;
+/* 下拉菜单容器 */
+.column-sort-menu .sort-dropdown {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+  padding: 8px 0;
+  overflow: hidden;
 }
 
-/* Dark theme support */
+/* 菜单分区 */
+.column-sort-menu .sort-types-section,
+.column-sort-menu .sort-direction-section {
+  padding: 4px 0;
+}
+
+.column-sort-menu .sort-types-section + .sort-direction-section {
+  border-top: 1px solid #f3f4f6;
+  margin-top: 4px;
+}
+
+/* 分区标题 */
+.column-sort-menu .section-title {
+  padding: 8px 16px 4px;
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* 排序选项按钮 */
+.column-sort-menu .sort-option {
+  width: 100%;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.column-sort-menu .sort-option:hover {
+  background-color: #f9fafb;
+}
+
+.column-sort-menu .sort-option.active {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
+.column-sort-menu .option-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.column-sort-menu .option-preview {
+  font-size: 11px;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.column-sort-menu .sort-option.active .option-preview {
+  color: #60a5fa;
+}
+
+/* 方向控制按钮 */
+.column-sort-menu .direction-controls {
+  display: flex;
+  flex-direction: column;
+}
+
+.column-sort-menu .direction-btn {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.column-sort-menu .direction-btn:hover {
+  background-color: #f9fafb;
+}
+
+.column-sort-menu .direction-btn.active {
+  background-color: #eff6ff;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* 时间列hover时显示排序按钮 */
+.time-column:hover .column-sort-menu .sort-menu-trigger {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 深色主题支持 */
 @media (prefers-color-scheme: dark) {
-  .column-sort-menu .sort-select {
+  .column-sort-menu .sort-menu-trigger {
+    background: #1f2937;
     border-color: #4b5563;
-    color: #d1d5db;
-    background-color: #1f2937;
+    color: #f9fafb;
+    opacity: 0;
+    visibility: hidden;
   }
 
-  .column-sort-menu .sort-select:hover {
+  .column-sort-menu .sort-menu-trigger:hover {
     border-color: #6b7280;
+    background-color: #374151;
   }
 
-  .column-sort-menu .sort-select:disabled {
+  .column-sort-menu .sort-menu-trigger:disabled {
     background-color: #111827;
     color: #4b5563;
   }
 
-  .column-sort-menu .sort-indicator {
+  .column-sort-menu .sort-dots {
     color: #9ca3af;
+  }
+
+  .column-sort-menu .sort-dropdown {
+    background: #1f2937;
+    border-color: #4b5563;
+  }
+
+  .column-sort-menu .section-title {
+    color: #9ca3af;
+  }
+
+  .column-sort-menu .sort-option:hover,
+  .column-sort-menu .direction-btn:hover {
+    background-color: #374151;
+  }
+
+  .column-sort-menu .sort-option.active,
+  .column-sort-menu .direction-btn.active {
+    background-color: #1e40af;
+    color: #93c5fd;
+  }
+
+  .column-sort-menu .option-preview {
+    color: #6b7280;
+  }
+
+  .column-sort-menu .sort-option.active .option-preview {
+    color: #93c5fd;
+  }
+
+  .time-column:hover .column-sort-menu .sort-menu-trigger {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .column-sort-menu .sort-dropdown {
+    min-width: 180px;
+    left: 50% !important;
+    transform: translateX(-50%);
+  }
+
+  .column-sort-menu .sort-menu-trigger {
+    padding: 4px;
+    min-width: 20px;
+    height: 20px;
+  }
+}
+
+/* 焦点可见性增强 */
+.column-sort-menu .sort-option:focus,
+.column-sort-menu .direction-btn:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+/* 动画效果 */
+.column-sort-menu .sort-dropdown {
+  animation: slideDown 0.15s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

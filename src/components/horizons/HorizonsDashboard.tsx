@@ -218,22 +218,22 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     const dayTasksFiltered = dayTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'day')
     )
-    const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day, 'asc')
+    const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day.type, columnSortStates.day.direction)
 
     const weekTasksFiltered = weekTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'week')
     )
-    const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week, 'asc')
+    const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week.type, columnSortStates.week.direction)
 
     const monthTasksFiltered = monthTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'month')
     )
-    const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month, 'asc')
+    const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month.type, columnSortStates.month.direction)
 
     const yearTasksFiltered = yearTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'year')
     )
-    const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year, 'asc')
+    const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year.type, columnSortStates.year.direction)
 
     const tasks = {
       [containerIds.day]: sortedDayTasks,
@@ -247,7 +247,10 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates, dragPreviewTasks])
 
   // 排序状态变更处理函数（支持自定义排序的特殊处理）
-  const handleSortChange = useCallback(async (columnType: keyof typeof columnSortStates, sortType: SortType) => {
+  const handleSortChange = useCallback(async (columnType: keyof typeof columnSortStates, sortType: SortType, direction: SortDirection) => {
+    // 始终更新排序状态显示（包括自定义排序的方向）
+    updateColumnSort(columnType, sortType, direction)
+    
     // 特殊处理自定义排序：先为当前顺序设置customOrder，保持视觉顺序不变
     if (sortType === 'custom') {
       const containerKey = containerIds[columnType]
@@ -272,13 +275,12 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
           await refreshData()
         } catch (error) {
           console.error('设置自定义排序失败:', error)
-          return // 失败时不切换排序状态
         }
       }
+      
+      // 自定义排序已处理完毕，不需要再做其他处理
+      return
     }
-    
-    // 更新排序状态
-    updateColumnSort(columnType, sortType)
   }, [updateColumnSort, containerIds, containerTasks, updateTask, refreshData])
 
   // 导航状态检查函数已定义在上面
@@ -463,22 +465,22 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
       const dayTasksFiltered = dayTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, currentDate, 'day')
       )
-      const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day, 'asc')
+      const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day.type, columnSortStates.day.direction)
 
       const weekTasksFiltered = weekTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, currentDate, 'week')
       )
-      const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week, 'asc')
+      const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week.type, columnSortStates.week.direction)
 
       const monthTasksFiltered = monthTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, currentDate, 'month')
       )
-      const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month, 'asc')
+      const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month.type, columnSortStates.month.direction)
 
       const yearTasksFiltered = yearTasks.filter(task => 
         !task.parentId && matchesTimeContext(task, currentDate, 'year')
       )
-      const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year, 'asc')
+      const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year.type, columnSortStates.year.direction)
 
       return {
         [containerIds.day]: sortedDayTasks,
@@ -532,7 +534,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
           // 自动切换到自定义排序确保新顺序生效
           const columnType = getColumnTypeFromContainer(previewActiveContainer)
           if (columnType && ['day', 'week', 'month', 'year'].includes(columnType)) {
-            updateColumnSort(columnType as keyof typeof columnSortStates, 'custom')
+            updateColumnSort(columnType as keyof typeof columnSortStates, 'custom', 'asc')
           }
           
           console.log('Cross-column move persisted successfully with consistent ordering')
@@ -566,7 +568,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
           // 自动切换到自定义排序
           const columnType = getColumnTypeFromContainer(originalActiveContainer)
           if (columnType && ['day', 'week', 'month', 'year'].includes(columnType)) {
-            updateColumnSort(columnType as keyof typeof columnSortStates, 'custom')
+            updateColumnSort(columnType as keyof typeof columnSortStates, 'custom', 'asc')
           }
           
           console.log('Within-column reorder persisted successfully')
@@ -620,8 +622,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
-              sortType={columnSortStates.day}
-              onSortChange={(sortType) => handleSortChange('day', sortType)}
+              sortType={columnSortStates.day.type}
+              sortDirection={columnSortStates.day.direction}
+              onSortChange={(sortType, direction) => handleSortChange('day', sortType, direction)}
               tasks={containerTasks[containerIds.day]}
             />
             <WeekColumn 
@@ -633,8 +636,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
-              sortType={columnSortStates.week}
-              onSortChange={(sortType) => handleSortChange('week', sortType)}
+              sortType={columnSortStates.week.type}
+              sortDirection={columnSortStates.week.direction}
+              onSortChange={(sortType, direction) => handleSortChange('week', sortType, direction)}
               tasks={containerTasks[containerIds.week]}
             />
             <MonthColumn 
@@ -646,8 +650,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
-              sortType={columnSortStates.month}
-              onSortChange={(sortType) => handleSortChange('month', sortType)}
+              sortType={columnSortStates.month.type}
+              sortDirection={columnSortStates.month.direction}
+              onSortChange={(sortType, direction) => handleSortChange('month', sortType, direction)}
               tasks={containerTasks[containerIds.month]}
             />
             <YearColumn 
@@ -659,8 +664,9 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
               prevDisabled={isPrevDisabled}
               nextDisabled={isNextDisabled}
               todayDisabled={isTodayDisabled()}
-              sortType={columnSortStates.year}
-              onSortChange={(sortType) => handleSortChange('year', sortType)}
+              sortType={columnSortStates.year.type}
+              sortDirection={columnSortStates.year.direction}
+              onSortChange={(sortType, direction) => handleSortChange('year', sortType, direction)}
               tasks={containerTasks[containerIds.year]}
             />
           </div>
