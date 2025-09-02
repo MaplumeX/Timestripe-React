@@ -533,7 +533,6 @@
   padding: 8px 16px;
   background-color: #ffffff;
 }
-
 .column-header h3 {
   font-size: 24px;
   font-weight: 600;
@@ -565,6 +564,9 @@
   border: 1px solid transparent;
   cursor: pointer;
   box-sizing: border-box;
+}
+
+.task-item:not(:hover):not(.menu-open) {
   transition: background-color 0.2s ease-out;
 }
 
