@@ -2,12 +2,6 @@ import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
   closestCorners,
-  DragEndEvent,
-  DragStartEvent,
-  DragOverEvent,
-  DragOverlay,
-  DropAnimation,
-  defaultDropAnimation,
   useSensors,
   useSensor,
   PointerSensor,
@@ -17,6 +11,7 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { ActiveView, Task } from '../../types'
+import { SortType } from '../../utils/taskSorting'
 import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
 import { MonthColumn } from './MonthColumn'
@@ -27,14 +22,20 @@ import { WeeksView } from './WeeksView'
 import { MonthsView } from './MonthsView'
 import { YearsView } from './YearsView'
 import { TaskDragOverlay } from '../common/TaskDragOverlay'
-import {
-  generateContainerIds,
-  findTaskContainer,
-  updateTaskTimeFields,
-  isValidCrossColumnMove
-} from '../../utils/crossColumnDrag'
+import { generateContainerIds } from '../../utils/crossColumnDrag'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { sortTasksByField, SortType, arrayMove } from '../../utils/taskSorting'
+import { sortTasksByField } from '../../utils/taskSorting'
+import { useViewDragHandling } from '../../hooks/useViewDragHandling'
+import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
+import { TIME_NAVIGATION } from '../../constants/viewConstants'
+import { 
+  addDaysWithBoundary, 
+  addMonthsWithBoundary, 
+  addYearsWithBoundary, 
+  isDateAtMinBoundary, 
+  isDateAtMaxBoundary,
+  isTodayDisabled
+} from '../../utils/timeNavigationUtils'
 
 interface HorizonsDashboardProps {
   activeView: ActiveView
@@ -45,157 +46,50 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
 }) => {
   const { dayTasks, weekTasks, monthTasks, yearTasks, updateTask, refreshData } = useData()
   const { columnSortStates, updateColumnSort } = useSettings()
-  const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
-  const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
-
-  // 独立导航逻辑 (每列都有自己的导航行为)
   const [currentDate, setCurrentDate] = useState(() => new Date())
   
-  // 年份边界常量
-  const MIN_YEAR = 2020
-  const MAX_YEAR = 2050
-  
-  // Helper function to get week start (Monday)
-  const getWeekStart = useCallback((date: Date) => {
-    const weekStart = new Date(date)
-    const dayOfWeek = date.getDay()
-    const mondayOffset = dayOfWeek === 0 ? -6 : -(dayOfWeek - 1) // If Sunday (0), go back 6 days, otherwise go back (dayOfWeek - 1) days
-    weekStart.setDate(date.getDate() + mondayOffset)
-    weekStart.setHours(0, 0, 0, 0)
-    return weekStart
-  }, [])
+  // 简化的导航函数组
+  const navigation = useMemo(() => {
+    const isPrevDisabled = isDateAtMinBoundary(currentDate)
+    const isNextDisabled = isDateAtMaxBoundary(currentDate)
+    const todayDisabled = isTodayDisabled(currentDate, 'day')
 
-  // Day Navigation functions
-  const goToPrevDay = useCallback(() => {
-    setCurrentDate(prevDate => {
-      const newDate = new Date(prevDate)
-      newDate.setDate(prevDate.getDate() - 1)
-      
-      // 添加年份限制
-      if (newDate.getFullYear() < MIN_YEAR) {
-        return new Date(MIN_YEAR, 0, 1) // 限制最早到2020年1月1日
-      }
-      
-      return newDate
-    })
-  }, [])
-
-  const goToToday = useCallback(() => {
-    setCurrentDate(new Date())
-  }, [])
-
-  const goToNextDay = useCallback(() => {
-    setCurrentDate(prevDate => {
-      const newDate = new Date(prevDate)
-      newDate.setDate(prevDate.getDate() + 1)
-      
-      // 添加年份限制
-      if (newDate.getFullYear() > MAX_YEAR) {
-        return new Date(MAX_YEAR, 11, 31) // 限制最晚到2050年12月31日
-      }
-      
-      return newDate
-    })
-  }, [])
-
-  // Week Navigation functions
-  const goToPrevWeek = useCallback(() => {
-    setCurrentDate(prevDate => {
-      const currentWeekStart = getWeekStart(prevDate)
-      const prevWeekStart = new Date(currentWeekStart)
-      prevWeekStart.setDate(currentWeekStart.getDate() - 7)
-      
-      // 添加年份限制
-      if (prevWeekStart.getFullYear() < MIN_YEAR) {
-        return new Date(MIN_YEAR, 0, 1)
-      }
-      
-      return prevWeekStart // Day列切换到前一周的第一天（周一）
-    })
-  }, [getWeekStart])
-
-  const goToNextWeek = useCallback(() => {
-    setCurrentDate(prevDate => {
-      const currentWeekStart = getWeekStart(prevDate)
-      const nextWeekStart = new Date(currentWeekStart)
-      nextWeekStart.setDate(currentWeekStart.getDate() + 7)
-      
-      // 添加年份限制
-      if (nextWeekStart.getFullYear() > MAX_YEAR) {
-        return new Date(MAX_YEAR, 11, 31)
-      }
-      
-      return nextWeekStart // Day列切换到下一周的第一天（周一）
-    })
-  }, [getWeekStart])
-
-  // Month Navigation functions
-  const goToPrevMonth = useCallback(() => {
-    setCurrentDate(prevDate => {
-      const prevMonth = new Date(prevDate.getFullYear(), prevDate.getMonth() - 1, 1)
-      
-      // 添加年份限制
-      if (prevMonth.getFullYear() < MIN_YEAR) {
-        return new Date(MIN_YEAR, 0, 1)
-      }
-      
-      return prevMonth // Day列切换到前一月的第一天
-    })
-  }, [])
-
-  const goToNextMonth = useCallback(() => {
-    setCurrentDate(prevDate => {
-      const nextMonth = new Date(prevDate.getFullYear(), prevDate.getMonth() + 1, 1)
-      
-      // 添加年份限制
-      if (nextMonth.getFullYear() > MAX_YEAR) {
-        return new Date(MAX_YEAR, 11, 31)
-      }
-      
-      return nextMonth // Day列切换到下一月的第一天
-    })
-  }, [])
-
-  // Year Navigation functions
-  const goToPrevYear = useCallback(() => {
-    setCurrentDate(prevDate => {
-      const prevYear = new Date(prevDate.getFullYear() - 1, 0, 1)
-      
-      // 添加年份限制
-      if (prevYear.getFullYear() < MIN_YEAR) {
-        return new Date(MIN_YEAR, 0, 1)
-      }
-      
-      return prevYear // Day列切换到前一年的第一天（1月1日）
-    })
-  }, [])
-
-  const goToNextYear = useCallback(() => {
-    setCurrentDate(prevDate => {
-      const nextYear = new Date(prevDate.getFullYear() + 1, 0, 1)
-      
-      // 添加年份限制
-      if (nextYear.getFullYear() > MAX_YEAR) {
-        return new Date(MAX_YEAR, 11, 31)
-      }
-      
-      return nextYear // Day列切换到下一年的第一天（1月1日）
-    })
-  }, [])
-  
-  // 边界状态检查
-  const isPrevDisabled = useMemo(() => currentDate <= new Date(MIN_YEAR, 0, 1), [currentDate])
-  const isNextDisabled = useMemo(() => currentDate >= new Date(MAX_YEAR, 11, 31), [currentDate])
-  
-  // 今天按钮禁用状态检查
-  const isTodayDisabled = useCallback(() => {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    
-    const currentDateNormalized = new Date(currentDate)
-    currentDateNormalized.setHours(0, 0, 0, 0)
-    
-    return currentDateNormalized.toDateString() === today.toDateString()
+    return {
+      // Day导航
+      day: {
+        goToPrev: () => setCurrentDate(prev => addDaysWithBoundary(prev, -1)),
+        goToNext: () => setCurrentDate(prev => addDaysWithBoundary(prev, 1)),
+        isPrevDisabled,
+        isNextDisabled,
+        isTodayDisabled: todayDisabled
+      },
+      // Week导航  
+      week: {
+        goToPrev: () => setCurrentDate(prev => addDaysWithBoundary(prev, -7)),
+        goToNext: () => setCurrentDate(prev => addDaysWithBoundary(prev, 7)),
+        isPrevDisabled,
+        isNextDisabled,
+        isTodayDisabled: isTodayDisabled(currentDate, 'week')
+      },
+      // Month导航
+      month: {
+        goToPrev: () => setCurrentDate(prev => addMonthsWithBoundary(prev, -1)),
+        goToNext: () => setCurrentDate(prev => addMonthsWithBoundary(prev, 1)),
+        isPrevDisabled,
+        isNextDisabled,
+        isTodayDisabled: isTodayDisabled(currentDate, 'month')
+      },
+      // Year导航
+      year: {
+        goToPrev: () => setCurrentDate(prev => addYearsWithBoundary(prev.getFullYear(), -1)),
+        goToNext: () => setCurrentDate(prev => addYearsWithBoundary(prev.getFullYear(), 1)),
+        isPrevDisabled,
+        isNextDisabled,
+        isTodayDisabled: isTodayDisabled(currentDate, 'year')
+      },
+      // 通用今天按钮
+      goToToday: () => setCurrentDate(new Date())
+    }
   }, [currentDate])
 
   // 生成容器IDs
@@ -205,94 +99,82 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     return ids
   }, [currentDate])
 
-  // 容器任务数据（根据各列排序状态应用排序）
-  const containerTasks: Record<string, Task[]> = useMemo(() => {
-    // 如果存在拖拽预览状态，使用预览数据
-    if (dragPreviewTasks) {
-      console.log('Using drag preview tasks:', dragPreviewTasks)
-      return dragPreviewTasks
-    }
+  // Dashboard特殊处理：手动构建容器任务（每列使用不同任务源）
+  const containerTasks = useMemo(() => {
+    const tasks: Record<string, Task[]> = {}
     
-    // 否则返回实际数据（现有逻辑保持不变）
-    // 按照各列的排序状态对任务进行排序
+    // Day列 - 使用dayTasks
     const dayTasksFiltered = dayTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'day')
     )
     const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day.type, columnSortStates.day.direction)
+    tasks[containerIds.day] = sortedDayTasks
 
+    // Week列 - 使用weekTasks  
     const weekTasksFiltered = weekTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'week')
     )
     const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week.type, columnSortStates.week.direction)
+    tasks[containerIds.week] = sortedWeekTasks
 
+    // Month列 - 使用monthTasks
     const monthTasksFiltered = monthTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'month')
     )
     const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month.type, columnSortStates.month.direction)
+    tasks[containerIds.month] = sortedMonthTasks
 
+    // Year列 - 使用yearTasks
     const yearTasksFiltered = yearTasks.filter(task => 
       !task.parentId && matchesTimeContext(task, currentDate, 'year')
     )
     const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year.type, columnSortStates.year.direction)
-
-    const tasks = {
-      [containerIds.day]: sortedDayTasks,
-      [containerIds.week]: sortedWeekTasks,
-      [containerIds.month]: sortedMonthTasks,
-      [containerIds.year]: sortedYearTasks
-    }
+    tasks[containerIds.year] = sortedYearTasks
     
-    console.log('Container tasks with column-specific sorting:', tasks)
+    console.log('Dashboard: Container tasks computed with column-specific sorting:', tasks)
     return tasks
-  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates, dragPreviewTasks])
+  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates])
 
-  // 排序状态变更处理函数（支持自定义排序的特殊处理）
-  const handleSortChange = useCallback(async (columnType: keyof typeof columnSortStates, sortType: SortType, direction: SortDirection) => {
-    // 始终更新排序状态显示（包括自定义排序的方向）
-    updateColumnSort(columnType, sortType, direction)
-    
-    // 特殊处理自定义排序：先为当前顺序设置customOrder，保持视觉顺序不变
-    if (sortType === 'custom') {
-      const containerKey = containerIds[columnType]
-      const currentTasks = containerTasks[containerKey] || []
-      
-      if (currentTasks.length > 0) {
-        console.log(`切换到自定义排序，为${columnType}列的${currentTasks.length}个任务设置customOrder`)
-        
-        try {
-          // 为当前显示顺序的任务批量设置customOrder
-          const updatePromises = currentTasks.map((task: Task, index: number) => 
-            updateTask(task.id, {
-              customOrder: (index + 1) * 100,  // 100, 200, 300...
-              updatedAt: new Date()
-            })
-          )
-          
-          await Promise.all(updatePromises)
-          console.log(`${columnType}列自定义排序字段设置完成`)
-          
-          // 刷新数据以反映customOrder的更改
-          await refreshData()
-        } catch (error) {
-          console.error('设置自定义排序失败:', error)
-        }
-      }
-      
-      // 自定义排序已处理完毕，不需要再做其他处理
-      return
-    }
-  }, [updateColumnSort, containerIds, containerTasks, updateTask, refreshData])
+  // 时间片数据（用于Hook）
+  const timeSlices = useMemo(() => [
+    { id: 'day', containerId: containerIds.day, date: new Date(currentDate), label: '日' },
+    { id: 'week', containerId: containerIds.week, date: new Date(currentDate), label: '周' },  
+    { id: 'month', containerId: containerIds.month, date: new Date(currentDate), label: '月' },
+    { id: 'year', containerId: containerIds.year, date: new Date(currentDate), label: '年' }
+  ], [containerIds, currentDate])
 
-  // 导航状态检查函数已定义在上面
+  // 获取列对应的容器ID
+  const getContainerIdForColumn = useCallback((columnType: string) => {
+    return containerIds[columnType as keyof typeof containerIds]
+  }, [containerIds])
 
-  // 根据容器ID获取列类型的辅助函数
-  const getColumnTypeFromContainer = (containerId: string): string | null => {
-    if (containerId.includes('day-')) return 'day'
-    if (containerId.includes('week-')) return 'week' 
-    if (containerId.includes('month-')) return 'month'
-    if (containerId.includes('year-')) return 'year'
-    return null
-  }
+  // 使用拖拽处理Hook
+  const {
+    previewContainerTasks,
+    activeTask,
+    dropAnimation,
+    handleDragStart,
+    handleDragOver,
+    handleDragEnd
+  } = useViewDragHandling({
+    containerTasks,
+    updateTask,
+    refreshData,
+    timeSlices,
+    currentDate,
+    viewType: 'dashboard',
+    updateColumnSort
+  })
+
+  // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
+  const { handleSortChange } = useHorizonsSortHandling({
+    previewContainerTasks,
+    updateTask,
+    refreshData,
+    updateSort: (columnType, sortType, direction) => updateColumnSort(columnType, sortType, direction),
+    getContainerIdForColumn,
+    viewName: 'Dashboard'
+  })
 
   // 拖拽传感器配置
   const sensors = useSensors(
@@ -302,382 +184,80 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     })
   )
 
-  // 拖拽开始处理（初始化预览状态版本）
-  const handleDragStart = useCallback(({ active }: DragStartEvent) => {
-    console.log('Drag started:', active.id)
-    setActiveTaskId(active.id as string)
-    // 初始化预览状态为当前状态的深拷贝，避免引用污染
-    const previewState: Record<string, Task[]> = {}
-    Object.keys(containerTasks).forEach(key => {
-      previewState[key] = [...containerTasks[key]]  // 深拷贝数组
-    })
-    setDragPreviewTasks(previewState)
-    console.log('Drag preview state initialized with deep copy')
-  }, [containerTasks])
-
-  // 拖拽悬停处理（实时DOM更新版本 - 参考Example项目）
-  const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
-    if (!over) return
-
-    const baseTasks = dragPreviewTasks || containerTasks
-    const activeContainer = findTaskContainer(active.id as string, baseTasks)
-    let overContainer = over.id as string
-    
-    // 优化容器识别：先检查是否是容器ID，再查找任务所属容器
-    if (!baseTasks.hasOwnProperty(overContainer)) {
-      overContainer = findTaskContainer(over.id as string, baseTasks) || overContainer
-    }
-    
-    console.log('Drag over - Real-time update:', {
-      active: active.id,
-      over: over.id,
-      activeContainer,
-      overContainer,
-      isContainerDrop: baseTasks.hasOwnProperty(overContainer)
-    })
-
-    if (!activeContainer || !overContainer) {
-      return
-    }
-
-    // 跨栏拖拽 - 实时移动任务
-    if (activeContainer !== overContainer && 
-        isValidCrossColumnMove(activeContainer, overContainer)) {
-      
-      console.log('Real-time cross-column move:', {
-        from: activeContainer,
-        to: overContainer
-      })
-
-      setDragPreviewTasks((prevTasks: Record<string, Task[]> | null) => {
-        const currentTasks = prevTasks || containerTasks
-        
-        // 找到被拖拽的任务
-        const activeItems = currentTasks[activeContainer]
-        const overItems = currentTasks[overContainer]
-        const activeTask = activeItems.find((task: Task) => task.id === active.id)
-        
-        if (!activeTask) return currentTasks
-
-        // 计算插入位置 - 采用Example项目的精准算法
-        let overIndex = 0
-        if (over.id !== overContainer) {
-          // 采用Example项目的不匹配查找算法，提升插入位置精准度
-          // 原算法: overIndex = overItems.findIndex((task: Task) => task.id === over.id)
-          overIndex = overItems.findIndex((task: Task) => task.id !== over?.id)
-          if (overIndex === -1) {
-            // 如果所有任务都不匹配（理论上不应该发生），插入到末尾
-            overIndex = overItems.length
-          }
-        } else {
-          // 如果拖拽到容器上，插入到末尾
-          overIndex = overItems.length
-        }
-
-        // 创建新的容器状态 - 实时移动任务
-        const newTasks = {
-          ...currentTasks,
-          [activeContainer]: activeItems.filter((task: Task) => task.id !== active.id),
-          [overContainer]: [
-            ...overItems.slice(0, overIndex),
-            activeTask,
-            ...overItems.slice(overIndex)
-          ]
-        }
-
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Cross-column drag preview update:', {
-            task: activeTask.title,
-            from: activeContainer,
-            to: overContainer,
-            'over.id': over.id,
-            'overContainer': overContainer,
-            'overItems.length': overItems.length,
-            'overItems.map(t => t.title)': overItems.map(t => t.title),
-            'calculated overIndex': overIndex,
-            algorithm: over.id !== overContainer ? 'Example精准算法(不匹配查找)' : '容器末尾插入'
-          })
-        }
-        return newTasks
-      })
-    }
-    // 列内排序 - 实时重排序（修复版本）
-    else if (activeContainer === overContainer && over.id !== active.id) {
-      console.log('Real-time within-column reorder:', activeContainer)
-
-      setDragPreviewTasks((prevTasks: Record<string, Task[]> | null) => {
-        const currentTasks = prevTasks || containerTasks
-        const containerItems = currentTasks[activeContainer]
-        
-        if (!containerItems || containerItems.length <= 1) {
-          return currentTasks
-        }
-
-        // 简化排序逻辑，直接使用 arrayMove
-        const activeIndex = containerItems.findIndex((task: Task) => task.id === active.id)
-        const overIndex = containerItems.findIndex((task: Task) => task.id === over.id)
-        
-        if (activeIndex === -1 || overIndex === -1 || activeIndex === overIndex) {
-          return currentTasks
-        }
-
-        // 直接使用 arrayMove 进行重排序（更可靠）
-        const reorderedItems = arrayMove(containerItems, activeIndex, overIndex)
-
-        const newTasks = {
-          ...currentTasks,
-          [activeContainer]: reorderedItems
-        }
-
-        console.log('Real-time reorder updated:', {
-          container: activeContainer,
-          activeIndex,
-          overIndex,
-          reorderedCount: reorderedItems.length
-        })
-        return newTasks
-      })
-    }
-  }, [containerTasks, dragPreviewTasks])
-
-  // 拖拽结束处理（简化版本 - 主要负责持久化预览状态）
-  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
-    const activeTaskId = active.id as string
-    
-    console.log('Drag end - Finalizing changes:', {
-      active: activeTaskId,
-      over: over?.id,
-      hasPreviewState: !!dragPreviewTasks
-    })
-    
-    setActiveTaskId(null)
-    
-    // 如果没有预览状态或没有有效放置目标，直接退出
-    if (!dragPreviewTasks || !over) {
-      console.log('No preview changes to persist')
-      setDragPreviewTasks(null)
-      return
-    }
-
-    // 获取实际的原始数据（不包含预览状态）
-    const getOriginalTasks = () => {
-      // 手动重新计算原始任务数据，忽略预览状态
-      const dayTasksFiltered = dayTasks.filter(task => 
-        !task.parentId && matchesTimeContext(task, currentDate, 'day')
-      )
-      const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day.type, columnSortStates.day.direction)
-
-      const weekTasksFiltered = weekTasks.filter(task => 
-        !task.parentId && matchesTimeContext(task, currentDate, 'week')
-      )
-      const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week.type, columnSortStates.week.direction)
-
-      const monthTasksFiltered = monthTasks.filter(task => 
-        !task.parentId && matchesTimeContext(task, currentDate, 'month')
-      )
-      const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month.type, columnSortStates.month.direction)
-
-      const yearTasksFiltered = yearTasks.filter(task => 
-        !task.parentId && matchesTimeContext(task, currentDate, 'year')
-      )
-      const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year.type, columnSortStates.year.direction)
-
-      return {
-        [containerIds.day]: sortedDayTasks,
-        [containerIds.week]: sortedWeekTasks,
-        [containerIds.month]: sortedMonthTasks,
-        [containerIds.year]: sortedYearTasks
-      }
-    }
-
-    const originalTasks = getOriginalTasks()
-    const previewTasks = dragPreviewTasks
-    
-    const originalActiveContainer = findTaskContainer(activeTaskId, originalTasks)
-    const previewActiveContainer = findTaskContainer(activeTaskId, previewTasks)
-    
-    if (!originalActiveContainer) {
-      console.log('Cannot find original container for task:', activeTaskId)
-      setDragPreviewTasks(null)
-      return
-    }
-
-    try {
-      // 跨栏移动 - 更新时间字段并重新排序整个目标列
-      if (originalActiveContainer !== previewActiveContainer && previewActiveContainer) {
-        const task = originalTasks[originalActiveContainer].find((t: Task) => t.id === activeTaskId)
-        if (task) {
-          console.log('Persisting cross-column move:', {
-            task: task.title,
-            from: originalActiveContainer,
-            to: previewActiveContainer,
-            'previewTasks[targetContainer].length': previewTasks[previewActiveContainer].length,
-            'previewTasks[targetContainer] order': previewTasks[previewActiveContainer].map(t => t.title)
-          })
-          
-          // 更新任务的时间字段
-          const timeFieldUpdates = updateTaskTimeFields(task, previewActiveContainer, currentDate)
-          await updateTask(activeTaskId, timeFieldUpdates)
-          
-          // 重新排序目标列，使用与预览相同的逻辑确保一致性
-          const targetColumnTasks = previewTasks[previewActiveContainer]
-          const now = new Date()
-          const reorderUpdates = targetColumnTasks.map((t: Task, index: number) =>
-            updateTask(t.id, { 
-              customOrder: (index + 1) * 100,
-              updatedAt: now
-            })
-          )
-          
-          await Promise.all(reorderUpdates)
-          
-          // 自动切换到自定义排序确保新顺序生效
-          const columnType = getColumnTypeFromContainer(previewActiveContainer)
-          if (columnType && ['day', 'week', 'month', 'year'].includes(columnType)) {
-            updateColumnSort(columnType as keyof typeof columnSortStates, 'custom', 'asc')
-          }
-          
-          console.log('Cross-column move persisted successfully with consistent ordering')
-        }
-      }
-      // 列内排序 - 更新customOrder
-      else if (originalActiveContainer === previewActiveContainer) {
-        const originalOrder = originalTasks[originalActiveContainer]
-        const previewOrder = previewTasks[originalActiveContainer]
-        
-        // 检查顺序是否真的发生了变化
-        const orderChanged = originalOrder.length !== previewOrder.length || 
-                           originalOrder.some((task: Task, index: number) => 
-                             task.id !== previewOrder[index]?.id
-                           )
-        
-        if (orderChanged) {
-          console.log('Persisting within-column reorder:', originalActiveContainer)
-          
-          // 批量更新customOrder
-          const now = new Date()
-          const updates = previewOrder.map((task: Task, index: number) =>
-            updateTask(task.id, { 
-              customOrder: (index + 1) * 100,
-              updatedAt: now
-            })
-          )
-
-          await Promise.all(updates)
-          
-          // 自动切换到自定义排序
-          const columnType = getColumnTypeFromContainer(originalActiveContainer)
-          if (columnType && ['day', 'week', 'month', 'year'].includes(columnType)) {
-            updateColumnSort(columnType as keyof typeof columnSortStates, 'custom', 'asc')
-          }
-          
-          console.log('Within-column reorder persisted successfully')
-        } else {
-          console.log('No actual order change detected')
-        }
-      }
-    } catch (error) {
-      console.error('Failed to persist drag changes:', error)
-    } finally {
-      // 清空预览状态
-      setDragPreviewTasks(null)
-      console.log('Drag operation completed, preview state cleared')
-    }
-  }
-
-  // 获取活动任务用于DragOverlay
-  const activeTask = useMemo(() => {
-    if (!activeTaskId) return null
-    
-    for (const tasks of Object.values(containerTasks)) {
-      const task = (tasks as Task[]).find((t: Task) => t.id === activeTaskId)
-      if (task) return task
-    }
-    return null
-  }, [activeTaskId, containerTasks])
-
-  // 拖拽动画配置 - 统一150ms流畅动画
-  const dropAnimation: DropAnimation = {
-    ...defaultDropAnimation,
-    duration: 150,
-  }
-
-  const renderDashboardView = () => {
-    return (
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
-        onDragEnd={handleDragEnd}
-      >
-        <div className="horizons-dashboard">
-          <div className="dashboard-columns">
-            <DayColumn 
-              referenceDate={currentDate}
-              containerId={containerIds.day}
-              onPrev={goToPrevDay}
-              onToday={goToToday}
-              onNext={goToNextDay}
-              prevDisabled={isPrevDisabled}
-              nextDisabled={isNextDisabled}
-              todayDisabled={isTodayDisabled()}
-              sortType={columnSortStates.day.type}
-              sortDirection={columnSortStates.day.direction}
-              onSortChange={(sortType, direction) => handleSortChange('day', sortType, direction)}
-              tasks={containerTasks[containerIds.day]}
-            />
-            <WeekColumn 
-              referenceDate={currentDate}
-              containerId={containerIds.week}
-              onPrev={goToPrevWeek}
-              onToday={goToToday}
-              onNext={goToNextWeek}
-              prevDisabled={isPrevDisabled}
-              nextDisabled={isNextDisabled}
-              todayDisabled={isTodayDisabled()}
-              sortType={columnSortStates.week.type}
-              sortDirection={columnSortStates.week.direction}
-              onSortChange={(sortType, direction) => handleSortChange('week', sortType, direction)}
-              tasks={containerTasks[containerIds.week]}
-            />
-            <MonthColumn 
-              referenceDate={currentDate}
-              containerId={containerIds.month}
-              onPrev={goToPrevMonth}
-              onToday={goToToday}
-              onNext={goToNextMonth}
-              prevDisabled={isPrevDisabled}
-              nextDisabled={isNextDisabled}
-              todayDisabled={isTodayDisabled()}
-              sortType={columnSortStates.month.type}
-              sortDirection={columnSortStates.month.direction}
-              onSortChange={(sortType, direction) => handleSortChange('month', sortType, direction)}
-              tasks={containerTasks[containerIds.month]}
-            />
-            <YearColumn 
-              referenceDate={currentDate}
-              containerId={containerIds.year}
-              onPrev={goToPrevYear}
-              onToday={goToToday}
-              onNext={goToNextYear}
-              prevDisabled={isPrevDisabled}
-              nextDisabled={isNextDisabled}
-              todayDisabled={isTodayDisabled()}
-              sortType={columnSortStates.year.type}
-              sortDirection={columnSortStates.year.direction}
-              onSortChange={(sortType, direction) => handleSortChange('year', sortType, direction)}
-              tasks={containerTasks[containerIds.year]}
-            />
-          </div>
+  const renderDashboardView = () => (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}
+    >
+      <div className="horizons-dashboard">
+        <div className="dashboard-columns">
+          <DayColumn 
+            referenceDate={currentDate}
+            containerId={containerIds.day}
+            onPrev={navigation.day.goToPrev}
+            onToday={navigation.goToToday}
+            onNext={navigation.day.goToNext}
+            prevDisabled={navigation.day.isPrevDisabled}
+            nextDisabled={navigation.day.isNextDisabled}
+            todayDisabled={navigation.day.isTodayDisabled}
+            sortType={columnSortStates.day.type}
+            sortDirection={columnSortStates.day.direction}
+            onSortChange={(sortType, direction) => handleSortChange('day', sortType, direction)}
+            tasks={previewContainerTasks[containerIds.day]}
+          />
+          <WeekColumn 
+            referenceDate={currentDate}
+            containerId={containerIds.week}
+            onPrev={navigation.week.goToPrev}
+            onToday={navigation.goToToday}
+            onNext={navigation.week.goToNext}
+            prevDisabled={navigation.week.isPrevDisabled}
+            nextDisabled={navigation.week.isNextDisabled}
+            todayDisabled={navigation.week.isTodayDisabled}
+            sortType={columnSortStates.week.type}
+            sortDirection={columnSortStates.week.direction}
+            onSortChange={(sortType, direction) => handleSortChange('week', sortType, direction)}
+            tasks={previewContainerTasks[containerIds.week]}
+          />
+          <MonthColumn 
+            referenceDate={currentDate}
+            containerId={containerIds.month}
+            onPrev={navigation.month.goToPrev}
+            onToday={navigation.goToToday}
+            onNext={navigation.month.goToNext}
+            prevDisabled={navigation.month.isPrevDisabled}
+            nextDisabled={navigation.month.isNextDisabled}
+            todayDisabled={navigation.month.isTodayDisabled}
+            sortType={columnSortStates.month.type}
+            sortDirection={columnSortStates.month.direction}
+            onSortChange={(sortType, direction) => handleSortChange('month', sortType, direction)}
+            tasks={previewContainerTasks[containerIds.month]}
+          />
+          <YearColumn 
+            referenceDate={currentDate}
+            containerId={containerIds.year}
+            onPrev={navigation.year.goToPrev}
+            onToday={navigation.goToToday}
+            onNext={navigation.year.goToNext}
+            prevDisabled={navigation.year.isPrevDisabled}
+            nextDisabled={navigation.year.isNextDisabled}
+            todayDisabled={navigation.year.isTodayDisabled}
+            sortType={columnSortStates.year.type}
+            sortDirection={columnSortStates.year.direction}
+            onSortChange={(sortType, direction) => handleSortChange('year', sortType, direction)}
+            tasks={previewContainerTasks[containerIds.year]}
+          />
         </div>
-        <TaskDragOverlay 
-          activeTask={activeTask}
-          dropAnimation={dropAnimation}
-        />
-      </DndContext>
-    )
-  }
+      </div>
+      <TaskDragOverlay 
+        activeTask={activeTask}
+        dropAnimation={dropAnimation}
+      />
+    </DndContext>
+  )
 
   const renderSingleView = () => {
     switch (activeView) {
