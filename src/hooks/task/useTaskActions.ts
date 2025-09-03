@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Task } from '../../types'
+import { useTaskCollapseState } from './useTaskCollapseState'
 
 interface UseTaskActionsProps {
   task: Task
@@ -9,6 +10,7 @@ interface UseTaskActionsProps {
 
 export const useTaskActions = ({ task, onTaskUpdated }: UseTaskActionsProps) => {
   const { updateTask, deleteTask } = useData()
+  const { clearCollapseState } = useTaskCollapseState()
 
   const toggleComplete = useCallback(async () => {
     try {
@@ -67,12 +69,14 @@ export const useTaskActions = ({ task, onTaskUpdated }: UseTaskActionsProps) => 
   const deleteCurrentTask = useCallback(async () => {
     try {
       await deleteTask(task.id)
+      // 清理任务的折叠状态
+      clearCollapseState(task.id)
       onTaskUpdated?.()
     } catch (error) {
       console.error('Failed to delete task:', error)
       throw error
     }
-  }, [task.id, deleteTask, onTaskUpdated])
+  }, [task.id, deleteTask, clearCollapseState, onTaskUpdated])
 
   return {
     toggleComplete,
