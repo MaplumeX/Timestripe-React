@@ -702,8 +702,20 @@
   background-color: #f1f3f4;
 }
 
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
 .task-item:hover .task-actions,
 .task-item.menu-open .task-actions {
+  opacity: 1;
+  visibility: visible;
 }
 
 .task-item.completed {
@@ -1838,13 +1850,6 @@
 .task-edit-btn.save:disabled {
   background-color: #6c757d;
   cursor: not-allowed;
-}
-
-.task-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
 }
 
 .task-menu {

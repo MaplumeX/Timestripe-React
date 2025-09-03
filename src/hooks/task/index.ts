@@ -1,6 +1,7 @@
 // Task Hooks
 export { useTaskActions } from './useTaskActions'
 export { useTaskHierarchy } from './useTaskHierarchy'
+export { useTaskCollapseState, getGlobalCollapseState } from './useTaskCollapseState'
 export { useMenuPosition, useColorPickerPosition } from './useMenuPosition'
 export { useTaskState } from './useTaskState'
 export type { TaskUIState } from './useTaskState'

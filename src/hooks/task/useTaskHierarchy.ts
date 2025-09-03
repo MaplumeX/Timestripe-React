@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Task } from '../../types'
+import { useTaskCollapseState } from './useTaskCollapseState'
 
 interface UseTaskHierarchyProps {
   task: Task
@@ -9,11 +10,14 @@ interface UseTaskHierarchyProps {
 
 export const useTaskHierarchy = ({ task, onTaskUpdated }: UseTaskHierarchyProps) => {
   const [childTasks, setChildTasks] = useState<Task[]>([])
-  const [showChildren, setShowChildren] = useState(true)
   const [showAddSubTaskInput, setShowAddSubTaskInput] = useState(false)
   const [loading, setLoading] = useState(false)
   
   const { getChildTasks, createSubTask } = useData()
+  const { getCollapseState, toggleCollapseState } = useTaskCollapseState()
+  
+  // 使用全局折叠状态
+  const showChildren = getCollapseState(task.id)
 
   // 加载子任务
   const loadChildTasks = useCallback(async () => {
@@ -57,10 +61,10 @@ export const useTaskHierarchy = ({ task, onTaskUpdated }: UseTaskHierarchyProps)
     loadData()
   }, [task.id, task.childrenIds.length, getChildTasks])
 
-  // 切换子任务显示/隐藏
+  // 切换子任务显示/隐藏 - 使用全局状态管理
   const toggleChildrenVisibility = useCallback(() => {
-    setShowChildren(prev => !prev)
-  }, [])
+    toggleCollapseState(task.id)
+  }, [task.id, toggleCollapseState])
 
   // 显示/隐藏添加子任务输入框
   const toggleAddSubTaskInput = useCallback(() => {
