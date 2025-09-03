@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Task } from '../../types'
 import { useData } from '../../contexts/DataContext'
+import { TaskColorPicker } from '../task/TaskColorPicker'
 
 interface TaskEditModalProps {
   isOpen: boolean
@@ -23,24 +24,22 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   const [description, setDescription] = useState('')
   const [completed, setCompleted] = useState(false)
   const [isFocusMode, setIsFocusMode] = useState(false)
-  const [showNoteInput, setShowNoteInput] = useState(false)
   const [showMoreMenu, setShowMoreMenu] = useState(false)
+  const [showColorPicker, setShowColorPicker] = useState(false)
   const [parentPath, setParentPath] = useState<Task[]>([])
   const [subTasks, setSubTasks] = useState<Task[]>([])
-  const [newSubTaskTitle, setNewSubTaskTitle] = useState('')
-  const [showAddSubTask, setShowAddSubTask] = useState(false)
   
   const modalRef = useRef<HTMLDivElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
-  const newSubTaskInputRef = useRef<HTMLInputElement>(null)
-  const { pinItem, favoriteItem, getTaskById, getChildTasks, createSubTask, updateTask } = useData()
+  const descriptionTextareaRef = useRef<HTMLTextAreaElement>(null)
+  const colorPickerButtonRef = useRef<HTMLButtonElement>(null)
+  const { pinItem, favoriteItem, getTaskById, getChildTasks, updateTask } = useData()
 
   useEffect(() => {
     if (task) {
       setTitle(task.title)
       setDescription(task.description || '')
       setCompleted(task.completed)
-      setShowNoteInput(!!task.description)
       
       // 如果是子任务，获取父任务路径
       if (task.parentId) {
@@ -98,16 +97,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
       }, 150)
     }
   }, [isOpen, isFocusMode])
-
-  useEffect(() => {
-    if (showAddSubTask && newSubTaskInputRef.current) {
-      setTimeout(() => {
-        if (newSubTaskInputRef.current) {
-          newSubTaskInputRef.current.focus()
-        }
-      }, 150)
-    }
-  }, [showAddSubTask])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -186,26 +175,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
     }
   }
 
-  const handleAddSubTask = async () => {
-    if (!task || !newSubTaskTitle.trim()) return
-    
-    try {
-      const newSubTask = await createSubTask(task.id, {
-        title: newSubTaskTitle.trim(),
-        description: '',
-        completed: false,
-        horizon: task.horizon,
-        childrenIds: []
-      })
-      
-      setSubTasks(prev => [...prev, newSubTask])
-      setNewSubTaskTitle('')
-      setShowAddSubTask(false)
-    } catch (error) {
-      console.error('Failed to create subtask:', error)
-    }
-  }
-
   
   const renderBreadcrumb = () => {
     // 如果是子任务，显示可点击的面包屑路径
@@ -253,6 +222,49 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
     }
   }
 
+  const handleColorChange = async (color: string) => {
+    if (!task) return
+    try {
+      const updatedTask: Partial<Task> = { backgroundColor: color }
+      await updateTask(task.id, updatedTask)
+      onTaskUpdated(updatedTask)
+      setShowColorPicker(false)
+      setShowMoreMenu(false)
+    } catch (error) {
+      console.error('Failed to update task color:', error)
+    }
+  }
+
+  const handleAddSubTask = () => {
+    // TODO: 实现添加子任务功能
+    // 可以显示一个子任务输入框或者导航到子任务创建界面
+    console.log('Add subtask functionality not yet implemented')
+    setShowMoreMenu(false)
+  }
+
+  // 自动扩展textarea高度
+  const autoResizeTextarea = (textarea: HTMLTextAreaElement) => {
+    textarea.style.height = 'auto'
+    textarea.style.height = Math.max(120, textarea.scrollHeight) + 'px'
+  }
+
+  const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setDescription(e.target.value)
+    autoResizeTextarea(e.target)
+  }
+
+  // 初始化textarea高度
+  useEffect(() => {
+    if (descriptionTextareaRef.current && isOpen) {
+      // 延迟执行，确保DOM已更新
+      setTimeout(() => {
+        if (descriptionTextareaRef.current) {
+          autoResizeTextarea(descriptionTextareaRef.current)
+        }
+      }, 100)
+    }
+  }, [isOpen, task])
+
   if (!isOpen || !task) return null
 
   if (isFocusMode) {
@@ -279,10 +291,9 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
             />
             <textarea
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={handleDescriptionChange}
               placeholder="Add any notes or details..."
               className="focus-mode-description"
-              rows={10}
             />
           </div>
         </div>
@@ -290,23 +301,19 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
     )
   }
 
-  // 递归子任务组件
+  // 递归子任务组件 - 简化版（仅显示，不支持添加）
   const SubTaskItem = ({
     subTask,
     level = 0,
     onUpdate,
-    onDelete,
-    onAddChild
+    onDelete
   }: {
     subTask: Task;
     level?: number;
     onUpdate?: (taskId: string, updates: Partial<Task>) => void;
     onDelete?: (taskId: string) => void;
-    onAddChild?: (parentId: string, title: string) => Promise<Task>;
   }) => {
     const [childSubTasks, setChildSubTasks] = useState<Task[]>([])
-    const [showAddChildSubTask, setShowAddChildSubTask] = useState(false)
-    const [newChildSubTaskTitle, setNewChildSubTaskTitle] = useState('')
     const [expanded, setExpanded] = useState(true)
     
     // 加载子子任务
@@ -365,27 +372,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
       }
     }
     
-    // 添加子子任务
-    const handleAddChildSubTask = async () => {
-      if (!newChildSubTaskTitle.trim()) return
-      
-      try {
-        const newSubTask = await createSubTask(subTask.id, {
-          title: newChildSubTaskTitle.trim(),
-          description: '',
-          completed: false,
-          horizon: subTask.horizon,
-          childrenIds: []
-        })
-        
-        setChildSubTasks([...childSubTasks, newSubTask])
-        setNewChildSubTaskTitle('')
-        setShowAddChildSubTask(false)
-      } catch (error) {
-        console.error('Failed to create child subtask:', error)
-      }
-    }
-    
     return (
       <div className="subtask-nested-container" style={{ marginLeft: `${level * 20}px` }}>
         <div className="subtask-item">
@@ -431,46 +417,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
           </div>
         </div>
         
-        {/* 子子任务输入框 */}
-        {showAddChildSubTask && (
-          <div className="add-subtask-container">
-            <input
-              type="text"
-              value={newChildSubTaskTitle}
-              onChange={(e) => setNewChildSubTaskTitle(e.target.value)}
-              placeholder="添加子子任务..."
-              className="add-subtask-input"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  handleAddChildSubTask()
-                } else if (e.key === 'Escape') {
-                  setShowAddChildSubTask(false)
-                  setNewChildSubTaskTitle('')
-                }
-              }}
-              autoFocus
-            />
-            <div className="add-subtask-actions">
-              <button
-                className="add-subtask-btn"
-                onClick={handleAddChildSubTask}
-                disabled={!newChildSubTaskTitle.trim()}
-              >
-                添加
-              </button>
-              <button
-                className="cancel-subtask-btn"
-                onClick={() => {
-                  setShowAddChildSubTask(false)
-                  setNewChildSubTaskTitle('')
-                }}
-              >
-                取消
-              </button>
-            </div>
-          </div>
-        )}
-        
         {/* 递归渲染子子任务 */}
         {expanded && childSubTasks.length > 0 && (
           <div className="subtask-children">
@@ -481,7 +427,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                 level={level + 1}
                 onUpdate={onUpdate}
                 onDelete={onDelete}
-                onAddChild={onAddChild}
               />
             ))}
           </div>
@@ -555,36 +500,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
             </div>
           </div>
 
-          {/* Contextual Actions */}
-          <div className="contextual-actions">
-            <button 
-              className={`action-item ${showNoteInput ? 'active' : ''}`}
-              onClick={() => setShowNoteInput(!showNoteInput)}
-            >
-              📝 Add note
-            </button>
-            <button
-              className={`action-item ${showAddSubTask ? 'active' : ''}`}
-              onClick={() => setShowAddSubTask(!showAddSubTask)}
-            >
-              📋 Add subtask
-            </button>
-          </div>
-
-          {/* Note Input (conditionally shown) */}
-          {showNoteInput && (
-            <div className="note-input-section">
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Add a note..."
-                className="note-textarea"
-                rows={4}
-              />
-            </div>
-          )}
-
-          {/* Subtasks Section */}
+          {/* Subtasks Section - Display Only */}
           <div className="subtasks-section">
             {subTasks.length > 0 && (
               <div className="subtasks-list">
@@ -601,59 +517,21 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                     onDelete={(taskId) => {
                       setSubTasks(subTasks.filter(t => t.id !== taskId));
                     }}
-                    onAddChild={async (parentId, title) => {
-                      return await createSubTask(parentId, {
-                        title,
-                        description: '',
-                        completed: false,
-                        horizon: task?.horizon || 'day',
-                        childrenIds: []
-                      });
-                    }}
                   />
                 ))}
               </div>
             )}
+          </div>
 
-            {/* Add Subtask Input */}
-            {showAddSubTask && (
-              <div className="add-subtask-container">
-                <input
-                  ref={newSubTaskInputRef}
-                  type="text"
-                  value={newSubTaskTitle}
-                  onChange={(e) => setNewSubTaskTitle(e.target.value)}
-                  placeholder="Add a subtask..."
-                  className="add-subtask-input"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      handleAddSubTask()
-                    } else if (e.key === 'Escape') {
-                      setShowAddSubTask(false)
-                      setNewSubTaskTitle('')
-                    }
-                  }}
-                />
-                <div className="add-subtask-actions">
-                  <button
-                    className="add-subtask-btn"
-                    onClick={handleAddSubTask}
-                    disabled={!newSubTaskTitle.trim()}
-                  >
-                    Add
-                  </button>
-                  <button
-                    className="cancel-subtask-btn"
-                    onClick={() => {
-                      setShowAddSubTask(false)
-                      setNewSubTaskTitle('')
-                    }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            )}
+          {/* Note Input Section */}
+          <div className="note-input-section">
+            <textarea
+              ref={descriptionTextareaRef}
+              value={description}
+              onChange={handleDescriptionChange}
+              placeholder="Add a note..."
+              className="note-textarea"
+            />
           </div>
         </div>
 
@@ -672,14 +550,30 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                 {showMoreMenu && (
                   <div className="more-menu">
                     <button className="menu-item" onClick={handleDelete}>
-                      🗑️ Delete Task
+                      🗑️ Delete
                     </button>
-                    <button className="menu-item">
-                      📋 Duplicate
+                    <button 
+                      ref={colorPickerButtonRef}
+                      className="menu-item"
+                      onMouseEnter={() => setShowColorPicker(true)}
+                      onMouseLeave={() => setShowColorPicker(false)}
+                    >
+                      <span className="menu-item-text">🎨 Color</span>
+                      <span className="menu-item-arrow">▶</span>
                     </button>
-                    <button className="menu-item">
-                      🔗 Copy Link
+                    <button className="menu-item" onClick={handleAddSubTask}>
+                      ➕ Add SubTask
                     </button>
+                    
+                    <TaskColorPicker
+                      isVisible={showColorPicker}
+                      isMenuOpen={showMoreMenu}
+                      triggerRef={colorPickerButtonRef}
+                      currentColor={task?.backgroundColor}
+                      onColorChange={handleColorChange}
+                      onMouseEnter={() => setShowColorPicker(true)}
+                      onMouseLeave={() => setShowColorPicker(false)}
+                    />
                   </div>
                 )}
               </div>
