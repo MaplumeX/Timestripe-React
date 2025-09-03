@@ -1,6 +1,7 @@
 import React, { useRef, useCallback } from 'react'
 import { useMenuPosition } from '../../hooks/task/useMenuPosition'
 import { TaskColorPicker } from './TaskColorPicker'
+import { MoreIcon, DeleteIcon, ColorIcon, AddIcon, CollapseIcon, EditIcon } from '../icons'
 
 interface TaskMenuProps {
   isOpen: boolean
@@ -74,7 +75,7 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >
-        ⋮
+        <MoreIcon />
       </button>
       
       {isOpen && (
@@ -94,7 +95,7 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
             type="button"
             role="menuitem"
           >
-            ✏️ Edit
+            <EditIcon /> Edit
           </button>
           
           <button
@@ -103,7 +104,7 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
             type="button"
             role="menuitem"
           >
-            ➕ Add SubTask
+            <AddIcon /> Add SubTask
           </button>
           
           <button 
@@ -116,8 +117,8 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
             aria-haspopup="menu"
             aria-expanded={showColorPicker}
           >
-            <span className="menu-item-text">🎨 Color</span>
-            <span className="menu-item-arrow">▶</span>
+            <span className="menu-item-text"><ColorIcon /> Color</span>
+            <span className="menu-item-arrow"><CollapseIcon /></span>
           </button>
           
           <TaskColorPicker
@@ -136,7 +137,7 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
             type="button"
             role="menuitem"
           >
-            🗑️ Delete
+            <DeleteIcon /> Delete
           </button>
         </div>
       )}

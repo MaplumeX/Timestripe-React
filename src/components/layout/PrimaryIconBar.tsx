@@ -1,5 +1,6 @@
 import React from 'react'
 import { ActiveModule } from '../../types'
+import { HorizonsIcon, CalendarIcon, ProgressIcon } from '../icons'
 
 interface PrimaryIconBarProps {
   activeModule: ActiveModule
@@ -11,23 +12,28 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
   onModuleChange 
 }) => {
   const modules = [
-    { id: 'horizons' as const, icon: '🧭', label: 'Horizons' },
-    { id: 'calendar' as const, icon: '📅', label: 'Calendar' },
-    { id: 'progress' as const, icon: '📊', label: 'Progress' }
+    { id: 'horizons' as const, icon: HorizonsIcon, label: 'Horizons' },
+    { id: 'calendar' as const, icon: CalendarIcon, label: 'Calendar' },
+    { id: 'progress' as const, icon: ProgressIcon, label: 'Progress' }
   ]
 
   return (
     <div className="primary-icon-bar">
-      {modules.map((module) => (
-        <button
-          key={module.id}
-          className={`icon-button ${activeModule === module.id ? 'active' : ''}`}
-          onClick={() => onModuleChange(module.id)}
-          title={module.label}
-        >
-          <span style={{ fontSize: '18px' }}>{module.icon}</span>
-        </button>
-      ))}
+      {modules.map((module) => {
+        const IconComponent = module.icon
+        return (
+          <button
+            key={module.id}
+            className={`icon-button ${activeModule === module.id ? 'active' : ''}`}
+            onClick={() => onModuleChange(module.id)}
+            title={module.label}
+          >
+            <IconComponent 
+              color={activeModule === module.id ? '#ff8c00' : '#6b7280'}
+            />
+          </button>
+        )
+      })}
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { TaskMenu } from './TaskMenu'
 import { TaskInlineEdit } from './TaskInlineEdit'
 import { TaskEditModal } from '../common/TaskEditModal'
 import { TaskInput } from '../common/TaskInput'
+import { ExpandIcon, CollapseIcon, MoreIcon } from '../icons'
 
 /**
  * 从父任务的时间字段推导出子任务的 defaultDate
@@ -211,7 +212,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
               aria-expanded={hierarchy.showChildren}
               disabled={hierarchy.loading}
             >
-              {hierarchy.loading ? '⏳' : hierarchy.showChildren ? '▼' : '▶'}
+              {hierarchy.loading ? '⏳' : hierarchy.showChildren ? <ExpandIcon /> : <CollapseIcon />}
             </button>
           ) : (
             <div className="hierarchy-spacer" />

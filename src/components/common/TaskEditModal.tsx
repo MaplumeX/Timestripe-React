@@ -2,6 +2,19 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Task } from '../../types'
 import { useData } from '../../contexts/DataContext'
 import { TaskColorPicker } from '../task/TaskColorPicker'
+import { 
+  FavoriteIcon, 
+  PinIcon, 
+  FocusIcon, 
+  CloseIcon, 
+  DeleteIcon, 
+  ColorIcon, 
+  AddIcon, 
+  MoreIcon, 
+  ExpandIcon, 
+  CollapseIcon, 
+  BackIcon 
+} from '../icons'
 
 interface TaskEditModalProps {
   isOpen: boolean
@@ -272,12 +285,12 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
       <div className="timestripe-focus-mode">
         <div className="focus-mode-content">
           <div className="focus-mode-header">
-            <button 
+            <button
               className="focus-mode-exit"
               onClick={() => setIsFocusMode(false)}
               title="Exit Focus Mode"
             >
-              ←
+              <BackIcon />
             </button>
           </div>
           <div className="focus-mode-task">
@@ -381,7 +394,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
               onClick={() => setExpanded(!expanded)}
               title={expanded ? "折叠" : "展开"}
             >
-              {expanded ? '▼' : '▶'}
+              {expanded ? <ExpandIcon /> : <CollapseIcon />}
             </button>
           ) : (
             <div className="subtask-expand-placeholder"></div>
@@ -412,7 +425,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
               onClick={() => handleSubTaskDelete(subTask.id)}
               title="删除子任务"
             >
-              ✕
+              <CloseIcon />
             </button>
           </div>
         </div>
@@ -451,28 +464,28 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
               onClick={handleFavorite}
               title="Add to Favorites"
             >
-              ♡
+              <FavoriteIcon />
             </button>
             <button 
               className="header-icon" 
               onClick={handlePin}
               title="Pin Task"
             >
-              📌
+              <PinIcon />
             </button>
             <button 
               className="header-icon" 
               onClick={() => setIsFocusMode(true)}
               title="Focus Mode"
             >
-              ⤢
+              <FocusIcon />
             </button>
             <button 
               className="header-icon" 
               onClick={onClose}
               title="Close"
             >
-              ✕
+              <CloseIcon />
             </button>
           </div>
         </div>
@@ -545,12 +558,12 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                   onClick={() => setShowMoreMenu(!showMoreMenu)}
                   title="More Options"
                 >
-                  ⋯
+                  <MoreIcon />
                 </button>
                 {showMoreMenu && (
                   <div className="more-menu">
                     <button className="menu-item" onClick={handleDelete}>
-                      🗑️ Delete
+                      <DeleteIcon /> Delete
                     </button>
                     <button 
                       ref={colorPickerButtonRef}
@@ -558,11 +571,11 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                       onMouseEnter={() => setShowColorPicker(true)}
                       onMouseLeave={() => setShowColorPicker(false)}
                     >
-                      <span className="menu-item-text">🎨 Color</span>
-                      <span className="menu-item-arrow">▶</span>
+                      <span className="menu-item-text"><ColorIcon /> Color</span>
+                      <span className="menu-item-arrow"><CollapseIcon /></span>
                     </button>
                     <button className="menu-item" onClick={handleAddSubTask}>
-                      ➕ Add SubTask
+                      <AddIcon /> Add SubTask
                     </button>
                     
                     <TaskColorPicker

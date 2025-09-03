@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { ActiveModule, ActiveView } from '../../types'
 import { CurationPanel } from '../horizons/CurationPanel'
 import { SettingsModal } from '../common/SettingsModal'
+import { SettingsIcon } from '../icons'
 
 interface SecondarySidebarProps {
   activeModule: ActiveModule
@@ -106,7 +107,7 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
           className="sidebar-item settings-btn"
           onClick={() => setShowSettings(true)}
         >
-          ⚙️ 设置
+          <SettingsIcon /> 设置
         </button>
       </div>
       

@@ -1,3 +1,124 @@
+/* ===== 图标系统样式 ===== */
+
+/* 图标CSS变量定义 */
+:root {
+  /* 图标颜色变量 */
+  --icon-color-primary: #ff8c00;
+  --icon-color-secondary: #6b7280;
+  --icon-color-hover: #e67e00;
+  --icon-color-muted: #9ca3af;
+  
+  /* 图标尺寸变量 */
+  --icon-size-small: 16px;
+  --icon-size-medium: 20px;
+  --icon-size-large: 24px;
+}
+
+/* 基础图标样式 */
+.icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-clickable {
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.icon-clickable:hover {
+  color: var(--icon-color-hover) !important;
+  transform: scale(1.05);
+}
+
+.icon-clickable:active {
+  transform: scale(0.95);
+}
+
+/* 图标按钮通用样式 */
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.icon-button:hover {
+  background-color: rgba(255, 140, 0, 0.1);
+}
+
+.icon-button.active {
+  background-color: rgba(255, 140, 0, 0.15);
+}
+
+/* 特定图标容器样式 */
+.header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--icon-color-secondary);
+  transition: all 0.15s ease;
+}
+
+.header-icon:hover {
+  background-color: rgba(255, 140, 0, 0.1);
+  color: var(--icon-color-primary);
+}
+
+/* 工具栏图标样式 */
+.toolbar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--icon-color-secondary);
+  transition: all 0.15s ease;
+}
+
+.toolbar-icon:hover {
+  background-color: rgba(255, 140, 0, 0.1);
+  color: var(--icon-color-primary);
+}
+
+/* 菜单项图标样式 */
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--icon-color-secondary);
+}
+
+.menu-item:hover {
+  color: var(--icon-color-primary);
+}
+
+.menu-item-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.menu-item-arrow {
+  margin-left: auto;
+  opacity: 0.6;
+}
+
+/* ===== 图标系统样式结束 ===== */
+
 .app {
   display: flex;
   width: 100vw;
