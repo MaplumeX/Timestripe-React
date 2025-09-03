@@ -23,6 +23,7 @@ export { ExpandIcon } from './indicators/ExpandIcon'
 export { CollapseIcon } from './indicators/CollapseIcon'
 export { BackIcon } from './indicators/BackIcon'
 export { MoreIcon } from './indicators/MoreIcon'
+export { NotesIcon } from './indicators/NotesIcon'
 
 // Base component and types
 export { IconBase } from './IconBase'

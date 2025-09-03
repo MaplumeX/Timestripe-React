@@ -1,6 +1,7 @@
 import React from 'react'
 import { DragOverlay, DropAnimation } from '@dnd-kit/core'
 import { Task } from '../../types'
+import { TaskItem } from '../task/TaskItem'
 
 export interface TaskDragOverlayProps {
   activeTask: Task | null
@@ -10,13 +11,8 @@ export interface TaskDragOverlayProps {
 /**
  * 通用任务拖拽预览组件
  * 
- * 提供统一的任务拖拽视觉反馈，包括：
- * - 任务基本信息显示
- * - 拖拽状态样式
- * - 统一的拖拽动画
- * - 任务背景色保持
- * 
- * 替代之前在每个View组件中重复的DragOverlay代码
+ * 使用真实的TaskItem组件，通过CSS类名统一禁用所有交互，
+ * 实现完全一致的视觉效果而无需修改TaskItem组件逻辑。
  * 
  * @param props 拖拽预览属性
  */
@@ -28,106 +24,34 @@ export const TaskDragOverlay: React.FC<TaskDragOverlayProps> = ({
     <DragOverlay dropAnimation={dropAnimation}>
       {activeTask ? (
         <div 
-          className="task-item" 
+          className="drag-preview-container"
           style={{ 
-            padding: '6px 1px',
-            backgroundColor: activeTask.backgroundColor || '#f1f3f4',
-            border: '1px solid transparent',
-            borderRadius: '6px',
+            // 拖拽预览的特殊样式
+            zIndex: 1000,
             cursor: 'grabbing',
-            display: 'flex',
-            alignItems: 'flex-start',
-            minWidth: '200px',
-            boxSizing: 'border-box',
-            '--task-bg-color': activeTask.backgroundColor || 'transparent',
-            // 拖拽时的特殊样式
-            opacity: 0.9,
-            transform: 'rotate(2deg)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.15)',
-            zIndex: 1000
-          } as React.CSSProperties}
+            // 禁用所有交互的核心样式
+            pointerEvents: 'none',
+            userSelect: 'none',
+            // 保持原始宽度，不限制
+            width: 'auto',
+            // 移除所有边框效果（包括子元素）
+            border: 'none',
+            outline: 'none'
+          }}
         >
-          {/* 拖拽句柄区域 */}
-          <div 
-            className="drag-handle" 
-            style={{ 
-              opacity: 1, 
-              color: '#374151',
-              cursor: 'grabbing',
-              fontSize: '12px',
-              lineHeight: '14px',
-              padding: '0 4px',
-              userSelect: 'none'
-            }}
-          >
-            ⋮⋮
-          </div>
-
-          {/* 层级控制占位 */}
-          <div className="task-hierarchy-controls">
-            <div className="hierarchy-spacer" style={{ width: '16px' }} />
-          </div>
-
-          {/* 复选框 */}
-          <div className="task-checkbox" style={{ marginRight: '8px' }}>
-            <input
-              type="checkbox"
-              checked={activeTask.completed}
-              readOnly
-              style={{ 
-                pointerEvents: 'none',
-                cursor: 'grabbing'
-              }}
-            />
-          </div>
-        
-          {/* 任务内容 */}
-          <div className="task-content" style={{ 
-            cursor: 'grabbing',
-            flex: 1,
-            userSelect: 'none'
+          <div style={{ 
+            // 确保TaskItem内部也没有边框
+            border: 'none',
+            outline: 'none'
           }}>
-            <div 
-              className="task-title" 
-              style={{
-                fontSize: '14px',
-                fontWeight: activeTask.completed ? 'normal' : '500',
-                textDecoration: activeTask.completed ? 'line-through' : 'none',
-                color: activeTask.completed ? '#6b7280' : '#1f2937',
-                marginBottom: activeTask.description ? '4px' : '0'
-              }}
-            >
-              {activeTask.title}
-            </div>
-            {activeTask.description && (
-              <div 
-                className="task-description" 
-                style={{
-                  fontSize: '12px',
-                  color: '#6b7280',
-                  lineHeight: '1.4',
-                  textDecoration: activeTask.completed ? 'line-through' : 'none'
-                }}
-              >
-                {activeTask.description}
-              </div>
-            )}
-          </div>
-
-          {/* 任务优先级指示器（如果有） */}
-          {activeTask.priority && activeTask.priority !== 'normal' && (
-            <div 
-              className="task-priority-indicator"
-              style={{
-                width: '3px',
-                backgroundColor: activeTask.priority === 'high' ? '#ef4444' : 
-                                activeTask.priority === 'urgent' ? '#dc2626' : '#f59e0b',
-                borderRadius: '2px',
-                marginLeft: '4px',
-                alignSelf: 'stretch'
-              }}
+            <TaskItem
+              task={activeTask}
+              onTaskUpdated={() => {}}
+              showDate={false}
+              level={0}
+              onTaskSwitch={() => {}}
             />
-          )}
+          </div>
         </div>
       ) : null}
     </DragOverlay>

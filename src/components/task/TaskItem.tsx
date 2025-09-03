@@ -7,7 +7,7 @@ import { TaskMenu } from './TaskMenu'
 import { TaskInlineEdit } from './TaskInlineEdit'
 import { TaskEditModal } from '../common/TaskEditModal'
 import { TaskInput } from '../common/TaskInput'
-import { ExpandIcon, CollapseIcon, MoreIcon } from '../icons'
+import { ExpandIcon, CollapseIcon, MoreIcon, NotesIcon } from '../icons'
 
 /**
  * 从父任务的时间字段推导出子任务的 defaultDate
@@ -245,10 +245,19 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
             }
           }}
         >
-          <div className="task-title">{task.title}</div>
-          {task.description && (
-            <div className="task-description">{task.description}</div>
-          )}
+          <div className="task-title-row">
+            <div className="task-title">{task.title}</div>
+            {task.description && (
+              <div className="task-description-indicator">
+                <NotesIcon 
+                  size="small" 
+                  color="var(--icon-color-muted)"
+                  title="This task has a description"
+                  aria-label="Task has description"
+                />
+              </div>
+            )}
+          </div>
         </div>
 
         {/* 任务操作菜单 */}

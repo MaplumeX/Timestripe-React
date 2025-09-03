@@ -677,7 +677,7 @@
 /* Task Item Styles */
 .task-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   padding: 6px 1px;
   margin-bottom: 2px;
   background-color: #ffffff;
@@ -715,6 +715,9 @@
 
 .task-checkbox {
   margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .task-checkbox input {
@@ -727,12 +730,31 @@
   flex: 1;
 }
 
+.task-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .task-title {
   font-size: 14px;
   color: #212529;
-  margin-bottom: 4px;
+  margin-bottom: 0;
   line-height: 1.2;
   min-height: 16.8px; /* 14px * 1.2 line-height */
+  flex-shrink: 0;
+}
+
+.task-description-indicator {
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+.task-description-indicator:hover {
+  opacity: 1;
 }
 
 .task-time {
@@ -1443,7 +1465,7 @@
 .task-item.task-input-active .task-content {
   flex: 1;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .task-item.task-input-active .task-input-form {
@@ -1457,7 +1479,7 @@
 .task-item.task-input-active .task-checkbox {
   margin-right: 12px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   padding-top: 0;
 }
 
@@ -1878,13 +1900,6 @@
 
 .menu-item.delete:hover {
   background-color: #f8d7da;
-}
-
-.task-description {
-  font-size: 12px;
-  color: #6c757d;
-  margin-top: 4px;
-  line-height: 1.4;
 }
 
 
