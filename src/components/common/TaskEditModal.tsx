@@ -13,7 +13,11 @@ import {
   MoreIcon, 
   ExpandIcon, 
   CollapseIcon, 
-  BackIcon 
+  BackIcon,
+  AdjustIcon,
+  AttachIcon,
+  EmbedIcon,
+  MoveIcon
 } from '../icons'
 
 interface TaskEditModalProps {
@@ -591,16 +595,16 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                 )}
               </div>
               <button className="toolbar-icon" title="Adjust Horizon">
-                ⚡
+                <AdjustIcon size="small" />
               </button>
               <button className="toolbar-icon" title="Attach File">
-                📎
+                <AttachIcon size="small" />
               </button>
               <button className="toolbar-icon" title="Embed Content">
-                &lt;/&gt;
+                <EmbedIcon size="small" />
               </button>
               <button className="toolbar-icon" title="Move to...">
-                →
+                <MoveIcon size="small" />
               </button>
             </div>
           </div>

@@ -13,6 +13,10 @@ export { ColorIcon } from './actions/ColorIcon'
 export { AddIcon } from './actions/AddIcon'
 export { EditIcon } from './actions/EditIcon'
 export { SettingsIcon } from './actions/SettingsIcon'
+export { AdjustIcon } from './actions/AdjustIcon'
+export { AttachIcon } from './actions/AttachIcon'
+export { EmbedIcon } from './actions/EmbedIcon'
+export { MoveIcon } from './actions/MoveIcon'
 
 // Indicator Icons
 export { ExpandIcon } from './indicators/ExpandIcon'
