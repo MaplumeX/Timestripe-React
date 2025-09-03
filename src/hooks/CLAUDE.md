@@ -1,283 +1,306 @@
 [根目录](../../CLAUDE.md) > [src](../) > **hooks**
 
-# 任务相关Hooks模块
+# Hooks 模块 - 自定义React钩子
+
+## 变更记录 (Changelog)
+- **2025-09-03 16:38:34** - 初始化钩子模块文档
 
 ## 模块职责
 
-任务相关Hooks模块提供完整的任务状态管理、操作封装和性能优化功能。通过React Hooks模式将复杂的任务逻辑进行合理拆分，提供可复用、易测试的状态管理方案。
-
-核心职责：
-- **状态管理**：任务UI状态、编辑状态、加载状态管理
-- **操作封装**：任务CRUD操作的Hook化封装
-- **性能优化**：缓存、批量更新、重渲染优化
-- **层级管理**：父子任务关系的状态管理
-- **交互增强**：菜单定位、拖拽支持等UI交互逻辑
+Hooks模块提供Timestripe React应用的自定义React钩子，封装复杂的业务逻辑和状态管理。主要包含任务操作钩子、拖拽处理钩子、数据优化钩子和UI状态钩子，为组件提供可复用的逻辑抽象和性能优化方案。
 
 ## 入口与启动
 
-### 主要入口点
-- `index.ts` - 统一导出入口，提供所有任务相关Hook
-- `useTaskActions.ts` - 任务操作封装，核心业务逻辑Hook
-- `useTaskState.ts` - 任务UI状态管理
-- `useTaskHierarchy.ts` - 层级任务管理逻辑
-
-### Hook依赖关系
+**模块组织结构**:
 ```
-useTaskActions (核心操作层)
-├── 依赖 DataContext
-├── 封装所有CRUD操作
-└── 提供批量更新能力
+hooks/
+├── task/           # 任务相关钩子
+│   ├── index.ts    # 任务钩子导出索引
+│   ├── useTaskActions.ts
+│   ├── useTaskState.ts
+│   └── ...
+├── useContainerTasks.ts
+├── useViewDragHandling.ts
+└── ...
+```
 
-useTaskState (UI状态层)
-├── 管理编辑状态
-├── 控制菜单显示
-└── 处理加载状态
+**使用模式**:
+```typescript
+// 从task子模块导入
+import { useTaskActions, useTaskCollapseState } from '../hooks/task'
 
-useTaskHierarchy (层级管理层)
-├── 使用 useTaskActions
-├── 管理子任务显示/隐藏
-└── 处理层级相关状态
-
-useOptimizedUpdates (性能优化层)
-├── 批量更新优化
-├── 防抖处理
-└── 重渲染控制
+// 从根模块导入
+import { useViewDragHandling, useSortState } from '../hooks'
 ```
 
 ## 对外接口
 
-### useTaskActions 接口
+### 任务管理钩子 (task/)
+
+**useTaskActions** - 任务操作逻辑
 ```typescript
-interface UseTaskActionsReturn {
-  // 基础操作
+interface TaskActionsReturn {
+  createTask: (data: TaskInput) => Promise<void>
+  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  deleteTask: (id: string) => Promise<void>
   toggleComplete: (task: Task) => Promise<void>
-  deleteTask: (taskId: string) => Promise<void>
-  updateBatch: (updates: Partial<Task>) => Promise<void>
-  
-  // 层级操作
-  createSubTask: (taskData: CreateTaskData) => Promise<Task>
-  moveToParent: (newParentId?: string) => Promise<void>
-  
-  // 状态
-  isLoading: boolean
-  error: string | null
+  duplicateTask: (task: Task) => Promise<void>
 }
 ```
 
-### useTaskState 接口
+**useTaskCollapseState** - 任务折叠状态管理
 ```typescript
-interface UseTaskStateReturn {
-  // 编辑状态
-  uiState: 'idle' | 'editing' | 'loading'
-  editTitle: string
-  editDescription: string
-  
-  // 菜单状态
-  showMenu: boolean
-  showColorPicker: boolean
-  
-  // 操作方法
-  startEditing: () => void
-  cancelEditing: () => void
-  saveEditing: () => Promise<void>
-  toggleMenu: () => void
-  setEditTitle: (title: string) => void
-  setEditDescription: (description: string) => void
+interface CollapseStateReturn {
+  collapsedTasks: Set<string>
+  toggleCollapse: (taskId: string) => void
+  isCollapsed: (taskId: string) => boolean
+  expandAll: () => void
+  collapseAll: () => void
 }
 ```
 
-### useTaskHierarchy 接口
+**useTaskHierarchy** - 任务层级处理
 ```typescript
-interface UseTaskHierarchyReturn {
-  // 层级信息
-  hasChildren: boolean
-  showChildren: boolean
-  childTasks: Task[]
-  
-  // 输入状态
-  showAddSubTaskInput: boolean
-  
-  // 操作方法
-  toggleChildrenVisibility: () => void
-  toggleAddSubTaskInput: () => void
-  handleChildTaskUpdated: () => void
-  
-  // 加载状态
+interface HierarchyReturn {
+  getTaskLevel: (taskId: string) => number
+  getChildTasks: (taskId: string) => Task[]
+  canMoveToParent: (taskId: string, parentId?: string) => boolean
+  moveTaskToParent: (taskId: string, parentId?: string) => Promise<void>
+}
+```
+
+**useOptimizedData** - 数据性能优化
+```typescript
+interface OptimizedDataReturn {
+  filteredTasks: Task[]
+  sortedTasks: Task[]
+  groupedTasks: Record<string, Task[]>
   loading: boolean
+  refresh: () => Promise<void>
+}
+```
+
+### 拖拽交互钩子
+
+**useViewDragHandling** - 视图拖拽处理
+```typescript
+interface ViewDragReturn {
+  previewContainerTasks: Record<string, Task[]>
+  activeTask: Task | null
+  dropAnimation: DropAnimation | null
+  handleDragStart: (event: DragStartEvent) => void
+  handleDragOver: (event: DragOverEvent) => void
+  handleDragEnd: (event: DragEndEvent) => void
+}
+```
+
+**useHorizonsSortHandling** - 时间地平线排序处理
+```typescript
+interface SortHandlingReturn {
+  handleSortChange: (column: string, type: SortType, direction: SortDirection) => void
+  previewSort: (column: string, type: SortType, direction: SortDirection) => void
+  resetSort: (column: string) => void
+}
+```
+
+### UI状态管理钩子
+
+**useSortState** - 排序状态管理
+```typescript
+interface SortStateReturn {
+  sortType: SortType
+  sortDirection: SortDirection
+  handleSortChange: (type: SortType, direction?: SortDirection) => void
+  resetSort: () => void
+}
+```
+
+**useContainerTasks** - 容器任务管理
+```typescript
+interface ContainerTasksReturn {
+  containerTasks: Record<string, Task[]>
+  updateContainerTasks: (containerId: string, tasks: Task[]) => void
+  refreshContainer: (containerId: string) => Promise<void>
 }
 ```
 
 ## 关键依赖与配置
 
+### 外部依赖
+- `@dnd-kit/core` - 拖拽事件类型和工具
+- `react` - React Hooks API
+- `contexts/` - DataContext和SettingsContext
+
 ### 内部依赖
-- `../../contexts/DataContext` - 数据操作和状态获取
-- `../../types/index.ts` - Task类型定义
-- `../../utils/taskTimeUtils` - 时间字段处理工具
+- `utils/` - 工具函数库，特别是排序和时间处理
+- `types/` - 完整的类型定义
+- `services/DataService` - 数据操作服务
 
-### 性能优化配置
-```typescript
-// useCallback 依赖优化
-const toggleComplete = useCallback(async () => {
-  // 最小化依赖数组，避免不必要的重新创建
-}, [task.id, task.completed, updateTask])
-
-// useMemo 计算优化
-const computedProps = useMemo(() => {
-  return heavyComputation(task, children)
-}, [task.id, task.title, children.length])
-
-// 防抖配置
-const debouncedUpdate = useMemo(() => 
-  debounce(updateTask, 300), [updateTask]
-)
-```
-
-### 错误处理策略
-```typescript
-// 统一错误处理模式
-try {
-  await taskOperation()
-} catch (error) {
-  console.error('Task operation failed:', error)
-  setError(error.message)
-  // 不阻断UI，显示错误提示
-}
-```
+### 性能优化策略
+- `useMemo` 缓存计算密集型结果
+- `useCallback` 避免函数重新创建
+- 防抖处理频繁操作
+- 增量更新减少重渲染
 
 ## 数据模型
 
-### Hook状态结构
+### Hook参数和返回值类型
+
+**通用参数模式**:
 ```typescript
-// useTaskState 内部状态
-interface TaskStateInternal {
-  uiState: 'idle' | 'editing' | 'loading'
-  editTitle: string
-  editDescription: string
-  showMenu: boolean
-  showColorPicker: boolean
-  originalTitle: string     // 编辑回滚用
-  originalDescription: string
+// 配置型参数
+interface HookConfig {
+  enabled?: boolean
+  debounceMs?: number
+  cacheSize?: number
 }
 
-// useTaskHierarchy 内部状态
-interface TaskHierarchyInternal {
-  childTasks: Task[]
-  showChildren: boolean
-  showAddSubTaskInput: boolean
-  loading: boolean
-  error: string | null
+// 依赖注入型参数  
+interface HookDeps {
+  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  refreshData: () => Promise<void>
+  containerTasks: Record<string, Task[]>
 }
 ```
 
-### 缓存策略
+**状态管理模式**:
 ```typescript
-// useTaskCache 缓存设计
-interface TaskCache {
-  tasks: Map<string, Task>
-  children: Map<string, Task[]>  // parentId -> children
-  lastFetch: Map<string, number> // 缓存时间戳
+// 本地状态 + Context状态结合
+const useTaskActions = () => {
+  const { updateTask, refreshData } = useData() // Context
+  const [loading, setLoading] = useState(false) // 本地状态
+  const [error, setError] = useState<string | null>(null)
   
-  // 缓存失效策略
-  TTL: number  // 5分钟
-  maxSize: number  // 最大缓存任务数
+  // 操作逻辑...
 }
 ```
+
+### 缓存和优化机制
+
+**useOptimizedData缓存策略**:
+- 使用Map缓存计算结果
+- 依赖变更时自动失效缓存
+- 支持配置缓存大小限制
+
+**拖拽预览优化**:
+- 预计算拖拽目标位置
+- 视觉反馈与数据更新分离
+- 支持拖拽取消回滚
 
 ## 测试与质量
 
-### 当前测试状态
-- 通过组件集成测试间接覆盖
-- 重点测试复杂交互流程（层级操作、批量更新）
-- 性能优化效果通过React DevTools验证
+**当前状态**: 无专门的Hook测试
 
-### Hook测试策略
-```typescript
-// 建议的Hook测试结构
-describe('useTaskActions', () => {
-  test('应该正确切换任务完成状态', async () => {
-    const { result } = renderHook(() => useTaskActions(mockTask))
-    await act(async () => {
-      await result.current.toggleComplete()
-    })
-    expect(mockUpdateTask).toHaveBeenCalledWith(
-      mockTask.id, 
-      { completed: !mockTask.completed }
-    )
-  })
-})
-```
+**建议测试方法**:
+- 使用 `@testing-library/react-hooks` 测试Hook逻辑
+- Mock Context和外部依赖
+- 测试异步操作和错误处理
+- 验证性能优化效果
 
-### 性能监控点
-- Hook重新执行频率
-- 不必要的重渲染计数
-- 内存泄漏检查（useEffect清理）
-- 异步操作竞态条件
+**关键测试场景**:
+1. **任务操作**: CRUD操作的状态变更和副作用
+2. **拖拽逻辑**: 拖拽事件处理和预览状态
+3. **性能优化**: 缓存机制和重渲染控制
+4. **错误处理**: 异常情况的状态恢复
+5. **内存泄漏**: Hook清理和订阅管理
 
 ## 常见问题 (FAQ)
 
-### Q: 如何添加新的任务操作Hook？
-A: 遵循现有模式：
-1. 在 `hooks/task/` 目录创建新Hook文件
-2. 实现Hook逻辑，封装DataContext操作
-3. 在 `index.ts` 中导出
-4. 在相关组件中使用
-
-### Q: Hook的错误处理最佳实践？
+### Q: 如何创建新的自定义Hook？
 A: 
-- 在Hook内部捕获错误，设置错误状态
-- 返回错误信息给组件决定如何展示
-- 不在Hook中直接显示错误UI
-- 记录详细错误日志用于调试
+1. 确定Hook的职责范围和抽象层级
+2. 定义清晰的参数和返回值接口
+3. 使用适当的React Hooks API
+4. 考虑性能优化和错误处理
+5. 添加到对应的子模块并导出
+
+### Q: 拖拽Hook是如何工作的？
+A: 
+- 监听 `@dnd-kit` 的拖拽事件
+- 维护预览状态 (`previewContainerTasks`)
+- 计算拖拽目标和时间上下文
+- 执行数据更新和视觉反馈
+- 支持跨时间维度拖拽
+
+### Q: 任务折叠状态如何持久化？
+A: 
+- 使用 `useState` 管理折叠状态集合
+- 可扩展为使用localStorage持久化
+- 支持全展开/全折叠操作
+- 与任务层级显示逻辑集成
 
 ### Q: 如何优化Hook的性能？
 A: 
-- 使用useCallback缓存函数，减少子组件重渲染
-- 使用useMemo缓存计算结果
-- 最小化useEffect的依赖数组
-- 合理使用React.memo包装使用Hook的组件
-
-### Q: useTaskCache何时清理缓存？
-A: 
-- 任务更新/删除时立即清理相关缓存
-- 组件卸载时清理所有相关缓存
-- 达到TTL时间时自动失效
-- 内存压力时LRU策略清理
+- 合理使用 `useMemo` 和 `useCallback`
+- 避免在Hook内部创建不必要的对象
+- 使用防抖处理频繁操作
+- 考虑将大型Hook拆分为更小的Hook
 
 ## 相关文件清单
 
-```
-src/hooks/task/
-├── index.ts                   # Hook导出入口
-├── useTaskActions.ts          # 任务操作封装（85行）
-├── useTaskState.ts            # UI状态管理
-├── useTaskHierarchy.ts        # 层级管理逻辑
-├── useTaskCache.ts            # 数据缓存优化
-├── useOptimizedData.ts        # 数据查询优化
-├── useOptimizedUpdates.ts     # 更新操作优化
-└── useMenuPosition.ts         # 菜单定位逻辑
-```
+### 任务管理钩子 (task/)
 
-### 代码统计
-- **总行数**: 约700行
-- **Hook数量**: 8个专用Hook
-- **TypeScript**: 100%类型安全
-- **复用率**: 高（多组件共用）
+**index.ts** - 任务钩子导出索引
+- 统一导出所有任务相关钩子
+- 便于其他模块批量引用
 
-## 变更记录 (Changelog)
+**useTaskActions.ts** - 任务操作钩子
+- 封装任务CRUD操作
+- 统一错误处理和加载状态
+- 与DataContext集成
 
-### 2025-08-30 - 当前状态
-- ✅ 核心任务操作Hook完整实现
-- ✅ 性能优化Hook正常工作
-- ✅ 层级管理Hook稳定运行
-- ✅ 缓存策略基础实现
+**useTaskState.ts** - 任务状态管理
+- 本地任务状态缓存
+- 状态同步和更新逻辑
 
-### 待改进项目
-- 🔄 添加Hook单元测试
-- 🔄 实现错误边界Hook
-- 🔄 优化缓存清理策略  
-- 🔄 添加Hook使用文档和示例
-- 🔄 实现通用的加载状态Hook
+**useTaskCollapseState.ts** - 任务折叠状态
+- 管理任务层级展开/折叠
+- 支持批量操作
+- 与任务层级显示集成
+
+**useTaskHierarchy.ts** - 任务层级处理
+- 层级关系计算和验证
+- 支持任务移动操作
+- 层级约束检查
+
+**useOptimizedData.ts** - 数据优化钩子
+- 数据缓存和性能优化
+- 计算密集型操作优化
+- 减少不必要的重渲染
+
+**useTaskCache.ts** - 任务缓存管理
+- 任务数据缓存策略
+- 缓存失效和更新机制
+
+### 拖拽和交互钩子
+
+**useViewDragHandling.ts** - 视图拖拽处理
+- 跨时间维度拖拽逻辑
+- 预览状态管理
+- 与排序功能集成
+
+**useHorizonsSortHandling.ts** - 时间地平线排序
+- 多列排序状态管理
+- 排序预览和应用
+- 与设置上下文集成
+
+**useContainerTasks.ts** - 容器任务管理
+- 按容器组织任务数据
+- 容器间任务移动
+- 任务筛选和分组
+
+### UI状态钩子
+
+**useSortState.ts** - 排序状态管理
+- 排序类型和方向管理
+- 排序状态持久化
+- 排序逻辑抽象
+
+**useMenuPosition.ts** - 菜单位置计算
+- 上下文菜单位置计算
+- 视口边界检测
+- 响应式位置调整
 
 ---
 
-*最后更新: 2025年08月30日 9:41:51*
+*本文档详细介绍了Hooks模块的设计理念和实现细节，为AI理解和维护自定义Hook逻辑提供完整参考。*
