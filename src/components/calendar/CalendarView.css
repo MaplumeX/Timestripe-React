@@ -298,6 +298,12 @@
   color: #333;
 }
 
+/* 本周的周数标签使用橙色 */
+.week-label.current-week {
+  color: #ff9800;
+  font-weight: 700; /* 稍微加粗突出显示 */
+}
+
 .week-task-summary {
   display: flex;
   flex-direction: column;
@@ -364,13 +370,21 @@
 }
 
 .day-cell.today {
-  background-color: #e3f2fd;
-  border: 2px solid #2196f3;
+  /* 移除蓝色边框和背景，保持与普通日期一致 */
+  /* background-color: #e3f2fd; */
+  /* border: 2px solid #2196f3; */
+}
+
+/* 今日的日期数字使用橙色 */
+.day-cell.today .day-number {
+  color: #ff9800;
+  font-weight: 700; /* 稍微加粗突出显示 */
 }
 
 .day-cell.selected {
-  background-color: #fff3e0;
-  border: 2px solid #ff9800;
+  /* 移除橙色边框和背景，保持与普通日期一致 */  
+  /* background-color: #fff3e0; */
+  /* border: 2px solid #ff9800; */
 }
 
 .day-header {

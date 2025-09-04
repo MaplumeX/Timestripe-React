@@ -5,6 +5,7 @@ import { Task } from '../../types'
 import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { TaskInput } from '../common/TaskInput'
+import { getWeekNumber } from '../../utils/taskTimeUtils'
 
 interface WeekIndicatorProps {
   weekNumber: number
@@ -28,6 +29,16 @@ export const WeekIndicator: React.FC<WeekIndicatorProps> = ({
   containerId,
   tasks
 }) => {
+  // 判断是否为当前周
+  const isCurrentWeek = useMemo(() => {
+    const today = new Date()
+    const currentWeekNumber = getWeekNumber(today)
+    const currentYear = today.getFullYear()
+    const weekYear = weekStartDate.getFullYear()
+    
+    return currentWeekNumber === weekNumber && currentYear === weekYear
+  }, [weekNumber, weekStartDate])
+
   // 任务ID列表（为SortableContext缓存）
   const taskIds = useMemo(() => {
     return tasks.map(task => task.id)
@@ -38,36 +49,12 @@ export const WeekIndicator: React.FC<WeekIndicatorProps> = ({
     id: containerId,
   })
 
-  // 计算任务统计信息
-  const weekTaskInfo = useMemo(() => {
-    return {
-      total: tasks.length,
-      completed: tasks.filter(task => task.completed).length
-    }
-  }, [tasks])
-
   return (
     <div className="week-indicator">
       <div className="week-info">
-        <div className="week-label">W{weekNumber}</div>
-        
-        {weekTaskInfo.total > 0 && (
-          <div className="week-task-summary">
-            <div className="task-count">
-              {weekTaskInfo.completed}/{weekTaskInfo.total}
-            </div>
-            <div className="progress-bar">
-              <div 
-                className="progress-fill"
-                style={{
-                  width: weekTaskInfo.total > 0 
-                    ? `${(weekTaskInfo.completed / weekTaskInfo.total) * 100}%`
-                    : '0%'
-                }}
-              />
-            </div>
-          </div>
-        )}
+        <div className={`week-label ${isCurrentWeek ? 'current-week' : ''}`}>
+          W{weekNumber}
+        </div>
       </div>
       
       {/* 显示周任务 */}
