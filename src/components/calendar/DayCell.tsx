@@ -1,5 +1,11 @@
 import React, { useMemo } from 'react'
+import { useDroppable } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
+import { Task } from '../../types'
+import { TaskInput } from '../common/TaskInput'
+import { TaskItem } from '../task/TaskItem'
+import { SortableTaskItem } from '../common/SortableTaskItem'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
 
 interface DayCellProps {
@@ -8,6 +14,9 @@ interface DayCellProps {
   isToday: boolean
   isSelected: boolean
   onClick: () => void
+  // 拖拽相关props - 参考DayColumn设计
+  containerId?: string
+  tasks?: Task[]
 }
 
 export const DayCell: React.FC<DayCellProps> = ({
@@ -15,25 +24,34 @@ export const DayCell: React.FC<DayCellProps> = ({
   isCurrentMonth,
   isToday,
   isSelected,
-  onClick
+  onClick,
+  containerId,
+  tasks: externalTasks
 }) => {
-  const { dayTasks, updateTask } = useData()
+  const { dayTasks: allDayTasks } = useData()
   
-  // 获取当天的任务（仅顶级任务）
+  // 使用外部传递的任务数据（已经过滤和排序），否则使用内部数据
   const dayTaskList = useMemo(() => {
-    return dayTasks.filter(task => 
+    if (externalTasks) {
+      return externalTasks
+    }
+    
+    // 后备方案：内部数据过滤
+    return allDayTasks.filter(task => 
       !task.parentId &&
       matchesTimeContext(task, date, 'day')
     )
-  }, [dayTasks, date])
-
-  const handleTaskToggle = async (taskId: string, completed: boolean) => {
-    try {
-      await updateTask(taskId, { completed })
-    } catch (error) {
-      console.error('Failed to update task:', error)
-    }
-  }
+  }, [allDayTasks, date, externalTasks])
+  
+  // 任务ID列表（为SortableContext缓存）
+  const taskIds = useMemo(() => {
+    return dayTaskList.map(task => task.id)
+  }, [dayTaskList])
+  
+  // 设置可拖放区域
+  const { setNodeRef } = useDroppable({
+    id: containerId || `day-${date.getTime()}`,
+  })
 
   const cellClassName = [
     'day-cell',
@@ -50,35 +68,37 @@ export const DayCell: React.FC<DayCellProps> = ({
       </div>
       
       <div className="day-tasks">
-        {dayTaskList.slice(0, 4).map((task) => (
-          <div key={task.id} className="task-item">
-            <input
-              type="checkbox"
-              checked={task.completed}
-              onChange={(e) => {
-                e.stopPropagation()
-                handleTaskToggle(task.id, e.target.checked)
-              }}
-              className="task-checkbox"
-            />
-            <span 
-              className={`task-title ${task.completed ? 'completed' : ''}`}
-              style={{
-                backgroundColor: task.backgroundColor || undefined,
-                color: task.backgroundColor ? '#fff' : undefined
-              }}
-              title={task.title}
-            >
-              {task.title}
-            </span>
-          </div>
-        ))}
+        {dayTaskList.length > 0 ? (
+          <SortableContext 
+            id={containerId || `day-${date.getTime()}`}
+            items={taskIds}
+            strategy={verticalListSortingStrategy}
+          >
+            <div ref={setNodeRef}>
+              {dayTaskList.map((task) => (
+                <SortableTaskItem key={task.id} id={task.id}>
+                  <div className="compact-task-item">
+                    <TaskItem 
+                      task={task}
+                      showDate={false}
+                    />
+                  </div>
+                </SortableTaskItem>
+              ))}
+            </div>
+          </SortableContext>
+        ) : null}
         
-        {/* 显示更多任务的指示器 */}
-        {dayTaskList.length > 4 && (
-          <div className="more-tasks-indicator">
-            +{dayTaskList.length - 4} more
-          </div>
+        {/* 添加任务输入框 - 仅在选中日期时显示 */}
+        {isSelected && (
+          <TaskInput 
+            placeholder="Add task..."
+            horizon="days"
+            defaultDate={date}
+            onTaskCreated={() => {
+              // Task will be automatically refreshed via data context
+            }}
+          />
         )}
       </div>
     </div>

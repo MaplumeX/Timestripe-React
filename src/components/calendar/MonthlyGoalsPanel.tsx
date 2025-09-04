@@ -1,26 +1,53 @@
 import React, { useMemo } from 'react'
+import { useDroppable } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
+import { Task } from '../../types'
+import { TaskInput } from '../common/TaskInput'
+import { TaskItem } from '../task/TaskItem'
+import { SortableTaskItem } from '../common/SortableTaskItem'
 
 interface MonthlyGoalsPanelProps {
   year: number
   month: number
   onMonthChange: (month: number) => void
+  // 拖拽相关props - 参考DayColumn设计
+  containerId?: string
+  tasks?: Task[]
 }
 
 export const MonthlyGoalsPanel: React.FC<MonthlyGoalsPanelProps> = ({
   year,
   month,
-  onMonthChange
+  onMonthChange,
+  containerId,
+  tasks: externalTasks
 }) => {
-  const { monthTasks, updateTask } = useData()
+  const { monthTasks: allMonthTasks } = useData()
   
-  const monthlyGoals = useMemo(() => {
-    return monthTasks.filter(task => 
+  // 使用外部传递的任务数据（已经过滤和排序），否则使用内部数据
+  const monthGoals = useMemo(() => {
+    if (externalTasks) {
+      return externalTasks
+    }
+    
+    // 后备方案：内部数据过滤
+    return allMonthTasks.filter(task => 
       !task.parentId &&
       task.plannedYear === year &&
       task.plannedMonth === month + 1
     )
-  }, [monthTasks, year, month])
+  }, [allMonthTasks, year, month, externalTasks])
+  
+  // 任务ID列表（为SortableContext缓存）
+  const taskIds = useMemo(() => {
+    return monthGoals.map(task => task.id)
+  }, [monthGoals])
+  
+  // 设置可拖放区域
+  const { setNodeRef } = useDroppable({
+    id: containerId || 'monthly-goals-default',
+  })
 
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -38,14 +65,6 @@ export const MonthlyGoalsPanel: React.FC<MonthlyGoalsPanelProps> = ({
   
   const handleNextMonth = () => {
     onMonthChange(month + 1)
-  }
-
-  const handleGoalToggle = async (goalId: string, completed: boolean) => {
-    try {
-      await updateTask(goalId, { completed })
-    } catch (error) {
-      console.error('Failed to update goal:', error)
-    }
   }
 
   return (
@@ -72,30 +91,39 @@ export const MonthlyGoalsPanel: React.FC<MonthlyGoalsPanelProps> = ({
       </div>
       
       <div className="goals-list">
-        {monthlyGoals.length === 0 ? (
+        {monthGoals.length > 0 ? (
+          <SortableContext 
+            id={containerId || 'monthly-goals-default'}
+            items={taskIds}
+            strategy={verticalListSortingStrategy}
+          >
+            <div ref={setNodeRef}>
+              {monthGoals.map((task) => (
+                <SortableTaskItem key={task.id} id={task.id}>
+                  <TaskItem 
+                    task={task}
+                    showDate={false}
+                  />
+                </SortableTaskItem>
+              ))}
+            </div>
+          </SortableContext>
+        ) : (
           <div className="empty-state">
             <p>暂无月度目标</p>
             <p className="empty-hint">设定本月的关键目标和里程碑</p>
           </div>
-        ) : (
-          monthlyGoals.map(goal => (
-            <div key={goal.id} className="goal-item">
-              <input
-                type="checkbox"
-                checked={goal.completed}
-                onChange={(e) => handleGoalToggle(goal.id, e.target.checked)}
-                className="goal-checkbox"
-              />
-              <span className={`goal-title ${goal.completed ? 'completed' : ''}`}>
-                {goal.title}
-              </span>
-              {goal.description && (
-                <div className="goal-description">{goal.description}</div>
-              )}
-            </div>
-          ))
         )}
       </div>
+      
+      <TaskInput 
+        placeholder="Add monthly goal..."
+        horizon="months"
+        defaultDate={new Date(year, month, 1)}
+        onTaskCreated={() => {
+          // Task will be automatically refreshed via data context
+        }}
+      />
     </div>
   )
 }

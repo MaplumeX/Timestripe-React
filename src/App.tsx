@@ -17,17 +17,20 @@ function App() {
   return (
     <SettingsProvider>
       <DataProvider>
-        <div className="app">
+        <div className={`app ${activeModule === 'calendar' ? 'no-secondary-sidebar' : ''}`}>
           <PrimaryIconBar 
             activeModule={activeModule} 
             onModuleChange={setActiveModule} 
           />
-          <SecondarySidebar 
-            activeModule={activeModule}
-            activeView={activeView}
-            onViewChange={setActiveView}
-            onModuleChange={setActiveModule}
-          />
+          {/* 仅在非calendar模块时显示secondary-sidebar */}
+          {activeModule !== 'calendar' && (
+            <SecondarySidebar 
+              activeModule={activeModule}
+              activeView={activeView}
+              onViewChange={setActiveView}
+              onModuleChange={setActiveModule}
+            />
+          )}
           <MainContent 
             activeModule={activeModule}
             activeView={activeView}

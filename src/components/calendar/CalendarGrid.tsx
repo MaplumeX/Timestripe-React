@@ -1,13 +1,19 @@
 import React, { useMemo } from 'react'
+import { useData } from '../../contexts/DataContext'
+import { Task } from '../../types'
 import { DayCell } from './DayCell'
 import { WeekIndicator } from './WeekIndicator'
 import { getWeekNumber, isSameDay } from '../../utils/taskTimeUtils'
+import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { sortTasksByField } from '../../utils/taskSorting'
 
 interface CalendarGridProps {
   year: number
   month: number
   selectedDate: Date
   onDateChange: (date: Date) => void
+  // 拖拽相关props - 支持为每个日期提供任务数据
+  containerTasks?: Record<string, Task[]>
 }
 
 interface DayData {
@@ -15,6 +21,8 @@ interface DayData {
   isCurrentMonth: boolean
   isToday: boolean
   isSelected: boolean
+  containerId: string
+  tasks: Task[]
 }
 
 interface WeekData {
@@ -26,11 +34,13 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   year,
   month,
   selectedDate,
-  onDateChange
+  onDateChange,
+  containerTasks
 }) => {
+  const { dayTasks } = useData()
   const today = useMemo(() => new Date(), [])
 
-  // 生成日历网格数据
+  // 生成日历网格数据，并为每个日期生成容器ID和任务数据
   const calendarData = useMemo(() => {
     const firstDayOfMonth = new Date(year, month, 1)
     const startDate = new Date(firstDayOfMonth)
@@ -49,17 +59,35 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         days: []
       }
       
-      // 生成一周7天的数据
+      // 生成1周7天的数据
       for (let day = 0; day < 7; day++) {
         const isCurrentMonth = current.getMonth() === month
         const isToday = isSameDay(current, today)
         const isSelected = isSameDay(current, selectedDate)
+        const currentDateCopy = new Date(current)
+        
+        // 生成容器ID
+        const containerId = `day-${currentDateCopy.getFullYear()}-${currentDateCopy.getMonth()}-${currentDateCopy.getDate()}`
+        
+        // 获取当天的任务数据
+        let dayTasksForDate: Task[] = []
+        if (containerTasks && containerTasks[containerId]) {
+          dayTasksForDate = containerTasks[containerId]
+        } else {
+          // 后备方案：从全部dayTasks中过滤
+          const allDayTasksFiltered = dayTasks.filter(task => 
+            !task.parentId && matchesTimeContext(task, currentDateCopy, 'day')
+          )
+          dayTasksForDate = sortTasksByField(allDayTasksFiltered, 'createdAt', 'asc')
+        }
         
         weekData.days.push({
-          date: new Date(current),
+          date: currentDateCopy,
           isCurrentMonth,
           isToday,
-          isSelected
+          isSelected,
+          containerId,
+          tasks: dayTasksForDate
         })
         
         current.setDate(current.getDate() + 1)
@@ -74,7 +102,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     }
     
     return weeks
-  }, [year, month, selectedDate, today])
+  }, [year, month, selectedDate, today, containerTasks, dayTasks])
 
   const weekdayHeaders = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
   const monthNames = [
@@ -111,6 +139,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                   isToday={dayData.isToday}
                   isSelected={dayData.isSelected}
                   onClick={() => onDateChange(dayData.date)}
+                  containerId={dayData.containerId}
+                  tasks={dayData.tasks}
                 />
               ))}
             </div>

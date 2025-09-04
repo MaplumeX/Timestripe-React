@@ -126,6 +126,11 @@
   background-color: #ffffff;
 }
 
+/* 没有secondary-sidebar时的布局调整 */
+.app.no-secondary-sidebar .main-content {
+  /* 无需特殊处理，flex: 1会自动填充可用空间 */
+}
+
 /* Modal Styles */
 .modal-overlay {
   position: fixed;
