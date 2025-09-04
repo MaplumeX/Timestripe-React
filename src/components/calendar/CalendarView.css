@@ -225,7 +225,7 @@
 
 .calendar-weekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr) 80px;
+  grid-template-columns: repeat(8, 1fr);
   gap: 1px;
   background-color: #e9ecef;
   border-radius: 6px;
@@ -248,16 +248,25 @@
   overflow: hidden;
   border: 1px solid #e9ecef;
   border-radius: 8px;
-  background-color: #e9ecef;
+  background-color: #ffffff; /* 改为白色背景，与单元格一致 */
   display: flex;
   flex-direction: column;
 }
 
 .calendar-week {
   display: grid;
-  grid-template-columns: repeat(7, 1fr) 80px;
-  gap: 1px;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0px; /* 去掉间距，使用边框分隔 */
   /* 移除固定高度，让内容决定高度 */
+}
+
+/* 最后一行的单元格不需要底边框 */
+.calendar-week:last-child .day-cell {
+  border-bottom: none;
+}
+
+.calendar-week:last-child .week-indicator {
+  border-bottom: none;
 }
 
 /* Week Indicator Styles */
@@ -270,18 +279,21 @@
   padding: 8px;
   min-height: 80px; /* 设置最小高度，让内容决定实际高度 */
   border-left: 1px solid #e9ecef; /* 添加左边框分隔 */
+  border-bottom: 1px solid #e9ecef; /* 添加底部边框 */
+  grid-column: 8; /* 明确指定占据第8列 */
+  /* 作为最右列，不需要右边框 */
 }
 
 .week-info {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 12px; /* 为周任务留出空间 */
+  gap: 2px; /* 减少间距以节省空间 */
+  margin-bottom: 8px; /* 减少底部边距 */
 }
 
 .week-label {
-  font-size: 12px;
+  font-size: 11px; /* 稍微减小字体 */
   font-weight: 600;
   color: #333;
 }
@@ -290,18 +302,19 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px; /* 减少间距 */
   width: 100%;
 }
 
 .task-count {
-  font-size: 11px;
+  font-size: 10px; /* 减小字体 */
   color: #6c757d;
 }
 
 .progress-bar {
-  width: 40px;
-  height: 4px;
+  width: 100%; /* 使用全宽度 */
+  max-width: 50px; /* 但限制最大宽度 */
+  height: 3px; /* 稍微减小高度 */
   background-color: #e9ecef;
   border-radius: 2px;
   overflow: hidden;
@@ -318,19 +331,27 @@
 .week-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 1px;
+  gap: 0px; /* 去掉间距，使用边框分隔 */
   grid-column: 1 / 8; /* 占据前7列 */
 }
 
 .day-cell {
   background-color: #ffffff;
-  padding: 6px; /* 减少内边距 */
+  padding: 6px; /* 保持合理的内边距 */
   cursor: pointer;
   transition: background-color 0.2s ease;
   display: flex;
   flex-direction: column;
-  min-height: 80px; /* 减少最小高度，保持紧凑 */
+  min-height: 80px; /* 与WeekIndicator保持一致的最小高度 */
   border-right: 1px solid #e9ecef;
+  border-bottom: 1px solid #e9ecef; /* 添加底部边框 */
+  /* 确保内容不会溢出 */
+  overflow: hidden;
+}
+
+/* 每行最后一个DayCell（星期日）不需要右边框 */
+.day-cell:nth-child(7) {
+  border-right: none;
 }
 
 .day-cell:hover {
@@ -370,8 +391,9 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  /* 移除overflow hidden，让任务可以扩展高度 */
+  gap: 2px; /* 减少间距以适应等宽布局 */
+  /* 确保任务内容不会溢出 */
+  overflow: hidden;
 }
 
 .task-item {
@@ -441,11 +463,11 @@
   }
   
   .calendar-weekdays {
-    grid-template-columns: repeat(7, 1fr) 60px;
+    grid-template-columns: repeat(8, 1fr);
   }
   
   .calendar-week {
-    grid-template-columns: repeat(7, 1fr) 60px;
+    grid-template-columns: repeat(8, 1fr);
     min-height: 80px;
   }
   
@@ -460,7 +482,7 @@
 }
 
 
-/* 紧凑任务项样式 - 适配日历网格中的TaskItem */
+/* 紧凑任务项样式 - 适配日历网格中的TaskItem - 优化等宽布局 */
 .compact-task-item {
   margin: 1px 0;
 }
@@ -475,20 +497,28 @@
 
 .compact-task-item .task-content {
   padding: 1px 2px;
+  flex: 1;
+  overflow: hidden;
 }
 
 .compact-task-item .task-title-row {
   gap: 2px;
+  align-items: center;
 }
 
 .compact-task-item .task-title {
   font-size: 9px;
   line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
 }
 
 .compact-task-item .task-checkbox input {
   width: 10px;
   height: 10px;
+  flex-shrink: 0;
 }
 
 .compact-task-item .drag-handle {
@@ -497,11 +527,13 @@
 
 .compact-task-item .task-hierarchy-controls {
   width: 12px;
+  flex-shrink: 0;
 }
 
 .compact-task-item .task-actions {
   opacity: 0;
   transition: opacity 0.2s ease;
+  flex-shrink: 0;
 }
 
 .compact-task-item:hover .task-actions {
@@ -520,12 +552,12 @@
   margin-top: 2px;
 }
 
-/* 周任务显示样式 */
+/* 周任务显示样式 - 优化为等宽布局 */
 .week-tasks {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px; /* 减少间距 */
   width: 100%;
 }
 
@@ -534,8 +566,8 @@
 }
 
 .week-tasks .compact-task-item .task-item {
-  padding: 1px 2px;
-  font-size: 9px;
+  padding: 1px 3px; /* 减少内边距 */
+  font-size: 8px; /* 减小字体以适应等宽布局 */
   line-height: 1.1;
   border-radius: 2px;
   min-height: 12px;
@@ -544,6 +576,9 @@
 .week-tasks .compact-task-item .task-title {
   font-size: 8px;
   line-height: 1.0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .week-tasks .compact-task-item .task-checkbox input {
@@ -553,4 +588,15 @@
 
 .week-tasks .compact-task-item .drag-handle {
   display: none; /* 在周指示器中隐藏拖拽句柄以节省空间 */
+}
+
+/* 周任务输入框样式调整 */
+.week-tasks .task-input {
+  font-size: 8px;
+}
+
+.week-tasks .task-input input {
+  font-size: 8px;
+  padding: 2px 4px;
+  min-height: 16px;
 }
