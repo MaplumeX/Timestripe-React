@@ -28,6 +28,9 @@ interface DayData {
 interface WeekData {
   weekNumber: number
   days: DayData[]
+  weekStartDate: Date
+  weekContainerId: string
+  weekTasks: Task[]
 }
 
 export const CalendarGrid: React.FC<CalendarGridProps> = ({
@@ -54,9 +57,22 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     
     // 生成6周的数据（足以覆盖任何月份）
     for (let week = 0; week < 6; week++) {
+      const weekStartDate = new Date(current)
+      const weekNumber = getWeekNumber(current)
+      const weekContainerId = `week-${weekStartDate.getFullYear()}-${weekNumber}`
+      
+      // 获取当周的任务数据
+      let weekTasksForWeek: Task[] = []
+      if (containerTasks && containerTasks[weekContainerId]) {
+        weekTasksForWeek = containerTasks[weekContainerId]
+      }
+      
       const weekData: WeekData = {
-        weekNumber: getWeekNumber(current),
-        days: []
+        weekNumber,
+        days: [],
+        weekStartDate,
+        weekContainerId,
+        weekTasks: weekTasksForWeek
       }
       
       // 生成1周7天的数据
@@ -148,7 +164,9 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             <WeekIndicator 
               weekNumber={week.weekNumber}
               year={year}
-              weekStartDate={week.days[0].date}
+              weekStartDate={week.weekStartDate}
+              containerId={week.weekContainerId}
+              tasks={week.weekTasks}
             />
           </div>
         ))}

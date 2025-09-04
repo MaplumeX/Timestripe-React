@@ -16,7 +16,7 @@ import { MonthlyGoalsPanel } from './MonthlyGoalsPanel'
 import { CalendarGrid } from './CalendarGrid'
 import { TaskDragOverlay } from '../common/TaskDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
-import { matchesTimeContext } from '../../utils/taskTimeUtils'
+import { matchesTimeContext, getWeekNumber } from '../../utils/taskTimeUtils'
 import { sortTasksByField } from '../../utils/taskSorting'
 import './CalendarView.css'
 
@@ -29,7 +29,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   selectedDate: initialSelectedDate,
   onDateChange
 }) => {
-  const { yearTasks, monthTasks, dayTasks, updateTask, refreshData } = useData()
+  const { yearTasks, monthTasks, weekTasks, dayTasks, updateTask, refreshData } = useData()
   const { updateColumnSort } = useSettings()
   const [selectedDate, setSelectedDate] = useState(initialSelectedDate || new Date())
   const [currentYear, setCurrentYear] = useState(selectedDate.getFullYear())
@@ -59,7 +59,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     )
     tasks[containerIds.month] = sortTasksByField(monthTasksFiltered, 'createdAt', 'asc')
     
-    // 日历网格任务 - 为每个日期生成容器任务
+    // 日历网格任务 - 为每个日期和周生成容器任务
     const firstDayOfMonth = new Date(currentYear, currentMonth, 1)
     const startDate = new Date(firstDayOfMonth)
     const dayOfWeek = (firstDayOfMonth.getDay() + 6) % 7
@@ -68,6 +68,21 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     // 生成6周的日期任务数据
     const current = new Date(startDate)
     for (let week = 0; week < 6; week++) {
+      // 计算当前周的开始日期和周数
+      const weekStartDate = new Date(current)
+      const weekNumber = getWeekNumber(weekStartDate)
+      const weekContainerId = `week-${weekStartDate.getFullYear()}-${weekNumber}`
+      
+      // 为这一周添加周任务
+      if (!tasks[weekContainerId]) {
+        const weekTasksFiltered = weekTasks.filter(task => 
+          !task.parentId && 
+          task.plannedYear === weekStartDate.getFullYear() &&
+          task.plannedWeek === weekNumber
+        )
+        tasks[weekContainerId] = sortTasksByField(weekTasksFiltered, 'createdAt', 'asc')
+      }
+      
       for (let day = 0; day < 7; day++) {
         const currentDateCopy = new Date(current)
         const containerId = `day-${currentDateCopy.getFullYear()}-${currentDateCopy.getMonth()}-${currentDateCopy.getDate()}`
@@ -86,7 +101,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     }
     
     return tasks
-  }, [yearTasks, monthTasks, dayTasks, currentYear, currentMonth, containerIds])
+  }, [yearTasks, monthTasks, weekTasks, dayTasks, currentYear, currentMonth, containerIds])
 
   // 时间片数据 - 用于拖拽处理
   const timeSlices = useMemo(() => [

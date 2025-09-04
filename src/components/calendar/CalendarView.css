@@ -253,17 +253,19 @@
   background-color: #f8f9fa;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 8px;
+  align-items: stretch; /* 让任务内容可以伸展 */
+  justify-content: flex-start;
+  padding: 8px;
+  min-height: 80px; /* 设置最小高度，让内容决定实际高度 */
+  border-left: 1px solid #e9ecef; /* 添加左边框分隔 */
 }
 
 .week-info {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  flex: 1;
+  gap: 4px;
+  margin-bottom: 12px; /* 为周任务留出空间 */
 }
 
 .week-label {
@@ -515,4 +517,39 @@
   background-color: #f8f9fa;
   border-radius: 2px;
   margin-top: 2px;
+}
+
+/* 周任务显示样式 */
+.week-tasks {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.week-tasks .compact-task-item {
+  margin: 1px 0;
+}
+
+.week-tasks .compact-task-item .task-item {
+  padding: 1px 2px;
+  font-size: 9px;
+  line-height: 1.1;
+  border-radius: 2px;
+  min-height: 12px;
+}
+
+.week-tasks .compact-task-item .task-title {
+  font-size: 8px;
+  line-height: 1.0;
+}
+
+.week-tasks .compact-task-item .task-checkbox input {
+  width: 8px;
+  height: 8px;
+}
+
+.week-tasks .compact-task-item .drag-handle {
+  display: none; /* 在周指示器中隐藏拖拽句柄以节省空间 */
 }
