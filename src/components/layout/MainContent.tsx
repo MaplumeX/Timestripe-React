@@ -2,6 +2,7 @@ import React from 'react'
 import { ActiveModule, ActiveView } from '../../types'
 import { HorizonsDashboard } from '../horizons/HorizonsDashboard'
 import { ProgressView } from '../progress/ProgressView'
+import { CalendarView } from '../calendar/CalendarView'
 
 interface MainContentProps {
   activeModule: ActiveModule
@@ -19,14 +20,7 @@ export const MainContent: React.FC<MainContentProps> = ({
       case 'progress':
         return <ProgressView />
       case 'calendar':
-        return (
-          <div className="content-body">
-            <div style={{ padding: '24px', textAlign: 'center', color: '#6c757d' }}>
-              <h2>日历</h2>
-              <p>日历模块即将推出</p>
-            </div>
-          </div>
-        )
+        return <CalendarView />
       default:
         return (
           <div className="content-body">
