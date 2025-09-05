@@ -2765,6 +2765,21 @@
   color: #374151;
 }
 
+/* 拖拽预览容器样式 */
+.drag-preview-container .task-item:not(.has-background) {
+  background-color: #f1f3f4 !important;
+}
+
+/* 确保拖拽预览中的子任务也有hover背景色 */
+.drag-preview-container .child-tasks .task-item:not(.has-background) {
+  background-color: #f1f3f4 !important;
+}
+
+/* 拖拽预览中保持拖拽句柄的可见性 */
+.drag-preview-container .drag-handle {
+  opacity: 0.6 !important;
+}
+
 .hierarchy-toggle:hover {
   background-color: #f8f9fa;
   color: #495057;

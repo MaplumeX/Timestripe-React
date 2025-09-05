@@ -2,13 +2,10 @@ import React from 'react'
 import { DragOverlay, DropAnimation } from '@dnd-kit/core'
 import { Task } from '../../types'
 import { TaskItem } from '../task/TaskItem'
-import { getGlobalCollapseState } from '../../hooks/task/useTaskCollapseState'
 
 export interface TaskDragOverlayProps {
   activeTask: Task | null
   dropAnimation?: DropAnimation
-  // 可选：外部传入的折叠状态映射（用于特殊场景）
-  collapseStateMap?: Map<string, boolean>
 }
 
 /**
@@ -26,8 +23,7 @@ export interface TaskDragOverlayProps {
  */
 export const TaskDragOverlay: React.FC<TaskDragOverlayProps> = ({
   activeTask,
-  dropAnimation,
-  collapseStateMap
+  dropAnimation
 }) => {
   return (
     <DragOverlay dropAnimation={dropAnimation}>
@@ -48,11 +44,14 @@ export const TaskDragOverlay: React.FC<TaskDragOverlayProps> = ({
             outline: 'none'
           }}
         >
-          <div style={{ 
-            // 确保TaskItem内部也没有边框
-            border: 'none',
-            outline: 'none'
-          }}>
+          <div 
+            className="drag-preview-task-container"
+            style={{ 
+              // 确保TaskItem内部也没有边框
+              border: 'none',
+              outline: 'none'
+            }}
+          >
             {/* 
               TaskItem会自动从全局状态获取折叠状态，
               确保预览中的子任务显示/隐藏与原始任务一致
