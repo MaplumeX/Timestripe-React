@@ -1350,16 +1350,16 @@
 
 /* Enhanced Task Input Styles */
 .task-input-compact {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .task-input-trigger {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   padding: 6px 1px;
   background-color: #ffffff;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   box-sizing: border-box;
   transition: background-color 0.2s ease-out;
@@ -1381,6 +1381,11 @@
 
 .task-input-trigger .add-checkbox {
   margin-right: 12px;
+}
+
+/* Ensure baseline alignment with task title */
+.task-input-trigger .placeholder-text {
+  margin-bottom: 0;
 }
 
 .placeholder-text {
@@ -1432,6 +1437,7 @@
   border: 1px solid transparent;
   background-color: #ffffff;
   box-sizing: border-box;
+  cursor: default;
 }
 
 .task-item.task-input-active:hover {

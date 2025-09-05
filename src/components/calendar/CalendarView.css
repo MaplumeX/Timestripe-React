@@ -429,7 +429,8 @@
   overflow: hidden;
 }
 
-.task-item {
+/* Scope day view overrides to day-tasks to avoid global leakage */
+.day-tasks .task-item {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -438,13 +439,12 @@
   line-height: 1.2;
 }
 
-.task-checkbox {
-  flex-shrink: 0;
+.day-tasks .task-checkbox input {
   width: 12px;
   height: 12px;
 }
 
-.task-title {
+.day-tasks .task-title {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -454,7 +454,7 @@
   font-size: 10px;
 }
 
-.task-title.completed {
+.day-tasks .task-title.completed {
   text-decoration: line-through;
   opacity: 0.6;
 }
