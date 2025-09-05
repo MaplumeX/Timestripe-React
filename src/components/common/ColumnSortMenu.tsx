@@ -9,6 +9,7 @@ interface ColumnSortMenuProps {
   onSortChange: (sortType: SortType, direction: SortDirection) => void
   disabled?: boolean
   className?: string
+  compact?: boolean  // 紧凑模式，用于小空间显示
 }
 
 export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
@@ -16,7 +17,8 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
   currentDirection,
   onSortChange,
   disabled = false,
-  className = ''
+  className = '',
+  compact = false
 }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
@@ -32,8 +34,8 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
 
   // 智能菜单定位计算
   const calculatePosition = useCallback((triggerRect: DOMRect) => {
-    const menuWidth = 200
-    const menuHeight = 280
+    const menuWidth = compact ? 160 : 200
+    const menuHeight = compact ? 240 : 280
     const viewport = { width: window.innerWidth, height: window.innerHeight }
     
     let top = triggerRect.bottom + 4
@@ -50,7 +52,7 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
     }
     
     setMenuPosition({ top, left })
-  }, [])
+  }, [compact])
 
   // 菜单开关控制
   const toggleMenu = useCallback(() => {
@@ -119,12 +121,12 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
   }, [isOpen, closeMenu])
 
   return (
-    <div className={`column-sort-menu ${className}`}>
+    <div className={`column-sort-menu ${compact ? 'compact' : ''} ${className}`}>
       <button
         ref={triggerRef}
         onClick={toggleMenu}
         disabled={disabled}
-        className="sort-menu-trigger"
+        className={`sort-menu-trigger ${compact ? 'compact' : ''}`}
         title={`点击设置排序`}
         type="button"
         aria-expanded={isOpen}
@@ -135,12 +137,12 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
       
       {isOpen && (
         <div 
-          className="sort-dropdown"
+          className={`sort-dropdown ${compact ? 'compact' : ''} ${className}`}
           style={{
             position: 'fixed',
             top: `${menuPosition.top}px`,
             left: `${menuPosition.left}px`,
-            zIndex: 1000
+            zIndex: className?.includes('goals-panel-sort') ? 99999 : 1000
           }}
           role="menu"
         >
@@ -155,9 +157,11 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
                 role="menuitem"
               >
                 <div className="option-name">{option.label}</div>
-                <div className="option-preview">
-                  {getSortPreviewText(option.value, currentDirection)}
-                </div>
+                {!compact && (
+                  <div className="option-preview">
+                    {getSortPreviewText(option.value, currentDirection)}
+                  </div>
+                )}
               </button>
             ))}
           </div>

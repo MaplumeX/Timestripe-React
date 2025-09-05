@@ -76,6 +76,7 @@
   /* 完全移除高度限制，让面板根据内容完全自适应 */
   min-height: 80px; /* 保证最小高度 */
   position: relative; /* 支持拖拽覆盖层 */
+  z-index: 1; /* 降低面板层级，确保排序菜单能够显示在上方 */
 }
 
 /* 任务列表不需要滚动，因为整体容器已支持滚动 */
@@ -89,6 +90,16 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px; /* 减少底部边距以节省空间 */
+  position: relative;
+  z-index: 50;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1000; /* 提高操作区域层级 */
 }
 
 .nav-btn {
@@ -134,6 +145,7 @@
   margin-bottom: 8px;
   min-height: 40px;
   position: relative; /* 支持拖拽排序 */
+  z-index: 10; /* 确保任务列表在排序菜单下方 */
 }
 
 /* 保持兼容旧的goal-item样式，但优先使用TaskItem */
@@ -193,6 +205,8 @@
   margin: 4px 0;
   border-radius: 8px;
   transition: all 0.2s ease;
+  position: relative;
+  z-index: 1; /* 确保任务项在最低层级 */
 }
 
 /* 拖拽时的视觉反馈 */
@@ -210,6 +224,8 @@
   border-radius: 12px;
   padding: 16px; /* 减少内边距以节省空间 */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 1; /* 降低日历网格层级，确保排序菜单能够显示在上方 */
 }
 
 .calendar-header {
@@ -286,10 +302,12 @@
 
 .week-info {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 2px; /* 减少间距以节省空间 */
-  margin-bottom: 8px; /* 减少底部边距 */
+  justify-content: space-between;
+  gap: 2px;
+  margin-bottom: 8px;
+  width: 100%;
 }
 
 .week-label {
@@ -393,6 +411,7 @@
   align-items: center;
   margin-bottom: 8px;
   min-height: 20px;
+  position: relative;
 }
 
 .day-number {
@@ -554,7 +573,51 @@
   opacity: 1; /* 悬停时显示操作菜单 */
 }
 
-/* 更新日历网格中的更多任务指示器 */
+/* 目标面板排序菜单样式 */
+.goals-panel-sort {
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+  position: relative;
+  z-index: 1000; /* 提高排序按钮的层级 */
+}
+
+.goals-panel-sort:hover,
+.goals-panel-sort[aria-expanded="true"] {
+  opacity: 1;
+  z-index: 10000; /* 激活时进一步提高层级 */
+}
+
+.goals-panel-sort .sort-menu-trigger {
+  opacity: 1;
+  visibility: visible;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  min-width: 24px;
+  height: 24px;
+  padding: 4px;
+  font-size: 12px;
+  border-radius: 6px;
+  position: relative;
+  z-index: 1001;
+}
+
+.goals-panel-sort .sort-menu-trigger:hover {
+  background-color: rgba(255, 255, 255, 1);
+  border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* 目标面板排序下拉菜单的超高z-index */
+.goals-panel-sort .sort-dropdown {
+  z-index: 99999 !important;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), 0 10px 15px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+  padding: 8px 0;
+  position: fixed !important;
+}
 .day-tasks .more-tasks-indicator {
   font-size: 8px;
   color: #6c757d;
@@ -564,6 +627,68 @@
   background-color: #f8f9fa;
   border-radius: 2px;
   margin-top: 2px;
+}
+
+/* 日历单元格中的紧凑排序菜单样式 */
+.day-cell .day-cell-sort {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.day-cell:hover .day-cell-sort,
+.day-cell .day-cell-sort:hover,
+.day-cell .day-cell-sort[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.day-cell .day-cell-sort .sort-menu-trigger {
+  opacity: 1;
+  visibility: visible;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(2px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  min-width: 16px;
+  height: 16px;
+  padding: 2px;
+  font-size: 10px;
+  border-radius: 4px;
+}
+
+.day-cell .day-cell-sort .sort-menu-trigger:hover {
+  background-color: rgba(255, 255, 255, 1);
+  border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* 周指示器中的排序菜单样式 */
+.week-indicator .week-indicator-sort {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  flex-shrink: 0;
+}
+
+.week-indicator:hover .week-indicator-sort,
+.week-indicator .week-indicator-sort:hover,
+.week-indicator .week-indicator-sort[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.week-indicator .week-indicator-sort .sort-menu-trigger {
+  opacity: 1;
+  visibility: visible;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  min-width: 18px;
+  height: 18px;
+  padding: 3px;
+  font-size: 10px;
+  border-radius: 4px;
+}
+
+.week-indicator .week-indicator-sort .sort-menu-trigger:hover {
+  background-color: rgba(255, 255, 255, 1);
+  border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 /* 周任务显示样式 - 优化为等宽布局 */

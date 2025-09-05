@@ -6,6 +6,7 @@ interface CalendarBodyProps {
   weeks: WeekData[]
   selectedDate: Date
   onDateChange: (date: Date) => void
+  showSortMenus?: boolean  // 新增：控制是否显示排序菜单
 }
 
 /**
@@ -19,7 +20,8 @@ interface CalendarBodyProps {
 export const CalendarBody: React.FC<CalendarBodyProps> = ({
   weeks,
   selectedDate,
-  onDateChange
+  onDateChange,
+  showSortMenus = true  // 默认启用排序菜单
 }) => {
   return (
     <div className="calendar-body">
@@ -29,6 +31,7 @@ export const CalendarBody: React.FC<CalendarBodyProps> = ({
           weekData={weekData}
           selectedDate={selectedDate}
           onDateChange={onDateChange}
+          showSortMenus={showSortMenus}
         />
       ))}
     </div>

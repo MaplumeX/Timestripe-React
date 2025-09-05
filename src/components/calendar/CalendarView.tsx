@@ -145,6 +145,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             onYearChange={handleYearChange}
             containerId={containerIds.year}
             tasks={previewContainerTasks[containerIds.year]}
+            showSortMenu={true}
           />
         </div>
         
@@ -155,6 +156,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             onMonthChange={handleMonthChange}
             containerId={containerIds.month}
             tasks={previewContainerTasks[containerIds.month]}
+            showSortMenu={true}
           />
         </div>
         
@@ -164,6 +166,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             month={currentMonth}
             selectedDate={selectedDate}
             onDateChange={handleDateChange}
+            showSortMenus={true}
           />
         </div>
       </div>

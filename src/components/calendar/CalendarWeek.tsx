@@ -2,10 +2,25 @@ import React from 'react'
 import { DayCell } from './DayCell'
 import { WeekIndicator } from './WeekIndicator'
 import { WeekData } from '../../hooks/useCalendarData'
+import { useSortState } from '../../hooks/useSortState'
+import { SortType, SortDirection } from '../../utils/taskSorting'
 
 interface CalendarWeekProps {
   weekData: WeekData
   onDateChange: (date: Date) => void
+  selectedDate: Date
+  
+  // 排序控制props
+  daySortType?: SortType
+  daySortDirection?: SortDirection
+  onDaySortChange?: (sortType: SortType, direction: SortDirection) => void
+  
+  weekSortType?: SortType
+  weekSortDirection?: SortDirection
+  onWeekSortChange?: (sortType: SortType, direction: SortDirection) => void
+  
+  // 显示控制
+  showSortMenus?: boolean
 }
 
 /**
@@ -18,8 +33,39 @@ interface CalendarWeekProps {
  */
 export const CalendarWeek: React.FC<CalendarWeekProps> = ({
   weekData,
-  onDateChange
+  onDateChange,
+  selectedDate,
+  
+  // 排序控制
+  daySortType: externalDaySortType,
+  daySortDirection: externalDaySortDirection,
+  onDaySortChange: externalOnDaySortChange,
+  
+  weekSortType: externalWeekSortType,
+  weekSortDirection: externalWeekSortDirection,
+  onWeekSortChange: externalOnWeekSortChange,
+  
+  // 显示控制
+  showSortMenus = false
 }) => {
+  // 使用排序状态管理Hook for day cells
+  const { currentSortType: dayCurrentSortType, currentSortDirection: dayCurrentSortDirection, handleSortChange: dayHandleSortChange } = useSortState({
+    externalSortType: externalDaySortType,
+    externalSortDirection: externalDaySortDirection,
+    externalOnSortChange: externalOnDaySortChange,
+    defaultSortType: 'createdAt',
+    defaultSortDirection: 'asc'
+  })
+  
+  // 使用排序状态管理Hook for week indicator
+  const { currentSortType: weekCurrentSortType, currentSortDirection: weekCurrentSortDirection, handleSortChange: weekHandleSortChange } = useSortState({
+    externalSortType: externalWeekSortType,
+    externalSortDirection: externalWeekSortDirection,
+    externalOnSortChange: externalOnWeekSortChange,
+    defaultSortType: 'createdAt',
+    defaultSortDirection: 'asc'
+  })
+
   return (
     <div className="calendar-week">
       <div className="week-days">
@@ -33,6 +79,13 @@ export const CalendarWeek: React.FC<CalendarWeekProps> = ({
             onClick={() => onDateChange(dayData.date)}
             containerId={dayData.containerId}
             tasks={dayData.tasks}
+            
+            // 排序功能
+            sortType={dayCurrentSortType}
+            sortDirection={dayCurrentSortDirection}
+            onSortChange={dayHandleSortChange}
+            showSortMenu={showSortMenus}
+            placeholder="Add task..."
           />
         ))}
       </div>
@@ -42,6 +95,13 @@ export const CalendarWeek: React.FC<CalendarWeekProps> = ({
         weekStartDate={weekData.weekStartDate}
         containerId={weekData.weekContainerId}
         tasks={weekData.weekTasks}
+        
+        // 排序功能
+        sortType={weekCurrentSortType}
+        sortDirection={weekCurrentSortDirection}
+        onSortChange={weekHandleSortChange}
+        showSortMenu={showSortMenus}
+        placeholder="Add weekly goal..."
       />
     </div>
   )

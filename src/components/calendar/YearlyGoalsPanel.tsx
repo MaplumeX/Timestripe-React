@@ -6,6 +6,9 @@ import { Task } from '../../types'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
+import { ColumnSortMenu } from '../common/ColumnSortMenu'
+import { useSortState } from '../../hooks/useSortState'
+import { sortTasksByField, SortType, SortDirection } from '../../utils/taskSorting'
 
 interface YearlyGoalsPanelProps {
   year: number
@@ -13,27 +16,49 @@ interface YearlyGoalsPanelProps {
   // 拖拽相关props - 参考DayColumn设计
   containerId?: string
   tasks?: Task[]
+  
+  // 排序功能props
+  sortType?: SortType
+  sortDirection?: SortDirection
+  onSortChange?: (sortType: SortType, direction: SortDirection) => void
+  showSortMenu?: boolean
 }
 
 export const YearlyGoalsPanel: React.FC<YearlyGoalsPanelProps> = ({
   year,
   onYearChange,
   containerId,
-  tasks: externalTasks
+  tasks: externalTasks,
+  
+  // 排序功能
+  sortType: externalSortType,
+  sortDirection: externalSortDirection,
+  onSortChange: externalOnSortChange,
+  showSortMenu = false
 }) => {
   const { yearTasks: allYearTasks } = useData()
   
-  // 使用外部传递的任务数据（已经过滤和排序），否则使用内部数据
+  // 使用排序状态管理Hook
+  const { currentSortType, currentSortDirection, handleSortChange } = useSortState({
+    externalSortType,
+    externalSortDirection,
+    externalOnSortChange,
+    defaultSortType: 'createdAt',
+    defaultSortDirection: 'asc'
+  })
+  
+  // 使用外部传递的任务数据（已经过滤和排序），否则使用内部数据并排序
   const yearGoals = useMemo(() => {
     if (externalTasks) {
       return externalTasks
     }
     
-    // 后备方案：内部数据过滤
-    return allYearTasks.filter(task => 
+    // 后备方案：内部数据过滤和排序
+    const filtered = allYearTasks.filter(task => 
       !task.parentId && task.plannedYear === year
     )
-  }, [allYearTasks, year, externalTasks])
+    return sortTasksByField(filtered, currentSortType, currentSortDirection)
+  }, [allYearTasks, year, externalTasks, currentSortType, currentSortDirection])
   
   // 任务ID列表（为SortableContext缓存）
   const taskIds = useMemo(() => {
@@ -59,13 +84,24 @@ export const YearlyGoalsPanel: React.FC<YearlyGoalsPanelProps> = ({
           ‹
         </button>
         <h3 className="year-title">{year}</h3>
-        <button 
-          onClick={handleNextYear} 
-          className="nav-btn"
-          aria-label="下一年"
-        >
-          ›
-        </button>
+        <div className="header-actions">
+          {showSortMenu && (
+            <ColumnSortMenu
+              currentSort={currentSortType}
+              currentDirection={currentSortDirection}
+              onSortChange={handleSortChange}
+              className="goals-panel-sort"
+              compact={false}
+            />
+          )}
+          <button 
+            onClick={handleNextYear} 
+            className="nav-btn"
+            aria-label="下一年"
+          >
+            ›
+          </button>
+        </div>
       </div>
       
       <div className="goals-list">

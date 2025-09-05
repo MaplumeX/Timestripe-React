@@ -12,6 +12,7 @@ interface CalendarGridProps {
   selectedDate: Date
   onDateChange: (date: Date) => void
   containerTasks?: Record<string, Task[]>
+  showSortMenus?: boolean  // 新增：控制排序菜单显示
 }
 
 /**
@@ -28,7 +29,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   month,
   selectedDate,
   onDateChange,
-  containerTasks
+  containerTasks,
+  showSortMenus = true  // 默认启用排序菜单
 }) => {
   const { dayTasks, weekTasks } = useData()
   const today = useMemo(() => new Date(), [])
@@ -66,6 +68,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         weeks={weeks}
         selectedDate={selectedDate}
         onDateChange={onDateChange}
+        showSortMenus={showSortMenus}
       />
     </div>
   )
