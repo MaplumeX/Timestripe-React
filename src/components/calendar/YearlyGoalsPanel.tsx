@@ -130,14 +130,17 @@ export const YearlyGoalsPanel: React.FC<YearlyGoalsPanelProps> = ({
         )}
       </div>
       
-      <TaskInput 
-        placeholder="Add yearly goal..."
-        horizon="years"
-        defaultDate={new Date(year, 0, 1)}
-        onTaskCreated={() => {
-          // Task will be automatically refreshed via data context
-        }}
-      />
+      <div className="yearly-task-input-container">
+        <TaskInput 
+          placeholder="Add yearly goal..."
+          horizon="years"
+          defaultDate={new Date(year, 0, 1)}
+          onTaskCreated={() => {
+            // Task will be automatically refreshed via data context
+          }}
+          className="hover-show-input"
+        />
+      </div>
     </div>
   )
 }

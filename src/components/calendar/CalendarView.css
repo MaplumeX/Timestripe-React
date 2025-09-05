@@ -739,3 +739,122 @@
   padding: 2px 4px;
   min-height: 16px;
 }
+
+/* TaskInput Hover显示样式 - 保留位置但内容透明，hover时显示 */
+
+/* 通用的hover输入容器 */
+.day-task-input-container,
+.weekly-task-input-container,
+.monthly-task-input-container,
+.yearly-task-input-container,
+.week-task-input-container {
+  min-height: 32px; /* 保证最小高度，保持布局稳定 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  margin-top: 4px; /* 适当间距 */
+}
+
+/* hover-show-input类的TaskInput样式 */
+.hover-show-input {
+  opacity: 0; /* 默认透明不可见 */
+  pointer-events: none; /* 默认不可交互 */
+  transition: all 0.2s ease;
+  width: 100%;
+  visibility: hidden; /* 完全隐藏但保留空间 */
+}
+
+/* 父容器hover时显示TaskInput */
+.day-cell:hover .hover-show-input,
+.yearly-goals-panel:hover .hover-show-input,
+.monthly-goals-panel:hover .hover-show-input,
+.week-indicator:hover .hover-show-input {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto; /* 恢复交互能力 */
+}
+
+/* TaskInput本身被hover时保持显示 */
+.hover-show-input:hover,
+.hover-show-input:focus-within {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* 特殊调整：日历单元格中的输入框 */
+.day-task-input-container {
+  min-height: 24px; /* 日历格子中稍微小一些 */
+  margin-top: 2px;
+}
+
+.day-cell .hover-show-input {
+  font-size: 10px; /* 匹配日历格子中的字体大小 */
+}
+
+.day-cell .hover-show-input input {
+  font-size: 10px;
+  padding: 3px 6px;
+  min-height: 20px;
+  border-radius: 4px;
+}
+
+/* 周指示器中的输入框调整 */
+.week-task-input-container {
+  min-height: 20px;
+  margin-top: 2px;
+}
+
+.week-indicator .hover-show-input {
+  font-size: 8px;
+}
+
+.week-indicator .hover-show-input input {
+  font-size: 8px;
+  padding: 2px 4px;
+  min-height: 16px;
+  border-radius: 3px;
+}
+
+/* 目标面板中的输入框样式 */
+.yearly-task-input-container,
+.monthly-task-input-container {
+  min-height: 36px; /* 目标面板中稍微大一些 */
+  margin-top: 8px;
+  padding: 4px 0;
+}
+
+.yearly-goals-panel .hover-show-input,
+.monthly-goals-panel .hover-show-input {
+  font-size: 14px;
+}
+
+.yearly-goals-panel .hover-show-input input,
+.monthly-goals-panel .hover-show-input input {
+  font-size: 14px;
+  padding: 8px 12px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+
+/* 确保输入框在激活状态时有适当的视觉反馈 */
+.hover-show-input input:focus {
+  outline: 2px solid #007bff;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+/* 淡入淡出动画优化 */
+.hover-show-input {
+  transform: translateY(2px); /* 默认稍微下移 */
+}
+
+.day-cell:hover .hover-show-input,
+.yearly-goals-panel:hover .hover-show-input,
+.monthly-goals-panel:hover .hover-show-input,
+.week-indicator:hover .hover-show-input,
+.hover-show-input:hover,
+.hover-show-input:focus-within {
+  transform: translateY(0); /* hover时回到正常位置 */
+}

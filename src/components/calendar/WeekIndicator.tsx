@@ -156,15 +156,18 @@ export const WeekIndicator: React.FC<WeekIndicatorProps> = ({
           </SortableContext>
         ) : null}
         
-        {/* 添加周任务输入框 */}
-        <TaskInput 
-          placeholder={placeholder}
-          horizon="weeks"
-          defaultDate={weekStartDate}
-          onTaskCreated={() => {
-            // Task will be automatically refreshed via data context
-          }}
-        />
+        {/* 添加周任务输入框 - 保留位置空间，hover时显示内容 */}
+        <div className="week-task-input-container">
+          <TaskInput 
+            placeholder={placeholder}
+            horizon="weeks"
+            defaultDate={weekStartDate}
+            onTaskCreated={() => {
+              // Task will be automatically refreshed via data context
+            }}
+            className="hover-show-input"
+          />
+        </div>
       </div>
     </div>
   )

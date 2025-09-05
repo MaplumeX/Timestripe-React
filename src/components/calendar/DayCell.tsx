@@ -154,8 +154,8 @@ export const DayCell: React.FC<DayCellProps> = ({
           </SortableContext>
         ) : null}
         
-        {/* 添加任务输入框 - 仅在选中日期时显示 */}
-        {isSelected && (
+        {/* 添加任务输入框 - 保留位置空间，hover时显示内容 */}
+        <div className="day-task-input-container">
           <TaskInput 
             placeholder={placeholder}
             horizon="days"
@@ -163,8 +163,9 @@ export const DayCell: React.FC<DayCellProps> = ({
             onTaskCreated={() => {
               // Task will be automatically refreshed via data context
             }}
+            className="hover-show-input"
           />
-        )}
+        </div>
       </div>
     </div>
   )
