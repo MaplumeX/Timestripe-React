@@ -18,6 +18,7 @@ import { TaskDragOverlay } from '../common/TaskDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { sortTasksByField } from '../../utils/taskSorting'
 import './CalendarView.css'
+import './CalendarView.compact.css'
 
 interface CalendarViewProps {
   selectedDate?: Date

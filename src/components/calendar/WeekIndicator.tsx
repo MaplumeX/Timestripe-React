@@ -165,7 +165,7 @@ export const WeekIndicator: React.FC<WeekIndicatorProps> = ({
             onTaskCreated={() => {
               // Task will be automatically refreshed via data context
             }}
-            className="hover-show-input"
+            className="hover-show-input task-input--compact"
           />
         </div>
       </div>
