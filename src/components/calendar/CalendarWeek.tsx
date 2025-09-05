@@ -1,6 +1,5 @@
 import React from 'react'
-import { DayCell } from './DayCell'
-import { WeekIndicator } from './WeekIndicator'
+import { TimeContainer } from './TimeContainer'
 import { WeekData } from '../../hooks/useCalendarData'
 import { useSortState } from '../../hooks/useSortState'
 import { SortType, SortDirection } from '../../utils/taskSorting'
@@ -34,7 +33,6 @@ interface CalendarWeekProps {
 export const CalendarWeek: React.FC<CalendarWeekProps> = ({
   weekData,
   onDateChange,
-  selectedDate,
   
   // 排序控制
   daySortType: externalDaySortType,
@@ -70,8 +68,9 @@ export const CalendarWeek: React.FC<CalendarWeekProps> = ({
     <div className="calendar-week">
       <div className="week-days">
         {weekData.days.map((dayData, dayIndex) => (
-          <DayCell
+          <TimeContainer
             key={`day-${dayIndex}`}
+            timeType="day"
             date={dayData.date}
             isCurrentMonth={dayData.isCurrentMonth}
             isToday={dayData.isToday}
@@ -90,9 +89,10 @@ export const CalendarWeek: React.FC<CalendarWeekProps> = ({
         ))}
       </div>
       
-      <WeekIndicator 
+      <TimeContainer 
+        timeType="week"
+        date={weekData.weekStartDate}
         weekNumber={weekData.weekNumber}
-        weekStartDate={weekData.weekStartDate}
         containerId={weekData.weekContainerId}
         tasks={weekData.weekTasks}
         
