@@ -285,6 +285,11 @@
   border-bottom: none;
 }
 
+/* Unified last-row rule */
+.calendar-week:last-child .time-container {
+  border-bottom: none;
+}
+
 /* Week Indicator Styles */
 .week-indicator {
   background-color: #f8f9fa;
@@ -631,64 +636,40 @@
 
 /* 日历单元格中的紧凑排序菜单样式 */
 .day-cell .day-cell-sort {
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  /* unified: use .time-container .time-sort */
 }
 
 .day-cell:hover .day-cell-sort,
 .day-cell .day-cell-sort:hover,
 .day-cell .day-cell-sort[aria-expanded="true"] {
-  opacity: 1;
+  /* unified: use .time-container .time-sort */
 }
 
 .day-cell .day-cell-sort .sort-menu-trigger {
-  opacity: 1;
-  visibility: visible;
-  background-color: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(2px);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  min-width: 16px;
-  height: 16px;
-  padding: 2px;
-  font-size: 10px;
-  border-radius: 4px;
+  /* unified: sizing moved to .time-container--day .time-sort .sort-menu-trigger */
 }
 
 .day-cell .day-cell-sort .sort-menu-trigger:hover {
-  background-color: rgba(255, 255, 255, 1);
-  border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  /* unified */
 }
 
 /* 周指示器中的排序菜单样式 */
 .week-indicator .week-indicator-sort {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  flex-shrink: 0;
+  /* unified: use .time-container .time-sort */
 }
 
 .week-indicator:hover .week-indicator-sort,
 .week-indicator .week-indicator-sort:hover,
 .week-indicator .week-indicator-sort[aria-expanded="true"] {
-  opacity: 1;
+  /* unified */
 }
 
 .week-indicator .week-indicator-sort .sort-menu-trigger {
-  opacity: 1;
-  visibility: visible;
-  background-color: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  min-width: 18px;
-  height: 18px;
-  padding: 3px;
-  font-size: 10px;
-  border-radius: 4px;
+  /* unified: sizing moved to .time-container--week .time-sort .sort-menu-trigger */
 }
 
 .week-indicator .week-indicator-sort .sort-menu-trigger:hover {
-  background-color: rgba(255, 255, 255, 1);
-  border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  /* unified */
 }
 
 /* 周任务显示样式 - 优化为等宽布局 */
@@ -766,10 +747,10 @@
 }
 
 /* 父容器hover时显示TaskInput */
-.day-cell:hover .hover-show-input,
+/* unified: use .time-container:hover .hover-show-input */
 .yearly-goals-panel:hover .hover-show-input,
-.monthly-goals-panel:hover .hover-show-input,
-.week-indicator:hover .hover-show-input {
+.monthly-goals-panel:hover .hover-show-input {
+/* unified: use .time-container:hover .hover-show-input */
   opacity: 1;
   visibility: visible;
   pointer-events: auto; /* 恢复交互能力 */
@@ -784,37 +765,29 @@
 }
 
 /* 特殊调整：日历单元格中的输入框 */
-.day-task-input-container {
+/* unified: moved to .time-container--day .time-task-input-container
   min-height: 24px; /* 日历格子中稍微小一些 */
   margin-top: 2px;
-}
+*/
 
-.day-cell .hover-show-input {
-  font-size: 10px; /* 匹配日历格子中的字体大小 */
-}
-
+/* unified: day input sizing moved to .time-container--day .hover-show-input */
+/* moved */
+/* moved */
 .day-cell .hover-show-input input {
-  font-size: 10px;
-  padding: 3px 6px;
-  min-height: 20px;
-  border-radius: 4px;
+  /* unified in TimeContainer.unified.css */
 }
 
 /* 周指示器中的输入框调整 */
 .week-task-input-container {
-  min-height: 20px;
-  margin-top: 2px;
+  /* unified in TimeContainer.unified.css */
 }
 
 .week-indicator .hover-show-input {
-  font-size: 8px;
+  /* unified in TimeContainer.unified.css */
 }
 
 .week-indicator .hover-show-input input {
-  font-size: 8px;
-  padding: 2px 4px;
-  min-height: 16px;
-  border-radius: 3px;
+  /* unified in TimeContainer.unified.css */
 }
 
 /* 目标面板中的输入框样式 */
@@ -858,3 +831,4 @@
 .hover-show-input:focus-within {
   transform: translateY(0); /* hover时回到正常位置 */
 }
+

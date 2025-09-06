@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react'
+import './TimeContainer.unified.css'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
@@ -160,10 +161,14 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
 
   // 生成容器样式类名
   const containerClassName = useMemo(() => {
-    const baseClasses = [className]
+    const baseClasses = [
+      'time-container',
+      className,
+    ]
     
     if (timeType === 'day') {
       baseClasses.push(
+        'time-container--day',
         'day-cell',
         isCurrentMonth ? 'current-month' : 'other-month',
         isToday ? 'today' : '',
@@ -172,6 +177,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
       )
     } else {
       baseClasses.push(
+        'time-container--week',
         'week-indicator',
         isCurrentTimePeriod ? 'current-week-indicator' : ''
       )
@@ -184,14 +190,14 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
   const renderTimeHeader = () => {
     if (timeType === 'day') {
       return (
-        <div className="day-header">
-          <span className="day-number">{date.getDate()}</span>
+        <div className="time-header day-header">
+          <span className="time-label day-number">{date.getDate()}</span>
           {showSortMenu && (
             <ColumnSortMenu
               currentSort={currentSortType}
               currentDirection={currentSortDirection}
               onSortChange={handleSortChange}
-              className="day-cell-sort"
+              className="time-sort day-cell-sort"
               compact={true}
             />
           )}
@@ -200,8 +206,8 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
     } else {
       const calculatedWeekNumber = weekNumber || getWeekNumber(date)
       return (
-        <div className="week-info">
-          <div className={`week-label ${isCurrentTimePeriod ? 'current-week' : ''}`}>
+        <div className="time-header week-info">
+          <div className={`time-label week-label ${isCurrentTimePeriod ? 'current-week' : ''}`}>
             {title || `W${calculatedWeekNumber}`}
           </div>
           {showSortMenu && (
@@ -209,7 +215,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
               currentSort={currentSortType}
               currentDirection={currentSortDirection}
               onSortChange={handleSortChange}
-              className="week-indicator-sort"
+              className="time-sort week-indicator-sort"
               compact={true}
             />
           )}
@@ -220,8 +226,12 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
   
   // 生成任务容器内容
   const renderTasksContainer = () => {
-    const tasksClassName = timeType === 'day' ? 'day-tasks' : 'week-tasks'
-    const inputContainerClassName = timeType === 'day' ? 'day-task-input-container' : 'week-task-input-container'
+    const tasksClassName = timeType === 'day' 
+      ? 'time-tasks day-tasks' 
+      : 'time-tasks week-tasks'
+    const inputContainerClassName = timeType === 'day' 
+      ? 'time-task-input-container day-task-input-container' 
+      : 'time-task-input-container week-task-input-container'
     
     return (
       <div className={tasksClassName}>
