@@ -189,22 +189,7 @@ body {
   color: #999;
 }
 
-/* Activity type specific styles - Minimalist Design */
-.activity-task_created .activity-icon {
-  color: #999;
-}
-
-.activity-task_completed .activity-icon {
-  color: #999;
-}
-
-.activity-task_deleted .activity-icon {
-  color: #999;
-}
-
-.activity-task_updated .activity-icon {
-  color: #999;
-}
+/* Activity styles simplified */
 
 .empty-state {
   text-align: center;
