@@ -1,5 +1,8 @@
-export type ActiveModule = 'horizons' | 'calendar' | 'progress'
+export type ActiveModule = 'horizons' | 'calendar' | 'progress' | 'workspace'
 export type ActiveView = 'dashboard' | 'hours' | 'days' | 'weeks' | 'months' | 'years'
+
+// 排序相关类型
+export type SortDirection = 'asc' | 'desc'
 
 export interface BaseTask {
   id: string
@@ -9,6 +12,7 @@ export interface BaseTask {
   createdAt: Date
   updatedAt: Date
   backgroundColor?: string  // 任务背景颜色
+  workspaceId: string        // 工作空间ID
   // 递增时间字段设计
   plannedYear: number         // 必选：所有任务都有年份
   plannedMonth?: number       // 可选：月级及以下精度任务才有 (1-12)
@@ -80,8 +84,27 @@ export interface ActivityLog {
   title: string
   description?: string
   timestamp: Date
+  workspaceId: string  // 添加工作空间ID字段
   metadata?: {
     parentTaskId?: string
     timeSpent?: number
   }
+}
+
+export interface Workspace {
+  id: string
+  name: string
+  description?: string
+  color?: string
+  createdAt: Date
+  updatedAt: Date
+  isDefault?: boolean  // 标记是否为默认工作空间
+}
+
+export interface WorkspaceStats {
+  id: string
+  totalTasks: number
+  completedTasks: number
+  activeTasks: number
+  lastActivity: Date
 }

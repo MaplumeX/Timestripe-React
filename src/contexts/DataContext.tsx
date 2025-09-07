@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { Task, DayTask, WeekTask, MonthTask, YearTask, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
+import { Task, DayTask, WeekTask, MonthTask, YearTask, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
 import { dataService } from '../services/DataService'
 import { createTaskTimeFields } from '../utils/taskTimeUtils'
-import { migrateAllTasks, needsMigration } from '../utils/dataMigration'
+import { migrateAllTasks, needsMigration, migrateAllTasksToWorkspace, needsWorkspaceMigration } from '../utils/dataMigration'
 
 interface DataContextType {
   tasks: Task[]
@@ -13,19 +13,21 @@ interface DataContextType {
   pinnedItems: PinnedItem[]
   favoriteItems: FavoriteItem[]
   boards: Board[]
+  workspaces: Workspace[]
+  activeWorkspaceId: string
   loading: boolean
   error: string | null
   refreshData: () => Promise<void>
-  createTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<Task>
-  createDayTask: (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<DayTask>
-  createWeekTask: (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<WeekTask>
-  createMonthTask: (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<MonthTask>
-  createYearTask: (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<YearTask>
+  createTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<Task>
+  createDayTask: (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<DayTask>
+  createWeekTask: (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<WeekTask>
+  createMonthTask: (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<MonthTask>
+  createYearTask: (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<YearTask>
   updateTask: (id: string, updates: Partial<Task>) => Promise<void>
   deleteTask: (id: string) => Promise<void>
   getTaskById: (id: string) => Promise<Task | null>
   // 层级管理方法
-  createSubTask: (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }) => Promise<Task>
+  createSubTask: (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<Task>
   getChildTasks: (parentId: string) => Promise<Task[]>
   getRootTasks: () => Promise<Task[]>
   moveTaskToParent: (taskId: string, newParentId?: string) => Promise<void>
@@ -38,6 +40,13 @@ interface DataContextType {
   deleteBoard: (id: string) => Promise<void>
   // Activity Log methods
   getActivityLogs: (limit?: number, offset?: number) => Promise<ActivityLog[]>
+  getActivityLogsByWorkspace: (workspaceId: string, limit?: number, offset?: number) => Promise<ActivityLog[]>
+  // Workspace methods
+  createWorkspace: (workspace: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Workspace>
+  updateWorkspace: (id: string, updates: Partial<Workspace>) => Promise<void>
+  deleteWorkspace: (id: string) => Promise<void>
+  switchWorkspace: (workspaceId: string) => Promise<void>
+  getWorkspaceStats: (workspaceId: string) => Promise<WorkspaceStats>
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined)
@@ -63,6 +72,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [pinnedItems, setPinnedItems] = useState<PinnedItem[]>([])
   const [favoriteItems, setFavoriteItems] = useState<FavoriteItem[]>([])
   const [boards, setBoards] = useState<Board[]>([])
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([])
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>('default')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -71,13 +82,71 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       setLoading(true)
       setError(null)
       
+      // 首先加载工作空间信息
+      const workspacesData = await dataService.getWorkspaces()
+      
+      // 确保有默认工作空间
+      let currentActiveWorkspaceId = activeWorkspaceId
+      let defaultWorkspace: Workspace | null = null
+      
+      // 检查是否有多个默认工作空间（数据不一致问题）
+      const defaultWorkspaces = workspacesData.filter(w => w.isDefault)
+      if (defaultWorkspaces.length > 1) {
+        console.log('发现多个默认工作空间，正在清理...')
+        // 保留第一个默认工作空间，删除其他的
+        for (let i = 1; i < defaultWorkspaces.length; i++) {
+          await dataService.deleteWorkspace(defaultWorkspaces[i].id)
+        }
+        // 重新加载工作空间数据
+        const cleanedWorkspaces = await dataService.getWorkspaces()
+        workspacesData.length = 0
+        workspacesData.push(...cleanedWorkspaces)
+      }
+      
+      if (workspacesData.length === 0) {
+        defaultWorkspace = await dataService.ensureDefaultWorkspace()
+        workspacesData.push(defaultWorkspace)
+        currentActiveWorkspaceId = defaultWorkspace.id
+        setActiveWorkspaceId(defaultWorkspace.id)
+      } else {
+        // 寻找默认工作空间
+        defaultWorkspace = workspacesData.find(w => w.isDefault) || workspacesData[0]
+        if (!workspacesData.find(w => w.id === activeWorkspaceId)) {
+          // 如果当前活跃工作空间不存在，切换到第一个可用工作空间
+          currentActiveWorkspaceId = workspacesData[0].id
+          setActiveWorkspaceId(workspacesData[0].id)
+        }
+      }
+
+      // 检查是否需要工作空间迁移 - 获取所有任务进行检查
+      const allTasks = await dataService.getTasks()
+      const needsWorkspaceMigrationTasks = allTasks.filter(needsWorkspaceMigration)
+      
+      if (needsWorkspaceMigrationTasks.length > 0) {
+        console.log(`正在迁移 ${needsWorkspaceMigrationTasks.length} 个任务到默认工作空间...`)
+        
+        // 执行工作空间迁移
+        const migratedTasks = migrateAllTasksToWorkspace(allTasks, defaultWorkspace.id)
+        
+        // 批量更新到数据库
+        for (const migratedTask of migratedTasks) {
+          if (needsWorkspaceMigration(allTasks.find(t => t.id === migratedTask.id)!)) {
+            await dataService.updateTask(migratedTask.id, {
+              workspaceId: migratedTask.workspaceId
+            })
+          }
+        }
+        
+        console.log('工作空间迁移完成!')
+      }
+
       const [
         tasksData,
         pinnedItemsData,
         favoriteItemsData,
         boardsData
       ] = await Promise.all([
-        dataService.getTasks(),
+        dataService.getTasksByWorkspace(currentActiveWorkspaceId), // 只获取当前工作空间的任务
         dataService.getPinnedItems(),
         dataService.getFavoriteItems(),
         dataService.getBoards()
@@ -117,6 +186,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       setPinnedItems(pinnedItemsData)
       setFavoriteItems(favoriteItemsData)
       setBoards(boardsData)
+      setWorkspaces(workspacesData)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load data')
     } finally {
@@ -128,7 +198,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     refreshData()
   }, [])
 
-  const createTask = async (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<Task> => {
+  const createTask = async (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Task> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -147,7 +217,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       
       const taskWithDefaults = {
         ...task,
-        ...timeFields
+        ...timeFields,
+        workspaceId: activeWorkspaceId  // 添加当前活跃工作空间ID
       }
       
       // 移除辅助字段
@@ -162,7 +233,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<DayTask> => {
+  const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<DayTask> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -173,6 +244,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         ...task,
         horizon: 'days' as const,
         ...timeFields,
+        workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
         childrenIds: task.childrenIds || [],
         level: task.level || 0
       }
@@ -191,7 +263,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<WeekTask> => {
+  const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<WeekTask> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -201,6 +273,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         ...task,
         horizon: 'weeks' as const,
         ...timeFields,
+        workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
         childrenIds: task.childrenIds || [],
         level: task.level || 0
       }
@@ -218,7 +291,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<MonthTask> => {
+  const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<MonthTask> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -228,6 +301,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         ...task,
         horizon: 'months' as const,
         ...timeFields,
+        workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
         childrenIds: task.childrenIds || [],
         level: task.level || 0
       }
@@ -245,7 +319,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<YearTask> => {
+  const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<YearTask> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (task as any).defaultDate || new Date()
@@ -255,6 +329,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         ...task,
         horizon: 'years' as const,
         ...timeFields,
+        workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
         childrenIds: task.childrenIds || [],
         level: task.level || 0
       }
@@ -380,8 +455,17 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
+  const getActivityLogsByWorkspace = async (workspaceId: string, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> => {
+    try {
+      return await dataService.getActivityLogsByWorkspace(workspaceId, limit, offset)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to get activity logs by workspace')
+      throw err
+    }
+  }
+
   // 层级管理方法实现
-  const createSubTask = async (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay'> & { defaultDate?: Date }): Promise<Task> => {
+  const createSubTask = async (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Task> => {
     try {
       // 获取父任务信息以确定时间字段
       const parentTask = await dataService.getTaskById(parentId)
@@ -389,13 +473,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         throw new Error('Parent task not found')
       }
 
-      // 子任务继承父任务的时间字段
+      // 子任务继承父任务的时间字段和工作空间
       const taskWithTimeFields = {
         ...taskData,
         plannedYear: parentTask.plannedYear,
         plannedMonth: parentTask.plannedMonth,
         plannedWeek: parentTask.plannedWeek,
-        plannedDay: parentTask.plannedDay
+        plannedDay: parentTask.plannedDay,
+        workspaceId: parentTask.workspaceId  // 继承父任务的工作空间ID
       }
 
       // 移除辅助字段
@@ -491,6 +576,75 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
+  // 工作空间管理方法
+  const createWorkspace = async (workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<Workspace> => {
+    try {
+      const workspace = await dataService.createWorkspace(workspaceData)
+      setWorkspaces(prev => [...prev, workspace])
+      return workspace
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create workspace')
+      throw err
+    }
+  }
+
+  const updateWorkspace = async (id: string, updates: Partial<Workspace>): Promise<void> => {
+    try {
+      await dataService.updateWorkspace(id, updates)
+      setWorkspaces(prev => prev.map(w => w.id === id ? { ...w, ...updates } : w))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update workspace')
+      throw err
+    }
+  }
+
+  const deleteWorkspace = async (id: string): Promise<void> => {
+    try {
+      await dataService.deleteWorkspace(id)
+      
+      // 更新工作空间列表
+      const updatedWorkspaces = workspaces.filter(w => w.id !== id)
+      setWorkspaces(updatedWorkspaces)
+      
+      // 如果删除的是当前活跃工作空间，切换到第一个可用工作空间
+      if (activeWorkspaceId === id && updatedWorkspaces.length > 0) {
+        const newActiveWorkspace = updatedWorkspaces[0]
+        setActiveWorkspaceId(newActiveWorkspace.id)
+        // 只刷新任务数据，不需要重新初始化工作空间
+        const tasksData = await dataService.getTasksByWorkspace(newActiveWorkspace.id)
+        const { dayTasks, weekTasks, monthTasks, yearTasks } = categorizeTasks(tasksData)
+        setTasks(tasksData)
+        setDayTasks(dayTasks)
+        setWeekTasks(weekTasks)
+        setMonthTasks(monthTasks)
+        setYearTasks(yearTasks)
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete workspace')
+      throw err
+    }
+  }
+
+  const switchWorkspace = async (workspaceId: string): Promise<void> => {
+    try {
+      setActiveWorkspaceId(workspaceId)
+      // 切换工作空间后刷新数据以显示该工作空间的任务
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to switch workspace')
+      throw err
+    }
+  }
+
+  const getWorkspaceStats = async (workspaceId: string): Promise<WorkspaceStats> => {
+    try {
+      return await dataService.getWorkspaceStats(workspaceId)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to get workspace stats')
+      throw err
+    }
+  }
+
   const value: DataContextType = {
     tasks,
     dayTasks,
@@ -500,6 +654,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     pinnedItems,
     favoriteItems,
     boards,
+    workspaces,
+    activeWorkspaceId,
     loading,
     error,
     refreshData,
@@ -522,7 +678,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     createBoard,
     updateBoard,
     deleteBoard,
-    getActivityLogs
+    getActivityLogs,
+    getActivityLogsByWorkspace,
+    createWorkspace,
+    updateWorkspace,
+    deleteWorkspace,
+    switchWorkspace,
+    getWorkspaceStats
   }
 
   return (

@@ -9,7 +9,7 @@ import { DateFilter, getDateRange } from '../../utils/dateFilters'
 import './ProgressView.css'
 
 export const ProgressView: React.FC = () => {
-  const { loading, error, getActivityLogs, getTaskById, updateTask, deleteTask } = useData()
+  const { loading, error, getActivityLogsByWorkspace, getTaskById, updateTask, deleteTask, activeWorkspaceId } = useData()
   const [activities, setActivities] = useState<ActivityLog[]>([])
   const [filteredActivities, setFilteredActivities] = useState<ActivityLog[]>([])
   const [typeFilter, setTypeFilter] = useState<Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>>(['all'])
@@ -25,18 +25,20 @@ export const ProgressView: React.FC = () => {
 
   useEffect(() => {
     const loadActivities = async () => {
+      if (!activeWorkspaceId) return  // 确保有活跃工作空间
+      
       try {
-        // 根据日期筛选器获取活动记录
+        // 根据日期筛选器获取当前工作空间的活动记录
         let data: ActivityLog[] = []
         if (dateFilter.startDate && dateFilter.endDate) {
-          // 由于DataContext中没有getActivityLogsByDateRange方法，我们先获取所有记录然后在前端筛选
-          const allData = await getActivityLogs(1000) // 获取更多数据
+          // 获取当前工作空间的所有记录，然后在前端按日期筛选
+          const allData = await getActivityLogsByWorkspace(activeWorkspaceId, 1000)
           data = allData.filter(activity => {
             const activityDate = new Date(activity.timestamp)
             return activityDate >= dateFilter.startDate! && activityDate <= dateFilter.endDate!
           })
         } else {
-          data = await getActivityLogs(100)
+          data = await getActivityLogsByWorkspace(activeWorkspaceId, 100)
         }
         setActivities(data)
       } catch (error) {
@@ -45,7 +47,7 @@ export const ProgressView: React.FC = () => {
     }
     
     loadActivities()
-  }, [getActivityLogs, dateFilter])
+  }, [getActivityLogsByWorkspace, activeWorkspaceId, dateFilter])
 
   useEffect(() => {
     let filtered = activities

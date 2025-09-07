@@ -36,10 +36,31 @@ export const migrateTaskToNewTimeFields = (task: Task): Task => {
   }
 }
 
+// 工作空间迁移：为没有workspaceId的任务分配默认工作空间
+export const migrateTaskToWorkspace = (task: Task, defaultWorkspaceId: string): Task => {
+  // 如果任务已经有workspaceId，跳过迁移
+  if (task.workspaceId) {
+    return task
+  }
+
+  return {
+    ...task,
+    workspaceId: defaultWorkspaceId
+  }
+}
+
+export const migrateAllTasksToWorkspace = (tasks: Task[], defaultWorkspaceId: string): Task[] => {
+  return tasks.map(task => migrateTaskToWorkspace(task, defaultWorkspaceId))
+}
+
 export const migrateAllTasks = (tasks: Task[]): Task[] => {
   return tasks.map(migrateTaskToNewTimeFields)
 }
 
 export const needsMigration = (task: Task): boolean => {
   return task.plannedYear === undefined
+}
+
+export const needsWorkspaceMigration = (task: Task): boolean => {
+  return !task.workspaceId
 }

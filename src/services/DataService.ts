@@ -1,5 +1,5 @@
 import { dbService } from './IndexedDBService'
-import { Task, PinnedItem, FavoriteItem, Board, ActivityLog } from '../types'
+import { Task, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
 
 class DataService {
   private initialized = false
@@ -24,6 +24,7 @@ class DataService {
       entityId: task.id,
       title: task.title,
       description: task.description,
+      workspaceId: task.workspaceId,  // 添加工作空间ID
       metadata: {
         parentTaskId: task.parentId
       }
@@ -80,6 +81,7 @@ class DataService {
           entityId: updatedTask.id,
           title: updatedTask.title,
           description: updatedTask.description,
+          workspaceId: updatedTask.workspaceId,  // 添加工作空间ID
           metadata: {
             parentTaskId: updatedTask.parentId
           }
@@ -104,6 +106,7 @@ class DataService {
         entityId: task.id,
         title: task.title,
         description: task.description,
+        workspaceId: task.workspaceId,  // 添加工作空间ID
         metadata: {
           parentTaskId: task.parentId
         }
@@ -144,6 +147,7 @@ class DataService {
       entityId: subTask.id,
       title: subTask.title,
       description: subTask.description,
+      workspaceId: subTask.workspaceId,  // 添加工作空间ID
       metadata: {
         parentTaskId: parentId
       }
@@ -297,6 +301,11 @@ class DataService {
     return await dbService.getActivityLogs(limit, offset)
   }
 
+  async getActivityLogsByWorkspace(workspaceId: string, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
+    await this.init()
+    return await dbService.getActivityLogsByWorkspace(workspaceId, limit, offset)
+  }
+
   async getActivityLogsByType(type: ActivityLog['type'], limit: number = 50): Promise<ActivityLog[]> {
     await this.init()
     return await dbService.getActivityLogsByType(type, limit)
@@ -378,6 +387,95 @@ class DataService {
     }
 
     await dbService.updateTask(taskId, updateData)
+  }
+
+  // Workspace operations
+  async createWorkspace(workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<Workspace> {
+    await this.init()
+    
+    const id = await dbService.addWorkspace(workspaceData)
+    return await dbService.getWorkspace(id) as Workspace
+  }
+
+  async getWorkspaces(): Promise<Workspace[]> {
+    await this.init()
+    return await dbService.getAllWorkspaces()
+  }
+
+  async getWorkspaceById(id: string): Promise<Workspace | null> {
+    await this.init()
+    return await dbService.getWorkspace(id)
+  }
+
+  async updateWorkspace(id: string, updates: Partial<Workspace>): Promise<void> {
+    await this.init()
+    const updateData = {
+      ...updates,
+      updatedAt: new Date()
+    }
+    await dbService.updateWorkspace(id, updateData)
+  }
+
+  async deleteWorkspace(id: string): Promise<void> {
+    await this.init()
+    
+    // 检查是否只有一个工作空间，如果是则不允许删除
+    const allWorkspaces = await this.getWorkspaces()
+    if (allWorkspaces.length <= 1) {
+      throw new Error('Cannot delete the only workspace. At least one workspace must exist.')
+    }
+    
+    // 删除工作空间前需要处理关联的任务
+    const tasks = await this.getTasksByWorkspace(id)
+    if (tasks.length > 0) {
+      throw new Error('Cannot delete workspace with tasks. Please move or delete tasks first.')
+    }
+    
+    await dbService.deleteWorkspace(id)
+  }
+
+  async getTasksByWorkspace(workspaceId: string): Promise<Task[]> {
+    await this.init()
+    return await dbService.getTasksByWorkspace(workspaceId)
+  }
+
+  async getWorkspaceStats(workspaceId: string): Promise<WorkspaceStats> {
+    await this.init()
+    const tasks = await this.getTasksByWorkspace(workspaceId)
+    
+    const totalTasks = tasks.length
+    const completedTasks = tasks.filter(task => task.completed).length
+    const activeTasks = totalTasks - completedTasks
+    
+    // 找到最近的活动时间
+    const lastActivity = tasks.reduce((latest, task) => {
+      return task.updatedAt > latest ? task.updatedAt : latest
+    }, new Date(0))
+    
+    return {
+      id: workspaceId,
+      totalTasks,
+      completedTasks,
+      activeTasks,
+      lastActivity: lastActivity.getTime() === 0 ? new Date() : lastActivity
+    }
+  }
+
+  async ensureDefaultWorkspace(): Promise<Workspace> {
+    await this.init()
+    const workspaces = await this.getWorkspaces()
+    const defaultWorkspace = workspaces.find(w => w.isDefault)
+    
+    if (defaultWorkspace) {
+      return defaultWorkspace
+    }
+    
+    // 创建默认工作空间
+    return await this.createWorkspace({
+      name: '默认工作空间',
+      description: '系统默认工作空间',
+      isDefault: true
+    })
   }
 
 }

@@ -1,9 +1,9 @@
-import { Task, ActivityLog } from '../types'
+import { Task, ActivityLog, Workspace } from '../types'
 
 class IndexedDBService {
   private db: IDBDatabase | null = null
   private readonly dbName = 'TimestripeDB'
-  private readonly version = 7  // 移除sortOrder排序机制
+  private readonly version = 9  // 添加活动日志工作空间索引
 
   async init(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -29,6 +29,8 @@ class IndexedDBService {
           // 层级管理索引
           tasksStore.createIndex('parentId', 'parentId')
           tasksStore.createIndex('level', 'level')
+          // 工作空间索引
+          tasksStore.createIndex('workspaceId', 'workspaceId')
         } else {
           // 获取现有的 tasks 存储并添加新索引
           const transaction = (event.target as IDBOpenDBRequest).transaction!
@@ -41,6 +43,10 @@ class IndexedDBService {
           if (!tasksStore.indexNames.contains('level')) {
             tasksStore.createIndex('level', 'level')
           }
+          // 添加工作空间索引
+          if (!tasksStore.indexNames.contains('workspaceId')) {
+            tasksStore.createIndex('workspaceId', 'workspaceId')
+          }
         }
 
 
@@ -49,6 +55,20 @@ class IndexedDBService {
           activityLogsStore.createIndex('timestamp', 'timestamp')
           activityLogsStore.createIndex('type', 'type')
           activityLogsStore.createIndex('entityType', 'entityType')
+          activityLogsStore.createIndex('workspaceId', 'workspaceId')  // 添加工作空间索引
+        } else if (event.oldVersion < 9) {
+          // 为已存在的activityLogs添加workspaceId索引
+          const activityLogsStore = transaction.objectStore('activityLogs')
+          if (!activityLogsStore.indexNames.contains('workspaceId')) {
+            activityLogsStore.createIndex('workspaceId', 'workspaceId')
+          }
+        }
+
+        // 创建工作空间存储
+        if (!db.objectStoreNames.contains('workspaces')) {
+          const workspacesStore = db.createObjectStore('workspaces', { keyPath: 'id' })
+          workspacesStore.createIndex('createdAt', 'createdAt')
+          workspacesStore.createIndex('isDefault', 'isDefault')
         }
       }
     })
@@ -369,6 +389,10 @@ class IndexedDBService {
     return await this.getByIndex('activityLogs', 'type', type, limit)
   }
 
+  async getActivityLogsByWorkspace(workspaceId: string, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
+    return await this.getByIndex('activityLogs', 'workspaceId', workspaceId, limit, offset)
+  }
+
   async getActivityLogsByDateRange(startDate: Date, endDate: Date): Promise<ActivityLog[]> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
@@ -445,6 +469,68 @@ class IndexedDBService {
     // 按创建时间排序
     tasksInSegment.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
     return tasksInSegment
+  }
+
+  // Workspace operations
+  async addWorkspace(workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
+    const id = crypto.randomUUID()
+    const now = new Date()
+    const workspace: Workspace = {
+      id,
+      ...workspaceData,
+      createdAt: now,
+      updatedAt: now
+    }
+    await this.add('workspaces', workspace)
+    return id
+  }
+
+  async getWorkspace(id: string): Promise<Workspace | null> {
+    return await this.get('workspaces', id)
+  }
+
+  async getAllWorkspaces(): Promise<Workspace[]> {
+    return await this.getAll('workspaces')
+  }
+
+  async updateWorkspace(id: string, updates: Partial<Workspace>): Promise<void> {
+    const workspace = await this.getWorkspace(id)
+    if (!workspace) {
+      throw new Error('Workspace not found')
+    }
+
+    const updatedWorkspace = {
+      ...workspace,
+      ...updates,
+      updatedAt: new Date()
+    }
+
+    await this.update('workspaces', id, updatedWorkspace)
+  }
+
+  async deleteWorkspace(id: string): Promise<void> {
+    await this.delete('workspaces', id)
+  }
+
+  async getTasksByWorkspace(workspaceId: string): Promise<Task[]> {
+    return await this.getByIndex('tasks', 'workspaceId', workspaceId)
+  }
+
+  async getDefaultWorkspace(): Promise<Workspace | null> {
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject(new Error('Database not initialized'))
+        return
+      }
+
+      const transaction = this.db.transaction('workspaces', 'readonly')
+      const store = transaction.objectStore('workspaces')
+      const index = store.index('isDefault')
+      const request = index.get(IDBKeyRange.only(true))
+
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => resolve(request.result || null)
+    })
   }
 
 }

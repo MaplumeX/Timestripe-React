@@ -3,6 +3,7 @@ import { ActiveModule, ActiveView } from '../../types'
 import { HorizonsDashboard } from '../horizons/HorizonsDashboard'
 import { ProgressView } from '../progress/ProgressView'
 import { CalendarView } from '../calendar/CalendarView'
+import { WorkspaceView } from '../workspace/WorkspaceView'
 
 interface MainContentProps {
   activeModule: ActiveModule
@@ -21,6 +22,8 @@ export const MainContent: React.FC<MainContentProps> = ({
         return <ProgressView />
       case 'calendar':
         return <CalendarView />
+      case 'workspace':
+        return <WorkspaceView />
       default:
         return (
           <div className="content-body">
