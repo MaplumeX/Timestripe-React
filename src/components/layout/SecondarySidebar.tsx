@@ -18,17 +18,6 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
   const [curationTab, setCurationTab] = useState<'pinned' | 'favorites' | 'boards'>('pinned')
   const [showCuration, setShowCuration] = useState(false)
 
-  
-  if (activeModule !== 'horizons' && activeModule !== 'progress') {
-    return (
-      <div className="secondary-sidebar">
-        <div className="sidebar-section">
-          <div className="sidebar-title">Coming Soon</div>
-          <div className="sidebar-item">{activeModule} module</div>
-        </div>
-      </div>
-    )
-  }
 
   const horizonViews = [
     { id: 'dashboard' as const, label: 'Horizons' },
@@ -44,24 +33,6 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
     { id: 'boards', label: 'Boards' }
   ]
 
-  if (showCuration) {
-    return (
-      <div className="secondary-sidebar">
-        <div className="sidebar-section">
-          <button 
-            className="back-btn"
-            onClick={() => setShowCuration(false)}
-          >
-            ← Back
-          </button>
-        </div>
-        <CurationPanel 
-          activeTab={curationTab} 
-          onTabChange={setCurationTab} 
-        />
-      </div>
-    )
-  }
 
   return (
     <div className="secondary-sidebar">

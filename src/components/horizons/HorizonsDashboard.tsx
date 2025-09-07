@@ -16,7 +16,6 @@ import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
 import { MonthColumn } from './MonthColumn'
 import { YearColumn } from './YearColumn'
-import { HoursView } from './HoursView'
 import { DaysView } from './DaysView'
 import { WeeksView } from './WeeksView'
 import { MonthsView } from './MonthsView'
@@ -48,7 +47,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   const { columnSortStates, updateColumnSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(() => new Date())
   
-  // 简化的导航函数组
+  
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -261,8 +260,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
 
   const renderSingleView = () => {
     switch (activeView) {
-      case 'hours':
-        return <div style={{ display: 'none' }}><HoursView /></div>
       case 'days':
         return <DaysView />
       case 'weeks':

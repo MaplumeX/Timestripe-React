@@ -34,7 +34,7 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
               title={module.label}
             >
               <IconComponent 
-                color={activeModule === module.id ? '#ff8c00' : '#6b7280'}
+                color={activeModule === module.id ? '#000000ff' : '#6b7280'}
               />
             </button>
           )

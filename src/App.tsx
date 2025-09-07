@@ -20,7 +20,6 @@ function App() {
             activeModule={activeModule} 
             onModuleChange={setActiveModule} 
           />
-          {/* 仅在horizons和progress模块时显示secondary-sidebar */}
           {activeModule !== 'calendar' && activeModule !== 'workspace' && (
             <SecondarySidebar 
               activeModule={activeModule}

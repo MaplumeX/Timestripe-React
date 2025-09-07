@@ -29,7 +29,6 @@ export const MainContent: React.FC<MainContentProps> = ({
           <div className="content-body">
             <div style={{ padding: '24px', textAlign: 'center', color: '#6c757d' }}>
               <h2>Unknown Module</h2>
-              <p>This module is coming soon</p>
             </div>
           </div>
         )
