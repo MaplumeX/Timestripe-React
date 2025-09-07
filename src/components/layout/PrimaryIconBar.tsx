@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { ActiveModule } from '../../types'
-import { HorizonsIcon, CalendarIcon, ProgressIcon, WorkspaceIcon } from '../icons'
+import { HorizonsIcon, CalendarIcon, ProgressIcon, WorkspaceIcon, SettingsIcon } from '../icons'
+import { SettingsModal } from '../common/SettingsModal'
 
 interface PrimaryIconBarProps {
   activeModule: ActiveModule
@@ -11,6 +12,8 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
   activeModule, 
   onModuleChange 
 }) => {
+  const [showSettings, setShowSettings] = useState(false)
+  
   const modules = [
     { id: 'horizons' as const, icon: HorizonsIcon, label: 'Horizons' },
     { id: 'calendar' as const, icon: CalendarIcon, label: 'Calendar' },
@@ -20,21 +23,38 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
 
   return (
     <div className="primary-icon-bar">
-      {modules.map((module) => {
-        const IconComponent = module.icon
-        return (
-          <button
-            key={module.id}
-            className={`icon-button ${activeModule === module.id ? 'active' : ''}`}
-            onClick={() => onModuleChange(module.id)}
-            title={module.label}
-          >
-            <IconComponent 
-              color={activeModule === module.id ? '#ff8c00' : '#6b7280'}
-            />
-          </button>
-        )
-      })}
+      <div className="main-modules">
+        {modules.map((module) => {
+          const IconComponent = module.icon
+          return (
+            <button
+              key={module.id}
+              className={`icon-button ${activeModule === module.id ? 'active' : ''}`}
+              onClick={() => onModuleChange(module.id)}
+              title={module.label}
+            >
+              <IconComponent 
+                color={activeModule === module.id ? '#ff8c00' : '#6b7280'}
+              />
+            </button>
+          )
+        })}
+      </div>
+      
+      <div className="bottom-actions">
+        <button
+          className="icon-button settings-btn"
+          onClick={() => setShowSettings(true)}
+          title="设置"
+        >
+          <SettingsIcon color="#6b7280" />
+        </button>
+      </div>
+      
+      <SettingsModal 
+        isOpen={showSettings} 
+        onClose={() => setShowSettings(false)} 
+      />
     </div>
   )
 }

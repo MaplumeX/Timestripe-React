@@ -424,6 +424,20 @@
   flex-direction: column;
   align-items: center;
   padding: 12px 0;
+  justify-content: space-between;  /* 将内容分布到顶部和底部 */
+}
+
+.primary-icon-bar .main-modules {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.primary-icon-bar .bottom-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 8px;
 }
 
