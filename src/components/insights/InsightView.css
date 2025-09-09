@@ -89,6 +89,46 @@
   text-align: center;
 }
 
+/* 月度完成数样式 */
+.month-completed-count {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  font-family: system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+
+/* 月度完成率样式 */
+.month-completion-rate {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #059669; /* 绿色表示积极的完成率 */
+  font-family: system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+
+/* 年度完成数样式 */
+.year-completed-count {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  font-family: system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+
+/* 年度完成率样式 */
+.year-completion-rate {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #059669; /* 绿色表示积极的完成率 */
+  font-family: system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+
 .monthly-stats-empty,
 .yearly-stats-empty {
   padding: 40px;
@@ -175,6 +215,14 @@
   .year-stats-chart {
     padding: var(--insight-padding-tablet);
   }
+  
+  /* 移动端优化完成数和完成率显示 */
+  .month-completed-count,
+  .month-completion-rate,
+  .year-completed-count,
+  .year-completion-rate {
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -186,6 +234,15 @@
   .month-stats-chart,
   .year-stats-chart {
     padding: var(--insight-padding-mobile);
+  }
+  
+  /* 小屏设备进一步优化文字大小 */
+  .month-completed-count,
+  .month-completion-rate,
+  .year-completed-count,
+  .year-completion-rate {
+    font-size: 10px;
+    margin-top: 3px;
   }
 }
 

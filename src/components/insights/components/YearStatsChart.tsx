@@ -21,6 +21,18 @@ export const YearStatsChart: React.FC<YearStatsChartProps> = ({ yearData }) => {
   
   // 计算最大值用于标准化高度
   const maxValue = Math.max(...yearData.months.map(month => month.total), 1)
+  
+  // 计算年度总计数据
+  const yearTotals = yearData.months.reduce((acc, month) => ({
+    completed: acc.completed + month.completed,
+    pending: acc.pending + month.pending,
+    total: acc.total + month.total
+  }), { completed: 0, pending: 0, total: 0 })
+  
+  // 计算完成率（百分比，保留一位小数）
+  const completionRate = yearTotals.total > 0 
+    ? ((yearTotals.completed / yearTotals.total) * 100).toFixed(1)
+    : '0.0'
 
   return (
     <div className="year-stats-chart">
@@ -47,9 +59,19 @@ export const YearStatsChart: React.FC<YearStatsChartProps> = ({ yearData }) => {
         })}
       </svg>
       
-      {/* 年份标签 - 放在底部 */}
+      {/* 年份标签 */}
       <div className="year-label">
         {yearData.year}年
+      </div>
+      
+      {/* 完成数显示 */}
+      <div className="year-completed-count">
+        已完成 {yearTotals.completed}/{yearTotals.total}
+      </div>
+      
+      {/* 完成率显示 */}
+      <div className="year-completion-rate">
+        完成率 {completionRate}%
       </div>
     </div>
   )

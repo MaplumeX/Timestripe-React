@@ -21,6 +21,18 @@ export const MonthStatsChart: React.FC<MonthStatsChartProps> = ({ monthData }) =
   
   // 计算最大值用于标准化高度
   const maxValue = Math.max(...monthData.weeks.map(week => week.total), 1)
+  
+  // 计算月度总计数据
+  const monthTotals = monthData.weeks.reduce((acc, week) => ({
+    completed: acc.completed + week.completed,
+    pending: acc.pending + week.pending,
+    total: acc.total + week.total
+  }), { completed: 0, pending: 0, total: 0 })
+  
+  // 计算完成率（百分比，保留一位小数）
+  const completionRate = monthTotals.total > 0 
+    ? ((monthTotals.completed / monthTotals.total) * 100).toFixed(1)
+    : '0.0'
 
   return (
     <div className="month-stats-chart">
@@ -47,9 +59,19 @@ export const MonthStatsChart: React.FC<MonthStatsChartProps> = ({ monthData }) =
         })}
       </svg>
       
-      {/* 月份标签 - 放在底部 */}
+      {/* 月份标签 */}
       <div className="month-label">
         {monthData.monthLabel}
+      </div>
+      
+      {/* 完成数显示 */}
+      <div className="month-completed-count">
+        已完成 {monthTotals.completed}/{monthTotals.total}
+      </div>
+      
+      {/* 完成率显示 */}
+      <div className="month-completion-rate">
+        完成率 {completionRate}%
       </div>
     </div>
   )
