@@ -14,47 +14,75 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
   // 按周分组数据
   const groupByWeek = () => {
     const weeks: Array<Array<typeof data.data[0]>> = []
-    const currentYear = data.endDate.getFullYear()
     
-    // 初始化52周的数组
-    for (let i = 0; i < 52; i++) {
+    // 计算实际需要的周数（365天需要53周）
+    const maxWeekIndex = Math.max(...data.data.map(d => d.weekIndex))
+    const totalWeeks = maxWeekIndex + 1
+    
+    // 初始化周数组
+    for (let i = 0; i < totalWeeks; i++) {
       weeks[i] = []
     }
     
     // 将数据按周分组
     data.data.forEach(dayData => {
-      const weekIndex = Math.min(dayData.weekIndex, 51)
-      weeks[weekIndex].push(dayData)
+      weeks[dayData.weekIndex].push(dayData)
     })
     
     return weeks
   }
 
-  // 生成周标签（每4周显示一次）
-  const getWeekLabel = (weekIndex: number): string => {
-    if (weekIndex % 4 === 0) {
-      const month = Math.floor(weekIndex / 4) + 1
-      return month <= 12 ? `${month}月` : ''
+  // 生成月份标签（基于实际数据的时间范围）
+  const generateMonthLabels = () => {
+    const labels: { label: string; width: number }[] = []
+    const startDate = new Date(data.startDate)
+    const endDate = new Date(data.endDate)
+    
+    // 计算每个月对应的周数
+    const currentDate = new Date(startDate.getFullYear(), startDate.getMonth(), 1)
+    
+    while (currentDate <= endDate) {
+      const monthStart = new Date(currentDate)
+      const monthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0)
+      
+      // 计算这个月跨越的周数
+      const monthStartWeek = Math.floor((monthStart.getTime() - data.startDate.getTime()) / (7 * 24 * 60 * 60 * 1000))
+      const monthEndWeek = Math.floor((monthEnd.getTime() - data.startDate.getTime()) / (7 * 24 * 60 * 60 * 1000))
+      const weeksInMonth = Math.max(1, monthEndWeek - monthStartWeek + 1)
+      
+      // 生成月份标签
+      const month = currentDate.getMonth() + 1
+      const year = currentDate.getFullYear()
+      const isCurrentYear = year === new Date().getFullYear()
+      
+      labels.push({
+        label: isCurrentYear ? `${month}月` : `${year.toString().slice(-2)}-${month}`,
+        width: weeksInMonth
+      })
+      
+      currentDate.setMonth(currentDate.getMonth() + 1)
     }
-    return ''
+    
+    return labels
   }
 
   // 生成星期标签（以周一为起点）
   const dayLabels = ['一', '二', '三', '四', '五', '六', '日']
 
   const weeks = groupByWeek()
+  const monthLabels = generateMonthLabels()
 
   return (
     <div className="heatmap-grid">
       {/* 月份标签 */}
       <div className="heatmap-months">
-        {Array.from({ length: 13 }, (_, i) => (
+        {monthLabels.map((monthInfo, i) => (
           <div 
             key={i} 
             className="month-label"
-            style={{ width: cellSize * 4 }}
+            style={{ width: cellSize * monthInfo.width + (monthInfo.width - 1) * 2 }} // 包括gap
           >
-            {i > 0 ? `${i}月` : ''}
+            {monthInfo.label}
           </div>
         ))}
       </div>

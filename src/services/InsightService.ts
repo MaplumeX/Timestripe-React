@@ -88,8 +88,16 @@ class InsightService {
   generateActivityHeatmap(tasks: Task[], workspaceId: string): ActivityHeatmap {
     const workspaceTasks = tasks.filter(task => task.workspaceId === workspaceId)
     const now = new Date()
-    const startDate = new Date(now)
-    startDate.setDate(startDate.getDate() - 364) // 365天前
+    
+    // 计算365天前的日期
+    const tempStartDate = new Date(now)
+    tempStartDate.setDate(tempStartDate.getDate() - 364) // 365天前
+    
+    // 调整到该周的周一，确保热力图以完整的周开始
+    const startDate = new Date(tempStartDate)
+    const dayOfWeek = startDate.getDay() // 0=周日, 1=周一...6=周六
+    const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1 // 计算到周一的天数
+    startDate.setDate(startDate.getDate() - daysToMonday)
     
     // 创建热力图模板
     const heatmapTemplate = this.createHeatmapTemplate(startDate, now)
@@ -174,13 +182,15 @@ class InsightService {
     while (currentDate <= endDate) {
       const dateString = currentDate.toISOString().split('T')[0]
       const dayOfWeek = currentDate.getDay() // 0=周日, 6=周六
-      const startOfYear = new Date(currentDate.getFullYear(), 0, 1)
-      const weekIndex = Math.floor((currentDate.getTime() - startOfYear.getTime()) / (7 * 24 * 60 * 60 * 1000))
+      
+      // 使用基于起始日期的相对周数，确保跨年正确
+      const daysSinceStart = Math.floor((currentDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000))
+      const weekIndex = Math.floor(daysSinceStart / 7)
       
       data.push({
         date: dateString,
         dayOfWeek,
-        weekIndex: Math.min(weekIndex, 51), // 限制在0-51范围内
+        weekIndex, // 不再限制周数，使用实际计算值
         taskCount: 0,
         intensity: 0
       })
