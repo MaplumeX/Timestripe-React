@@ -14,8 +14,32 @@
 .insight-view {
   padding: 24px;
   background-color: #fafafa;
-  min-height: 100vh;
-  overflow-y: auto;
+  height: 100vh; /* 设置固定高度 */
+  overflow-y: auto; /* 启用垂直滚动 */
+  overflow-x: hidden; /* 隐藏水平滚动条 */
+  /* 优化滚动体验 */
+  -webkit-overflow-scrolling: touch; /* iOS平滑滚动 */
+  scrollbar-width: thin; /* Firefox细滚动条 */
+  scrollbar-color: #c1c1c1 transparent; /* Firefox滚动条颜色 */
+}
+
+/* Webkit浏览器滚动条样式优化 */
+.insight-view::-webkit-scrollbar {
+  width: 6px;
+}
+
+.insight-view::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.insight-view::-webkit-scrollbar-thumb {
+  background-color: #c1c1c1;
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+.insight-view::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1a1;
 }
 
 .insight-header {
@@ -41,6 +65,8 @@
 .insight-content {
   max-width: 1200px;
   margin: 0 auto 32px auto;
+  /* 确保滚动到底部时有足够间距 */
+  padding-bottom: 40px;
 }
 
 .insight-content h2 {
@@ -226,6 +252,14 @@
 }
 
 @media (max-width: 480px) {
+  .insight-view {
+    padding: 12px; /* 小屏设备进一步减少外边距 */
+  }
+  
+  .insight-content {
+    padding-bottom: 24px; /* 小屏设备最小底部间距 */
+  }
+  
   .monthly-stats-grid,
   .yearly-stats-grid {
     padding: var(--insight-padding-mobile);
@@ -416,6 +450,10 @@
   
   .insight-header h1 {
     font-size: 24px;
+  }
+  
+  .insight-content {
+    padding-bottom: 32px; /* 移动端减少底部间距 */
   }
   
   /* 热力图响应式适配 */
