@@ -72,17 +72,6 @@
   margin: 0 auto;
 }
 
-.month-stats-chart,
-.year-stats-chart {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: white;
-  border-radius: 12px;
-  padding: var(--insight-padding-desktop);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
 .month-chart-svg,
 .year-chart-svg {
   display: block;
@@ -111,35 +100,75 @@
 /* ===== 月统计特定样式 ===== */
 .monthly-stats-grid {
   grid-template-columns: repeat(4, 1fr);
+  gap: 0; /* 移除间距让图表紧密连接 */
+  background: white;
+  border-radius: 16px;
+  padding: var(--insight-padding-desktop);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #f0f0f0;
+}
+
+/* 重写月统计图表样式，移除独立背景 */
+.month-stats-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent; /* 移除独立背景 */
+  border-radius: 0;
+  padding: 12px 8px; /* 减小内边距 */
+  box-shadow: none;
+  position: relative;
 }
 
 /* ===== 年统计特定样式 ===== */
 .yearly-stats-grid {
   grid-template-columns: repeat(2, 1fr);
+  gap: 0; /* 移除间距让图表紧密连接 */
+  background: white;
+  border-radius: 16px;
+  padding: var(--insight-padding-desktop);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #f0f0f0;
+}
+
+/* 重写年统计图表样式，移除独立背景 */
+.year-stats-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent; /* 移除独立背景 */
+  border-radius: 0;
+  padding: 12px 8px; /* 减小内边距 */
+  box-shadow: none;
+  position: relative;
 }
 
 /* ===== 响应式布局 ===== */
 @media (max-width: 1024px) {
   .monthly-stats-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--insight-gap-tablet);
+    gap: 0; /* 保持无间距 */
+    padding: var(--insight-padding-tablet);
   }
   
   .yearly-stats-grid {
-    grid-template-columns: 1fr;
-    gap: var(--insight-gap-tablet);
+    grid-template-columns: 1fr; /* 平板改为单列 */
+    gap: 0; /* 保持无间距 */
+    padding: var(--insight-padding-tablet);
   }
 }
 
 @media (max-width: 768px) {
   .monthly-stats-grid {
     grid-template-columns: 1fr;
-    gap: var(--insight-gap-mobile);
+    gap: 0; /* 保持无间距 */
+    padding: var(--insight-padding-tablet);
   }
   
   .yearly-stats-grid {
     grid-template-columns: 1fr;
-    gap: var(--insight-gap-mobile);
+    gap: 0; /* 保持无间距 */
+    padding: var(--insight-padding-tablet);
   }
   
   .month-stats-chart,
@@ -151,7 +180,7 @@
 @media (max-width: 480px) {
   .monthly-stats-grid,
   .yearly-stats-grid {
-    gap: var(--insight-gap-mobile);
+    padding: var(--insight-padding-mobile);
   }
   
   .month-stats-chart,
