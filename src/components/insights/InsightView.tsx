@@ -1,11 +1,13 @@
 import React from 'react'
 import { useRealTimeInsights } from '../../hooks/useInsightData'
+import { ActivityHeatmapView } from './components/ActivityHeatmapView'
 import { MonthlyStatsView } from './components/MonthlyStatsView'
 import { YearlyStatsView } from './components/YearlyStatsView'
 import './InsightView.css'
 
 export const InsightView: React.FC = () => {
   const {
+    activityHeatmap,
     monthlyStats,
     yearlyStats,
     loading,
@@ -40,6 +42,9 @@ export const InsightView: React.FC = () => {
       </header>
 
       <main className="insight-content">
+        <h2>任务活动热力图</h2>
+        <ActivityHeatmapView data={activityHeatmap} />
+        
         <h2>月统计数据分析</h2>
         <MonthlyStatsView data={monthlyStats} />
         

@@ -189,6 +189,148 @@
   }
 }
 
+/* ===== 热力图组件样式 ===== */
+.activity-heatmap-view {
+  width: 100%;
+  max-width: 850px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: white;
+  border-radius: 16px;
+  padding: var(--insight-padding-desktop);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #f0f0f0;
+  margin: 0 auto 32px auto;
+}
+
+.heatmap-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.heatmap-header h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.heatmap-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.heatmap-grid {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.heatmap-months {
+  display: flex;
+  margin-bottom: 8px;
+  padding-left: 40px;
+}
+
+.month-label {
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+  margin-right: 2px;
+}
+
+.heatmap-content {
+  display: flex;
+  gap: 8px;
+}
+
+.heatmap-days {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 32px;
+}
+
+.day-label {
+  font-size: 12px;
+  color: #666;
+  text-align: right;
+  padding-right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.heatmap-weeks {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.heatmap-week {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.heatmap-cell {
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.heatmap-cell:hover {
+  transform: scale(1.1);
+  border-color: #666 !important;
+}
+
+.heatmap-cell-empty {
+  border-radius: 2px;
+}
+
+.heatmap-footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-label {
+  font-size: 12px;
+  color: #666;
+  margin: 0 4px;
+}
+
+.legend-item {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+
+.heatmap-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #666;
+}
+
+.heatmap-empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: #9ca3af;
+}
+
 /* ===== 加载和错误状态 ===== */
 .insight-loading,
 .insight-error {
@@ -217,5 +359,25 @@
   
   .insight-header h1 {
     font-size: 24px;
+  }
+  
+  /* 热力图响应式适配 */
+  .activity-heatmap-view {
+    padding: var(--insight-padding-tablet);
+  }
+  
+  .heatmap-grid {
+    font-size: 11px;
+  }
+  
+  .heatmap-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .heatmap-stats {
+    flex-direction: column;
+    gap: 8px;
   }
 }

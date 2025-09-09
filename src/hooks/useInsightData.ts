@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useData } from '../contexts/DataContext'
-import { insightService, MonthlyStats, YearlyStats } from '../services/InsightService'
+import { insightService, MonthlyStats, YearlyStats, ActivityHeatmap } from '../services/InsightService'
 
 export interface InsightData {
   monthlyStats: MonthlyStats[]
   yearlyStats: YearlyStats[]
+  activityHeatmap: ActivityHeatmap | null
   loading: boolean
   error: string | null
 }
@@ -33,9 +34,16 @@ export const useInsightData = () => {
     return insightService.generateYearlyStats(tasks, activeWorkspaceId)
   }, [tasks, activeWorkspaceId])
 
+  // 生成任务活动热力图 - 缓存优化
+  const activityHeatmap = useMemo(() => {
+    if (!activeWorkspaceId || tasks.length === 0) return null
+    
+    return insightService.generateActivityHeatmap(tasks, activeWorkspaceId)
+  }, [tasks, activeWorkspaceId])
+
   // 手动刷新数据 - 节流优化
   const refreshData = useCallback(async () => {
-    // 月统计和年统计数据自动通过useMemo刷新，无需额外操作
+    // 统计数据自动通过useMemo刷新，无需额外操作
     setError(null)
   }, [])
 
@@ -47,6 +55,7 @@ export const useInsightData = () => {
   return {
     monthlyStats,
     yearlyStats,
+    activityHeatmap,
     loading: totalLoading,
     error,
     refreshData

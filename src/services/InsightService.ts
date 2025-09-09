@@ -25,6 +25,22 @@ export interface YearlyStats {
   months: MonthStats[] // 12个月数据
 }
 
+export interface HeatmapData {
+  date: string         // "2024-01-15" 格式
+  dayOfWeek: number    // 0-6 (周日到周六)
+  weekIndex: number    // 0-51 (年内周数索引)
+  taskCount: number    // 完成任务数量
+  intensity: number    // 0-4 强度等级
+}
+
+export interface ActivityHeatmap {
+  startDate: Date      // 365天前的日期
+  endDate: Date        // 当前日期
+  totalDays: number    // 365
+  data: HeatmapData[]  // 365个数据点
+  maxTasks: number     // 最大任务数（用于强度计算）
+}
+
 class InsightService {
   /**
    * 生成年统计数据（最近2年）
@@ -64,6 +80,47 @@ class InsightService {
     }
     
     return result
+  }
+
+  /**
+   * 生成任务活动热力图（最近365天）
+   */
+  generateActivityHeatmap(tasks: Task[], workspaceId: string): ActivityHeatmap {
+    const workspaceTasks = tasks.filter(task => task.workspaceId === workspaceId)
+    const now = new Date()
+    const startDate = new Date(now)
+    startDate.setDate(startDate.getDate() - 364) // 365天前
+    
+    // 创建热力图模板
+    const heatmapTemplate = this.createHeatmapTemplate(startDate, now)
+    
+    // 统计每日完成任务数量
+    const dailyTaskCounts = new Map<string, number>()
+    
+    workspaceTasks
+      .filter(task => task.completed) // 只统计已完成任务
+      .forEach(task => {
+        if (!task.updatedAt) return
+        
+        const taskDate = new Date(task.updatedAt)
+        if (taskDate >= startDate && taskDate <= now) {
+          const dateKey = taskDate.toISOString().split('T')[0]
+          dailyTaskCounts.set(dateKey, (dailyTaskCounts.get(dateKey) || 0) + 1)
+        }
+      })
+    
+    // 计算最大任务数用于强度等级
+    const maxTasks = Math.max(...Array.from(dailyTaskCounts.values()), 1)
+    
+    // 填充实际数据
+    heatmapTemplate.data.forEach(dayData => {
+      const taskCount = dailyTaskCounts.get(dayData.date) || 0
+      dayData.taskCount = taskCount
+      dayData.intensity = this.calculateIntensity(taskCount, maxTasks)
+    })
+    
+    heatmapTemplate.maxTasks = maxTasks
+    return heatmapTemplate
   }
 
   /**
@@ -108,6 +165,45 @@ class InsightService {
   }
   
   // 私有工具方法
+  
+  private createHeatmapTemplate(startDate: Date, endDate: Date): ActivityHeatmap {
+    const data: HeatmapData[] = []
+    const currentDate = new Date(startDate)
+    
+    // 生成365天的数据模板
+    while (currentDate <= endDate) {
+      const dateString = currentDate.toISOString().split('T')[0]
+      const dayOfWeek = currentDate.getDay() // 0=周日, 6=周六
+      const startOfYear = new Date(currentDate.getFullYear(), 0, 1)
+      const weekIndex = Math.floor((currentDate.getTime() - startOfYear.getTime()) / (7 * 24 * 60 * 60 * 1000))
+      
+      data.push({
+        date: dateString,
+        dayOfWeek,
+        weekIndex: Math.min(weekIndex, 51), // 限制在0-51范围内
+        taskCount: 0,
+        intensity: 0
+      })
+      
+      currentDate.setDate(currentDate.getDate() + 1)
+    }
+    
+    return {
+      startDate: new Date(startDate),
+      endDate: new Date(endDate),
+      totalDays: data.length,
+      data,
+      maxTasks: 0
+    }
+  }
+  
+  private calculateIntensity(taskCount: number, maxTasks: number): number {
+    if (taskCount === 0) return 0
+    if (taskCount <= 2) return 1
+    if (taskCount <= 5) return 2
+    if (taskCount <= 9) return 3
+    return 4
+  }
   
   private createYearTemplate(year: number): YearlyStats {
     const months: MonthStats[] = []
