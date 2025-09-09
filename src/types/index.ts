@@ -1,4 +1,4 @@
-export type ActiveModule = 'horizons' | 'calendar' | 'progress' | 'workspace'
+export type ActiveModule = 'horizons' | 'calendar' | 'progress' | 'workspace' | 'insights'
 export type ActiveView = 'dashboard' | 'hours' | 'days' | 'weeks' | 'months' | 'years'
 
 // 排序相关类型

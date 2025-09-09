@@ -1,0 +1,192 @@
+/* ===== CSS变量定义 ===== */
+:root {
+  --insight-breakpoint-tablet: 768px;
+  --insight-breakpoint-desktop: 1024px;
+  --insight-gap-mobile: 16px;
+  --insight-gap-tablet: 24px;
+  --insight-gap-desktop: 32px;
+  --insight-padding-mobile: 12px;
+  --insight-padding-tablet: 16px;
+  --insight-padding-desktop: 20px;
+}
+
+/* ===== 主容器样式 ===== */
+.insight-view {
+  padding: 24px;
+  background-color: #fafafa;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+.insight-header {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.insight-header h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.insight-header p {
+  margin: 0;
+  font-size: 16px;
+  color: #6b7280;
+}
+
+/* ===== 主内容区域 ===== */
+.insight-content {
+  max-width: 1200px;
+  margin: 0 auto 32px auto;
+}
+
+.insight-content h2 {
+  margin: 0 0 16px 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.insight-content h2:not(:first-child) {
+  margin-top: 48px;
+}
+
+/* ===== 统计组件公共样式 ===== */
+.monthly-stats-view,
+.yearly-stats-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.monthly-stats-grid,
+.yearly-stats-grid {
+  display: grid;
+  gap: var(--insight-gap-tablet);
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.month-stats-chart,
+.year-stats-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: white;
+  border-radius: 12px;
+  padding: var(--insight-padding-desktop);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.month-chart-svg,
+.year-chart-svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.month-label,
+.year-label {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+  font-family: system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.monthly-stats-empty,
+.yearly-stats-empty {
+  padding: 40px;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+/* ===== 月统计特定样式 ===== */
+.monthly-stats-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* ===== 年统计特定样式 ===== */
+.yearly-stats-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* ===== 响应式布局 ===== */
+@media (max-width: 1024px) {
+  .monthly-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--insight-gap-tablet);
+  }
+  
+  .yearly-stats-grid {
+    grid-template-columns: 1fr;
+    gap: var(--insight-gap-tablet);
+  }
+}
+
+@media (max-width: 768px) {
+  .monthly-stats-grid {
+    grid-template-columns: 1fr;
+    gap: var(--insight-gap-mobile);
+  }
+  
+  .yearly-stats-grid {
+    grid-template-columns: 1fr;
+    gap: var(--insight-gap-mobile);
+  }
+  
+  .month-stats-chart,
+  .year-stats-chart {
+    padding: var(--insight-padding-tablet);
+  }
+}
+
+@media (max-width: 480px) {
+  .monthly-stats-grid,
+  .yearly-stats-grid {
+    gap: var(--insight-gap-mobile);
+  }
+  
+  .month-stats-chart,
+  .year-stats-chart {
+    padding: var(--insight-padding-mobile);
+  }
+}
+
+/* ===== 加载和错误状态 ===== */
+.insight-loading,
+.insight-error {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  text-align: center;
+}
+
+.loading-spinner {
+  font-size: 16px;
+  color: #6b7280;
+}
+
+.insight-error {
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ===== 响应式设计 ===== */
+@media (max-width: 768px) {
+  .insight-view {
+    padding: 16px;
+  }
+  
+  .insight-header h1 {
+    font-size: 24px;
+  }
+}

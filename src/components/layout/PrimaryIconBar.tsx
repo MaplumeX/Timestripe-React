@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { ActiveModule } from '../../types'
-import { HorizonsIcon, CalendarIcon, ProgressIcon, WorkspaceIcon, SettingsIcon } from '../icons'
+import { HorizonsIcon, CalendarIcon, ProgressIcon, WorkspaceIcon, InsightIcon, SettingsIcon } from '../icons'
 import { SettingsModal } from '../common/SettingsModal'
 
 interface PrimaryIconBarProps {
@@ -18,6 +18,7 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
     { id: 'horizons' as const, icon: HorizonsIcon, label: 'Horizons' },
     { id: 'calendar' as const, icon: CalendarIcon, label: 'Calendar' },
     { id: 'progress' as const, icon: ProgressIcon, label: 'Progress' },
+    { id: 'insights' as const, icon: InsightIcon, label: 'Insights' },
     { id: 'workspace' as const, icon: WorkspaceIcon, label: 'Workspace' }
   ]
 

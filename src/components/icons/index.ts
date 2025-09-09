@@ -3,6 +3,7 @@ export { HorizonsIcon } from './navigation/HorizonsIcon'
 export { CalendarIcon } from './navigation/CalendarIcon'
 export { ProgressIcon } from './navigation/ProgressIcon'
 export { WorkspaceIcon } from './navigation/WorkspaceIcon'
+export { InsightIcon } from './navigation/InsightIcon'
 
 // Action Icons
 export { FavoriteIcon } from './actions/FavoriteIcon'
