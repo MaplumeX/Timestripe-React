@@ -13,7 +13,7 @@
   align-items: center;
   margin-bottom: 12px;
   padding-bottom: 4px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-primary);
 }
 
 .header-left {
@@ -25,7 +25,7 @@
 .progress-header h2 {
   font-size: 18px;
   font-weight: 500;
-  color: #333;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -45,7 +45,7 @@
 
 .summary-text {
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   font-weight: 400;
 }
 
@@ -60,19 +60,19 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-primary);
   border-radius: 4px;
-  background-color: #ffffff;
+  background-color: var(--bg-primary);
   cursor: pointer;
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   transition: all 0.15s ease;
   min-width: 140px;
 }
 
 .filter-menu-trigger:hover {
-  border-color: #bbb;
-  background-color: #f8f9fa;
+  border-color: var(--border-hover);
+  background-color: var(--bg-hover);
 }
 
 .filter-icon {
@@ -98,8 +98,8 @@
   top: 100%;
   right: 0;
   margin-top: 2px;
-  background-color: #ffffff;
-  border: 1px solid #ddd;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-primary);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   min-width: 160px;
@@ -118,19 +118,19 @@
   text-align: left;
   cursor: pointer;
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   transition: background-color 0.15s ease;
   border-radius: 4px;
   margin: 1px 0;
 }
 
 .filter-menu-item:hover {
-  background-color: #f8f9fa;
+  background-color: var(--bg-hover);
 }
 
 .filter-menu-item.active {
-  background-color: #e3f2fd;
-  color: #1976d2;
+  background-color: var(--bg-hover);
+  color: var(--color-info);
   font-weight: 500;
 }
 
@@ -161,7 +161,7 @@
   justify-content: center;
   width: 14px;
   height: 14px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--border-primary);
   border-radius: 3px;
   font-size: 10px;
   color: white;
@@ -170,13 +170,13 @@
 }
 
 .checkbox-icon.checked {
-  background-color: #1976d2;
-  border-color: #1976d2;
+  background-color: var(--color-info);
+  border-color: var(--color-info);
 }
 
 .filter-menu-item:hover .checkbox-icon:not(.checked) {
-  border-color: #1976d2;
-  background-color: #f0f7ff;
+  border-color: var(--color-info);
+  background-color: var(--bg-hover);
 }
 
 
@@ -193,7 +193,7 @@
   align-items: center;
   justify-content: center;
   height: 80px;
-  color: #999;
+  color: var(--text-tertiary);
   font-size: 12px;
   text-align: center;
 }
@@ -203,7 +203,7 @@
   background-color: transparent;
   border: none;
   font-size: 11px;
-  color: #999;
+  color: var(--text-tertiary);
 }
 
 /* Date Range Menu Styles - Minimalist Design */
@@ -217,19 +217,19 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-primary);
   border-radius: 4px;
-  background-color: #ffffff;
+  background-color: var(--bg-primary);
   cursor: pointer;
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   transition: all 0.15s ease;
   min-width: 120px;
 }
 
 .date-range-trigger:hover {
-  border-color: #bbb;
-  background-color: #f8f9fa;
+  border-color: var(--border-hover);
+  background-color: var(--bg-hover);
 }
 
 .date-range-icon {
@@ -255,8 +255,8 @@
   top: 100%;
   right: 0;
   margin-top: 2px;
-  background-color: #ffffff;
-  border: 1px solid #ddd;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-primary);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   min-width: 160px;
@@ -276,17 +276,17 @@
   text-align: left;
   cursor: pointer;
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   transition: background-color 0.15s ease;
 }
 
 .date-range-item:hover {
-  background-color: #f8f9fa;
+  background-color: var(--bg-hover);
 }
 
 .date-range-item.active {
-  background-color: #e3f2fd;
-  color: #1976d2;
+  background-color: var(--bg-hover);
+  color: var(--color-info);
 }
 
 /* Responsive Design */

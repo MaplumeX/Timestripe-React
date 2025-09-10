@@ -1,5 +1,6 @@
 import React from 'react'
 import { useSettings, DateDisplayMode } from '../../contexts/SettingsContext'
+import { ThemeToggle } from './ThemeToggle'
 
 interface SettingsModalProps {
   isOpen: boolean
@@ -24,6 +25,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
         </div>
         
         <div className="modal-body">
+          <div className="setting-group">
+            <h3>外观主题</h3>
+            <div className="setting-options">
+              <ThemeToggle />
+            </div>
+          </div>
+          
           <div className="setting-group">
             <h3>日期显示模式</h3>
             <div className="setting-options">

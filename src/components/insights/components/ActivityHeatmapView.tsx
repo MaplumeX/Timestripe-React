@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { ActivityHeatmap } from '../../../services/InsightService'
 import { HeatmapGrid } from './HeatmapGrid'
+import { getHeatmapColor, getThemeColor, THEME_COLORS } from '../../../utils/themeUtils'
 
 interface ActivityHeatmapViewProps {
   data: ActivityHeatmap | null
@@ -21,10 +22,10 @@ export const ActivityHeatmapView: React.FC<ActivityHeatmapViewProps> = ({ data }
   const renderLegend = () => {
     const levels = [
       { intensity: 0, label: '无', color: 'transparent' },
-      { intensity: 1, label: '少量', color: 'rgba(0, 0, 0, 0.2)' },
-      { intensity: 2, label: '中等', color: 'rgba(0, 0, 0, 0.4)' },
-      { intensity: 3, label: '较多', color: 'rgba(0, 0, 0, 0.6)' },
-      { intensity: 4, label: '很多', color: 'rgba(0, 0, 0, 0.8)' }
+      { intensity: 1, label: '少量', color: getHeatmapColor(1) },
+      { intensity: 2, label: '中等', color: getHeatmapColor(2) },
+      { intensity: 3, label: '较多', color: getHeatmapColor(3) },
+      { intensity: 4, label: '很多', color: getHeatmapColor(4) }
     ]
 
     return (
@@ -36,7 +37,7 @@ export const ActivityHeatmapView: React.FC<ActivityHeatmapViewProps> = ({ data }
             className="legend-item"
             style={{
               backgroundColor: level.color,
-              border: level.intensity === 0 ? '1px solid #e1e1e1' : 'none'
+              border: level.intensity === 0 ? `1px solid ${getThemeColor(THEME_COLORS.BORDER_PRIMARY)}` : 'none'
             }}
             title={level.label}
           />

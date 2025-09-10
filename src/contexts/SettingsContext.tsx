@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 import { SortType, SortDirection } from '../utils/taskSorting'
 
 export type DateDisplayMode = 'chinese' | 'english'
+export type ThemeMode = 'light' | 'dark' | 'system'
 
 // 列排序状态类型 - 全局默认状态（用于HorizonsDashboard）
 export type ColumnSortStates = {
@@ -59,6 +60,11 @@ interface SettingsContextType {
   dateDisplayMode: DateDisplayMode
   setDateDisplayMode: (mode: DateDisplayMode) => void
   
+  // 主题模式
+  themeMode: ThemeMode
+  setThemeMode: (mode: ThemeMode) => void
+  currentTheme: 'light' | 'dark' // 计算后的实际主题
+  
   // 全局列排序状态（用于HorizonsDashboard）
   columnSortStates: ColumnSortStates
   setColumnSortStates: (states: ColumnSortStates | ((prev: ColumnSortStates) => ColumnSortStates)) => void
@@ -92,6 +98,8 @@ interface SettingsProviderProps {
 
 export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) => {
   const [dateDisplayMode, setDateDisplayModeState] = useState<DateDisplayMode>('chinese')
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('system')
+  const [currentTheme, setCurrentTheme] = useState<'light' | 'dark'>('light')
   const [columnSortStates, setColumnSortStatesState] = useState<ColumnSortStates>({
     day: { type: 'createdAt', direction: 'asc' },
     week: { type: 'createdAt', direction: 'asc' },
@@ -136,11 +144,37 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   
   const [containerSortStates, setContainerSortStatesState] = useState<ContainerSortStates>({})
 
+  // 系统主题检测
+  const getSystemTheme = (): 'light' | 'dark' => {
+    if (typeof window !== 'undefined') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    return 'light'
+  }
+
+  // 计算当前主题
+  const calculateCurrentTheme = (mode: ThemeMode): 'light' | 'dark' => {
+    if (mode === 'system') {
+      return getSystemTheme()
+    }
+    return mode
+  }
+
   // 从 localStorage 加载设置
   useEffect(() => {
     const savedMode = localStorage.getItem('dateDisplayMode') as DateDisplayMode
     if (savedMode === 'chinese' || savedMode === 'english') {
       setDateDisplayModeState(savedMode)
+    }
+    
+    // 加载主题模式
+    const savedThemeMode = localStorage.getItem('themeMode') as ThemeMode
+    if (savedThemeMode === 'light' || savedThemeMode === 'dark' || savedThemeMode === 'system') {
+      setThemeModeState(savedThemeMode)
+      setCurrentTheme(calculateCurrentTheme(savedThemeMode))
+    } else {
+      // 默认跟随系统
+      setCurrentTheme(getSystemTheme())
     }
     
     // 加载列排序状态
@@ -196,10 +230,35 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     }
   }, [])
 
+  // 监听系统主题变化
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    
+    const handleSystemThemeChange = () => {
+      if (themeMode === 'system') {
+        setCurrentTheme(getSystemTheme())
+      }
+    }
+
+    mediaQuery.addEventListener('change', handleSystemThemeChange)
+    return () => mediaQuery.removeEventListener('change', handleSystemThemeChange)
+  }, [themeMode])
+
+  // 主题模式变化时更新当前主题
+  useEffect(() => {
+    setCurrentTheme(calculateCurrentTheme(themeMode))
+  }, [themeMode])
+
   // 保存设置到 localStorage
   const setDateDisplayMode = (mode: DateDisplayMode) => {
     setDateDisplayModeState(mode)
     localStorage.setItem('dateDisplayMode', mode)
+  }
+  
+  // 保存主题模式到 localStorage
+  const setThemeMode = (mode: ThemeMode) => {
+    setThemeModeState(mode)
+    localStorage.setItem('themeMode', mode)
   }
   
   // 保存列排序状态到 localStorage
@@ -258,6 +317,9 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   const value: SettingsContextType = {
     dateDisplayMode,
     setDateDisplayMode,
+    themeMode,
+    setThemeMode,
+    currentTheme,
     columnSortStates,
     setColumnSortStates,
     updateColumnSort,

@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useMemo } from 'react'
+import { getThemeColor, THEME_COLORS } from '../../../utils/themeUtils'
 
 export interface BarData {
   label: string        // 显示标签
@@ -22,6 +23,13 @@ export const StatBar: React.FC<StatBarProps> = ({
   barWidth = 24, 
   x = 0 
 }) => {
+  // 获取主题颜色
+  const themeColors = useMemo(() => ({
+    completed: getThemeColor(THEME_COLORS.TEXT_PRIMARY),
+    pending: getThemeColor(THEME_COLORS.TEXT_MUTED),
+    text: getThemeColor(THEME_COLORS.TEXT_SECONDARY)
+  }), [])
+
   // 边界检查和安全处理
   const safeMaxValue = Math.max(maxValue, 1)
   const safeTotal = Math.max(data.total || 0, 0)
@@ -42,7 +50,7 @@ export const StatBar: React.FC<StatBarProps> = ({
           y={barHeight - totalHeight}
           width={barWidth}
           height={pendingHeight}
-          fill="#C4C4C4"
+          fill={themeColors.pending}
           rx="0"
         />
       )}
@@ -54,7 +62,7 @@ export const StatBar: React.FC<StatBarProps> = ({
           y={barHeight - completedHeight}
           width={barWidth}
           height={completedHeight}
-          fill="#1A1A1A"
+          fill={themeColors.completed}
           rx="0"
         />
       )}
@@ -81,7 +89,7 @@ export const StatBar: React.FC<StatBarProps> = ({
         y={barHeight + 16} 
         textAnchor="middle" 
         fontSize="11" 
-        fill="#666666"
+        fill={themeColors.text}
         fontFamily="system-ui, -apple-system, sans-serif"
       >
         {data.label || '--'}

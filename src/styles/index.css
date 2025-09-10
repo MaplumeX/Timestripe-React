@@ -422,8 +422,8 @@ body {
 
 .summary-text {
   font-size: 14px;
-  color: #666;
-  background-color: #f8f9fa;
+  color: var(--text-secondary);
+  background-color: var(--bg-hover);
   padding: 8px 16px;
   border-radius: 16px;
   font-weight: 500;

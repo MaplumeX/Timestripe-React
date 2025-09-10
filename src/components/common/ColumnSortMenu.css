@@ -22,7 +22,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 8px 16px;
-  background-color: #fff;
+  background-color: var(--bg-primary);
 }
 
 /* 三点菜单触发按钮 */
@@ -31,12 +31,12 @@
   align-items: center;
   justify-content: center;
   padding: 6px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-primary);
   border-radius: 6px;
-  background: white;
+  background: var(--bg-primary);
   cursor: pointer;
   font-size: 12px;
-  color: #4b5563;
+  color: var(--text-secondary);
   outline: none;
   transition: all 0.2s ease;
   opacity: 0;
@@ -55,33 +55,33 @@
 }
 
 .column-sort-menu .sort-menu-trigger:hover {
-  border-color: #9ca3af;
-  background-color: #f9fafb;
+  border-color: var(--border-hover);
+  background-color: var(--bg-hover);
 }
 
 .column-sort-menu .sort-menu-trigger:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--overlay-light);
 }
 
 .column-sort-menu .sort-menu-trigger:disabled {
-  background-color: #f3f4f6;
-  color: #9ca3af;
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
 .column-sort-menu .sort-dots {
   font-size: 14px;
   line-height: 1;
-  color: #6b7280;
+  color: var(--text-tertiary);
 }
 
 /* 下拉菜单容器 */
 .column-sort-menu .sort-dropdown {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
   border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
   min-width: 200px;
   padding: 8px 0;
   overflow: hidden;
@@ -100,7 +100,7 @@
 }
 
 .column-sort-menu .sort-types-section + .sort-direction-section {
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-light);
   margin-top: 4px;
 }
 
@@ -108,7 +108,7 @@
 .column-sort-menu .section-title {
   padding: 8px 16px 4px;
   font-size: 11px;
-  color: #6b7280;
+  color: var(--text-tertiary);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -140,12 +140,12 @@
 }
 
 .column-sort-menu .sort-option:hover {
-  background-color: #f9fafb;
+  background-color: var(--bg-hover);
 }
 
 .column-sort-menu .sort-option.active {
-  background-color: #eff6ff;
-  color: #2563eb;
+  background-color: var(--bg-selected);
+  color: var(--brand-primary);
 }
 
 .column-sort-menu .option-name {
@@ -156,12 +156,12 @@
 
 .column-sort-menu .option-preview {
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--text-tertiary);
   font-style: italic;
 }
 
 .column-sort-menu .sort-option.active .option-preview {
-  color: #60a5fa;
+  color: var(--brand-primary);
 }
 
 /* 方向控制按钮 */
@@ -186,12 +186,12 @@
 }
 
 .column-sort-menu .direction-btn:hover {
-  background-color: #f9fafb;
+  background-color: var(--bg-hover);
 }
 
 .column-sort-menu .direction-btn.active {
-  background-color: #eff6ff;
-  color: #2563eb;
+  background-color: var(--bg-selected);
+  color: var(--brand-primary);
   font-weight: 600;
 }
 
@@ -201,63 +201,7 @@
   visibility: visible;
 }
 
-/* 深色主题支持 */
-@media (prefers-color-scheme: dark) {
-  .column-sort-menu .sort-menu-trigger {
-    background: #1f2937;
-    border-color: #4b5563;
-    color: #f9fafb;
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .column-sort-menu .sort-menu-trigger:hover {
-    border-color: #6b7280;
-    background-color: #374151;
-  }
-
-  .column-sort-menu .sort-menu-trigger:disabled {
-    background-color: #111827;
-    color: #4b5563;
-  }
-
-  .column-sort-menu .sort-dots {
-    color: #9ca3af;
-  }
-
-  .column-sort-menu .sort-dropdown {
-    background: #1f2937;
-    border-color: #4b5563;
-  }
-
-  .column-sort-menu .section-title {
-    color: #9ca3af;
-  }
-
-  .column-sort-menu .sort-option:hover,
-  .column-sort-menu .direction-btn:hover {
-    background-color: #374151;
-  }
-
-  .column-sort-menu .sort-option.active,
-  .column-sort-menu .direction-btn.active {
-    background-color: #1e40af;
-    color: #93c5fd;
-  }
-
-  .column-sort-menu .option-preview {
-    color: #6b7280;
-  }
-
-  .column-sort-menu .sort-option.active .option-preview {
-    color: #93c5fd;
-  }
-
-  .time-column:hover .column-sort-menu .sort-menu-trigger {
-    opacity: 1;
-    visibility: visible;
-  }
-}
+/* 深色主题支持已整合到CSS变量系统中 */
 
 /* 响应式设计 */
 @media (max-width: 768px) {
@@ -277,7 +221,7 @@
 /* 焦点可见性增强 */
 .column-sort-menu .sort-option:focus,
 .column-sort-menu .direction-btn:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--border-focus);
   outline-offset: -2px;
 }
 

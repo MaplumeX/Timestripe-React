@@ -13,14 +13,14 @@
 /* ===== 主容器样式 ===== */
 .insight-view {
   padding: 24px;
-  background-color: #fafafa;
+  background-color: var(--bg-secondary);
   height: 100vh; /* 设置固定高度 */
   overflow-y: auto; /* 启用垂直滚动 */
   overflow-x: hidden; /* 隐藏水平滚动条 */
   /* 优化滚动体验 */
   -webkit-overflow-scrolling: touch; /* iOS平滑滚动 */
   scrollbar-width: thin; /* Firefox细滚动条 */
-  scrollbar-color: #c1c1c1 transparent; /* Firefox滚动条颜色 */
+  scrollbar-color: var(--text-muted) transparent; /* Firefox滚动条颜色 */
 }
 
 /* Webkit浏览器滚动条样式优化 */
@@ -33,13 +33,13 @@
 }
 
 .insight-view::-webkit-scrollbar-thumb {
-  background-color: #c1c1c1;
+  background-color: var(--text-muted);
   border-radius: 3px;
   transition: background-color 0.2s ease;
 }
 
 .insight-view::-webkit-scrollbar-thumb:hover {
-  background-color: #a1a1a1;
+  background-color: var(--text-secondary);
 }
 
 .insight-header {
@@ -51,14 +51,14 @@
   margin: 0;
   font-size: 32px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--text-primary);
   margin-bottom: 8px;
 }
 
 .insight-header p {
   margin: 0;
   font-size: 16px;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 /* ===== 主内容区域 ===== */
@@ -73,7 +73,7 @@
   margin: 0 0 16px 0;
   font-size: 20px;
   font-weight: 600;
-  color: #374151;
+  color: var(--text-secondary);
 }
 
 .insight-content h2:not(:first-child) {
@@ -109,7 +109,7 @@
   margin-top: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: #1A1A1A;
+  color: var(--text-primary);
   font-family: system-ui, -apple-system, sans-serif;
   letter-spacing: 0.5px;
   text-align: center;
@@ -120,7 +120,7 @@
   margin-top: 4px;
   font-size: 12px;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-secondary);
   font-family: system-ui, -apple-system, sans-serif;
   text-align: center;
 }
@@ -130,7 +130,7 @@
   margin-top: 2px;
   font-size: 12px;
   font-weight: 500;
-  color: #059669; /* 绿色表示积极的完成率 */
+  color: var(--text-primary); /* 使用主题主文本色，与已完成任务颜色一致 */
   font-family: system-ui, -apple-system, sans-serif;
   text-align: center;
 }
@@ -140,7 +140,7 @@
   margin-top: 4px;
   font-size: 12px;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-secondary);
   font-family: system-ui, -apple-system, sans-serif;
   text-align: center;
 }
@@ -150,7 +150,7 @@
   margin-top: 2px;
   font-size: 12px;
   font-weight: 500;
-  color: #059669; /* 绿色表示积极的完成率 */
+  color: var(--text-primary); /* 使用主题主文本色，与已完成任务颜色一致 */
   font-family: system-ui, -apple-system, sans-serif;
   text-align: center;
 }
@@ -159,7 +159,7 @@
 .yearly-stats-empty {
   padding: 40px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--text-tertiary);
   font-size: 14px;
 }
 
@@ -167,11 +167,11 @@
 .monthly-stats-grid {
   grid-template-columns: repeat(4, 1fr);
   gap: 0; /* 移除间距让图表紧密连接 */
-  background: white;
+  background: var(--bg-primary);
   border-radius: 16px;
   padding: var(--insight-padding-desktop);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 1px solid #f0f0f0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-primary);
 }
 
 /* 重写月统计图表样式，移除独立背景 */
@@ -190,11 +190,11 @@
 .yearly-stats-grid {
   grid-template-columns: repeat(2, 1fr);
   gap: 0; /* 移除间距让图表紧密连接 */
-  background: white;
+  background: var(--bg-primary);
   border-radius: 16px;
   padding: var(--insight-padding-desktop);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 1px solid #f0f0f0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-primary);
 }
 
 /* 重写年统计图表样式，移除独立背景 */
@@ -287,11 +287,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: white;
+  background: var(--bg-primary);
   border-radius: 16px;
   padding: var(--insight-padding-desktop);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 1px solid #f0f0f0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-primary);
   margin: 0 auto 32px auto;
 }
 
@@ -304,13 +304,13 @@
   margin: 0 0 8px 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--text-primary);
 }
 
 .heatmap-header p {
   margin: 0;
   font-size: 14px;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .heatmap-grid {
@@ -326,7 +326,7 @@
 
 .month-label {
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   text-align: center;
   margin-right: 2px;
 }
@@ -345,7 +345,7 @@
 
 .day-label {
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   text-align: right;
   padding-right: 8px;
   display: flex;
@@ -373,7 +373,7 @@
 
 .heatmap-cell:hover {
   transform: scale(1.1);
-  border-color: #666 !important;
+  border-color: var(--text-secondary) !important;
 }
 
 .heatmap-cell-empty {
@@ -398,7 +398,7 @@
 
 .legend-label {
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   margin: 0 4px;
 }
 
@@ -413,13 +413,13 @@
   display: flex;
   gap: 16px;
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .heatmap-empty {
   padding: 60px 20px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--text-tertiary);
 }
 
 /* ===== 加载和错误状态 ===== */
@@ -434,7 +434,7 @@
 
 .loading-spinner {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .insight-error {

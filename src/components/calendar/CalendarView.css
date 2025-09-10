@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: #f8f9fa;
+  background-color: var(--bg-secondary);
   /* 改为支持滚动而非固定高度布局 */
   overflow-y: auto;
   overflow-x: hidden;
@@ -67,10 +67,10 @@
 /* Goals Panels - 参考horizon模块的拖拽支持样式 */
 .yearly-goals-panel,
 .monthly-goals-panel {
-  background: #ffffff;
+  background: var(--bg-primary);
   border-radius: 12px;
   padding: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   /* 完全移除高度限制，让面板根据内容完全自适应 */
@@ -106,7 +106,7 @@
   background: none;
   border: none;
   font-size: 18px;
-  color: #6c757d;
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 8px;
   border-radius: 6px;
@@ -114,8 +114,8 @@
 }
 
 .nav-btn:hover {
-  background-color: #f1f3f4;
-  color: #333;
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .nav-btn:disabled {
@@ -127,14 +127,14 @@
 .month-title {
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .month-title-zh {
   display: block;
   font-size: 14px;
-  color: #6c757d;
+  color: var(--text-secondary);
   font-weight: normal;
 }
 
@@ -154,7 +154,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 10px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .goal-item:last-child {
@@ -170,17 +170,17 @@
   flex: 1;
   font-size: 14px;
   line-height: 1.4;
-  color: #333;
+  color: var(--text-primary);
 }
 
 .goal-title.completed {
   text-decoration: line-through;
-  color: #6c757d;
+  color: var(--text-secondary);
 }
 
 .goal-description {
   font-size: 12px;
-  color: #6c757d;
+  color: var(--text-secondary);
   margin-top: 4px;
   line-height: 1.3;
 }
@@ -188,7 +188,7 @@
 .empty-state {
   text-align: center;
   padding: 40px 20px;
-  color: #6c757d;
+  color: var(--text-secondary);
 }
 
 .empty-state p {
@@ -212,7 +212,7 @@
 /* 拖拽时的视觉反馈 */
 .yearly-goals-panel .task-item:hover,
 .monthly-goals-panel .task-item:hover {
-  background-color: #f8f9fa;
+  background-color: var(--bg-secondary);
 }
 
 /* Calendar Grid Styles */
@@ -220,10 +220,10 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #ffffff;
+  background: var(--bg-primary);
   border-radius: 12px;
   padding: 16px; /* 减少内边距以节省空间 */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
   position: relative;
   z-index: 1; /* 降低日历网格层级，确保排序菜单能够显示在上方 */
 }
@@ -235,7 +235,7 @@
 .calendar-title {
   font-size: 18px; /* 进一步减小字体以节省空间 */
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
   margin-bottom: 8px; /* 减少底部边距 */
 }
 
@@ -243,28 +243,28 @@
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 1px;
-  background-color: #e9ecef;
+  background-color: var(--border-primary);
   border-radius: 6px;
   overflow: hidden;
 }
 
 .week-column-header,
 .weekday-header {
-  background-color: #ffffff;
+  background-color: var(--bg-primary);
   padding: 12px 8px;
   text-align: center;
   font-weight: 600;
   font-size: 12px;
-  color: #6c757d;
+  color: var(--text-secondary);
   text-transform: uppercase;
 }
 
 .calendar-body {
   flex: 1 1 auto; /* 占据剩余空间并可收缩 */
   overflow: hidden;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--border-primary);
   border-radius: 8px;
-  background-color: #ffffff; /* 改为白色背景，与单元格一致 */
+  background-color: var(--bg-primary); /* 改为白色背景，与单元格一致 */
   display: flex;
   flex-direction: column;
 }
@@ -292,15 +292,15 @@
 
 /* Week Indicator Styles */
 .week-indicator {
-  background-color: #f8f9fa;
+  background-color: var(--bg-secondary);
   display: flex;
   flex-direction: column;
   align-items: stretch; /* 让任务内容可以伸展 */
   justify-content: flex-start;
   padding: 8px;
   min-height: 80px; /* 设置最小高度，让内容决定实际高度 */
-  border-left: 1px solid #e9ecef; /* 添加左边框分隔 */
-  border-bottom: 1px solid #e9ecef; /* 添加底部边框 */
+  border-left: 1px solid var(--border-primary); /* 添加左边框分隔 */
+  border-bottom: 1px solid var(--border-primary); /* 添加底部边框 */
   grid-column: 8; /* 明确指定占据第8列 */
   /* 作为最右列，不需要右边框 */
 }
@@ -318,12 +318,12 @@
 .week-label {
   font-size: 11px; /* 稍微减小字体 */
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
 }
 
 /* 本周的周数标签使用橙色 */
 .week-label.current-week {
-  color: #ff9800;
+  color: var(--brand-primary);
   font-weight: 700; /* 稍微加粗突出显示 */
 }
 
@@ -337,21 +337,21 @@
 
 .task-count {
   font-size: 10px; /* 减小字体 */
-  color: #6c757d;
+  color: var(--text-secondary);
 }
 
 .progress-bar {
   width: 100%; /* 使用全宽度 */
   max-width: 50px; /* 但限制最大宽度 */
   height: 3px; /* 稍微减小高度 */
-  background-color: #e9ecef;
+  background-color: var(--border-primary);
   border-radius: 2px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background-color: #007bff;
+  background-color: var(--color-info);
   transition: width 0.3s ease;
 }
 
@@ -365,15 +365,15 @@
 }
 
 .day-cell {
-  background-color: #ffffff;
+  background-color: var(--bg-primary);
   padding: 6px; /* 保持合理的内边距 */
   cursor: pointer;
   transition: background-color 0.2s ease;
   display: flex;
   flex-direction: column;
   min-height: 80px; /* 与WeekIndicator保持一致的最小高度 */
-  border-right: 1px solid #e9ecef;
-  border-bottom: 1px solid #e9ecef; /* 添加底部边框 */
+  border-right: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary); /* 添加底部边框 */
   /* 确保内容不会溢出 */
   overflow: hidden;
 }
@@ -384,12 +384,12 @@
 }
 
 .day-cell:hover {
-  background-color: #f8f9fa;
+  background-color: var(--bg-secondary);
 }
 
 .day-cell.other-month {
-  background-color: #fafbfc;
-  color: #adb5bd;
+  background-color: var(--bg-tertiary);
+  color: var(--text-muted);
 }
 
 .day-cell.today {
@@ -400,7 +400,7 @@
 
 /* 今日的日期数字使用橙色 */
 .day-cell.today .day-number {
-  color: #ff9800;
+  color: var(--brand-primary);
   font-weight: 700; /* 稍微加粗突出显示 */
 }
 
@@ -466,7 +466,7 @@
 
 .more-tasks-indicator {
   font-size: 9px;
-  color: #6c757d;
+  color: var(--text-secondary);
   text-align: center;
   padding: 2px;
   font-style: italic;
@@ -595,8 +595,8 @@
 .goals-panel-sort .sort-menu-trigger {
   opacity: 1;
   visibility: visible;
-  background-color: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hover);
   min-width: 24px;
   height: 24px;
   padding: 4px;
@@ -607,29 +607,29 @@
 }
 
 .goals-panel-sort .sort-menu-trigger:hover {
-  background-color: rgba(255, 255, 255, 1);
-  border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: var(--bg-elevated);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
 }
 
 /* 目标面板排序下拉菜单的超高z-index */
 .goals-panel-sort .sort-dropdown {
   z-index: 99999 !important;
   background: white;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-secondary);
   border-radius: 8px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), 0 10px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-xl);
   min-width: 200px;
   padding: 8px 0;
   position: fixed !important;
 }
 .day-tasks .more-tasks-indicator {
   font-size: 8px;
-  color: #6c757d;
+  color: var(--text-secondary);
   text-align: center;
   padding: 2px;
   font-style: italic;
-  background-color: #f8f9fa;
+  background-color: var(--bg-secondary);
   border-radius: 2px;
   margin-top: 2px;
 }
@@ -813,9 +813,9 @@
 
 /* 确保输入框在激活状态时有适当的视觉反馈 */
 .hover-show-input input:focus {
-  outline: 2px solid #007bff;
+  outline: 2px solid var(--color-info);
   outline-offset: -2px;
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 /* 淡入淡出动画优化 */

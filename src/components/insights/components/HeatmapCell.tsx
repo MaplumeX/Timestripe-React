@@ -1,5 +1,6 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { HeatmapData } from '../../../services/InsightService'
+import { getHeatmapColor, getThemeColor, THEME_COLORS } from '../../../utils/themeUtils'
 
 interface HeatmapCellProps {
   data: HeatmapData
@@ -10,17 +11,15 @@ export const HeatmapCell: React.FC<HeatmapCellProps> = ({
   data, 
   size = 12 
 }) => {
-  // 根据强度等级设置颜色
-  const getColor = (intensity: number): string => {
-    switch (intensity) {
-      case 0: return 'transparent'
-      case 1: return 'rgba(0, 0, 0, 0.2)'
-      case 2: return 'rgba(0, 0, 0, 0.4)'
-      case 3: return 'rgba(0, 0, 0, 0.6)'
-      case 4: return 'rgba(0, 0, 0, 0.8)'
-      default: return 'transparent'
-    }
-  }
+  // 获取主题颜色
+  const themeColors = useMemo(() => ({
+    border: getThemeColor(THEME_COLORS.BORDER_PRIMARY)
+  }), [])
+
+  // 根据强度等级设置颜色（使用主题色）
+  const cellColor = useMemo(() => {
+    return getHeatmapColor(data.intensity)
+  }, [data.intensity])
 
   // 格式化日期用于悬浮提示
   const formatDate = (dateString: string): string => {
@@ -38,8 +37,8 @@ export const HeatmapCell: React.FC<HeatmapCellProps> = ({
       style={{
         width: size,
         height: size,
-        backgroundColor: getColor(data.intensity),
-        border: '1px solid #e1e1e1'
+        backgroundColor: cellColor,
+        border: `1px solid ${themeColors.border}`
       }}
       title={`${formatDate(data.date)}: ${data.taskCount} 个任务`}
     />

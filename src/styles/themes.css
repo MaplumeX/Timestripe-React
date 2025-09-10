@@ -1,0 +1,113 @@
+/* ===== Timestripe 主题系统 ===== */
+
+/* 浅色主题（默认） */
+:root {
+  /* === 背景层级 === */
+  --bg-primary: #ffffff;          /* 主背景 - 白色 */
+  --bg-secondary: #f8f9fa;        /* 次要背景 - 浅灰 */
+  --bg-tertiary: #f2f2f2;         /* 三级背景 - 侧边栏 */
+  --bg-elevated: #ffffff;         /* 浮起元素背景 - 模态框、卡片 */
+  --bg-hover: #f1f3f4;           /* hover状态背景 */
+  --bg-selected: #e6e6e6;        /* 选中状态背景 */
+  
+  /* === 文本层级 === */
+  --text-primary: #212529;        /* 主文本 - 深色 */
+  --text-secondary: #6c757d;      /* 次要文本 - 中等灰 */
+  --text-tertiary: #9ca3af;      /* 三级文本 - 浅灰 */
+  --text-muted: #adb5bd;         /* 静音文本 - 更浅灰 */
+  --text-placeholder: #999999;    /* 占位符文本 */
+  --text-disabled: #dee2e6;      /* 禁用文本 */
+  
+  /* === 品牌色系（保持不变） === */
+  --brand-primary: #ff8c00;       /* 主品牌色 - 橙色 */
+  --brand-hover: #e67e00;        /* 品牌色hover */
+  --brand-light: rgba(255, 140, 0, 0.1); /* 品牌色浅色背景 */
+  
+  /* === 功能色系 === */
+  --color-success: #28a745;      /* 成功 - 绿色 */
+  --color-warning: #ffc107;      /* 警告 - 黄色 */
+  --color-danger: #dc3545;       /* 危险 - 红色 */
+  --color-info: #007bff;         /* 信息 - 蓝色 */
+  
+  /* === 边框和分割 === */
+  --border-primary: #e9ecef;      /* 主边框 */
+  --border-secondary: #dee2e6;    /* 次要边框 */
+  --border-light: #f3f3f3;       /* 轻边框 */
+  --border-focus: #3B82F6;       /* 聚焦边框 */
+  --border-hover: #adb5bd;       /* hover边框 */
+  
+  /* === 阴影层级 === */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.15);
+  
+  /* === 遮罩和覆盖 === */
+  --overlay-light: rgba(0, 0, 0, 0.05);
+  --overlay-medium: rgba(0, 0, 0, 0.5);
+  --overlay-dark: rgba(0, 0, 0, 0.8);
+}
+
+/* 深色主题 */
+[data-theme="dark"] {
+  /* === 背景层级 === */
+  --bg-primary: #1a1a1a;          /* 主背景 - 深灰 */
+  --bg-secondary: #2d2d2d;        /* 次要背景 - 较浅深灰 */
+  --bg-tertiary: #242424;         /* 三级背景 - 侧边栏深灰 */
+  --bg-elevated: #404040;         /* 浮起元素背景 - 中灰 */
+  --bg-hover: #333333;           /* hover状态背景 */
+  --bg-selected: #404040;        /* 选中状态背景 */
+  
+  /* === 文本层级 === */
+  --text-primary: #e9ecef;        /* 主文本 - 亮灰 */
+  --text-secondary: #adb5bd;      /* 次要文本 - 中灰 */
+  --text-tertiary: #6b7280;      /* 三级文本 - 深灰 */
+  --text-muted: #525252;         /* 静音文本 - 更深灰 */
+  --text-placeholder: #666666;    /* 占位符文本 */
+  --text-disabled: #404040;      /* 禁用文本 */
+  
+  /* === 品牌色系（保持不变） === */
+  --brand-primary: #ff8c00;       /* 主品牌色 - 橙色 */
+  --brand-hover: #ffab47;        /* 品牌色hover（深色主题下稍亮） */
+  --brand-light: rgba(255, 140, 0, 0.2); /* 品牌色浅色背景 */
+  
+  /* === 功能色系（深色主题调整） === */
+  --color-success: #4ade80;      /* 成功 - 亮绿色 */
+  --color-warning: #fbbf24;      /* 警告 - 亮黄色 */
+  --color-danger: #f87171;       /* 危险 - 亮红色 */
+  --color-info: #60a5fa;         /* 信息 - 亮蓝色 */
+  
+  /* === 边框和分割 === */
+  --border-primary: #404040;      /* 主边框 */
+  --border-secondary: #525252;    /* 次要边框 */
+  --border-light: #333333;       /* 轻边框 */
+  --border-focus: #60a5fa;       /* 聚焦边框 */
+  --border-hover: #666666;       /* hover边框 */
+  
+  /* === 阴影层级（深色主题下更深） === */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.7);
+  
+  /* === 遮罩和覆盖 === */
+  --overlay-light: rgba(255, 255, 255, 0.05);
+  --overlay-medium: rgba(0, 0, 0, 0.7);
+  --overlay-dark: rgba(0, 0, 0, 0.9);
+}
+
+/* 主题切换过渡效果 */
+* {
+  transition: 
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* 过渡期间禁用某些动画避免闪烁 */
+[data-theme-transitioning] * {
+  transition: none !important;
+}
