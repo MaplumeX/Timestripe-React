@@ -1,4 +1,4 @@
-import React, { useState, useMemo, memo, useCallback } from 'react'
+import React, { useMemo, memo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
@@ -27,7 +27,6 @@ interface DayColumnProps {
   sortType?: SortType
   sortDirection?: SortDirection
   onSortChange?: (sortType: SortType, direction: SortDirection) => void
-  onManualSort?: () => void  // 拖拽排序时的回调
   // 预排序的任务数据（由父组件传递）
   tasks?: any[]  // 如果传递了tasks，优先使用；否则使用内部数据
 }
@@ -45,7 +44,6 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
   sortType: externalSortType,
   sortDirection: externalSortDirection,
   onSortChange: externalOnSortChange,
-  onManualSort,
   tasks: externalTasks  // 接收外部传递的任务数据
 }) => {
   const { dayTasks: allDayTasks } = useData()

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useMemo, memo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
@@ -8,6 +8,7 @@ import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { ViewNavigation } from '../common/ViewNavigation'
+import { useSortState } from '../../hooks/useSortState'
 import { formatYear } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/taskTimeUtils'
 import { sortTasksByField, SortType, SortDirection } from '../../utils/taskSorting'
@@ -27,12 +28,11 @@ interface YearColumnProps {
   sortType?: SortType
   sortDirection?: SortDirection
   onSortChange?: (sortType: SortType, direction: SortDirection) => void
-  onManualSort?: () => void
   // 预排序的任务数据（由父组件传递）
   tasks?: any[]  // 如果传递了tasks，优先使用；否则使用内部数据
 }
 
-export const YearColumn: React.FC<YearColumnProps> = ({ 
+export const YearColumn: React.FC<YearColumnProps> = memo(({ 
   referenceDate, 
   title,
   className = '',
@@ -46,23 +46,18 @@ export const YearColumn: React.FC<YearColumnProps> = ({
   sortType: externalSortType,
   sortDirection: externalSortDirection,
   onSortChange: externalOnSortChange,
-  onManualSort,
   tasks: externalTasks  // 接收外部传递的任务数据
 }) => {
   const { yearTasks } = useData()
   const { dateDisplayMode } = useSettings()
   
-  // 内部排序状态（当没有外部控制时使用）
-  const [internalSortType, setInternalSortType] = useState<SortType>('createdAt')
-  const [internalSortDirection, setInternalSortDirection] = useState<SortDirection>('asc')
-  
-  // 使用外部排序状态或内部状态
-  const currentSortType = externalSortType || internalSortType
-  const currentSortDirection = externalSortDirection || internalSortDirection
-  
-  const handleSortChange = externalOnSortChange || ((sortType: SortType, direction: SortDirection) => {
-    setInternalSortType(sortType)
-    setInternalSortDirection(direction)
+  // 使用排序状态管理Hook
+  const { currentSortType, currentSortDirection, handleSortChange } = useSortState({
+    externalSortType,
+    externalSortDirection,
+    externalOnSortChange,
+    defaultSortType: 'createdAt',
+    defaultSortDirection: 'asc'
   })
   
   // Use referenceDate if provided, otherwise use current year
@@ -97,6 +92,11 @@ export const YearColumn: React.FC<YearColumnProps> = ({
     return sortTasksByField(tasksForYear, currentSortType, currentSortDirection)
   }, [tasksForYear, currentSortType, currentSortDirection, externalTasks])
 
+  // 任务ID列表（为 SortableContext 缓存）
+  const taskIds = useMemo(() => {
+    return sortedTasks.map(task => task.id)
+  }, [sortedTasks])
+
   // 设置可拖放区域
   const { setNodeRef } = useDroppable({
     id: containerId || 'year-default',
@@ -121,7 +121,7 @@ export const YearColumn: React.FC<YearColumnProps> = ({
       <div className="column-content">
         <SortableContext 
           id={containerId || 'year-default'}
-          items={sortedTasks.map(task => task.id)}
+          items={taskIds}
           strategy={verticalListSortingStrategy}
         >
           <div ref={setNodeRef}>
@@ -161,4 +161,7 @@ export const YearColumn: React.FC<YearColumnProps> = ({
       )}
     </div>
   )
-}
+})
+
+// 设置组件名称以便调试
+YearColumn.displayName = 'YearColumn'
