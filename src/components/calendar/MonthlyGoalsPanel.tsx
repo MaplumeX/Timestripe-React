@@ -7,71 +7,60 @@ import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
-import { useSortState } from '../../hooks/useSortState'
-import { sortTasksByField, SortType, SortDirection } from '../../utils/taskSorting'
+import { SortType, SortDirection } from '../../utils/taskSorting'
 
 interface MonthlyGoalsPanelProps {
   year: number
   month: number
-  onMonthChange: (month: number) => void
-  // 拖拽相关props - 参考DayColumn设计
-  containerId?: string
-  tasks?: Task[]
-  
-  // 排序功能props
-  sortType?: SortType
-  sortDirection?: SortDirection
-  onSortChange?: (sortType: SortType, direction: SortDirection) => void
-  showSortMenu?: boolean
+  // 标准 Column 接口 - 必需参数
+  containerId: string
+  tasks: Task[]
+  sortType: SortType
+  sortDirection: SortDirection
+  onSortChange: (sortType: SortType, direction: SortDirection) => void
 }
 
 export const MonthlyGoalsPanel: React.FC<MonthlyGoalsPanelProps> = ({
   year,
   month,
-  onMonthChange,
   containerId,
-  tasks: externalTasks,
-  
-  // 排序功能
-  sortType: externalSortType,
-  sortDirection: externalSortDirection,
-  onSortChange: externalOnSortChange,
-  showSortMenu = false
+  tasks,
+  sortType,
+  sortDirection,
+  onSortChange
 }) => {
-  const { monthTasks: allMonthTasks } = useData()
+  const { updateTask, refreshData } = useData()
   
-  // 使用排序状态管理Hook
-  const { currentSortType, currentSortDirection, handleSortChange } = useSortState({
-    externalSortType,
-    externalSortDirection,
-    externalOnSortChange,
-    defaultSortType: 'createdAt',
-    defaultSortDirection: 'asc'
-  })
-  
-  // 使用外部传递的任务数据（已经过滤和排序），否则使用内部数据并排序
-  const monthGoals = useMemo(() => {
-    if (externalTasks) {
-      return externalTasks
+  // 简化的排序处理 - 直接使用传入的排序回调
+  const handleSortChange = (sortType: SortType, direction: SortDirection) => {
+    // 对于自定义排序，需要先设置 customOrder 字段
+    if (sortType === 'custom') {
+      const updatePromises = tasks.map((task, index) => 
+        updateTask(task.id, {
+          customOrder: (index + 1) * 100,  // 100, 200, 300...
+          updatedAt: new Date()
+        })
+      )
+      
+      Promise.all(updatePromises).then(() => {
+        refreshData()
+        onSortChange(sortType, direction)
+      }).catch((error) => {
+        console.error('设置自定义排序失败:', error)
+      })
+    } else {
+      onSortChange(sortType, direction)
     }
-    
-    // 后备方案：内部数据过滤和排序
-    const filtered = allMonthTasks.filter(task => 
-      !task.parentId &&
-      task.plannedYear === year &&
-      task.plannedMonth === month + 1
-    )
-    return sortTasksByField(filtered, currentSortType, currentSortDirection)
-  }, [allMonthTasks, year, month, externalTasks, currentSortType, currentSortDirection])
+  }
   
   // 任务ID列表（为SortableContext缓存）
   const taskIds = useMemo(() => {
-    return monthGoals.map(task => task.id)
-  }, [monthGoals])
+    return tasks.map(task => task.id)
+  }, [tasks])
   
   // 设置可拖放区域
   const { setNodeRef } = useDroppable({
-    id: containerId || 'monthly-goals-default',
+    id: containerId,
   })
 
   const monthNames = [
@@ -84,57 +73,33 @@ export const MonthlyGoalsPanel: React.FC<MonthlyGoalsPanelProps> = ({
     '七月', '八月', '九月', '十月', '十一月', '十二月'
   ]
 
-  const handlePrevMonth = () => {
-    onMonthChange(month - 1)
-  }
-  
-  const handleNextMonth = () => {
-    onMonthChange(month + 1)
-  }
-
   return (
     <div className="monthly-goals-panel">
       <div className="panel-header">
-        <button 
-          onClick={handlePrevMonth} 
-          className="nav-btn"
-          aria-label="上个月"
-        >
-          ‹
-        </button>
         <h3 className="month-title">
           {monthNames[month]}
           <span className="month-title-zh">{monthNamesZh[month]}</span>
         </h3>
         <div className="header-actions">
-          {showSortMenu && (
-            <ColumnSortMenu
-              currentSort={currentSortType}
-              currentDirection={currentSortDirection}
-              onSortChange={handleSortChange}
-              className="goals-panel-sort"
-              compact={false}
-            />
-          )}
-          <button 
-            onClick={handleNextMonth} 
-            className="nav-btn"
-            aria-label="下个月"
-          >
-            ›
-          </button>
+          <ColumnSortMenu
+            currentSort={sortType}
+            currentDirection={sortDirection}
+            onSortChange={handleSortChange}
+            className="goals-panel-sort"
+            compact={false}
+          />
         </div>
       </div>
       
-      <div className="goals-list">
-        {monthGoals.length > 0 ? (
+      <div className="goals-content">
+        {tasks.length > 0 ? (
           <SortableContext 
-            id={containerId || 'monthly-goals-default'}
+            id={containerId}
             items={taskIds}
             strategy={verticalListSortingStrategy}
           >
             <div ref={setNodeRef}>
-              {monthGoals.map((task) => (
+              {tasks.map((task) => (
                 <SortableTaskItem key={task.id} id={task.id}>
                   <TaskItem 
                     task={task}
@@ -150,9 +115,6 @@ export const MonthlyGoalsPanel: React.FC<MonthlyGoalsPanelProps> = ({
             <p className="empty-hint">设定本月的关键目标和里程碑</p>
           </div>
         )}
-      </div>
-      
-      <div className="monthly-task-input-container">
         <TaskInput 
           placeholder="Add monthly goal..."
           horizon="months"

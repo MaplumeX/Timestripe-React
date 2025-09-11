@@ -4,12 +4,13 @@ import { SortType, SortDirection } from '../utils/taskSorting'
 export type DateDisplayMode = 'chinese' | 'english'
 export type ThemeMode = 'light' | 'dark' | 'system'
 
-// 列排序状态类型 - 全局默认状态（用于HorizonsDashboard）
+// 列排序状态类型 - 全局默认状态（用于HorizonsDashboard和Calendar）
 export type ColumnSortStates = {
   day: { type: SortType; direction: SortDirection }
   week: { type: SortType; direction: SortDirection }
   month: { type: SortType; direction: SortDirection }
   year: { type: SortType; direction: SortDirection }
+  monthGoals: { type: SortType; direction: SortDirection }  // Calendar MonthlyGoalsPanel
 }
 
 // 视图级排序状态类型 - 按照HorizonsDashboard模式重构
@@ -104,7 +105,8 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     day: { type: 'createdAt', direction: 'asc' },
     week: { type: 'createdAt', direction: 'asc' },
     month: { type: 'createdAt', direction: 'asc' },
-    year: { type: 'createdAt', direction: 'asc' }
+    year: { type: 'createdAt', direction: 'asc' },
+    monthGoals: { type: 'createdAt', direction: 'asc' }  // Calendar MonthlyGoalsPanel 默认排序
   })
   
   // 新增：视图级排序状态初始化
@@ -186,14 +188,27 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
         if (parsedStates.day && parsedStates.week && parsedStates.month && parsedStates.year) {
           // 检查是否为新格式（包含 type 和 direction）
           if (typeof parsedStates.day === 'object' && 'type' in parsedStates.day && 'direction' in parsedStates.day) {
-            setColumnSortStatesState(parsedStates)
+            // 确保包含所有必需字段，包括新增的 monthGoals
+            const completeStates: ColumnSortStates = {
+              day: parsedStates.day || { type: 'createdAt', direction: 'asc' },
+              week: parsedStates.week || { type: 'createdAt', direction: 'asc' },
+              month: parsedStates.month || { type: 'createdAt', direction: 'asc' },
+              year: parsedStates.year || { type: 'createdAt', direction: 'asc' },
+              monthGoals: (parsedStates as any).monthGoals || { type: 'createdAt', direction: 'asc' }
+            }
+            setColumnSortStatesState(completeStates)
+            // 如果缺少 monthGoals 字段，更新 localStorage
+            if (!(parsedStates as any).monthGoals) {
+              localStorage.setItem('columnSortStates', JSON.stringify(completeStates))
+            }
           } else {
-            // 迁移旧格式数据
+            // 迁移旧格式数据 - 添加 monthGoals 字段
             const migratedStates: ColumnSortStates = {
               day: { type: parsedStates.day as SortType, direction: 'asc' },
               week: { type: parsedStates.week as SortType, direction: 'asc' },
               month: { type: parsedStates.month as SortType, direction: 'asc' },
-              year: { type: parsedStates.year as SortType, direction: 'asc' }
+              year: { type: parsedStates.year as SortType, direction: 'asc' },
+              monthGoals: { type: 'createdAt', direction: 'asc' }
             }
             setColumnSortStatesState(migratedStates)
             localStorage.setItem('columnSortStates', JSON.stringify(migratedStates))

@@ -9,8 +9,8 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
-import { useSettings } from '../../contexts/SettingsContext'
-import { Task } from '../../types'
+import { useSettings, ColumnSortStates } from '../../contexts/SettingsContext'
+import { Task, SortDirection } from '../../types'
 import { YearlyGoalsPanel } from './YearlyGoalsPanel'
 import { MonthlyGoalsPanel } from './MonthlyGoalsPanel'
 import { CalendarGrid } from './CalendarGrid'
@@ -30,10 +30,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onDateChange
 }) => {
   const { yearTasks, monthTasks, updateTask, refreshData } = useData()
-  const { updateColumnSort } = useSettings()
+  const { columnSortStates, updateColumnSort } = useSettings()
   const [selectedDate, setSelectedDate] = useState(initialSelectedDate || new Date())
   const [currentYear, setCurrentYear] = useState(selectedDate.getFullYear())
   const [currentMonth, setCurrentMonth] = useState(selectedDate.getMonth())
+
+  // 防御性检查排序状态
+  const monthGoalsSortState = columnSortStates.monthGoals || { type: 'createdAt', direction: 'asc' }
 
   // 生成容器IDs - 参考horizon模块的容器管理模式
   const containerIds = useMemo(() => ({
@@ -41,7 +44,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     month: `calendar-month-${currentYear}-${currentMonth}`
   }), [currentYear, currentMonth])
 
-  // 构建容器任务数据 - 简化后只处理年月目标，日历网格任务由CalendarGrid内部处理
+  // 构建容器任务数据 - 应用排序状态管理
   const containerTasks = useMemo(() => {
     const tasks: Record<string, Task[]> = {}
     
@@ -49,18 +52,26 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     const yearTasksFiltered = yearTasks.filter(task => 
       !task.parentId && task.plannedYear === currentYear
     )
-    tasks[containerIds.year] = sortTasksByField(yearTasksFiltered, 'createdAt', 'asc')
+    tasks[containerIds.year] = sortTasksByField(
+      yearTasksFiltered, 
+      columnSortStates.year.type, 
+      columnSortStates.year.direction
+    )
 
-    // 月度目标任务
+    // 月度目标任务 - 使用提取的排序状态
     const monthTasksFiltered = monthTasks.filter(task => 
       !task.parentId && 
       task.plannedYear === currentYear && 
       task.plannedMonth === (currentMonth + 1)
     )
-    tasks[containerIds.month] = sortTasksByField(monthTasksFiltered, 'createdAt', 'asc')
+    tasks[containerIds.month] = sortTasksByField(
+      monthTasksFiltered, 
+      monthGoalsSortState.type, 
+      monthGoalsSortState.direction
+    )
     
     return tasks
-  }, [yearTasks, monthTasks, currentYear, currentMonth, containerIds])
+  }, [yearTasks, monthTasks, currentYear, currentMonth, containerIds, columnSortStates, monthGoalsSortState])
 
   // 时间片数据 - 用于拖拽处理
   const timeSlices = useMemo(() => [
@@ -83,7 +94,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     timeSlices,
     currentDate: new Date(currentYear, currentMonth, 1),
     viewType: 'dashboard',
-    updateColumnSort
+    updateColumnSort: (column: string, sortType: any, direction: SortDirection) => 
+      updateColumnSort(column as keyof ColumnSortStates, sortType, direction)
   })
 
   // 拖拽传感器配置
@@ -109,28 +121,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     onDateChange?.(newDate)
   }
 
-  const handleMonthChange = (month: number) => {
-    let targetYear = currentYear
-    
-    // 处理跨年的月份变化
-    if (month < 0) {
-      targetYear = currentYear - 1
-      month = 11
-    } else if (month > 11) {
-      targetYear = currentYear + 1
-      month = 0
-    }
-    
-    setCurrentMonth(month)
-    setCurrentYear(targetYear)
-    
-    const newDate = new Date(selectedDate)
-    newDate.setFullYear(targetYear)
-    newDate.setMonth(month)
-    setSelectedDate(newDate)
-    onDateChange?.(newDate)
-  }
-
   return (
     <DndContext
       sensors={sensors}
@@ -146,7 +136,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             onYearChange={handleYearChange}
             containerId={containerIds.year}
             tasks={previewContainerTasks[containerIds.year]}
-            showSortMenu={true}
+            sortType={columnSortStates.year.type}
+            sortDirection={columnSortStates.year.direction}
+            onSortChange={(sortType, direction) => updateColumnSort('year', sortType, direction)}
           />
         </div>
         
@@ -154,10 +146,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           <MonthlyGoalsPanel 
             year={currentYear}
             month={currentMonth}
-            onMonthChange={handleMonthChange}
             containerId={containerIds.month}
             tasks={previewContainerTasks[containerIds.month]}
-            showSortMenu={true}
+            sortType={monthGoalsSortState.type}
+            sortDirection={monthGoalsSortState.direction}
+            onSortChange={(sortType, direction) => updateColumnSort('monthGoals', sortType, direction)}
           />
         </div>
         

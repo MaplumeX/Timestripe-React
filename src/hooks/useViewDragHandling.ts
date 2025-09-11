@@ -56,6 +56,9 @@ export const useViewDragHandling = ({
       if (containerId.startsWith('week-')) return 1
       if (containerId.startsWith('month-')) return 2  
       if (containerId.startsWith('year-')) return 3
+      // 处理Calendar视图的容器ID格式
+      if (containerId.startsWith('calendar-year-')) return 'year'
+      if (containerId.startsWith('calendar-month-')) return 'monthGoals'
       return null
     }
     
@@ -80,7 +83,13 @@ export const useViewDragHandling = ({
       }
     }
     
-    // Dashboard视图的列名称
+    // 处理Calendar视图的特殊列名（字符串格式）
+    if (typeof columnIndex === 'string') {
+      // 直接返回字符串列名（用于Calendar视图）
+      return columnIndex
+    }
+    
+    // Dashboard视图的列名称（数字索引格式）
     if (viewType === 'dashboard') {
       const viewNames = ['day', 'week', 'month', 'year']
       if (typeof columnIndex === 'number' && columnIndex < viewNames.length) {

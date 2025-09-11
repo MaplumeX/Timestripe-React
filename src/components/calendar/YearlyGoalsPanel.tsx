@@ -7,67 +7,68 @@ import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
-import { useSortState } from '../../hooks/useSortState'
-import { sortTasksByField, SortType, SortDirection } from '../../utils/taskSorting'
+import { SortType, SortDirection } from '../../utils/taskSorting'
 
 interface YearlyGoalsPanelProps {
   year: number
   onYearChange: (year: number) => void
-  // 拖拽相关props - 参考DayColumn设计
-  containerId?: string
-  tasks?: Task[]
-  
-  // 排序功能props
-  sortType?: SortType
-  sortDirection?: SortDirection
-  onSortChange?: (sortType: SortType, direction: SortDirection) => void
-  showSortMenu?: boolean
+  // 标准 Column 接口 - 必需参数
+  containerId: string
+  tasks: Task[]
+  sortType: SortType
+  sortDirection: SortDirection
+  onSortChange: (sortType: SortType, direction: SortDirection) => void
 }
 
 export const YearlyGoalsPanel: React.FC<YearlyGoalsPanelProps> = ({
   year,
   onYearChange,
   containerId,
-  tasks: externalTasks,
-  
-  // 排序功能
-  sortType: externalSortType,
-  sortDirection: externalSortDirection,
-  onSortChange: externalOnSortChange,
-  showSortMenu = false
+  tasks,
+  sortType,
+  sortDirection,
+  onSortChange
 }) => {
-  const { yearTasks: allYearTasks } = useData()
+  const { updateTask, refreshData } = useData()
   
-  // 使用排序状态管理Hook
-  const { currentSortType, currentSortDirection, handleSortChange } = useSortState({
-    externalSortType,
-    externalSortDirection,
-    externalOnSortChange,
-    defaultSortType: 'createdAt',
-    defaultSortDirection: 'asc'
-  })
-  
-  // 使用外部传递的任务数据（已经过滤和排序），否则使用内部数据并排序
-  const yearGoals = useMemo(() => {
-    if (externalTasks) {
-      return externalTasks
+  // 简化的排序处理 - 直接使用传入的排序回调
+  // 与MonthlyGoalsPanel保持完全一致的处理逻辑
+  const handleSortChange = (sortType: SortType, direction: SortDirection) => {
+    // 对于自定义排序，需要先设置 customOrder 字段
+    if (sortType === 'custom') {
+      const updatePromises = tasks.map((task, index) => 
+        updateTask(task.id, {
+          customOrder: (index + 1) * 100,  // 100, 200, 300...
+          updatedAt: new Date()
+        })
+      )
+      
+      Promise.all(updatePromises).then(() => {
+        refreshData()
+        onSortChange(sortType, direction)
+      }).catch((error) => {
+        console.error('设置自定义排序失败:', error)
+        // TODO: 考虑添加用户友好的错误提示，如Toast通知
+        // 保持当前排序状态，不更新为custom
+      })
+    } else {
+      onSortChange(sortType, direction)
     }
-    
-    // 后备方案：内部数据过滤和排序
-    const filtered = allYearTasks.filter(task => 
-      !task.parentId && task.plannedYear === year
-    )
-    return sortTasksByField(filtered, currentSortType, currentSortDirection)
-  }, [allYearTasks, year, externalTasks, currentSortType, currentSortDirection])
+  }
   
   // 任务ID列表（为SortableContext缓存）
   const taskIds = useMemo(() => {
-    return yearGoals.map(task => task.id)
-  }, [yearGoals])
+    return tasks.map(task => task.id)
+  }, [tasks])
+  
+  // 缓存TaskInput的默认日期，避免每次重渲染创建新对象
+  const defaultInputDate = useMemo(() => {
+    return new Date(year, 0, 1)
+  }, [year])
   
   // 设置可拖放区域
   const { setNodeRef } = useDroppable({
-    id: containerId || 'yearly-goals-default',
+    id: containerId,
   })
 
   const handlePrevYear = () => onYearChange(year - 1)
@@ -85,15 +86,13 @@ export const YearlyGoalsPanel: React.FC<YearlyGoalsPanelProps> = ({
         </button>
         <h3 className="year-title">{year}</h3>
         <div className="header-actions">
-          {showSortMenu && (
-            <ColumnSortMenu
-              currentSort={currentSortType}
-              currentDirection={currentSortDirection}
-              onSortChange={handleSortChange}
-              className="goals-panel-sort"
-              compact={false}
-            />
-          )}
+          <ColumnSortMenu
+            currentSort={sortType}
+            currentDirection={sortDirection}
+            onSortChange={handleSortChange}
+            className="goals-panel-sort"
+            compact={false}
+          />
           <button 
             onClick={handleNextYear} 
             className="nav-btn"
@@ -104,15 +103,15 @@ export const YearlyGoalsPanel: React.FC<YearlyGoalsPanelProps> = ({
         </div>
       </div>
       
-      <div className="goals-list">
-        {yearGoals.length > 0 ? (
+      <div className="goals-content">
+        {tasks.length > 0 ? (
           <SortableContext 
-            id={containerId || 'yearly-goals-default'}
+            id={containerId}
             items={taskIds}
             strategy={verticalListSortingStrategy}
           >
             <div ref={setNodeRef}>
-              {yearGoals.map((task) => (
+              {tasks.map((task) => (
                 <SortableTaskItem key={task.id} id={task.id}>
                   <TaskItem 
                     task={task}
@@ -128,13 +127,10 @@ export const YearlyGoalsPanel: React.FC<YearlyGoalsPanelProps> = ({
             <p className="empty-hint">设定你今年想要实现的重大目标</p>
           </div>
         )}
-      </div>
-      
-      <div className="yearly-task-input-container">
         <TaskInput 
           placeholder="Add yearly goal..."
           horizon="years"
-          defaultDate={new Date(year, 0, 1)}
+          defaultDate={defaultInputDate}
           onTaskCreated={() => {
             // Task will be automatically refreshed via data context
           }}
