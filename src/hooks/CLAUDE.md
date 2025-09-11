@@ -3,304 +3,587 @@
 # Hooks 模块 - 自定义React钩子
 
 ## 变更记录 (Changelog)
+- **2025-09-11 14:01:21** - 更新钩子模块文档，新增数据处理和洞察钩子
 - **2025-09-03 16:38:34** - 初始化钩子模块文档
 
 ## 模块职责
 
-Hooks模块提供Timestripe React应用的自定义React钩子，封装复杂的业务逻辑和状态管理。主要包含任务操作钩子、拖拽处理钩子、数据优化钩子和UI状态钩子，为组件提供可复用的逻辑抽象和性能优化方案。
+Hooks模块提供Timestripe React应用的自定义React钩子库，封装复杂的业务逻辑和状态管理，提高代码复用性和组件可维护性。包含任务操作钩子、UI交互钩子、数据处理钩子和拖拽处理钩子等，为组件层提供高效的逻辑抽象。
 
 ## 入口与启动
 
-**模块组织结构**:
+**钩子组织结构**:
 ```
 hooks/
-├── task/           # 任务相关钩子
-│   ├── index.ts    # 任务钩子导出索引
-│   ├── useTaskActions.ts
-│   ├── useTaskState.ts
-│   └── ...
-├── useContainerTasks.ts
-├── useViewDragHandling.ts
-└── ...
+├── task/              # 任务相关钩子
+│   ├── useTaskActions.ts     # 任务操作钩子
+│   ├── useTaskHierarchy.ts   # 任务层级管理
+│   ├── useOptimizedData.ts   # 数据优化钩子
+│   ├── useTaskCache.ts       # 任务缓存
+│   ├── useTaskState.ts       # 任务状态管理
+│   ├── useTaskCollapseState.ts # 折叠状态
+│   ├── useMenuPosition.ts    # 菜单定位
+│   └── index.ts              # 统一导出
+├── useViewDragHandling.ts    # 视图拖拽处理
+├── useHorizonsSortHandling.ts # 时间地平线排序
+├── useContainerTasks.ts      # 容器任务管理
+├── useCalendarData.ts        # 日历数据处理
+├── useCalendarTasks.ts       # 日历任务处理
+├── useInsightData.ts         # 洞察数据处理
+└── useSortState.ts           # 排序状态管理
 ```
 
 **使用模式**:
 ```typescript
-// 从task子模块导入
-import { useTaskActions, useTaskCollapseState } from '../hooks/task'
-
-// 从根模块导入
-import { useViewDragHandling, useSortState } from '../hooks'
+// 按功能域导入
+import { useTaskActions, useTaskHierarchy } from './hooks/task'
+import { useViewDragHandling } from './hooks/useViewDragHandling'
+import { useOptimizedData } from './hooks/task/useOptimizedData'
 ```
 
 ## 对外接口
 
-### 任务管理钩子 (task/)
+### 任务管理钩子
 
-**useTaskActions** - 任务操作逻辑
+**useTaskActions** - 任务操作钩子
 ```typescript
-interface TaskActionsReturn {
-  createTask: (data: TaskInput) => Promise<void>
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
-  deleteTask: (id: string) => Promise<void>
-  toggleComplete: (task: Task) => Promise<void>
-  duplicateTask: (task: Task) => Promise<void>
+interface UseTaskActionsReturn {
+  // 基础操作
+  handleCreateTask: (taskData: TaskInput) => Promise<void>
+  handleUpdateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  handleDeleteTask: (id: string) => Promise<void>
+  handleToggleComplete: (id: string, completed: boolean) => Promise<void>
+  
+  // 层级操作
+  handleCreateSubTask: (parentId: string, taskData: SubTaskInput) => Promise<void>
+  handleMoveTask: (taskId: string, newParentId?: string) => Promise<void>
+  
+  // 状态
+  isLoading: boolean
+  error: string | null
 }
+
+const useTaskActions = (): UseTaskActionsReturn
 ```
 
-**useTaskCollapseState** - 任务折叠状态管理
+**useTaskHierarchy** - 任务层级管理
 ```typescript
-interface CollapseStateReturn {
-  collapsedTasks: Set<string>
-  toggleCollapse: (taskId: string) => void
-  isCollapsed: (taskId: string) => boolean
-  expandAll: () => void
-  collapseAll: () => void
+interface UseTaskHierarchyReturn {
+  // 层级查询
+  getTaskChildren: (parentId: string) => Task[]
+  getTaskDepth: (taskId: string) => number
+  getTaskPath: (taskId: string) => Task[]
+  
+  // 层级操作
+  expandTask: (taskId: string) => void
+  collapseTask: (taskId: string) => void
+  toggleExpansion: (taskId: string) => void
+  
+  // 状态
+  expandedTasks: Set<string>
+  isExpanded: (taskId: string) => boolean
 }
+
+const useTaskHierarchy = (tasks: Task[]): UseTaskHierarchyReturn
 ```
 
-**useTaskHierarchy** - 任务层级处理
+**useOptimizedData** - 数据优化钩子
 ```typescript
-interface HierarchyReturn {
-  getTaskLevel: (taskId: string) => number
-  getChildTasks: (taskId: string) => Task[]
-  canMoveToParent: (taskId: string, parentId?: string) => boolean
-  moveTaskToParent: (taskId: string, parentId?: string) => Promise<void>
+interface UseOptimizedDataReturn {
+  // 优化的任务数据
+  optimizedTasks: Task[]
+  taskById: Map<string, Task>
+  tasksByParent: Map<string, Task[]>
+  
+  // 性能统计
+  cacheHitRate: number
+  lastUpdateTime: Date
 }
+
+const useOptimizedData = (tasks: Task[]): UseOptimizedDataReturn
 ```
 
-**useOptimizedData** - 数据性能优化
-```typescript
-interface OptimizedDataReturn {
-  filteredTasks: Task[]
-  sortedTasks: Task[]
-  groupedTasks: Record<string, Task[]>
-  loading: boolean
-  refresh: () => Promise<void>
-}
-```
-
-### 拖拽交互钩子
+### UI交互钩子
 
 **useViewDragHandling** - 视图拖拽处理
 ```typescript
-interface ViewDragReturn {
+interface UseViewDragHandlingParams {
+  containerTasks: Record<string, Task[]>
+  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  refreshData: () => Promise<void>
+  timeSlices: TimeSlice[]
+  currentDate: Date
+  viewType: 'dashboard' | 'single'
+  updateColumnSort: (column: string, sortType: SortType, direction: SortDirection) => void
+}
+
+interface UseViewDragHandlingReturn {
+  // 拖拽状态
   previewContainerTasks: Record<string, Task[]>
   activeTask: Task | null
   dropAnimation: DropAnimation | null
+  
+  // 事件处理
   handleDragStart: (event: DragStartEvent) => void
   handleDragOver: (event: DragOverEvent) => void
   handleDragEnd: (event: DragEndEvent) => void
 }
+
+const useViewDragHandling = (params: UseViewDragHandlingParams): UseViewDragHandlingReturn
 ```
 
 **useHorizonsSortHandling** - 时间地平线排序处理
 ```typescript
-interface SortHandlingReturn {
-  handleSortChange: (column: string, type: SortType, direction: SortDirection) => void
-  previewSort: (column: string, type: SortType, direction: SortDirection) => void
-  resetSort: (column: string) => void
+interface UseHorizonsSortHandlingParams {
+  previewContainerTasks: Record<string, Task[]>
+  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  refreshData: () => Promise<void>
+  updateSort: (columnType: string, sortType: SortType, direction: SortDirection) => void
+  getContainerIdForColumn: (columnType: string) => string
+  viewName: string
 }
+
+interface UseHorizonsSortHandlingReturn {
+  handleSortChange: (columnType: string, sortType: SortType, direction: SortDirection) => void
+}
+
+const useHorizonsSortHandling = (params: UseHorizonsSortHandlingParams): UseHorizonsSortHandlingReturn
 ```
 
-### UI状态管理钩子
-
-**useSortState** - 排序状态管理
-```typescript
-interface SortStateReturn {
-  sortType: SortType
-  sortDirection: SortDirection
-  handleSortChange: (type: SortType, direction?: SortDirection) => void
-  resetSort: () => void
-}
-```
+### 数据处理钩子
 
 **useContainerTasks** - 容器任务管理
 ```typescript
-interface ContainerTasksReturn {
-  containerTasks: Record<string, Task[]>
-  updateContainerTasks: (containerId: string, tasks: Task[]) => void
-  refreshContainer: (containerId: string) => Promise<void>
+interface UseContainerTasksParams {
+  tasks: Task[]
+  containerIds: ContainerIds
+  currentDate: Date
+  sortStates: SortStates
 }
+
+interface UseContainerTasksReturn {
+  containerTasks: Record<string, Task[]>
+  taskCounts: Record<string, number>
+  isEmpty: boolean
+}
+
+const useContainerTasks = (params: UseContainerTasksParams): UseContainerTasksReturn
+```
+
+**useCalendarData** - 日历数据处理
+```typescript
+interface UseCalendarDataReturn {
+  // 日历数据
+  calendarTasks: Record<string, Task[]> // 按日期分组
+  monthTasks: Task[]
+  yearTasks: Task[]
+  
+  // 导航状态
+  currentMonth: Date
+  currentYear: number
+  
+  // 操作方法
+  goToMonth: (date: Date) => void
+  goToYear: (year: number) => void
+  getTasksForDate: (date: Date) => Task[]
+}
+
+const useCalendarData = (): UseCalendarDataReturn
+```
+
+**useCalendarTasks** - 日历任务处理
+```typescript
+interface UseCalendarTasksParams {
+  currentMonth: Date
+  currentYear: number
+}
+
+interface UseCalendarTasksReturn {
+  // 任务数据
+  dayTasks: DayTask[]
+  monthTasks: MonthTask[]
+  yearTasks: YearTask[]
+  
+  // 过滤和分组
+  getTasksForDate: (date: Date) => Task[]
+  getMonthlyGoals: () => Task[]
+  getYearlyGoals: () => Task[]
+  
+  // 加载状态
+  loading: boolean
+  error: string | null
+}
+
+const useCalendarTasks = (params: UseCalendarTasksParams): UseCalendarTasksReturn
+```
+
+**useInsightData** - 洞察数据处理
+```typescript
+interface UseInsightDataParams {
+  workspaceId: string
+  dateRange?: { start: Date, end: Date }
+}
+
+interface UseInsightDataReturn {
+  // 统计数据
+  taskStats: TaskStats
+  completionTrends: TrendData[]
+  activityHeatmap: HeatmapData
+  monthlyStats: MonthlyStats[]
+  yearlyStats: YearlyStats[]
+  
+  // 加载状态
+  loading: boolean
+  error: string | null
+  
+  // 刷新方法
+  refreshInsights: () => Promise<void>
+}
+
+const useInsightData = (params: UseInsightDataParams): UseInsightDataReturn
+```
+
+### 状态管理钩子
+
+**useSortState** - 排序状态管理
+```typescript
+interface UseSortStateReturn {
+  sortType: SortType
+  sortDirection: SortDirection
+  setSortType: (type: SortType) => void
+  setSortDirection: (direction: SortDirection) => void
+  toggleDirection: () => void
+  resetSort: () => void
+}
+
+const useSortState = (
+  defaultType: SortType = 'createdAt',
+  defaultDirection: SortDirection = 'asc'
+): UseSortStateReturn
+```
+
+**useTaskCollapseState** - 任务折叠状态
+```typescript
+interface UseTaskCollapseStateReturn {
+  collapsedTasks: Set<string>
+  isCollapsed: (taskId: string) => boolean
+  toggleCollapse: (taskId: string) => void
+  collapseAll: () => void
+  expandAll: () => void
+}
+
+const useTaskCollapseState = (): UseTaskCollapseStateReturn
 ```
 
 ## 关键依赖与配置
 
+### React依赖
+- **React Hooks**: useState, useEffect, useMemo, useCallback
+- **Custom Hooks**: 钩子间相互依赖和组合
+- **Context集成**: 与DataContext和SettingsContext紧密结合
+
 ### 外部依赖
 - `@dnd-kit/core` - 拖拽事件类型和工具
-- `react` - React Hooks API
 - `contexts/` - DataContext和SettingsContext
-
-### 内部依赖
 - `utils/` - 工具函数库，特别是排序和时间处理
-- `types/` - 完整的类型定义
-- `services/DataService` - 数据操作服务
+- `services/` - DataService和InsightService
 
-### 性能优化策略
-- `useMemo` 缓存计算密集型结果
-- `useCallback` 避免函数重新创建
-- 防抖处理频繁操作
-- 增量更新减少重渲染
+### 性能优化配置
+```typescript
+// 缓存配置
+const CACHE_CONFIG = {
+  maxSize: 1000, // 最大缓存任务数
+  ttl: 5 * 60 * 1000, // 缓存生存时间(5分钟)
+  enableMetrics: true // 启用性能指标
+}
+
+// 拖拽配置
+const DRAG_CONFIG = {
+  debounceMs: 100, // 拖拽事件防抖
+  previewOpacity: 0.7, // 预览透明度
+  animationDuration: 200 // 动画持续时间
+}
+
+// 数据处理配置
+const DATA_CONFIG = {
+  paginationSize: 50, // 分页大小
+  updateDebounceMs: 300, // 更新防抖时间
+  cacheInvalidationThreshold: 100 // 缓存失效阈值
+}
+```
+
+### 错误处理机制
+- **错误边界**: 每个钩子内部处理错误状态
+- **重试机制**: 网络请求失败时自动重试
+- **降级策略**: 功能不可用时的备选方案
 
 ## 数据模型
 
-### Hook参数和返回值类型
+### 钩子状态结构
 
-**通用参数模式**:
+**拖拽状态模型**:
 ```typescript
-// 配置型参数
-interface HookConfig {
-  enabled?: boolean
-  debounceMs?: number
-  cacheSize?: number
+interface DragState {
+  isDragging: boolean
+  activeId: string | null
+  overId: string | null
+  dragType: 'task' | 'sort'
+  previewData: Task | null
+  dropZone: DropZone | null
 }
 
-// 依赖注入型参数  
-interface HookDeps {
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
-  refreshData: () => Promise<void>
-  containerTasks: Record<string, Task[]>
+interface DropAnimation {
+  duration: number
+  easing: string
+  transform: string
+  opacity: number
 }
 ```
 
-**状态管理模式**:
+**缓存状态模型**:
 ```typescript
-// 本地状态 + Context状态结合
-const useTaskActions = () => {
-  const { updateTask, refreshData } = useData() // Context
-  const [loading, setLoading] = useState(false) // 本地状态
-  const [error, setError] = useState<string | null>(null)
+interface CacheEntry<T> {
+  data: T
+  timestamp: number
+  accessCount: number
+  key: string
+}
+
+interface CacheMetrics {
+  hitRate: number
+  missCount: number
+  evictionCount: number
+  totalRequests: number
+}
+```
+
+**排序状态模型**:
+```typescript
+interface SortConfig {
+  type: SortType
+  direction: SortDirection
+  customComparator?: (a: Task, b: Task) => number
+  stableSort: boolean
+}
+```
+
+**洞察数据模型**:
+```typescript
+interface TaskStats {
+  total: number
+  completed: number
+  pending: number
+  overdue: number
+  completionRate: number
+}
+
+interface TrendData {
+  date: Date
+  completed: number
+  created: number
+  trend: 'up' | 'down' | 'stable'
+}
+
+interface HeatmapData {
+  date: Date
+  value: number
+  level: 0 | 1 | 2 | 3 | 4 // 活动强度级别
+}
+```
+
+### 钩子间通信
+
+**事件传递机制**:
+```typescript
+// 使用自定义事件进行钩子间通信
+const useTaskEvents = () => {
+  const emit = (event: string, data: any) => {
+    window.dispatchEvent(new CustomEvent(event, { detail: data }))
+  }
   
-  // 操作逻辑...
+  const on = (event: string, callback: (data: any) => void) => {
+    const handler = (e: CustomEvent) => callback(e.detail)
+    window.addEventListener(event, handler as EventListener)
+    return () => window.removeEventListener(event, handler as EventListener)
+  }
+  
+  return { emit, on }
 }
 ```
-
-### 缓存和优化机制
-
-**useOptimizedData缓存策略**:
-- 使用Map缓存计算结果
-- 依赖变更时自动失效缓存
-- 支持配置缓存大小限制
-
-**拖拽预览优化**:
-- 预计算拖拽目标位置
-- 视觉反馈与数据更新分离
-- 支持拖拽取消回滚
 
 ## 测试与质量
 
-**当前状态**: 无专门的Hook测试
+**当前状态**: 钩子层未建立专门测试
 
-**建议测试方法**:
-- 使用 `@testing-library/react-hooks` 测试Hook逻辑
-- Mock Context和外部依赖
-- 测试异步操作和错误处理
-- 验证性能优化效果
+**建议测试框架**:
+```typescript
+// 钩子测试框架
+import { renderHook, act } from '@testing-library/react-hooks'
 
-**关键测试场景**:
-1. **任务操作**: CRUD操作的状态变更和副作用
-2. **拖拽逻辑**: 拖拽事件处理和预览状态
-3. **性能优化**: 缓存机制和重渲染控制
-4. **错误处理**: 异常情况的状态恢复
-5. **内存泄漏**: Hook清理和订阅管理
+// 钩子测试示例
+describe('useTaskActions', () => {
+  test('创建任务更新状态', async () => {
+    const { result } = renderHook(() => useTaskActions())
+    
+    await act(async () => {
+      await result.current.handleCreateTask({ title: 'Test Task' })
+    })
+    
+    expect(result.current.isLoading).toBe(false)
+    expect(result.current.error).toBe(null)
+  })
+  
+  test('错误处理正确', async () => {
+    // 测试错误情况
+  })
+})
+```
+
+**性能监控**:
+- 钩子渲染次数统计
+- 内存泄漏检测
+- 缓存命中率监控
+- 拖拽操作响应时间
+
+**代码质量保证**:
+- TypeScript严格模式类型检查
+- 钩子依赖项检查避免无限循环
+- 内存清理确保组件卸载时清理资源
 
 ## 常见问题 (FAQ)
 
-### Q: 如何创建新的自定义Hook？
+### Q: 如何避免钩子间的循环依赖？
 A: 
-1. 确定Hook的职责范围和抽象层级
-2. 定义清晰的参数和返回值接口
-3. 使用适当的React Hooks API
-4. 考虑性能优化和错误处理
-5. 添加到对应的子模块并导出
+1. 明确钩子职责边界，避免相互调用
+2. 使用事件机制进行松耦合通信
+3. 通过Context传递共享状态
+4. 合理设计钩子组合层次
 
-### Q: 拖拽Hook是如何工作的？
+### Q: 如何优化钩子的性能？
 A: 
-- 监听 `@dnd-kit` 的拖拽事件
-- 维护预览状态 (`previewContainerTasks`)
-- 计算拖拽目标和时间上下文
-- 执行数据更新和视觉反馈
-- 支持跨时间维度拖拽
+1. 使用useMemo缓存计算密集型数据
+2. 使用useCallback缓存函数引用
+3. 实现智能缓存减少重复计算
+4. 避免在钩子中创建不必要的对象
 
-### Q: 任务折叠状态如何持久化？
+### Q: 拖拽钩子如何处理复杂的业务逻辑？
 A: 
-- 使用 `useState` 管理折叠状态集合
-- 可扩展为使用localStorage持久化
-- 支持全展开/全折叠操作
-- 与任务层级显示逻辑集成
+- 拆分拖拽状态管理和业务逻辑处理
+- 使用策略模式处理不同类型的拖拽
+- 通过事件系统解耦拖拽行为和数据更新
+- 提供可配置的拖拽行为选项
 
-### Q: 如何优化Hook的性能？
+### Q: 如何测试包含异步操作的钩子？
 A: 
-- 合理使用 `useMemo` 和 `useCallback`
-- 避免在Hook内部创建不必要的对象
-- 使用防抖处理频繁操作
-- 考虑将大型Hook拆分为更小的Hook
+- 使用@testing-library/react-hooks的act函数
+- 模拟异步依赖(如Context、API)
+- 测试错误状态和恢复机制
+- 验证清理函数的正确执行
 
 ## 相关文件清单
 
 ### 任务管理钩子 (task/)
 
-**index.ts** - 任务钩子导出索引
-- 统一导出所有任务相关钩子
-- 便于其他模块批量引用
-
 **useTaskActions.ts** - 任务操作钩子
-- 封装任务CRUD操作
-- 统一错误处理和加载状态
-- 与DataContext集成
+- 封装所有任务CRUD操作
+- 集成错误处理和加载状态
+- 提供统一的操作接口
+
+**useTaskHierarchy.ts** - 任务层级管理
+- 层级关系计算和维护
+- 展开/折叠状态管理
+- 任务路径和深度计算
+
+**useOptimizedData.ts** - 数据优化钩子
+- 任务数据缓存和索引
+- 性能优化的查询方法
+- 缓存命中率统计
+
+**useTaskCache.ts** - 任务缓存管理
+- LRU缓存实现
+- 缓存失效和更新策略
+- 内存使用监控
 
 **useTaskState.ts** - 任务状态管理
-- 本地任务状态缓存
-- 状态同步和更新逻辑
+- 任务选择状态
+- 批量操作状态
+- 任务过滤状态
 
 **useTaskCollapseState.ts** - 任务折叠状态
 - 管理任务层级展开/折叠
 - 支持批量操作
 - 与任务层级显示集成
 
-**useTaskHierarchy.ts** - 任务层级处理
-- 层级关系计算和验证
-- 支持任务移动操作
-- 层级约束检查
+**useMenuPosition.ts** - 菜单位置计算
+- 上下文菜单位置计算
+- 视口边界检测
+- 响应式位置调整
 
-**useOptimizedData.ts** - 数据优化钩子
-- 数据缓存和性能优化
-- 计算密集型操作优化
-- 减少不必要的重渲染
-
-**useTaskCache.ts** - 任务缓存管理
-- 任务数据缓存策略
-- 缓存失效和更新机制
-
-### 拖拽和交互钩子
+### UI交互钩子
 
 **useViewDragHandling.ts** - 视图拖拽处理
-- 跨时间维度拖拽逻辑
-- 预览状态管理
-- 与排序功能集成
+- 跨容器拖拽逻辑
+- 拖拽预览和动画
+- 时间维度转换处理
 
 **useHorizonsSortHandling.ts** - 时间地平线排序
-- 多列排序状态管理
-- 排序预览和应用
-- 与设置上下文集成
+- 多列排序状态协调
+- 排序预览和确认机制
+- 性能优化的排序算法
+
+### 数据处理钩子
 
 **useContainerTasks.ts** - 容器任务管理
-- 按容器组织任务数据
-- 容器间任务移动
-- 任务筛选和分组
+- 按容器分组任务数据
+- 时间上下文过滤
+- 排序状态应用
 
-### UI状态钩子
+**useCalendarData.ts** - 日历数据处理
+- 日历视图数据转换
+- 月度/年度任务聚合
+- 导航状态管理
+
+**useCalendarTasks.ts** - 日历任务处理
+- 特定时间范围的任务筛选
+- 日历视图的任务分组
+- 月度和年度目标提取
+
+**useInsightData.ts** - 洞察数据处理
+- 统计数据计算
+- 趋势分析算法
+- 热力图数据生成
+- 性能指标监控
+
+### 状态管理钩子
 
 **useSortState.ts** - 排序状态管理
 - 排序类型和方向管理
 - 排序状态持久化
 - 排序逻辑抽象
 
-**useMenuPosition.ts** - 菜单位置计算
-- 上下文菜单位置计算
-- 视口边界检测
-- 响应式位置调整
+### 高级特性
+
+**性能优化**:
+- 智能缓存和内存管理
+- 防抖和节流优化
+- 虚拟滚动支持准备
+
+**扩展性设计**:
+- 插件化钩子架构
+- 可配置的行为选项
+- 钩子组合和复用模式
+
+**错误恢复**:
+- 优雅降级机制
+- 自动重试策略
+- 用户友好的错误提示
+
+**数据分析能力**:
+- 实时统计计算
+- 趋势预测算法
+- 活动热力图生成
+- 工作效率分析
 
 ---
 
-*本文档详细介绍了Hooks模块的设计理念和实现细节，为AI理解和维护自定义Hook逻辑提供完整参考。*
+*本文档全面介绍了Hooks模块的自定义钩子设计，为AI理解组件逻辑抽象提供详细的技术参考。*
