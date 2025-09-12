@@ -13,6 +13,26 @@ interface TimeSlice {
   isCurrentYear?: boolean
 }
 
+// 从容器ID解析日期的辅助函数
+function parseDateFromContainerId(containerId: string): Date | null {
+  // 解析 day-YYYY-M-D 格式
+  const dayMatch = containerId.match(/^day-(\d{4})-(\d{1,2})-(\d{1,2})$/)
+  if (dayMatch) {
+    const [, year, month, day] = dayMatch
+    return new Date(parseInt(year), parseInt(month), parseInt(day))
+  }
+  
+  // 解析 week-YYYY-WW 格式 (需要通过周数计算日期)
+  const weekMatch = containerId.match(/^week-(\d{4})-(\d{1,2})$/)
+  if (weekMatch) {
+    const [, year, weekNumber] = weekMatch
+    // 简化：使用年份的第一天作为基准 (实际项目中可能需要精确的周数转日期算法)
+    return new Date(parseInt(year), 0, 1 + (parseInt(weekNumber) - 1) * 7)
+  }
+  
+  return null
+}
+
 interface UseViewDragHandlingProps {
   containerTasks: Record<string, Task[]>
   updateTask: (id: string, updates: Partial<Task>) => Promise<void>
@@ -59,6 +79,11 @@ export const useViewDragHandling = ({
       // 处理Calendar视图的容器ID格式
       if (containerId.startsWith('calendar-year-')) return 'year'
       if (containerId.startsWith('calendar-month-')) return 'monthGoals'
+      
+      // 处理CalendarGrid中的日历容器ID格式 (day-YYYY-M-D, week-YYYY-WW)
+      if (/^day-\d{4}-\d{1,2}-\d{1,2}$/.test(containerId)) return 'calendarDay'
+      if (/^week-\d{4}-\d{1,2}$/.test(containerId)) return 'calendarWeek'
+      
       return null
     }
     
@@ -269,10 +294,15 @@ export const useViewDragHandling = ({
           
           // 计算参考日期
           let referenceDate = currentDate
+          
+          // 首先尝试从timeSlices中找到匹配的日期
           if (previewActiveContainer.includes('-')) {
             const timeSlice = timeSlices.find(s => s.containerId === previewActiveContainer)
             if (timeSlice) {
               referenceDate = timeSlice.date
+            } else {
+              // 如果timeSlices中没有，尝试从容器ID解析日期（适用于CalendarGrid）
+              referenceDate = parseDateFromContainerId(previewActiveContainer) || currentDate
             }
           }
           

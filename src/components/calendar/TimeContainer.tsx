@@ -240,6 +240,9 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
                   <TaskItem 
                     task={task}
                     showDate={false}
+                    onTaskUpdated={() => {
+                      // Task will be automatically refreshed via data context
+                    }}
                   />
                 </SortableTaskItem>
               ))}

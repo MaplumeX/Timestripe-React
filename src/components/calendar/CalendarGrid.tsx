@@ -42,7 +42,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   sortStates = {},
   onSortChange
 }) => {
-  const { dayTasks, weekTasks } = useData()
+  const { dayTasks, weekTasks, updateTask, refreshData } = useData()
   const today = useMemo(() => new Date(), [])
 
   // 使用任务处理hook
@@ -68,10 +68,26 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     weekTasks
   })
 
-  // 排序处理函数
+  // 排序处理函数 - 支持自定义排序
   const handleSortChange = (containerId: string, sortType: SortType, direction: SortDirection) => {
-    if (onSortChange) {
-      onSortChange(containerId, sortType, direction)
+    // 对于自定义排序，需要先设置 customOrder 字段
+    if (sortType === 'custom') {
+      const tasks = activeContainerTasks[containerId] || []
+      const updatePromises = tasks.map((task, index) => 
+        updateTask(task.id, {
+          customOrder: (index + 1) * 100,  // 100, 200, 300...
+          updatedAt: new Date()
+        })
+      )
+      
+      Promise.all(updatePromises).then(() => {
+        refreshData()
+        onSortChange?.(containerId, sortType, direction)
+      }).catch((error) => {
+        console.error('设置自定义排序失败:', error)
+      })
+    } else {
+      onSortChange?.(containerId, sortType, direction)
     }
   }
 
@@ -121,8 +137,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                 isSelected={dayData.isSelected}
                 onClick={() => onDateChange(dayData.date)}
                 showSortMenu={showSortMenus}
-                sortType={sortStates[dayData.containerId]?.type}
-                sortDirection={sortStates[dayData.containerId]?.direction}
+                sortType={sortStates[dayData.containerId]?.type || 'createdAt'}
+                sortDirection={sortStates[dayData.containerId]?.direction || 'asc'}
                 onSortChange={(sortType, direction) => 
                   handleSortChange(dayData.containerId, sortType, direction)
                 }
@@ -138,8 +154,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
               tasks={sortedContainerTasks[weekData.weekContainerId] || []}
               weekNumber={weekData.weekNumber}
               showSortMenu={showSortMenus}
-              sortType={sortStates[weekData.weekContainerId]?.type}
-              sortDirection={sortStates[weekData.weekContainerId]?.direction}
+              sortType={sortStates[weekData.weekContainerId]?.type || 'createdAt'}
+              sortDirection={sortStates[weekData.weekContainerId]?.direction || 'asc'}
               onSortChange={(sortType, direction) => 
                 handleSortChange(weekData.weekContainerId, sortType, direction)
               }
