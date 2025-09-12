@@ -187,6 +187,28 @@
   box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
 }
 
+/* SortableTaskItem拖拽状态样式 - 与全局样式保持一致 */
+.time-container .sortable-task-item.dragging .drag-handle {
+  cursor: grabbing;
+  opacity: 1 !important;
+  color: var(--text-primary);
+}
+
+/* 拖拽时的平滑过渡动画 */
+.time-container .sortable-task-item {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+/* 拖拽预览中的拖拽句柄可见性 */
+.time-container .drag-preview-container .drag-handle {
+  opacity: 0.6 !important;
+}
+
+/* 确保拖拽预览中的任务项有适当的背景 */
+.time-container .drag-preview-container .task-item:not(.has-background) {
+  background-color: var(--bg-hover) !important;
+}
+
 /* Task container styling - 使用Horizon模块的TaskItem样式 */
 .time-container .time-tasks .task-item {
   /* 继承全局task-item样式，但针对calendar模块优化 */
