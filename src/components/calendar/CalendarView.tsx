@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
   closestCorners,
@@ -18,6 +18,7 @@ import { TaskDragOverlay } from '../common/TaskDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useCalendarTasks } from '../../hooks/useCalendarTasks'
 import { sortTasksByField } from '../../utils/taskSorting'
+import { getWeekNumber } from '../../utils/taskTimeUtils'
 import './CalendarView.css'
 import './CalendarView.compact.css'
 
@@ -88,11 +89,71 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     return tasks
   }, [yearTasks, monthTasks, currentYear, currentMonth, containerIds, columnSortStates, monthGoalsSortState, calendarGridTasks])
 
-  // 时间片数据 - 用于拖拽处理
-  const timeSlices = useMemo(() => [
-    { id: 'year', containerId: containerIds.year, date: new Date(currentYear, 0, 1), label: '年' },
-    { id: 'month', containerId: containerIds.month, date: new Date(currentYear, currentMonth, 1), label: '月' }
-  ], [containerIds, currentYear, currentMonth])
+  // 时间片数据 - 用于拖拽处理，包含所有容器类型
+  const timeSlices = useMemo(() => {
+    // 基础固定容器
+    const baseSlices = [
+      { id: 'year', containerId: containerIds.year, date: new Date(currentYear, 0, 1), label: '年' },
+      { id: 'month', containerId: containerIds.month, date: new Date(currentYear, currentMonth, 1), label: '月' }
+    ]
+    
+    // 动态添加Calendar Grid的所有day和week容器
+    const additionalSlices: typeof baseSlices = []
+    
+    // 添加当月所有day容器
+    const firstDayOfMonth = new Date(currentYear, currentMonth, 1)
+    const startDate = new Date(firstDayOfMonth)
+    const dayOfWeek = (firstDayOfMonth.getDay() + 6) % 7
+    startDate.setDate(startDate.getDate() - dayOfWeek)
+    
+    const current = new Date(startDate)
+    for (let i = 0; i < 42; i++) { // 6周42天
+      const currentDateCopy = new Date(current)
+      const dayContainerId = `day-${currentDateCopy.getFullYear()}-${currentDateCopy.getMonth()}-${currentDateCopy.getDate()}`
+      additionalSlices.push({
+        id: `day-${i}`,
+        containerId: dayContainerId,
+        date: new Date(currentDateCopy),
+        label: `日-${currentDateCopy.getDate()}`
+      })
+      current.setDate(current.getDate() + 1)
+    }
+    
+    // 添加当月所涉及的week容器
+    const startWeek = getWeekNumber(new Date(currentYear, currentMonth, 1))
+    const endWeek = getWeekNumber(new Date(currentYear, currentMonth + 1, 0))
+    
+    // 处理跨年情况
+    const weekNumbers: number[] = []
+    if (startWeek <= endWeek) {
+      for (let week = startWeek; week <= endWeek; week++) {
+        weekNumbers.push(week)
+      }
+    } else {
+      // 跨年情况
+      const maxWeekInYear = getWeekNumber(new Date(currentYear, 11, 31))
+      for (let week = startWeek; week <= maxWeekInYear; week++) {
+        weekNumbers.push(week)
+      }
+      for (let week = 1; week <= endWeek; week++) {
+        weekNumbers.push(week)
+      }
+    }
+    
+    weekNumbers.forEach(weekNumber => {
+      const weekContainerId = `week-${currentYear}-${weekNumber}`
+      // 计算该周的起始日期
+      const weekStartDate = new Date(currentYear, 0, 1 + (weekNumber - 1) * 7)
+      additionalSlices.push({
+        id: `week-${weekNumber}`,
+        containerId: weekContainerId,
+        date: weekStartDate,
+        label: `周-${weekNumber}`
+      })
+    })
+    
+    return [...baseSlices, ...additionalSlices]
+  }, [containerIds, currentYear, currentMonth])
 
   // 拖拽处理 - 参考horizon模块的拖拽模式
   const {
@@ -110,17 +171,32 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     currentDate: new Date(currentYear, currentMonth, 1),
     viewType: 'dashboard',
     updateColumnSort: (column: string, sortType: any, direction: SortDirection) => {
+      console.log('CalendarView: 排序更新请求:', { column, sortType, direction })
+      
       // 处理固定容器（年度和月度目标）
       if (column === 'year' || column === 'monthGoals') {
+        console.log('CalendarView: 更新固定Panel排序状态:', { column, sortType, direction })
         updateColumnSort(column as keyof ColumnSortStates, sortType, direction)
       }
-      // 处理Calendar Grid的动态容器ID（直接传递容器ID）
+      // 处理Calendar-specific固定容器ID格式（兼容calendar-年度和calendar-月度格式）
+      else if (column.startsWith('calendar-year-') || column.startsWith('calendar-month-')) {
+        const containerType = column.startsWith('calendar-year-') ? 'year' : 'monthGoals'
+        console.log('CalendarView: Calendar容器ID映射到固定Panel:', { column, containerType, sortType, direction })
+        updateColumnSort(containerType as keyof ColumnSortStates, sortType, direction)
+      }
+      // 处理Calendar Grid的动态容器ID（day和week格式）
       else if (/^day-\d{4}-\d{1,2}-\d{1,2}$/.test(column) || /^week-\d{4}-\d{1,2}$/.test(column)) {
-        console.log('CalendarView: 更新容器排序状态:', { containerId: column, sortType, direction })
+        console.log('CalendarView: 更新Grid容器排序状态:', { containerId: column, sortType, direction })
         updateContainerSort(column, sortType, direction)
       }
+      // 处理简化的容器标识
+      else if (column === 'calendarDay' || column === 'calendarWeek') {
+        console.log('CalendarView: 处理简化容器标识，需要实际容器ID')
+        // 这种情况需要实际的容器ID，暂时警告
+        console.warn('CalendarView: 简化容器标识需要实际容器ID:', column)
+      }
       else {
-        console.warn('CalendarView: Unknown column type for sort update:', column)
+        console.warn('CalendarView: 未知的容器类型:', column)
       }
     }
   })

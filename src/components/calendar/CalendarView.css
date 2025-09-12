@@ -1,4 +1,4 @@
-/* Calendar Module Styles */
+/* Calendar Module Styles - 增强拖拽支持 */
 
 .calendar-view {
   display: flex;
@@ -20,16 +20,37 @@
   display: none;
 }
 
+/* 拖拽状态下的容器高亮 */
+.calendar-view.dragging {
+  /* 可以添加全局拖拽状态样式 */
+}
+
 /* Top Section - 年度目标 */
 .calendar-top-section {
   flex: 0 0 auto; /* 根据内容自适应高度 */
   display: flex;
   justify-content: flex-start;
+  transition: all 0.2s ease;
+}
+
+/* 拖拽悬停效果 */
+.calendar-top-section.drag-over {
+  background-color: var(--bg-primary);
+  border: 2px dashed var(--accent-color);
+  border-radius: 8px;
+  padding: 4px;
 }
 
 .calendar-top-section .yearly-goals-panel {
   max-width: 600px;
   width: 100%;
+  /* 增强拖拽目标视觉效果 */
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.calendar-top-section .yearly-goals-panel.drag-target {
+  box-shadow: 0 0 0 2px var(--accent-color);
+  transform: scale(1.02);
 }
 
 /* Middle Section - 月度目标 */
@@ -37,11 +58,27 @@
   flex: 0 0 auto; /* 根据内容自适应高度 */
   display: flex;
   justify-content: flex-start;
+  transition: all 0.2s ease;
+}
+
+/* 拖拽悬停效果 */
+.calendar-middle-section.drag-over {
+  background-color: var(--bg-primary);
+  border: 2px dashed var(--accent-color);
+  border-radius: 8px;
+  padding: 4px;
 }
 
 .calendar-middle-section .monthly-goals-panel {
   max-width: 600px;
   width: 100%;
+  /* 增强拖拽目标视觉效果 */
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.calendar-middle-section .monthly-goals-panel.drag-target {
+  box-shadow: 0 0 0 2px var(--accent-color);
+  transform: scale(1.02);
 }
 
 /* Bottom Section - 日历网格 */

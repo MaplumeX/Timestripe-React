@@ -1,7 +1,7 @@
 import { Task } from '../types'
 
 /**
- * 跨列拖拽工具函数
+ * 跨列拖拽工具函数 - 增强版，支持Calendar模块
  */
 
 // 时间容器标识格式
@@ -12,7 +12,14 @@ export const CONTAINER_PREFIXES = {
   year: 'year-'
 } as const
 
+// Calendar模块特定容器格式
+export const CALENDAR_CONTAINER_PREFIXES = {
+  calendarYear: 'calendar-year-',
+  calendarMonth: 'calendar-month-'
+} as const
+
 export type HorizonType = keyof typeof CONTAINER_PREFIXES
+export type CalendarContainerType = keyof typeof CALENDAR_CONTAINER_PREFIXES
 
 /**
  * 生成时间容器ID
@@ -32,13 +39,52 @@ export function generateContainerIds(referenceDate: Date) {
 }
 
 /**
- * 从容器ID解析时间维度类型
+ * 生成Calendar模块特定的容器ID
  */
-export function getHorizonFromContainerId(containerId: string): HorizonType | null {
+export function generateCalendarContainerIds(year: number, month: number) {
+  return {
+    year: `${CALENDAR_CONTAINER_PREFIXES.calendarYear}${year}`,
+    month: `${CALENDAR_CONTAINER_PREFIXES.calendarMonth}${year}-${month}`
+  }
+}
+
+/**
+ * 从容器ID解析时间维度类型 - 增强版
+ */
+export function getHorizonFromContainerId(containerId: string): HorizonType | CalendarContainerType | null {
+  // 首先检查标准格式
   for (const [horizon, prefix] of Object.entries(CONTAINER_PREFIXES)) {
     if (containerId.startsWith(prefix)) {
       return horizon as HorizonType
     }
+  }
+  
+  // 然后检查Calendar模块特定格式
+  for (const [calendarType, prefix] of Object.entries(CALENDAR_CONTAINER_PREFIXES)) {
+    if (containerId.startsWith(prefix)) {
+      return calendarType as CalendarContainerType
+    }
+  }
+  
+  return null
+}
+
+/**
+ * 判断是否为Calendar模块的容器ID
+ */
+export function isCalendarContainerId(containerId: string): boolean {
+  return Object.values(CALENDAR_CONTAINER_PREFIXES).some(prefix => containerId.startsWith(prefix))
+}
+
+/**
+ * 将Calendar模块容器ID转换为标准时间维度
+ */
+export function mapCalendarContainerToHorizon(containerId: string): HorizonType | null {
+  if (containerId.startsWith(CALENDAR_CONTAINER_PREFIXES.calendarYear)) {
+    return 'year'
+  }
+  if (containerId.startsWith(CALENDAR_CONTAINER_PREFIXES.calendarMonth)) {
+    return 'month'
   }
   return null
 }
@@ -56,10 +102,15 @@ export function findTaskContainer(taskId: string, containerTasks: Record<string,
 }
 
 /**
- * 根据目标容器和参考日期更新任务的时间字段
+ * 根据目标容器和参考日期更新任务的时间字段 - 增强版
  */
-export function updateTaskTimeFields(_task: Task, targetContainerId: string, referenceDate: Date): Partial<Task> {
-  const targetHorizon = getHorizonFromContainerId(targetContainerId)
+export function updateTaskTimeFields(task: Task, targetContainerId: string, referenceDate: Date): Partial<Task> {
+  let targetHorizon = getHorizonFromContainerId(targetContainerId)
+  
+  // 如果是Calendar容器，映射到标准时间维度
+  if (isCalendarContainerId(targetContainerId)) {
+    targetHorizon = mapCalendarContainerToHorizon(targetContainerId)
+  }
   
   if (!targetHorizon) {
     throw new Error(`Invalid container ID: ${targetContainerId}`)
@@ -106,6 +157,14 @@ export function updateTaskTimeFields(_task: Task, targetContainerId: string, ref
       updates.plannedYear = year
       break
   }
+
+  console.log('updateTaskTimeFields: 任务时间字段更新', {
+    taskId: task.id,
+    targetContainerId,
+    targetHorizon,
+    referenceDate: referenceDate.toISOString(),
+    updates
+  })
 
   return updates
 }
