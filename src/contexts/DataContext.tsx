@@ -92,7 +92,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       // 检查是否有多个默认工作空间（数据不一致问题）
       const defaultWorkspaces = workspacesData.filter(w => w.isDefault)
       if (defaultWorkspaces.length > 1) {
-        console.log('发现多个默认工作空间，正在清理...')
+        // 发现多个默认工作空间，正在清理...
         // 保留第一个默认工作空间，删除其他的
         for (let i = 1; i < defaultWorkspaces.length; i++) {
           await dataService.deleteWorkspace(defaultWorkspaces[i].id)
@@ -123,7 +123,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const needsWorkspaceMigrationTasks = allTasks.filter(needsWorkspaceMigration)
       
       if (needsWorkspaceMigrationTasks.length > 0) {
-        console.log(`正在迁移 ${needsWorkspaceMigrationTasks.length} 个任务到默认工作空间...`)
+        // 正在迁移 ${needsWorkspaceMigrationTasks.length} 个任务到默认工作空间...
         
         // 执行工作空间迁移
         const migratedTasks = migrateAllTasksToWorkspace(allTasks, defaultWorkspace.id)
@@ -137,7 +137,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
           }
         }
         
-        console.log('工作空间迁移完成!')
+        // 工作空间迁移完成!
       }
 
       const [
@@ -157,7 +157,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       
       let finalTasksData = tasksData
       if (needsMigrationTasks.length > 0) {
-        console.log(`正在迁移 ${needsMigrationTasks.length} 个任务到新的时间字段格式...`)
+        // 正在迁移 ${needsMigrationTasks.length} 个任务到新的时间字段格式...
         
         // 执行迁移
         const migratedTasks = migrateAllTasks(tasksData)
@@ -175,7 +175,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         }
         
         finalTasksData = migratedTasks
-        console.log('数据迁移完成!')
+        // 数据迁移完成!
       }
 
       setTasks(finalTasksData)

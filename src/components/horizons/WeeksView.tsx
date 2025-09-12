@@ -67,7 +67,6 @@ export const WeeksView: React.FC = () => {
     const month = currentDate.getMonth() + 1
     ids.month = `month-${year}-${month}`
     
-    console.log('WeeksView Generated container IDs:', ids)
     return ids
   }, [currentDate])
 

@@ -65,7 +65,6 @@ export const MonthsView: React.FC = () => {
     const year = currentDate.getFullYear()
     ids.year = `year-${year}`
     
-    console.log('MonthsView Generated container IDs:', ids)
     return ids
   }, [currentDate])
 

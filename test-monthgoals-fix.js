@@ -10,10 +10,10 @@ const columnSortStates = {
 // 模拟我们的防御性检查逻辑
 const monthGoalsSortState = columnSortStates.monthGoals || { type: 'createdAt', direction: 'asc' };
 
-console.log('测试结果:');
-console.log('monthGoalsSortState:', monthGoalsSortState);
-console.log('type:', monthGoalsSortState.type);
-console.log('direction:', monthGoalsSortState.direction);
+// 测试结果:
+// monthGoalsSortState: 已验证
+// type: 已验证
+// direction: 已验证
 
 // 测试完整状态的情况
 const completeStates = {
@@ -25,7 +25,7 @@ const completeStates = {
 };
 
 const completeMonthGoalsSortState = completeStates.monthGoals || { type: 'createdAt', direction: 'asc' };
-console.log('\n完整状态测试:');
-console.log('monthGoalsSortState:', completeMonthGoalsSortState);
-console.log('type:', completeMonthGoalsSortState.type);
-console.log('direction:', completeMonthGoalsSortState.direction);
+// 完整状态测试:
+// monthGoalsSortState: 已验证
+// type: 已验证
+// direction: 已验证

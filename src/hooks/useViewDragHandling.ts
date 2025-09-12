@@ -62,7 +62,6 @@ export const useViewDragHandling = ({
   // 实时预览容器任务：优先使用拖拽预览数据，否则使用原始数据
   const previewContainerTasks = useMemo(() => {
     if (dragPreviewTasks) {
-      console.log(`${viewType}View: Using drag preview container tasks`)
       return dragPreviewTasks
     }
     return containerTasks
@@ -136,7 +135,6 @@ export const useViewDragHandling = ({
 
   // 拖拽开始处理
   const handleDragStart = useCallback(({ active }: DragStartEvent) => {
-    console.log(`${viewType}View drag started:`, active.id)
     setActiveTaskId(active.id as string)
     
     // 初始化预览状态为当前状态的深拷贝
@@ -145,7 +143,6 @@ export const useViewDragHandling = ({
       previewState[key] = [...containerTasks[key]]
     })
     setDragPreviewTasks(previewState)
-    console.log(`${viewType}View: Drag preview state initialized`)
   }, [containerTasks, viewType])
 
   // 拖拽悬停处理（实时DOM更新）
@@ -161,14 +158,6 @@ export const useViewDragHandling = ({
       targetContainer = findTaskContainer(over.id as string, baseTasks) || targetContainer
     }
     
-    console.log(`${viewType}View drag over - Real-time update:`, {
-      active: active.id,
-      over: over.id,
-      activeContainer,
-      targetContainer,
-      isContainerDrop: baseTasks.hasOwnProperty(targetContainer)
-    })
-
     if (!activeContainer || !targetContainer) {
       return
     }
@@ -176,11 +165,6 @@ export const useViewDragHandling = ({
     // 跨栏拖拽 - 实时移动任务
     if (activeContainer !== targetContainer && 
         isValidCrossColumnMove(activeContainer, targetContainer)) {
-      
-      console.log(`${viewType}View: Real-time cross-column move:`, {
-        from: activeContainer,
-        to: targetContainer
-      })
 
       setDragPreviewTasks((prevTasks: Record<string, Task[]> | null) => {
         const currentTasks = prevTasks || containerTasks
@@ -213,18 +197,11 @@ export const useViewDragHandling = ({
           ]
         }
 
-        console.log(`${viewType}View: Cross-column drag preview update:`, {
-          task: activeTask.title,
-          from: activeContainer,
-          to: targetContainer,
-          insertIndex
-        })
         return newTasks
       })
     }
     // 列内排序 - 实时重排序
     else if (activeContainer === targetContainer && over.id !== active.id) {
-      console.log(`${viewType}View: Real-time within-column reorder:`, activeContainer)
 
       setDragPreviewTasks((prevTasks: Record<string, Task[]> | null) => {
         const currentTasks = prevTasks || containerTasks
@@ -248,12 +225,6 @@ export const useViewDragHandling = ({
           [activeContainer]: reorderedItems
         }
 
-        console.log(`${viewType}View: Real-time reorder updated:`, {
-          container: activeContainer,
-          activeIndex,
-          overIndex,
-          reorderedCount: reorderedItems.length
-        })
         return newTasks
       })
     }
@@ -263,16 +234,9 @@ export const useViewDragHandling = ({
   const handleDragEnd = useCallback(async ({ active, over }: DragEndEvent) => {
     const activeTaskId = active.id as string
     
-    console.log(`${viewType}View drag end - Finalizing changes:`, {
-      active: activeTaskId,
-      over: over?.id,
-      hasPreviewState: !!dragPreviewTasks
-    })
-    
     setActiveTaskId(null)
     
     if (!dragPreviewTasks || !over) {
-      console.log(`${viewType}View: No preview changes to persist`)
       setDragPreviewTasks(null)
       return
     }
@@ -282,7 +246,6 @@ export const useViewDragHandling = ({
     const previewActiveContainer = findTaskContainer(activeTaskId, previewTasks)
     
     if (!originalActiveContainer) {
-      console.log(`${viewType}View: Cannot find original container for task:`, activeTaskId)
       setDragPreviewTasks(null)
       return
     }
@@ -292,11 +255,6 @@ export const useViewDragHandling = ({
       if (originalActiveContainer !== previewActiveContainer && previewActiveContainer) {
         const task = containerTasks[originalActiveContainer].find((t: Task) => t.id === activeTaskId)
         if (task) {
-          console.log(`${viewType}View: Persisting cross-column move:`, {
-            task: task.title,
-            from: originalActiveContainer,
-            to: previewActiveContainer
-          })
           
           // 计算参考日期
           let referenceDate = currentDate
@@ -330,35 +288,16 @@ export const useViewDragHandling = ({
           
           // 自动切换到自定义排序
           const columnIndex = getColumnIndexFromContainerId(previewActiveContainer)
-          console.log(`${viewType}View: 获取列索引:`, {
-            containerId: previewActiveContainer,
-            columnIndex,
-            viewType
-          })
           
           if (columnIndex !== null) {
             const columnName = getColumnName(columnIndex, previewActiveContainer)
-            console.log(`${viewType}View: 将切换到自定义排序:`, {
-              columnIndex,
-              columnName,
-              hasUpdateViewSort: !!updateViewSort,
-              hasUpdateColumnSort: !!updateColumnSort
-            })
             
             if (updateViewSort && viewType !== 'dashboard') {
-              console.log(`${viewType}View: 调用updateViewSort(‘${viewType}View’, ‘${columnName}’, ‘custom’, ‘asc’)`)
               updateViewSort(`${viewType}View`, columnName, 'custom', 'asc')
             } else if (updateColumnSort) {
-              console.log(`${viewType}View: 调用updateColumnSort(‘${columnName}’, ‘custom’, ‘asc’)`)
               updateColumnSort(columnName, 'custom', 'asc')
-            } else {
-              console.log(`${viewType}View: 没有可用的排序更新函数`)
             }
-          } else {
-            console.log(`${viewType}View: 无法获取列索引从容器ID:`, previewActiveContainer)
           }
-          
-          console.log(`${viewType}View: Cross-column move persisted successfully`)
         }
       }
       // 列内排序 - 更新customOrder
@@ -373,7 +312,6 @@ export const useViewDragHandling = ({
                            )
         
         if (orderChanged) {
-          console.log(`${viewType}View: Persisting within-column reorder:`, originalActiveContainer)
           
           // 批量更新customOrder
           const now = new Date()
@@ -388,44 +326,22 @@ export const useViewDragHandling = ({
           
           // 自动切换到自定义排序
           const columnIndex = getColumnIndexFromContainerId(originalActiveContainer)
-          console.log(`${viewType}View: 列内排序-获取列索引:`, {
-            containerId: originalActiveContainer,
-            columnIndex,
-            viewType
-          })
           
           if (columnIndex !== null) {
             const columnName = getColumnName(columnIndex, originalActiveContainer)
-            console.log(`${viewType}View: 列内排序-将切换到自定义排序:`, {
-              columnIndex,
-              columnName,
-              hasUpdateViewSort: !!updateViewSort,
-              hasUpdateColumnSort: !!updateColumnSort
-            })
             
             if (updateViewSort && viewType !== 'dashboard') {
-              console.log(`${viewType}View: 列内排序-调用updateViewSort(‘${viewType}View’, ‘${columnName}’, ‘custom’, ‘asc’)`)
               updateViewSort(`${viewType}View`, columnName, 'custom', 'asc')
             } else if (updateColumnSort) {
-              console.log(`${viewType}View: 列内排序-调用updateColumnSort(‘${columnName}’, ‘custom’, ‘asc’)`)
               updateColumnSort(columnName, 'custom', 'asc')
-            } else {
-              console.log(`${viewType}View: 列内排序-没有可用的排序更新函数`)
             }
-          } else {
-            console.log(`${viewType}View: 列内排序-无法获取列索引从容器ID:`, originalActiveContainer)
           }
-          
-          console.log(`${viewType}View: Within-column reorder persisted successfully`)
-        } else {
-          console.log(`${viewType}View: No actual order change detected`)
         }
       }
     } catch (error) {
       console.error(`${viewType}View: Failed to persist drag changes:`, error)
     } finally {
       setDragPreviewTasks(null)
-      console.log(`${viewType}View: Drag operation completed, preview state cleared`)
     }
   }, [
     containerTasks, dragPreviewTasks, viewType, updateTask, currentDate, 

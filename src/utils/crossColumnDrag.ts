@@ -158,14 +158,6 @@ export function updateTaskTimeFields(task: Task, targetContainerId: string, refe
       break
   }
 
-  console.log('updateTaskTimeFields: 任务时间字段更新', {
-    taskId: task.id,
-    targetContainerId,
-    targetHorizon,
-    referenceDate: referenceDate.toISOString(),
-    updates
-  })
-
   return updates
 }
 

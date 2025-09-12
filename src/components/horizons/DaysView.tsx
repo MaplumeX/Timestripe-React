@@ -65,7 +65,6 @@ export const DaysView: React.FC = () => {
     const weekNumber = getWeekNumber(currentDate)
     ids.week = `week-${currentDate.getFullYear()}-${weekNumber}`
     
-    console.log('DaysView Generated container IDs:', ids)
     return ids
   }, [currentDate])
 

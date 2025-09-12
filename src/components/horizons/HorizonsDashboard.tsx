@@ -94,7 +94,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   // 生成容器IDs
   const containerIds = useMemo(() => {
     const ids = generateContainerIds(currentDate)
-    console.log('Generated container IDs:', ids)
     return ids
   }, [currentDate])
 
@@ -130,7 +129,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year.type, columnSortStates.year.direction)
     tasks[containerIds.year] = sortedYearTasks
     
-    console.log('Dashboard: Container tasks computed with column-specific sorting:', tasks)
     return tasks
   }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates])
 

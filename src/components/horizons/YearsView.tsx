@@ -56,7 +56,6 @@ export const YearsView: React.FC = () => {
       ids[`year-${i}`] = `year-${year}`
     }
     
-    console.log('YearsView Generated container IDs:', ids)
     return ids
   }, [currentDate])
 

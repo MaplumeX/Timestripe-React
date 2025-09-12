@@ -171,27 +171,21 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     currentDate: new Date(currentYear, currentMonth, 1),
     viewType: 'dashboard',
     updateColumnSort: (column: string, sortType: any, direction: SortDirection) => {
-      console.log('CalendarView: 排序更新请求:', { column, sortType, direction })
-      
       // 处理固定容器（年度和月度目标）
       if (column === 'year' || column === 'monthGoals') {
-        console.log('CalendarView: 更新固定Panel排序状态:', { column, sortType, direction })
         updateColumnSort(column as keyof ColumnSortStates, sortType, direction)
       }
       // 处理Calendar-specific固定容器ID格式（兼容calendar-年度和calendar-月度格式）
       else if (column.startsWith('calendar-year-') || column.startsWith('calendar-month-')) {
         const containerType = column.startsWith('calendar-year-') ? 'year' : 'monthGoals'
-        console.log('CalendarView: Calendar容器ID映射到固定Panel:', { column, containerType, sortType, direction })
         updateColumnSort(containerType as keyof ColumnSortStates, sortType, direction)
       }
       // 处理Calendar Grid的动态容器ID（day和week格式）
       else if (/^day-\d{4}-\d{1,2}-\d{1,2}$/.test(column) || /^week-\d{4}-\d{1,2}$/.test(column)) {
-        console.log('CalendarView: 更新Grid容器排序状态:', { containerId: column, sortType, direction })
         updateContainerSort(column, sortType, direction)
       }
       // 处理简化的容器标识
       else if (column === 'calendarDay' || column === 'calendarWeek') {
-        console.log('CalendarView: 处理简化容器标识，需要实际容器ID')
         // 这种情况需要实际的容器ID，暂时警告
         console.warn('CalendarView: 简化容器标识需要实际容器ID:', column)
       }

@@ -94,7 +94,6 @@ export const useContainerTasks = ({
       tasks[contextColumn.containerId] = sortedContextTasks
     }
     
-    console.log(`${viewType}: Container tasks computed with sorting:`, tasks)
     return tasks
   }, [
     taskSources.baseTasks,

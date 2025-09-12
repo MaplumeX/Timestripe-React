@@ -255,7 +255,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   const handleAddSubTask = () => {
     // TODO: 实现添加子任务功能
     // 可以显示一个子任务输入框或者导航到子任务创建界面
-    console.log('Add subtask functionality not yet implemented')
     setShowMoreMenu(false)
   }
 

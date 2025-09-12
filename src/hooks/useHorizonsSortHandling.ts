@@ -34,7 +34,6 @@ export const useHorizonsSortHandling = ({
       const currentTasks = previewContainerTasks[containerKey] || []
       
       if (currentTasks.length > 0) {
-        console.log(`${viewName}: 切换到自定义排序，为${columnType}列的${currentTasks.length}个任务设置customOrder`)
         
         try {
           // 为当前显示顺序的任务批量设置customOrder
@@ -46,7 +45,7 @@ export const useHorizonsSortHandling = ({
           )
           
           await Promise.all(updatePromises)
-          console.log(`${viewName}: ${columnType}列自定义排序字段设置完成`)
+          // 自定义排序字段设置完成
           
           // 刷新数据以反映customOrder的更改
           await refreshData()
