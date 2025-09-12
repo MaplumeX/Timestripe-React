@@ -72,17 +72,19 @@ export const useViewDragHandling = ({
   const getColumnIndexFromContainerId = useCallback((containerId: string): number | string | null => {
     // 处理Dashboard视图的固定容器ID格式
     if (viewType === 'dashboard') {
+      // 优先检查Calendar Grid的特定格式容器ID，避免与HorizonsDashboard冲突
+      if (/^day-\d{4}-\d{1,2}-\d{1,2}$/.test(containerId)) return 'calendarDay'
+      if (/^week-\d{4}-\d{1,2}$/.test(containerId)) return 'calendarWeek'
+      
+      // Calendar视图的固定容器ID格式
+      if (containerId.startsWith('calendar-year-')) return 'year'
+      if (containerId.startsWith('calendar-month-')) return 'monthGoals'
+      
+      // HorizonsDashboard的通用格式容器ID (放在最后，避免误匹配)
       if (containerId.startsWith('day-')) return 0
       if (containerId.startsWith('week-')) return 1
       if (containerId.startsWith('month-')) return 2  
       if (containerId.startsWith('year-')) return 3
-      // 处理Calendar视图的容器ID格式
-      if (containerId.startsWith('calendar-year-')) return 'year'
-      if (containerId.startsWith('calendar-month-')) return 'monthGoals'
-      
-      // 处理CalendarGrid中的日历容器ID格式 (day-YYYY-M-D, week-YYYY-WW)
-      if (/^day-\d{4}-\d{1,2}-\d{1,2}$/.test(containerId)) return 'calendarDay'
-      if (/^week-\d{4}-\d{1,2}$/.test(containerId)) return 'calendarWeek'
       
       return null
     }
@@ -98,7 +100,7 @@ export const useViewDragHandling = ({
   }, [timeSlices, contextColumn, viewType])
 
   // 获取列名称的辅助函数 
-  const getColumnName = useCallback((columnIndex: number | string): string => {
+  const getColumnName = useCallback((columnIndex: number | string, containerId?: string): string => {
     if (columnIndex === 'context') {
       switch (viewType) {
         case 'days': return 'weekContext'
@@ -110,7 +112,11 @@ export const useViewDragHandling = ({
     
     // 处理Calendar视图的特殊列名（字符串格式）
     if (typeof columnIndex === 'string') {
-      // 直接返回字符串列名（用于Calendar视图）
+      // 对于Calendar Grid的动态容器，返回实际的容器ID
+      if ((columnIndex === 'calendarDay' || columnIndex === 'calendarWeek') && containerId) {
+        return containerId
+      }
+      // 其他情况直接返回字符串列名
       return columnIndex
     }
     
@@ -331,7 +337,7 @@ export const useViewDragHandling = ({
           })
           
           if (columnIndex !== null) {
-            const columnName = getColumnName(columnIndex)
+            const columnName = getColumnName(columnIndex, previewActiveContainer)
             console.log(`${viewType}View: 将切换到自定义排序:`, {
               columnIndex,
               columnName,
@@ -389,7 +395,7 @@ export const useViewDragHandling = ({
           })
           
           if (columnIndex !== null) {
-            const columnName = getColumnName(columnIndex)
+            const columnName = getColumnName(columnIndex, originalActiveContainer)
             console.log(`${viewType}View: 列内排序-将切换到自定义排序:`, {
               columnIndex,
               columnName,

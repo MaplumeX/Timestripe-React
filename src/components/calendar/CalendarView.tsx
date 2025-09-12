@@ -109,8 +109,20 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     timeSlices,
     currentDate: new Date(currentYear, currentMonth, 1),
     viewType: 'dashboard',
-    updateColumnSort: (column: string, sortType: any, direction: SortDirection) => 
-      updateColumnSort(column as keyof ColumnSortStates, sortType, direction)
+    updateColumnSort: (column: string, sortType: any, direction: SortDirection) => {
+      // 处理固定容器（年度和月度目标）
+      if (column === 'year' || column === 'monthGoals') {
+        updateColumnSort(column as keyof ColumnSortStates, sortType, direction)
+      }
+      // 处理Calendar Grid的动态容器ID（直接传递容器ID）
+      else if (/^day-\d{4}-\d{1,2}-\d{1,2}$/.test(column) || /^week-\d{4}-\d{1,2}$/.test(column)) {
+        console.log('CalendarView: 更新容器排序状态:', { containerId: column, sortType, direction })
+        updateContainerSort(column, sortType, direction)
+      }
+      else {
+        console.warn('CalendarView: Unknown column type for sort update:', column)
+      }
+    }
   })
 
   // 拖拽传感器配置
