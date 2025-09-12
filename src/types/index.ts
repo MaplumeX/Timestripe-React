@@ -1,8 +1,11 @@
 export type ActiveModule = 'horizons' | 'calendar' | 'progress' | 'workspace' | 'insights'
 export type ActiveView = 'dashboard' | 'hours' | 'days' | 'weeks' | 'months' | 'years'
 
-// 排序相关类型
-export type SortDirection = 'asc' | 'desc'
+// 排序相关类型 - 统一导入自taskSorting
+export type { SortType, SortDirection } from '../utils/taskSorting'
+
+// 时间容器相关类型 - 支持统一时间容器架构
+export type TimeType = 'day' | 'week'
 
 export interface BaseTask {
   id: string

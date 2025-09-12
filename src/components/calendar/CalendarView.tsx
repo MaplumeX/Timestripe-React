@@ -16,6 +16,7 @@ import { MonthlyGoalsPanel } from './MonthlyGoalsPanel'
 import { CalendarGrid } from './CalendarGrid'
 import { TaskDragOverlay } from '../common/TaskDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
+import { useCalendarTasks } from '../../hooks/useCalendarTasks'
 import { sortTasksByField } from '../../utils/taskSorting'
 import './CalendarView.css'
 import './CalendarView.compact.css'
@@ -30,7 +31,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onDateChange
 }) => {
   const { yearTasks, monthTasks, updateTask, refreshData } = useData()
-  const { columnSortStates, updateColumnSort } = useSettings()
+  const { columnSortStates, updateColumnSort, containerSortStates, updateContainerSort } = useSettings()
   const [selectedDate, setSelectedDate] = useState(initialSelectedDate || new Date())
   const [currentYear, setCurrentYear] = useState(selectedDate.getFullYear())
   const [currentMonth, setCurrentMonth] = useState(selectedDate.getMonth())
@@ -44,7 +45,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     month: `calendar-month-${currentYear}-${currentMonth}`
   }), [currentYear, currentMonth])
 
-  // 构建容器任务数据 - 应用排序状态管理
+  // 获取日历网格的完整任务数据
+  const { dayTasks, weekTasks } = useData()
+  const { containerTasks: calendarGridTasks } = useCalendarTasks({
+    year: currentYear,
+    month: currentMonth,
+    dayTasks,
+    weekTasks
+  })
+
+  // 构建完整的容器任务数据（年度+月度+日历网格）
   const containerTasks = useMemo(() => {
     const tasks: Record<string, Task[]> = {}
     
@@ -70,8 +80,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       monthGoalsSortState.direction
     )
     
+    // 添加日历网格的day和week容器任务
+    Object.keys(calendarGridTasks).forEach(containerId => {
+      tasks[containerId] = calendarGridTasks[containerId]
+    })
+    
     return tasks
-  }, [yearTasks, monthTasks, currentYear, currentMonth, containerIds, columnSortStates, monthGoalsSortState])
+  }, [yearTasks, monthTasks, currentYear, currentMonth, containerIds, columnSortStates, monthGoalsSortState, calendarGridTasks])
 
   // 时间片数据 - 用于拖拽处理
   const timeSlices = useMemo(() => [
@@ -160,7 +175,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             month={currentMonth}
             selectedDate={selectedDate}
             onDateChange={handleDateChange}
+            containerTasks={previewContainerTasks}
             showSortMenus={true}
+            sortStates={containerSortStates}
+            onSortChange={(containerId, sortType, direction) => {
+              // 使用持久化的容器排序状态管理
+              updateContainerSort(containerId, sortType, direction)
+            }}
           />
         </div>
       </div>

@@ -1,26 +1,69 @@
-/* Unified TimeContainer styles shared by DayCell and WeekIndicator */
+/* Unified TimeContainer styles - 统一时间容器架构样式 */
 
-/* Base container */
+/* 
+ * 设计原则：
+ * - 保持与现有网格布局的视觉一致性
+ * - 集成Column组件的交互样式
+ * - 支持day和week两种容器类型
+ * - 统一排序、拖拽、任务输入等功能样式
+ */
+
+/* Base container - 基础容器样式 */
 .time-container {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+
+/* Day容器样式 - 继承原day-cell样式 */
+.time-container--day {
+  background-color: var(--bg-primary);
+  padding: 6px;
+  cursor: pointer;
   min-height: 80px;
-  border-bottom: 1px solid #e9ecef;
+  border-right: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary);
   overflow: hidden;
 }
 
-/* Variants */
-.time-container--day {
-  background-color: #ffffff;
-  padding: 6px;
-  border-right: 1px solid #e9ecef;
+.time-container--day:hover {
+  background-color: var(--bg-secondary);
 }
 
+.time-container--day.other-month {
+  background-color: var(--bg-tertiary);
+  color: var(--text-muted);
+}
+
+.time-container--day.today .time-label {
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+.time-container--day.selected {
+  /* 可在此添加选中状态样式 */
+}
+
+/* Week容器样式 - 继承原week-indicator样式 */
 .time-container--week {
-  background-color: #f8f9fa;
+  background-color: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   padding: 8px;
+  min-height: 80px;
+  border-left: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary);
+  grid-column: 8; /* 明确指定占据第8列 */
+}
+
+.time-container--week.current-week-indicator .time-label {
+  color: var(--brand-primary);
+  font-weight: 700;
 }
 
 /* Unified header + label */
@@ -130,4 +173,154 @@
 /* Last row has no bottom border */
 .calendar-week:last-child .time-container {
   border-bottom: none;
+}
+
+/* Drag and drop styles - 统一拖拽样式 */
+.time-container[data-dnd-sortable-active] {
+  opacity: 0.3;
+  transform: scale(0.95);
+}
+
+.time-container[data-dnd-sortable-over] {
+  background-color: var(--bg-hover, rgba(0, 123, 255, 0.1));
+  border-color: var(--brand-primary, #007bff);
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+}
+
+/* Task container styling - 使用Horizon模块的TaskItem样式 */
+.time-container .time-tasks .task-item {
+  /* 继承全局task-item样式，但针对calendar模块优化 */
+  margin-bottom: 1px;  /* 更紧凑的间距 */
+  padding: 4px 1px;    /* 更紧凑的内边距 */
+  font-size: 12px;     /* 更小的字体适合日历网格 */
+}
+
+.time-container .time-tasks .task-item:hover {
+  /* 继承全局hover样式 */
+}
+
+/* TaskItem内容优化 - 针对小空间优化 */
+.time-container .time-tasks .task-item .task-title {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.time-container .time-tasks .task-item .task-checkbox {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.time-container .time-tasks .task-item .drag-handle {
+  font-size: 10px;
+  width: 6px;
+}
+
+.time-container .time-tasks .task-item .task-actions {
+  gap: 2px;
+}
+
+.time-container .time-tasks .task-item .task-actions button {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+
+/* Empty state styling */
+.time-container .time-tasks:empty + .time-task-input-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+}
+
+.time-container:not(:hover) .time-tasks:empty + .time-task-input-container .hover-show-input {
+  opacity: 0.3;
+  transform: translateY(-2px);
+}
+
+/* Task count indicator - 任务数量指示器 */
+.time-header::after {
+  content: attr(data-task-count);
+  display: var(--show-task-count, none);
+  font-size: 8px;
+  color: var(--text-muted);
+  margin-left: 4px;
+  opacity: 0.6;
+}
+
+.time-container.has-tasks .time-header::after {
+  --show-task-count: inline-block;
+}
+
+/* Accessibility improvements */
+.time-container:focus-within {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
+.time-container[tabindex]:focus {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 768px) {
+  .time-container--day {
+    min-height: 60px;
+    padding: 4px;
+  }
+  
+  .time-container--week {
+    min-height: 60px;
+    padding: 6px;
+  }
+  
+  .time-container .time-sort .sort-menu-trigger {
+    min-width: 14px;
+    height: 14px;
+    font-size: 8px;
+  }
+  
+  .time-container .hover-show-input {
+    font-size: 9px;
+  }
+  
+  .time-container .hover-show-input input {
+    font-size: 9px;
+    padding: 2px 4px;
+    min-height: 18px;
+  }
+}
+
+/* Animation for smooth transitions */
+@keyframes task-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.time-container .time-tasks .task-item {
+  animation: task-fade-in 0.2s ease-out;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .time-container {
+    border-width: 2px;
+  }
+  
+  .time-container:hover {
+    border-width: 3px;
+  }
+  
+  .time-container .time-label {
+    font-weight: 700;
+  }
 }

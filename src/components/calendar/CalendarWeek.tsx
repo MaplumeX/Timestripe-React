@@ -25,6 +25,17 @@ interface CalendarWeekProps {
 /**
  * 日历周行组件
  * 
+ * @deprecated 该组件已在统一时间容器重构中废弃
+ * 原因：多层组件嵌套降低维护性，功能被TimeContainer完全覆盖
+ * 替代方案：CalendarGrid 直接渲染 TimeContainer 数组
+ * 
+ * 重构变更：
+ * 旧: CalendarGrid → CalendarBody → CalendarWeek → TimeContainer (4层)
+ * 新: CalendarGrid → TimeContainer[] (2层)
+ * 
+ * 废弃时间: 2025-09-12
+ * 移除计划: 下个主版本更新时移除
+ * 
  * 职责：
  * - 渲染单周的布局结构
  * - 管理7个日单元格 + 1个周指示器

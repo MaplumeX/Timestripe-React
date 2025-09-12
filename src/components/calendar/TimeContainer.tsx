@@ -1,18 +1,19 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, memo } from 'react'
 import './TimeContainer.unified.css'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
-import { Task } from '../../types'
+import { Task, TimeType, SortType, SortDirection } from '../../types'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { useSortState } from '../../hooks/useSortState'
 import { matchesTimeContext, getWeekNumber } from '../../utils/taskTimeUtils'
-import { sortTasksByField, SortType, SortDirection } from '../../utils/taskSorting'
+import { sortTasksByField } from '../../utils/taskSorting'
 
-export type TimeType = 'day' | 'week'
+// 移除本地类型定义，使用统一类型系统
+// export type TimeType = 'day' | 'week' -- 已移至types/index.ts
 
 interface TimeContainerProps {
   // 基础时间属性
@@ -43,21 +44,20 @@ interface TimeContainerProps {
 }
 
 /**
- * 时间容器组件 - 统一的日期和周时间单元格组件
+ * 统一的时间容器组件 - 重构版本
  * 
  * 职责：
- * - 根据timeType渲染不同时间尺度的容器（日/周）
- * - 显示时间标识和任务列表
- * - 支持拖拽功能
- * - 支持任务排序功能
- * - 支持外部数据注入，内部数据作为后备
+ * - 支持day和week两种时间类型的统一容器
+ * - 集成完整的任务管理功能（排序、拖拽、任务输入）
+ * - 保持网格布局的视觉效果
+ * - 提供外部控制和内部自治双模式
  * 
- * 设计原则：
- * - DRY: 消除DayCell和WeekIndicator的代码重复
- * - 单一职责: 专注时间容器的通用逻辑
- * - 开闭原则: 通过timeType扩展，未来可支持month/year
+ * 架构设计：
+ * - 统一Column模式：参考Horizon模块的Column组件设计
+ * - 双模式数据处理：支持外部数据注入和内部数据过滤
+ * - 性能优化：使用React.memo和useMemo优化渲染
  */
-export const TimeContainer: React.FC<TimeContainerProps> = ({
+export const TimeContainer: React.FC<TimeContainerProps> = memo(({
   timeType,
   date,
   containerId,
@@ -122,37 +122,30 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
     }
   }, [timeType, isToday, weekNumber, date])
   
-  // 使用外部传递的任务数据，否则使用内部数据并过滤（后备方案）
-  const timeTasks = useMemo(() => {
-    // 如果有外部传递的任务数据，直接使用（已经过滤和排序）
+  // 使用外部传递的任务数据，或者使用内部数据并过滤（后备方案）
+  const finalTasks = useMemo(() => {
     if (externalTasks) {
+      // 如果有外部传递的任务数据，直接使用（已经排序）
       return externalTasks
     }
     
     // 否则使用内部数据并过滤（后备方案，用于独立使用TimeContainer时）
-    return allTasks.filter(task => {
+    const filteredTasks = allTasks.filter(task => {
       // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
       if (task.parentId) return false
       
       // 使用时间匹配逻辑
       return matchesTimeContext(task, date, timeContext)
     })
-  }, [allTasks, date, timeContext, externalTasks])
-  
-  // 仅在没有外部排序控制时才应用排序（保持向后兼容）
-  const sortedTasks = useMemo(() => {
-    // 如果有外部传递的任务数据，说明父组件已经处理了排序，直接使用
-    if (externalTasks) {
-      return timeTasks
-    }
-    // 否则使用内部排序（单独使用TimeContainer时的后备方案）
-    return sortTasksByField(timeTasks, currentSortType, currentSortDirection)
-  }, [timeTasks, currentSortType, currentSortDirection, externalTasks])
+    
+    // 对内部数据应用排序
+    return sortTasksByField(filteredTasks, currentSortType, currentSortDirection)
+  }, [allTasks, date, timeContext, externalTasks, currentSortType, currentSortDirection])
 
   // 任务ID列表（为SortableContext缓存）
   const taskIds = useMemo(() => {
-    return sortedTasks.map(task => task.id)
-  }, [sortedTasks])
+    return finalTasks.map(task => task.id)
+  }, [finalTasks])
   
   // 设置可拖放区域
   const { setNodeRef } = useDroppable({
@@ -173,7 +166,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
         isCurrentMonth ? 'current-month' : 'other-month',
         isToday ? 'today' : '',
         isSelected ? 'selected' : '',
-        sortedTasks.length > 0 ? 'has-tasks' : ''
+        finalTasks.length > 0 ? 'has-tasks' : ''
       )
     } else {
       baseClasses.push(
@@ -184,7 +177,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
     }
     
     return baseClasses.filter(Boolean).join(' ')
-  }, [timeType, className, isCurrentMonth, isToday, isSelected, sortedTasks.length, isCurrentTimePeriod])
+  }, [timeType, className, isCurrentMonth, isToday, isSelected, finalTasks.length, isCurrentTimePeriod])
   
   // 生成时间标识内容
   const renderTimeHeader = () => {
@@ -194,9 +187,9 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
           <span className="time-label day-number">{date.getDate()}</span>
           {showSortMenu && (
             <ColumnSortMenu
-              currentSort={currentSortType}
-              currentDirection={currentSortDirection}
-              onSortChange={handleSortChange}
+              currentSort={externalSortType || currentSortType}
+              currentDirection={externalSortDirection || currentSortDirection}
+              onSortChange={externalOnSortChange || handleSortChange}
               className="time-sort day-cell-sort"
               compact={true}
             />
@@ -212,9 +205,9 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
           </div>
           {showSortMenu && (
             <ColumnSortMenu
-              currentSort={currentSortType}
-              currentDirection={currentSortDirection}
-              onSortChange={handleSortChange}
+              currentSort={externalSortType || currentSortType}
+              currentDirection={externalSortDirection || currentSortDirection}
+              onSortChange={externalOnSortChange || handleSortChange}
               className="time-sort week-indicator-sort"
               compact={true}
             />
@@ -235,21 +228,19 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
     
     return (
       <div className={tasksClassName}>
-        {sortedTasks.length > 0 ? (
+        {finalTasks.length > 0 ? (
           <SortableContext 
             id={containerId}
             items={taskIds}
             strategy={verticalListSortingStrategy}
           >
             <div ref={setNodeRef}>
-              {sortedTasks.map((task) => (
+              {finalTasks.map((task) => (
                 <SortableTaskItem key={task.id} id={task.id}>
-                  <div className="compact-task-item">
-                    <TaskItem 
-                      task={task}
-                      showDate={false}
-                    />
-                  </div>
+                  <TaskItem 
+                    task={task}
+                    showDate={false}
+                  />
                 </SortableTaskItem>
               ))}
             </div>
@@ -278,4 +269,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = ({
       {renderTasksContainer()}
     </div>
   )
-}
+})
+
+// 设置组件名称以便调试
+TimeContainer.displayName = 'TimeContainer'

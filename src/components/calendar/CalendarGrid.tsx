@@ -2,9 +2,10 @@ import React, { useMemo } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Task } from '../../types'
 import { CalendarHeader } from './CalendarHeader'
-import { CalendarBody } from './CalendarBody'
+import { TimeContainer } from './TimeContainer'
 import { useCalendarData } from '../../hooks/useCalendarData'
 import { useCalendarTasks } from '../../hooks/useCalendarTasks'
+import { SortType, SortDirection, sortTasksByField } from '../../utils/taskSorting'
 
 interface CalendarGridProps {
   year: number
@@ -12,17 +13,24 @@ interface CalendarGridProps {
   selectedDate: Date
   onDateChange: (date: Date) => void
   containerTasks?: Record<string, Task[]>
-  showSortMenus?: boolean  // 新增：控制排序菜单显示
+  showSortMenus?: boolean
+  // 排序状态管理（简化版，实际可通过Settings context管理）
+  sortStates?: Record<string, { type: SortType; direction: SortDirection }>
+  onSortChange?: (containerId: string, sortType: SortType, direction: SortDirection) => void
 }
 
 /**
- * 日历网格主组件 - 重构后的分层架构
+ * 日历网格主组件 - 统一时间容器架构
  * 
- * 职责：
- * - 组件组合和数据流管理
- * - 使用自定义hooks处理数据逻辑
- * - 统一管理子组件的props传递
- * - 保持简洁的组件结构
+ * 重构变更：
+ * - 移除CalendarBody和CalendarWeek中间层
+ * - 直接使用TimeContainer数组渲染
+ * - 保持网格布局和数据处理逻辑不变
+ * - 集成完整的任务管理功能
+ * 
+ * 架构简化：
+ * 旧: CalendarGrid → CalendarHeader + CalendarBody → CalendarWeek → DayCell + WeekIndicator
+ * 新: CalendarGrid → CalendarHeader + TimeContainer[]
  */
 export const CalendarGrid: React.FC<CalendarGridProps> = ({
   year,
@@ -30,7 +38,9 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   selectedDate,
   onDateChange,
   containerTasks,
-  showSortMenus = true  // 默认启用排序菜单
+  showSortMenus = true,
+  sortStates = {},
+  onSortChange
 }) => {
   const { dayTasks, weekTasks } = useData()
   const today = useMemo(() => new Date(), [])
@@ -44,16 +54,47 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     externalContainerTasks: containerTasks
   })
 
+  // 优先使用外部传递的容器任务（拖拽预览数据），否则使用内部处理的任务数据
+  const activeContainerTasks = containerTasks || processedContainerTasks
+
   // 使用日历数据hook
   const { weeks, monthNames, weekdayHeaders } = useCalendarData({
     year,
     month,
     selectedDate,
     today,
-    containerTasks: processedContainerTasks,
+    containerTasks: activeContainerTasks,
     dayTasks,
     weekTasks
   })
+
+  // 排序处理函数
+  const handleSortChange = (containerId: string, sortType: SortType, direction: SortDirection) => {
+    if (onSortChange) {
+      onSortChange(containerId, sortType, direction)
+    }
+  }
+
+  // 应用排序状态到容器任务 - 使用持久化的容器排序状态
+  const sortedContainerTasks = useMemo(() => {
+    const sorted: Record<string, Task[]> = {}
+    
+    // 遍历所有容器，应用各自的排序状态
+    Object.keys(activeContainerTasks).forEach(containerId => {
+      const tasks = activeContainerTasks[containerId] || []
+      const sortState = sortStates[containerId]
+      
+      if (sortState) {
+        // 有排序状态，应用排序
+        sorted[containerId] = sortTasksByField(tasks, sortState.type, sortState.direction)
+      } else {
+        // 无排序状态，使用默认排序
+        sorted[containerId] = sortTasksByField(tasks, 'createdAt', 'asc')
+      }
+    })
+    
+    return sorted
+  }, [activeContainerTasks, sortStates])
 
   return (
     <div className="calendar-grid">
@@ -64,12 +105,48 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         weekdayHeaders={weekdayHeaders}
       />
       
-      <CalendarBody
-        weeks={weeks}
-        selectedDate={selectedDate}
-        onDateChange={onDateChange}
-        showSortMenus={showSortMenus}
-      />
+      <div className="calendar-body">
+        {weeks.map((weekData, weekIndex) => (
+          <div key={`week-${weekIndex}`} className="calendar-week">
+            {/* 7个日容器 */}
+            {weekData.days.map((dayData) => (
+              <TimeContainer
+                key={dayData.containerId}
+                timeType="day"
+                date={dayData.date}
+                containerId={dayData.containerId}
+                tasks={sortedContainerTasks[dayData.containerId] || []}
+                isCurrentMonth={dayData.isCurrentMonth}
+                isToday={dayData.isToday}
+                isSelected={dayData.isSelected}
+                onClick={() => onDateChange(dayData.date)}
+                showSortMenu={showSortMenus}
+                sortType={sortStates[dayData.containerId]?.type}
+                sortDirection={sortStates[dayData.containerId]?.direction}
+                onSortChange={(sortType, direction) => 
+                  handleSortChange(dayData.containerId, sortType, direction)
+                }
+              />
+            ))}
+            
+            {/* 1个周容器 */}
+            <TimeContainer
+              key={weekData.weekContainerId}
+              timeType="week"
+              date={weekData.weekStartDate}
+              containerId={weekData.weekContainerId}
+              tasks={sortedContainerTasks[weekData.weekContainerId] || []}
+              weekNumber={weekData.weekNumber}
+              showSortMenu={showSortMenus}
+              sortType={sortStates[weekData.weekContainerId]?.type}
+              sortDirection={sortStates[weekData.weekContainerId]?.direction}
+              onSortChange={(sortType, direction) => 
+                handleSortChange(weekData.weekContainerId, sortType, direction)
+              }
+            />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
