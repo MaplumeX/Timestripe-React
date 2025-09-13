@@ -53,7 +53,7 @@ interface UseViewDragHandlingProps {
   timeSlices: TimeSlice[]
   contextColumn?: TimeSlice
   currentDate: Date
-  viewType: 'dashboard' | 'days' | 'weeks' | 'months' | 'years'
+  viewType: 'dashboard' | 'days' | 'weeks' | 'months' | 'years' | 'calendar'
   updateViewSort?: (view: string, column: string, sortType: any, direction: SortDirection) => void
   updateColumnSort?: (column: string, sortType: any, direction: SortDirection) => void
 }
@@ -80,7 +80,7 @@ export const useViewDragHandling = ({
     return containerTasks
   }, [dragPreviewTasks, containerTasks, viewType])
 
-  // 获取列索引的辅助函数 - 简化版本
+  // 获取列索引的辅助函数 - 增强支持 calendar viewType
   const getColumnIndexFromContainerId = useCallback((containerId: string): number | string | null => {
     // 处理Dashboard视图的容器ID格式
     if (viewType === 'dashboard') {
@@ -101,6 +101,17 @@ export const useViewDragHandling = ({
       return null
     }
     
+    // 处理Calendar视图的容器ID格式 - 新增支持
+    if (viewType === 'calendar') {
+      // Calendar 独立视图的容器识别
+      if (containerId.startsWith('calendar-year-')) return 'year'
+      if (containerId.startsWith('calendar-month-')) return 'monthGoals'
+      if (containerId.startsWith('calendar-day-')) return 'calendarDay'
+      if (containerId.startsWith('calendar-week-')) return 'calendarWeek'
+      
+      return null
+    }
+    
     // 处理上下文列
     if (contextColumn && containerId === contextColumn.containerId) {
       return 'context'
@@ -111,7 +122,7 @@ export const useViewDragHandling = ({
     return sliceIndex !== -1 ? sliceIndex : null
   }, [timeSlices, contextColumn, viewType])
 
-  // 获取列名称的辅助函数 
+  // 获取列名称的辅助函数 - 增强支持 calendar viewType
   const getColumnName = useCallback((columnIndex: number | string, containerId?: string): string => {
     if (columnIndex === 'context') {
       switch (viewType) {
@@ -139,6 +150,12 @@ export const useViewDragHandling = ({
         return viewNames[columnIndex]
       }
       return 'unknown'
+    }
+    
+    // Calendar视图的列名称 - 新增支持
+    if (viewType === 'calendar') {
+      // Calendar 视图使用字符串列名，直接返回
+      return String(columnIndex)
     }
     
     // 其他视图的列名称

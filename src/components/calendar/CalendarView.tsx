@@ -108,7 +108,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     })
   }
 
-  // 拖拽处理 - 参考horizon模块的拖拽模式
+  // 拖拽处理 - 使用 calendar 独立 viewType
   const {
     previewContainerTasks,
     activeTask,
@@ -122,7 +122,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     refreshData,
     timeSlices,
     currentDate: new Date(currentYear, currentMonth, 1),
-    viewType: 'dashboard',
+    viewType: 'calendar',  // 明确指定为 calendar viewType
     updateColumnSort: (column: string, sortType: any, direction: SortDirection) => {
       // 统一处理所有Calendar容器 - 简化后的单一状态管理
       if (column.startsWith('calendar-')) {

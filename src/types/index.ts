@@ -1,5 +1,5 @@
 export type ActiveModule = 'horizons' | 'calendar' | 'progress' | 'workspace' | 'insights'
-export type ActiveView = 'dashboard' | 'hours' | 'days' | 'weeks' | 'months' | 'years'
+export type ActiveView = 'dashboard' | 'hours' | 'days' | 'weeks' | 'months' | 'years' | 'calendar'
 
 // 排序相关类型 - 统一导入自taskSorting
 export type { SortType, SortDirection } from '../utils/taskSorting'
