@@ -12,10 +12,12 @@ export const CONTAINER_PREFIXES = {
   year: 'year-'
 } as const
 
-// Calendar模块特定容器格式
+// Calendar模块特定容器格式 - 统一使用calendar前缀
 export const CALENDAR_CONTAINER_PREFIXES = {
   calendarYear: 'calendar-year-',
-  calendarMonth: 'calendar-month-'
+  calendarMonth: 'calendar-month-',
+  calendarDay: 'calendar-day-',
+  calendarWeek: 'calendar-week-'
 } as const
 
 export type HorizonType = keyof typeof CONTAINER_PREFIXES
@@ -46,6 +48,32 @@ export function generateCalendarContainerIds(year: number, month: number) {
     year: `${CALENDAR_CONTAINER_PREFIXES.calendarYear}${year}`,
     month: `${CALENDAR_CONTAINER_PREFIXES.calendarMonth}${year}-${month}`
   }
+}
+
+/**
+ * 生成统一的Calendar容器ID - 包含日历网格的day和week容器
+ */
+export function generateUnifiedCalendarContainerIds(year: number, month: number) {
+  const baseIds = {
+    year: `${CALENDAR_CONTAINER_PREFIXES.calendarYear}${year}`,
+    month: `${CALENDAR_CONTAINER_PREFIXES.calendarMonth}${year}-${month}`
+  }
+  
+  return baseIds
+}
+
+/**
+ * 生成Calendar日容器ID
+ */
+export function generateCalendarDayContainerId(date: Date): string {
+  return `${CALENDAR_CONTAINER_PREFIXES.calendarDay}${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+}
+
+/**
+ * 生成Calendar周容器ID
+ */
+export function generateCalendarWeekContainerId(year: number, weekNumber: number): string {
+  return `${CALENDAR_CONTAINER_PREFIXES.calendarWeek}${year}-${weekNumber}`
 }
 
 /**
@@ -85,6 +113,12 @@ export function mapCalendarContainerToHorizon(containerId: string): HorizonType 
   }
   if (containerId.startsWith(CALENDAR_CONTAINER_PREFIXES.calendarMonth)) {
     return 'month'
+  }
+  if (containerId.startsWith(CALENDAR_CONTAINER_PREFIXES.calendarDay)) {
+    return 'day'
+  }
+  if (containerId.startsWith(CALENDAR_CONTAINER_PREFIXES.calendarWeek)) {
+    return 'week'
   }
   return null
 }

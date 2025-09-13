@@ -13,20 +13,33 @@ interface TimeSlice {
   isCurrentYear?: boolean
 }
 
-// 从容器ID解析日期的辅助函数
+// 从容器ID解析日期的辅助函数 - 支持统一的calendar前缀格式
 function parseDateFromContainerId(containerId: string): Date | null {
-  // 解析 day-YYYY-M-D 格式
+  // 解析 calendar-day-YYYY-M-D 格式
+  const calendarDayMatch = containerId.match(/^calendar-day-(\d{4})-(\d{1,2})-(\d{1,2})$/)
+  if (calendarDayMatch) {
+    const [, year, month, day] = calendarDayMatch
+    return new Date(parseInt(year), parseInt(month), parseInt(day))
+  }
+  
+  // 解析 calendar-week-YYYY-WW 格式
+  const calendarWeekMatch = containerId.match(/^calendar-week-(\d{4})-(\d{1,2})$/)
+  if (calendarWeekMatch) {
+    const [, year, weekNumber] = calendarWeekMatch
+    return new Date(parseInt(year), 0, 1 + (parseInt(weekNumber) - 1) * 7)
+  }
+  
+  // 兼容旧格式 - day-YYYY-M-D 格式
   const dayMatch = containerId.match(/^day-(\d{4})-(\d{1,2})-(\d{1,2})$/)
   if (dayMatch) {
     const [, year, month, day] = dayMatch
     return new Date(parseInt(year), parseInt(month), parseInt(day))
   }
   
-  // 解析 week-YYYY-WW 格式 (需要通过周数计算日期)
+  // 兼容旧格式 - week-YYYY-WW 格式
   const weekMatch = containerId.match(/^week-(\d{4})-(\d{1,2})$/)
   if (weekMatch) {
     const [, year, weekNumber] = weekMatch
-    // 简化：使用年份的第一天作为基准 (实际项目中可能需要精确的周数转日期算法)
     return new Date(parseInt(year), 0, 1 + (parseInt(weekNumber) - 1) * 7)
   }
   
@@ -67,19 +80,19 @@ export const useViewDragHandling = ({
     return containerTasks
   }, [dragPreviewTasks, containerTasks, viewType])
 
-  // 获取列索引的辅助函数
+  // 获取列索引的辅助函数 - 简化版本
   const getColumnIndexFromContainerId = useCallback((containerId: string): number | string | null => {
-    // 处理Dashboard视图的固定容器ID格式
+    // 处理Dashboard视图的容器ID格式
     if (viewType === 'dashboard') {
-      // 优先检查Calendar Grid的特定格式容器ID，避免与HorizonsDashboard冲突
-      if (/^day-\d{4}-\d{1,2}-\d{1,2}$/.test(containerId)) return 'calendarDay'
-      if (/^week-\d{4}-\d{1,2}$/.test(containerId)) return 'calendarWeek'
+      // 统一处理所有Calendar容器 - 单一层级识别
+      if (containerId.startsWith('calendar-')) {
+        if (containerId.startsWith('calendar-year-')) return 'year'
+        if (containerId.startsWith('calendar-month-')) return 'monthGoals'
+        if (containerId.startsWith('calendar-day-')) return 'calendarDay'
+        if (containerId.startsWith('calendar-week-')) return 'calendarWeek'
+      }
       
-      // Calendar视图的固定容器ID格式
-      if (containerId.startsWith('calendar-year-')) return 'year'
-      if (containerId.startsWith('calendar-month-')) return 'monthGoals'
-      
-      // HorizonsDashboard的通用格式容器ID (放在最后，避免误匹配)
+      // HorizonsDashboard的通用格式容器ID
       if (containerId.startsWith('day-')) return 0
       if (containerId.startsWith('week-')) return 1
       if (containerId.startsWith('month-')) return 2  
