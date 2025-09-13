@@ -169,6 +169,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     onDateChange?.(newDate)
   }
 
+  const handleMonthChange = (year: number, month: number) => {
+    setCurrentYear(year)
+    setCurrentMonth(month)
+    const newDate = new Date(selectedDate)
+    newDate.setFullYear(year)
+    newDate.setMonth(month)
+    setSelectedDate(newDate)
+    onDateChange?.(newDate)
+  }
+
   return (
     <DndContext
       sensors={sensors}
@@ -194,6 +204,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           <MonthlyGoalsPanel 
             year={currentYear}
             month={currentMonth}
+            onMonthChange={handleMonthChange}
             containerId={containerIds.month}
             tasks={previewContainerTasks[containerIds.month]}
             sortType={monthSortState.type}

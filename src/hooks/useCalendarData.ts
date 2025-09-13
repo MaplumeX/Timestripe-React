@@ -57,6 +57,7 @@ export const useCalendarData = ({
   // 生成日历网格数据
   const weeks = useMemo(() => {
     const firstDayOfMonth = new Date(year, month, 1)
+    const lastDayOfMonth = new Date(year, month + 1, 0) // 当月最后一天
     const startDate = new Date(firstDayOfMonth)
     
     // 调整到周一开始 (getDay()返回0-6，0是周日)
@@ -65,8 +66,9 @@ export const useCalendarData = ({
     
     const weeksData: WeekData[] = []
     const current = new Date(startDate)
+    let hasCurrentMonthData = false // 跟踪是否已经包含了当前月份的数据
     
-    // 生成6周的数据（足以覆盖任何月份）
+    // 动态生成周数据，最多6周
     for (let week = 0; week < 6; week++) {
       const weekStartDate = new Date(current)
       const weekNumber = getWeekNumber(current)
@@ -101,6 +103,11 @@ export const useCalendarData = ({
         const isSelected = isSameDay(current, selectedDate)
         const currentDateCopy = new Date(current)
         
+        // 如果这一天属于当前月份，标记我们已经有了当前月份的数据
+        if (isCurrentMonth) {
+          hasCurrentMonthData = true
+        }
+        
         // 生成容器ID
         const containerId = `day-${currentDateCopy.getFullYear()}-${currentDateCopy.getMonth()}-${currentDateCopy.getDate()}`
         
@@ -130,9 +137,24 @@ export const useCalendarData = ({
       
       weeksData.push(weekData)
       
-      // 如果这一周没有当前月份的日期，且我们已经有了当前月份的日期，就停止
-      if (week > 0 && weekData.days.every(day => !day.isCurrentMonth)) {
-        break
+      // 智能停止条件：
+      // 1. 必须至少生成4周（保证最小行数）
+      // 2. 已经包含了当前月份的数据
+      // 3. 当前周的所有7天都不属于当前月份（完全在下个月）
+      // 4. 或者已经覆盖了当月最后一天之后的完整一周
+      if (week >= 3 && hasCurrentMonthData) {
+        const allDaysAreNextMonth = weekData.days.every(day => !day.isCurrentMonth)
+        const weekContainsLastDayOfMonth = weekData.days.some(day => 
+          day.date.getTime() === lastDayOfMonth.getTime()
+        )
+        const weekIsAfterLastDay = weekData.days.every(day => 
+          day.date > lastDayOfMonth
+        )
+        
+        // 如果这一周完全在下个月，或者已经完全覆盖了当前月，则停止
+        if (allDaysAreNextMonth || (weekContainsLastDayOfMonth && week >= 4) || weekIsAfterLastDay) {
+          break
+        }
       }
     }
     
