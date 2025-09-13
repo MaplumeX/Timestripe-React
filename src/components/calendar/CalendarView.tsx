@@ -9,7 +9,7 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
-import { useSettings, ColumnSortStates } from '../../contexts/SettingsContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { Task, SortDirection } from '../../types'
 import { YearlyGoalsPanel } from './YearlyGoalsPanel'
 import { MonthlyGoalsPanel } from './MonthlyGoalsPanel'

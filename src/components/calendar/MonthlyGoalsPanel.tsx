@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useData } from '../../contexts/DataContext'
 import { Task } from '../../types'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { SortType, SortDirection } from '../../utils/taskSorting'
+import { useSortHandling } from '../../hooks/useSortHandling'
 
 interface MonthlyGoalsPanelProps {
   year: number
@@ -31,29 +31,11 @@ export const MonthlyGoalsPanel: React.FC<MonthlyGoalsPanelProps> = ({
   sortDirection,
   onSortChange
 }) => {
-  const { updateTask, refreshData } = useData()
-  
-  // 简化的排序处理 - 直接使用传入的排序回调
-  const handleSortChange = (sortType: SortType, direction: SortDirection) => {
-    // 对于自定义排序，需要先设置 customOrder 字段
-    if (sortType === 'custom') {
-      const updatePromises = tasks.map((task, index) => 
-        updateTask(task.id, {
-          customOrder: (index + 1) * 100,  // 100, 200, 300...
-          updatedAt: new Date()
-        })
-      )
-      
-      Promise.all(updatePromises).then(() => {
-        refreshData()
-        onSortChange(sortType, direction)
-      }).catch((error) => {
-        console.error('设置自定义排序失败:', error)
-      })
-    } else {
-      onSortChange(sortType, direction)
-    }
-  }
+  // 使用统一的排序处理Hook - 与CalendarDataProvider保持一致的逻辑
+  const { handleSortChange } = useSortHandling({
+    tasks,
+    onSortChange
+  })
   
   // 任务ID列表（为SortableContext缓存）
   const taskIds = useMemo(() => {

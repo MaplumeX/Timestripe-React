@@ -1,15 +1,12 @@
 import React, { useMemo, memo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useData } from '../../contexts/DataContext'
 import { Task, TimeType, SortType, SortDirection } from '../../types'
 import { TaskInput } from '../common/TaskInput'
 import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
-import { useSortState } from '../../hooks/useSortState'
-import { matchesTimeContext, getWeekNumber } from '../../utils/taskTimeUtils'
-import { sortTasksByField } from '../../utils/taskSorting'
+import { getWeekNumber } from '../../utils/taskTimeUtils'
 
 // 移除本地类型定义，使用统一类型系统
 // export type TimeType = 'day' | 'week' -- 已移至types/index.ts
@@ -19,7 +16,7 @@ interface TimeContainerProps {
   timeType: TimeType
   date: Date
   containerId: string
-  tasks: Task[]
+  tasks: Task[]  // 直接传入已排序的任务数据
   
   // 日期模式特有属性
   isCurrentMonth?: boolean
@@ -31,7 +28,7 @@ interface TimeContainerProps {
   weekNumber?: number
   title?: string
   
-  // 排序相关props
+  // 排序相关props - 仅用于UI显示和事件传递
   sortType?: SortType
   sortDirection?: SortDirection
   onSortChange?: (sortType: SortType, direction: SortDirection) => void
@@ -43,24 +40,30 @@ interface TimeContainerProps {
 }
 
 /**
- * 统一的时间容器组件 - 重构版本
+ * 统一的时间容器组件 - 重构版本 v2.0
  * 
- * 职责：
- * - 支持day和week两种时间类型的统一容器
- * - 集成完整的任务管理功能（排序、拖拽、任务输入）
+ * 职责（简化后）：
+ * - 支持day和week两种时间类型的统一UI容器
+ * - 仅负责UI渲染和事件传递，不再处理数据转换和排序逻辑
+ * - 接收已处理的任务数据和排序状态，直接渲染
  * - 保持网格布局的视觉效果
- * - 提供外部控制和内部自治双模式
+ * 
+ * 重构变更：
+ * - 移除内部排序逻辑和useSortState
+ * - 移除内部数据过滤和转换
+ * - 移除useData依赖，不再直接访问全局数据
+ * - 简化为纯展示UI组件，提高可复用性和可测试性
  * 
  * 架构设计：
- * - 统一Column模式：参考Horizon模块的Column组件设计
- * - 双模式数据处理：支持外部数据注入和内部数据过滤
- * - 性能优化：使用React.memo和useMemo优化渲染
+ * - 纯粹UI组件模式：数据从Prop进，事件向上传递
+ * - 与数据层完全解耦，不关心数据来源和处理
+ * - 支持外部控制和内部自治双模式（只保留外部控制模式）
  */
 export const TimeContainer: React.FC<TimeContainerProps> = memo(({
   timeType,
   date,
   containerId,
-  tasks: externalTasks,
+  tasks: externalTasks,  // 重命名以明确表示这是外部传入的已处理数据
   
   // 日期模式属性
   isCurrentMonth = true,
@@ -72,39 +75,25 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
   weekNumber,
   title,
   
-  // 排序相关props
-  sortType: externalSortType,
-  sortDirection: externalSortDirection,
-  onSortChange: externalOnSortChange,
+  // 排序相关props - 仅用于UI显示
+  sortType = 'createdAt',
+  sortDirection = 'asc',
+  onSortChange,
   
   // 配置相关props
   className = '',
   showSortMenu = false,
   placeholder
 }) => {
-  const { dayTasks: allDayTasks, weekTasks: allWeekTasks } = useData()
-  
-  // 使用排序状态管理Hook
-  const { currentSortType, currentSortDirection, handleSortChange } = useSortState({
-    externalSortType,
-    externalSortDirection,
-    externalOnSortChange,
-    defaultSortType: 'createdAt',
-    defaultSortDirection: 'asc'
-  })
-  
-  // 根据时间类型获取对应的数据源
-  const allTasks = timeType === 'day' ? allDayTasks : allWeekTasks
-  
-  // 根据时间类型获取时间上下文
-  const timeContext = timeType === 'day' ? 'day' : 'week'
-  
   // 根据时间类型获取horizon
   const horizon = timeType === 'day' ? 'days' : 'weeks'
   
   // 根据时间类型获取默认占位符
   const defaultPlaceholder = timeType === 'day' ? "Add task..." : "Add weekly goal..."
   
+  // 直接使用外部传入的已排序任务数据，不再处理数据过滤和排序
+  const finalTasks = externalTasks
+
   // 判断是否为当前时间段（day模式使用isToday，week模式需要计算）
   const isCurrentTimePeriod = useMemo(() => {
     if (timeType === 'day') {
@@ -120,26 +109,6 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
       return currentWeekNumber === calculatedWeekNumber && currentYear === dateYear
     }
   }, [timeType, isToday, weekNumber, date])
-  
-  // 使用外部传递的任务数据，或者使用内部数据并过滤（后备方案）
-  const finalTasks = useMemo(() => {
-    if (externalTasks) {
-      // 如果有外部传递的任务数据，直接使用（已经排序）
-      return externalTasks
-    }
-    
-    // 否则使用内部数据并过滤（后备方案，用于独立使用TimeContainer时）
-    const filteredTasks = allTasks.filter(task => {
-      // 只显示根任务（没有父任务的任务），子任务通过TaskItem递归渲染
-      if (task.parentId) return false
-      
-      // 使用时间匹配逻辑
-      return matchesTimeContext(task, date, timeContext)
-    })
-    
-    // 对内部数据应用排序
-    return sortTasksByField(filteredTasks, currentSortType, currentSortDirection)
-  }, [allTasks, date, timeContext, externalTasks, currentSortType, currentSortDirection])
 
   // 任务ID列表（为SortableContext缓存）
   const taskIds = useMemo(() => {
@@ -186,9 +155,9 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
           <span className="time-label day-number">{date.getDate()}</span>
           {showSortMenu && (
             <ColumnSortMenu
-              currentSort={externalSortType || currentSortType}
-              currentDirection={externalSortDirection || currentSortDirection}
-              onSortChange={externalOnSortChange || handleSortChange}
+              currentSort={sortType}
+              currentDirection={sortDirection}
+              onSortChange={onSortChange || (() => {})}
               className="time-sort day-cell-sort"
               compact={true}
             />
@@ -204,9 +173,9 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
           </div>
           {showSortMenu && (
             <ColumnSortMenu
-              currentSort={externalSortType || currentSortType}
-              currentDirection={externalSortDirection || currentSortDirection}
-              onSortChange={externalOnSortChange || handleSortChange}
+              currentSort={sortType}
+              currentDirection={sortDirection}
+              onSortChange={onSortChange || (() => {})}
               className="time-sort week-indicator-sort"
               compact={true}
             />
