@@ -51,9 +51,14 @@ const CalendarDataContext = createContext<CalendarDataContextType | null>(null)
  * 
  * 职责：
  * - 统一数据源管理，消除中间转换层
- * - 统一排序状态管理和操作接口
+ * - 统一排序状态管理和切换接口
  * - 为所有Calendar子组件提供一致的数据访问
  * - 集中处理业务逻辑，简化组件职责
+ * 
+ * 重要说明：
+ * - 自定义排序的customOrder字段由拖拽操作设置和管理
+ * - 本Provider仅负责排序模式切换，不修改customOrder数据
+ * - 拖拽→设置customOrder→自动切换排序模式→显示拖拽结果
  */
 export const CalendarDataProvider: React.FC<CalendarDataProviderProps> = ({
   year,
@@ -90,33 +95,21 @@ export const CalendarDataProvider: React.FC<CalendarDataProviderProps> = ({
   // 直接使用外部排序状态，不再维护内部状态
   const activeSortStates = externalSortStates
 
-  // 统一排序更新接口 - 简化版，直接使用外部状态管理
+  // 统一排序更新接口 - 修正版：仅切换排序模式，不重新设置customOrder
   const updateSort = useCallback(async (containerId: string, sortType: SortType, direction: SortDirection) => {
     // 立即更新UI状态，提供即时反馈
     onSortChange(containerId, sortType, direction)
 
-    // 对于自定义排序，需要异步更新任务的customOrder字段
+    // 对于自定义排序，不需要设置customOrder字段
+    // customOrder应该已经由拖拽操作预先设置好了
     if (sortType === 'custom') {
-      try {
-        const tasks = (externalContainerTasks || processedContainerTasks)[containerId] || []
-        const updatePromises = tasks.map((task, index) => 
-          updateTask(task.id, {
-            customOrder: (index + 1) * 100,  // 100, 200, 300...
-            updatedAt: new Date()
-          })
-        )
-        
-        await Promise.all(updatePromises)
-        await refreshData()
-        
-        console.log(`✅ 自定义排序已应用到容器 ${containerId}`)
-      } catch (error) {
-        console.error('❌ 自定义排序失败，但UI状态已更新:', error)
-        // 注意：UI状态已经更新，即使后台保存失败也保持用户体验
-        // TODO: 考虑添加用户友好的错误提示，如Toast通知
-      }
+      console.log(`✅ 切换到自定义排序模式 - 容器: ${containerId}`)
+      console.log(`   使用已有的customOrder字段进行排序`)
+      // 不执行任何异步数据操作，customOrder由拖拽逻辑管理
+    } else {
+      console.log(`✅ 切换到${sortType}排序模式 - 容器: ${containerId}`)
     }
-  }, [onSortChange, externalContainerTasks, processedContainerTasks, updateTask, refreshData])
+  }, [onSortChange])
 
   // 统一任务移动接口
   const moveTasks = useCallback(async (taskId: string, fromContainer: string, toContainer: string) => {
