@@ -12,9 +12,9 @@ interface CalendarGridProps {
   onDateChange: (date: Date) => void
   containerTasks?: Record<string, Task[]>
   showSortMenus?: boolean
-  // 排序状态管理（简化版，实际可通过Settings context管理）
-  sortStates?: Record<string, { type: SortType; direction: SortDirection }>
-  onSortChange?: (containerId: string, sortType: SortType, direction: SortDirection) => void
+  // 排序状态管理（必需）
+  sortStates: Record<string, { type: SortType; direction: SortDirection }>
+  onSortChange: (containerId: string, sortType: SortType, direction: SortDirection) => void
 }
 
 // 内部实现组件，使用CalendarDataProvider
@@ -121,24 +121,15 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   onDateChange,
   containerTasks,
   showSortMenus = true,
-  sortStates = {},
+  sortStates,
   onSortChange
 }) => {
-  // 将排序状态转换为CalendarDataProvider格式
-  const convertedSortStates = Object.keys(sortStates).reduce((acc, key) => {
-    acc[key] = {
-      type: sortStates[key].type,
-      direction: sortStates[key].direction
-    }
-    return acc
-  }, {} as Record<string, { type: SortType; direction: SortDirection }>)
-
   return (
     <CalendarDataProvider
       year={year}
       month={month}
       selectedDate={selectedDate}
-      externalSortStates={convertedSortStates}
+      externalSortStates={sortStates}
       onSortChange={onSortChange}
       externalContainerTasks={containerTasks}
     >

@@ -17,6 +17,7 @@ import { CalendarGrid } from './CalendarGrid'
 import { TaskDragOverlay } from '../common/TaskDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useCalendarTasks } from '../../hooks/useCalendarTasks'
+import { CalendarContainerUtils } from '../../utils/containerIdUtils'
 import { useOptimizedTimeSlices } from '../../hooks/useOptimizedTimeSlices'
 import { sortTasksByField } from '../../utils/taskSorting'
 import './Calendar.css'
@@ -36,11 +37,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [currentYear, setCurrentYear] = useState(selectedDate.getFullYear())
   const [currentMonth, setCurrentMonth] = useState(selectedDate.getMonth())
 
-  // 生成容器IDs - 统一使用calendar前缀
-  const containerIds = useMemo(() => ({
-    year: `calendar-year-${currentYear}`,
-    month: `calendar-month-${currentYear}-${currentMonth}`
-  }), [currentYear, currentMonth])
+  // 生成容器IDs - 使用标准化的容器ID工具
+  const containerIds = useMemo(() => 
+    CalendarContainerUtils.getBaseContainerIds(currentYear, currentMonth), 
+    [currentYear, currentMonth]
+  )
 
   // 统一获取容器排序状态 - 所有容器使用containerSortStates
   const yearSortState = getContainerSort(containerIds.year, { type: 'createdAt', direction: 'asc' })
@@ -124,24 +125,20 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     currentDate: new Date(currentYear, currentMonth, 1),
     viewType: 'calendar',  // 明确指定为 calendar viewType
     updateColumnSort: (column: string, sortType: any, direction: SortDirection) => {
-      // 统一处理所有Calendar容器 - 简化后的单一状态管理
+      // 统一处理所有Calendar容器 - 使用实际容器ID
       if (column.startsWith('calendar-')) {
-        // 所有Calendar容器统一使用containerSortStates
+        // 直接使用完整的容器ID
         updateContainerSort(column, sortType, direction)
       }
-      // 处理简化的容器标识映射到实际容器ID
+      // 处理基础容器的简化标识
       else if (column === 'year') {
         updateContainerSort(containerIds.year, sortType, direction)
       }
       else if (column === 'monthGoals') {
         updateContainerSort(containerIds.month, sortType, direction)
       }
-      // 其他情况的容器标识
-      else if (column === 'calendarDay' || column === 'calendarWeek') {
-        console.warn('CalendarView: 简化容器标识需要实际容器ID:', column)
-      }
       else {
-        console.warn('CalendarView: 未知的容器类型:', column)
+        console.warn('CalendarView: 未知的容器标识:', column, '请使用完整的容器ID格式')
       }
     }
   })
