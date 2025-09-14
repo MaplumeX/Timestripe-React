@@ -18,6 +18,7 @@ import { TaskDragOverlay } from '../common/TaskDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useCalendarTasks } from '../../hooks/useCalendarTasks'
 import { CalendarContainerUtils } from '../../utils/containerIdUtils'
+import { CalendarSortUtils } from '../../utils/calendarSortUtils'
 import { useOptimizedTimeSlices } from '../../hooks/useOptimizedTimeSlices'
 import { sortTasksByField } from '../../utils/taskSorting'
 import './Calendar.css'
@@ -32,7 +33,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onDateChange
 }) => {
   const { yearTasks, monthTasks, updateTask, refreshData } = useData()
-  const { containerSortStates, updateContainerSort, getContainerSort } = useSettings()
+  const { 
+    viewSortStates, 
+    containerSortStates, 
+    updateViewSort, 
+    updateContainerSort 
+  } = useSettings()
   const [selectedDate, setSelectedDate] = useState(initialSelectedDate || new Date())
   const [currentYear, setCurrentYear] = useState(selectedDate.getFullYear())
   const [currentMonth, setCurrentMonth] = useState(selectedDate.getMonth())
@@ -43,9 +49,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     [currentYear, currentMonth]
   )
 
-  // 统一获取容器排序状态 - 所有容器使用containerSortStates
-  const yearSortState = getContainerSort(containerIds.year, { type: 'createdAt', direction: 'asc' })
-  const monthSortState = getContainerSort(containerIds.month, { type: 'createdAt', direction: 'asc' })
+  // 使用新的Calendar排序工具获取排序状态
+  const yearSortState = CalendarSortUtils.getContainerSortState(
+    containerIds.year, 
+    viewSortStates, 
+    containerSortStates
+  )
+  const monthSortState = CalendarSortUtils.getContainerSortState(
+    containerIds.month, 
+    viewSortStates, 
+    containerSortStates
+  )
 
   // 获取日历网格的完整任务数据
   const { dayTasks, weekTasks } = useData()
@@ -56,11 +70,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     weekTasks
   })
 
-  // 构建完整的容器任务数据（年度+月度+日历网格） - 统一状态管理
+  // 构建完整的容器任务数据（年度+月度+日历网格） - 使用统一的排序逻辑
   const containerTasks = useMemo(() => {
     const tasks: Record<string, Task[]> = {}
     
-    // 年度目标任务 - 使用统一的容器状态
+    // 年度目标任务 - 使用新的排序状态
     const yearTasksFiltered = yearTasks.filter(task => 
       !task.parentId && task.plannedYear === currentYear
     )
@@ -70,7 +84,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       yearSortState.direction
     )
 
-    // 月度目标任务 - 使用统一的容器状态
+    // 月度目标任务 - 使用新的排序状态
     const monthTasksFiltered = monthTasks.filter(task => 
       !task.parentId && 
       task.plannedYear === currentYear && 
@@ -82,7 +96,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       monthSortState.direction
     )
     
-    // 添加日历网格的day和week容器任务
+    // 添加日历网格的day和week容器任务 - 保持现有的排序逻辑
     Object.keys(calendarGridTasks).forEach(containerId => {
       tasks[containerId] = calendarGridTasks[containerId]
     })
@@ -109,6 +123,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     })
   }
 
+  // 创建统一的Calendar排序回调
+  const calendarSortHandler = useMemo(() => 
+    CalendarSortUtils.createCalendarSortHandler(
+      viewSortStates,
+      containerSortStates, 
+      updateViewSort,
+      updateContainerSort
+    ), [viewSortStates, containerSortStates, updateViewSort, updateContainerSort]
+  )
+
   // 拖拽处理 - 使用 calendar 独立 viewType
   const {
     previewContainerTasks,
@@ -124,23 +148,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     timeSlices,
     currentDate: new Date(currentYear, currentMonth, 1),
     viewType: 'calendar',  // 明确指定为 calendar viewType
-    updateColumnSort: (column: string, sortType: any, direction: SortDirection) => {
-      // 统一处理所有Calendar容器 - 使用实际容器ID
-      if (column.startsWith('calendar-')) {
-        // 直接使用完整的容器ID
-        updateContainerSort(column, sortType, direction)
-      }
-      // 处理基础容器的简化标识
-      else if (column === 'year') {
-        updateContainerSort(containerIds.year, sortType, direction)
-      }
-      else if (column === 'monthGoals') {
-        updateContainerSort(containerIds.month, sortType, direction)
-      }
-      else {
-        console.warn('CalendarView: 未知的容器标识:', column, '请使用完整的容器ID格式')
-      }
-    }
+    updateColumnSort: calendarSortHandler  // 使用统一的排序回调
   })
 
   // 拖拽传感器配置
@@ -193,7 +201,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             tasks={previewContainerTasks[containerIds.year]}
             sortType={yearSortState.type}
             sortDirection={yearSortState.direction}
-            onSortChange={(sortType, direction) => updateContainerSort(containerIds.year, sortType, direction)}
+            onSortChange={(sortType, direction) => calendarSortHandler(containerIds.year, sortType, direction)}
           />
         </div>
         
@@ -206,7 +214,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             tasks={previewContainerTasks[containerIds.month]}
             sortType={monthSortState.type}
             sortDirection={monthSortState.direction}
-            onSortChange={(sortType, direction) => updateContainerSort(containerIds.month, sortType, direction)}
+            onSortChange={(sortType, direction) => calendarSortHandler(containerIds.month, sortType, direction)}
           />
         </div>
         
@@ -220,8 +228,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             showSortMenus={true}
             sortStates={containerSortStates}
             onSortChange={(containerId, sortType, direction) => {
-              // 使用持久化的容器排序状态管理
-              updateContainerSort(containerId, sortType, direction)
+              // 使用统一的Calendar排序回调处理所有容器
+              calendarSortHandler(containerId, sortType, direction)
             }}
           />
         </div>

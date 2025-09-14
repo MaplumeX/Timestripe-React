@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { isCalendarGrid } from '../../utils/gridDetection'
 
 interface SortableTaskItemProps {
   children: React.ReactNode
@@ -13,6 +14,10 @@ export const SortableTaskItem: React.FC<SortableTaskItemProps> = ({
   id, 
   disabled = false 
 }) => {
+  const nodeRef = useRef<HTMLDivElement>(null)
+  const [isInCalendarGrid, setIsInCalendarGrid] = useState(false)
+  // const [gridInfo, setGridInfo] = useState<ReturnType<typeof getGridPositionInfo> | null>(null)
+
   const {
     attributes,
     listeners,
@@ -27,11 +32,48 @@ export const SortableTaskItem: React.FC<SortableTaskItemProps> = ({
     // 移除距离限制，使用默认行为
   })
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0 : 1,
-    // ✅ 简化样式，专注核心动画效果
+  // 检测Grid布局环境
+  useEffect(() => {
+    if (nodeRef.current) {
+      const inCalendarGrid = isCalendarGrid(nodeRef.current)
+      // const gridPositionInfo = getGridPositionInfo(nodeRef.current)
+      
+      setIsInCalendarGrid(inCalendarGrid)
+      // setGridInfo(gridPositionInfo)
+    }
+  }, [])
+
+  // 处理Grid布局的transform计算
+  const getOptimizedStyle = () => {
+    let transformStyle = CSS.Transform.toString(transform)
+    
+    // Calendar Grid特殊处理
+    if (isInCalendarGrid && transform && isDragging) {
+      // 保持原始的transform但调整Grid特定属性
+      transformStyle = CSS.Transform.toString({
+        ...transform,
+        // 确保在Grid中保持正确的缩放
+        scaleX: transform.scaleX || 1,
+        scaleY: transform.scaleY || 1,
+      })
+    }
+    
+    return {
+      transform: transformStyle,
+      transition,
+      opacity: isDragging ? 0 : 1,
+      // Grid布局中保持位置属性
+      ...(isInCalendarGrid && {
+        position: 'relative' as const,
+        zIndex: isDragging ? 1000 : 'auto'
+      })
+    }
+  }
+
+  // 合并ref
+  const combinedRef = (node: HTMLDivElement) => {
+    nodeRef.current = node
+    setNodeRef(node)
   }
 
   // 智能事件过滤：检查是否应该禁用拖拽
@@ -78,11 +120,11 @@ export const SortableTaskItem: React.FC<SortableTaskItemProps> = ({
 
   return (
     <div 
-      ref={setNodeRef} 
-      style={style} 
+      ref={combinedRef} 
+      style={getOptimizedStyle()} 
       {...attributes}
       {...filteredListeners}
-      className={`sortable-task-item ${isDragging ? 'dragging' : ''}`}
+      className={`sortable-task-item ${isDragging ? 'dragging' : ''} ${isInCalendarGrid ? 'in-calendar-grid' : ''}`}
     >
       {children}
     </div>

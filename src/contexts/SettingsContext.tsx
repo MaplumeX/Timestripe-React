@@ -50,6 +50,16 @@ export type ViewSortStates = {
     year3: { type: SortType; direction: SortDirection }
     year4: { type: SortType; direction: SortDirection }
   }
+  // CalendarView: 固定目标容器 + 动态日期容器映射
+  calendarView: {
+    // 固定容器 - 使用标准化键名
+    yearGoals: { type: SortType; direction: SortDirection }     // 年度目标面板
+    monthGoals: { type: SortType; direction: SortDirection }    // 月度目标面板
+    
+    // 动态容器的默认排序状态 - 新创建的日期/周容器将使用这些默认值
+    dayDefault: { type: SortType; direction: SortDirection }     // 新日期容器的默认排序
+    weekDefault: { type: SortType; direction: SortDirection }    // 新周容器的默认排序
+  }
 }
 
 // 容器级排序状态类型 - 保持向后兼容
@@ -141,6 +151,13 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       year2: { type: 'createdAt', direction: 'asc' },
       year3: { type: 'createdAt', direction: 'asc' },
       year4: { type: 'createdAt', direction: 'asc' }
+    },
+    // 新增：Calendar视图的排序状态初始化
+    calendarView: {
+      yearGoals: { type: 'createdAt', direction: 'asc' },
+      monthGoals: { type: 'createdAt', direction: 'asc' },
+      dayDefault: { type: 'createdAt', direction: 'asc' },
+      weekDefault: { type: 'createdAt', direction: 'asc' }
     }
   })
   
@@ -224,9 +241,24 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     if (savedViewSortStates) {
       try {
         const parsedViewStates = JSON.parse(savedViewSortStates) as ViewSortStates
-        // 验证数据完整性
+        // 验证数据完整性 - 检查必需的视图是否存在
         if (parsedViewStates.daysView && parsedViewStates.weeksView && parsedViewStates.monthsView) {
-          setViewSortStatesState(parsedViewStates)
+          // 兼容性处理：如果没有calendarView，添加默认值
+          const completeViewStates: ViewSortStates = {
+            ...parsedViewStates,
+            calendarView: parsedViewStates.calendarView || {
+              yearGoals: { type: 'createdAt', direction: 'asc' },
+              monthGoals: { type: 'createdAt', direction: 'asc' },
+              dayDefault: { type: 'createdAt', direction: 'asc' },
+              weekDefault: { type: 'createdAt', direction: 'asc' }
+            }
+          }
+          setViewSortStatesState(completeViewStates)
+          
+          // 如果缺少calendarView，更新localStorage
+          if (!parsedViewStates.calendarView) {
+            localStorage.setItem('viewSortStates', JSON.stringify(completeViewStates))
+          }
         }
       } catch (error) {
         console.warn('Failed to parse view sort states from localStorage:', error)
