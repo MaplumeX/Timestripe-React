@@ -27,6 +27,8 @@ export interface BaseTask {
   level: number           // 层级深度 (0=根任务, 1=一级子任务...)
   // 排序字段
   customOrder?: number    // 用户拖拽排序后的自定义序号
+  // 收藏字段
+  isPinned?: boolean      // 任务是否被收藏
 }
 
 export interface Task extends BaseTask {

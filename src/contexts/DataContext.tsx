@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState, useMemo } from 'react'
 import { Task, DayTask, WeekTask, MonthTask, YearTask, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
 import { dataService } from '../services/DataService'
 import { createTaskTimeFields } from '../utils/taskTimeUtils'
@@ -10,6 +10,7 @@ interface DataContextType {
   weekTasks: WeekTask[]
   monthTasks: MonthTask[]
   yearTasks: YearTask[]
+  pinnedTasks: Task[]  // 添加收藏任务计算属性
   pinnedItems: PinnedItem[]
   favoriteItems: FavoriteItem[]
   boards: Board[]
@@ -31,6 +32,8 @@ interface DataContextType {
   getChildTasks: (parentId: string) => Promise<Task[]>
   getRootTasks: () => Promise<Task[]>
   moveTaskToParent: (taskId: string, newParentId?: string) => Promise<void>
+  // 收藏任务管理方法
+  toggleTaskPin: (taskId: string) => Promise<void>
   pinItem: (item: Omit<PinnedItem, 'id' | 'createdAt' | 'pinnedAt'>) => Promise<void>
   unpinItem: (id: string) => Promise<void>
   favoriteItem: (item: Omit<FavoriteItem, 'id' | 'createdAt' | 'favoritedAt'>) => Promise<void>
@@ -197,6 +200,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   useEffect(() => {
     refreshData()
   }, [])
+
+  // 计算收藏任务列表
+  const pinnedTasks = useMemo(() => {
+    return tasks.filter(task => task.isPinned === true)
+  }, [tasks])
 
   const createTask = async (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Task> => {
     try {
@@ -576,6 +584,51 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
+  // 收藏任务切换方法（性能优化版）
+  const toggleTaskPin = async (taskId: string): Promise<void> => {
+    try {
+      // 获取当前任务
+      const currentTask = tasks.find(t => t.id === taskId)
+      if (!currentTask) {
+        throw new Error('Task not found')
+      }
+      
+      const newPinnedState = !currentTask.isPinned
+      
+      // 更新数据库
+      await dataService.updateTask(taskId, {
+        isPinned: newPinnedState
+      })
+      
+      // 🟢 增量更新：只更新相关任务，避免全量刷新
+      const updatedTask = { ...currentTask, isPinned: newPinnedState, updatedAt: new Date() }
+      
+      // 更新主任务列表
+      setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t))
+      
+      // 根据任务类型更新对应的分类任务列表
+      switch (updatedTask.horizon) {
+        case 'days':
+          setDayTasks(prev => prev.map(t => t.id === taskId ? updatedTask as DayTask : t))
+          break
+        case 'weeks':
+          setWeekTasks(prev => prev.map(t => t.id === taskId ? updatedTask as WeekTask : t))
+          break
+        case 'months':
+          setMonthTasks(prev => prev.map(t => t.id === taskId ? updatedTask as MonthTask : t))
+          break
+        case 'years':
+          setYearTasks(prev => prev.map(t => t.id === taskId ? updatedTask as YearTask : t))
+          break
+      }
+      
+      // pinnedTasks 会通过 useMemo 自动重新计算
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to toggle task pin')
+      throw err
+    }
+  }
+
   // 工作空间管理方法
   const createWorkspace = async (workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<Workspace> => {
     try {
@@ -612,12 +665,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         setActiveWorkspaceId(newActiveWorkspace.id)
         // 只刷新任务数据，不需要重新初始化工作空间
         const tasksData = await dataService.getTasksByWorkspace(newActiveWorkspace.id)
-        const { dayTasks, weekTasks, monthTasks, yearTasks } = categorizeTasks(tasksData)
         setTasks(tasksData)
-        setDayTasks(dayTasks)
-        setWeekTasks(weekTasks)
-        setMonthTasks(monthTasks)
-        setYearTasks(yearTasks)
+        setDayTasks(tasksData.filter(task => task.horizon === 'days') as DayTask[])
+        setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
+        setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
+        setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete workspace')
@@ -651,6 +703,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     weekTasks,
     monthTasks,
     yearTasks,
+    pinnedTasks,
     pinnedItems,
     favoriteItems,
     boards,
@@ -671,6 +724,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     getChildTasks,
     getRootTasks,
     moveTaskToParent,
+    toggleTaskPin,
     pinItem,
     unpinItem,
     favoriteItem,

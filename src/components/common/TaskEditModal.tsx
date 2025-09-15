@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Task } from '../../types'
 import { useData } from '../../contexts/DataContext'
+import { useNotification } from '../../contexts/NotificationContext'
 import { TaskColorPicker } from '../task/TaskColorPicker'
 import { 
   FavoriteIcon, 
@@ -45,12 +46,14 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   const [showColorPicker, setShowColorPicker] = useState(false)
   const [parentPath, setParentPath] = useState<Task[]>([])
   const [subTasks, setSubTasks] = useState<Task[]>([])
+  const [isPinning, setIsPinning] = useState(false)
   
   const modalRef = useRef<HTMLDivElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
   const descriptionTextareaRef = useRef<HTMLTextAreaElement>(null)
   const colorPickerButtonRef = useRef<HTMLButtonElement>(null)
-  const { pinItem, favoriteItem, getTaskById, getChildTasks, updateTask } = useData()
+  const { favoriteItem, getTaskById, getChildTasks, updateTask, toggleTaskPin } = useData()
+  const { showSuccess, showError } = useNotification()
 
   useEffect(() => {
     if (task) {
@@ -179,16 +182,25 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   }
 
   const handlePin = async () => {
-    if (!task) return
+    if (!task || isPinning) return
+    
+    setIsPinning(true)
     try {
-      await pinItem({
-        type: 'task',
-        itemId: task.id,
-        title: task.title,
-        description: task.description
-      })
+      const previousState = task.isPinned
+      const action = previousState ? '取消收藏' : '收藏'
+      
+      await toggleTaskPin(task.id)
+      // 在本地状态中更新isPinned状态以提供即时反馈
+      onTaskUpdated({ isPinned: !task.isPinned })
+      
+      // 显示成功通知
+      showSuccess(`${action}成功`, `任务"${task.title}"已${action}`)
     } catch (error) {
-      console.error('Failed to pin task:', error)
+      console.error('Failed to toggle task pin:', error)
+      // 显示错误通知
+      showError('操作失败', '收藏状态切换失败，请稍后重试')
+    } finally {
+      setIsPinning(false)
     }
   }
 
@@ -470,11 +482,16 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
               <FavoriteIcon />
             </button>
             <button 
-              className="header-icon" 
+              className={`header-icon ${task?.isPinned ? 'active' : ''} ${isPinning ? 'loading' : ''}`}
               onClick={handlePin}
-              title="Pin Task"
+              disabled={isPinning}
+              title={isPinning ? '处理中...' : (task?.isPinned ? "取消收藏" : "收藏任务")}
             >
-              <PinIcon />
+              {isPinning ? (
+                <span className="loading-spinner">⟳</span>
+              ) : (
+                <PinIcon />
+              )}
             </button>
             <button 
               className="header-icon" 
