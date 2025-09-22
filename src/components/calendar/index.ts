@@ -1,4 +1,6 @@
 export { CalendarView } from './CalendarView'
+export { UnifiedGoalsPanel } from './UnifiedGoalsPanel'
+export { SimplifiedCalendarGrid } from './SimplifiedCalendarGrid'
 export { YearlyGoalsPanel } from './YearlyGoalsPanel'
 export { MonthlyGoalsPanel } from './MonthlyGoalsPanel'
 export { CalendarGrid } from './CalendarGrid'
