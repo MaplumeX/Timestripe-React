@@ -374,6 +374,27 @@
   font-size: 12px;
 }
 
+/* 拖放区域样式 - 确保空容器也有拖放区域 */
+.goals-content > div[data-rfd-droppable-context-id],
+.time-tasks > div[data-rfd-droppable-context-id] {
+  min-height: 40px;
+  transition: background-color 0.2s ease;
+}
+
+.goals-content > div[data-rfd-droppable-context-id]:empty,
+.time-tasks > div[data-rfd-droppable-context-id]:empty {
+  min-height: 60px;
+  border: 2px dashed transparent;
+  border-radius: 4px;
+}
+
+/* 拖拽悬停状态 */
+.goals-content > div[data-rfd-droppable-context-id][data-rfd-droppable-id*="over"],
+.time-tasks > div[data-rfd-droppable-context-id][data-rfd-droppable-id*="over"] {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-interactive);
+}
+
 /* 目标面板排序菜单 */
 .goals-panel-sort {
   opacity: 0.7;

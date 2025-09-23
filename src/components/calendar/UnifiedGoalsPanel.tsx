@@ -172,29 +172,29 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
       </div>
       
       <div className="goals-content">
-        {tasks.length > 0 ? (
-          <SortableContext 
-            id={containerId}
-            items={taskIds}
-            strategy={verticalListSortingStrategy}
-          >
-            <div ref={setNodeRef}>
-              {tasks.map((task) => (
+        <SortableContext 
+          id={containerId}
+          items={taskIds}
+          strategy={verticalListSortingStrategy}
+        >
+          <div ref={setNodeRef}>
+            {tasks.length > 0 ? (
+              tasks.map((task) => (
                 <SortableTaskItem key={task.id} id={task.id}>
                   <TaskItem 
                     task={task}
                     showDate={false}
                   />
                 </SortableTaskItem>
-              ))}
-            </div>
-          </SortableContext>
-        ) : (
-          <div className="empty-state">
-            <p>{panelConfig.emptyStateTitle}</p>
-            <p className="empty-hint">{panelConfig.emptyStateHint}</p>
+              ))
+            ) : (
+              <div className="empty-state">
+                <p>{panelConfig.emptyStateTitle}</p>
+                <p className="empty-hint">{panelConfig.emptyStateHint}</p>
+              </div>
+            )}
           </div>
-        )}
+        </SortableContext>
         <TaskInput 
           placeholder={panelConfig.placeholder}
           horizon={panelConfig.horizon}

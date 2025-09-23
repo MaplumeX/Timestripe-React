@@ -196,27 +196,25 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     
     return (
       <div className={tasksClassName}>
-        {finalTasks.length > 0 ? (
-          <SortableContext 
-            id={containerId}
-            items={taskIds}
-            strategy={verticalListSortingStrategy}
-          >
-            <div ref={setNodeRef}>
-              {finalTasks.map((task) => (
-                <SortableTaskItem key={task.id} id={task.id}>
-                  <TaskItem 
-                    task={task}
-                    showDate={false}
-                    onTaskUpdated={() => {
-                      // Task will be automatically refreshed via data context
-                    }}
-                  />
-                </SortableTaskItem>
-              ))}
-            </div>
-          </SortableContext>
-        ) : null}
+        <SortableContext 
+          id={containerId}
+          items={taskIds}
+          strategy={verticalListSortingStrategy}
+        >
+          <div ref={setNodeRef}>
+            {finalTasks.map((task) => (
+              <SortableTaskItem key={task.id} id={task.id}>
+                <TaskItem 
+                  task={task}
+                  showDate={false}
+                  onTaskUpdated={() => {
+                    // Task will be automatically refreshed via data context
+                  }}
+                />
+              </SortableTaskItem>
+            ))}
+          </div>
+        </SortableContext>
         
         {/* 添加任务输入框 - 保留位置空间，hover时显示内容 */}
         <div className={inputContainerClassName}>
