@@ -195,8 +195,15 @@
   font-weight: 600;
 }
 
-/* 时间列hover时显示排序按钮 */
+/* 时间容器hover时显示排序按钮 */
+.time-container:hover .column-sort-menu .sort-menu-trigger,
 .time-column:hover .column-sort-menu .sort-menu-trigger {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 排序菜单激活时保持可见 */
+.column-sort-menu .sort-menu-trigger[aria-expanded="true"] {
   opacity: 1;
   visibility: visible;
 }

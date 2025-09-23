@@ -7,7 +7,6 @@ import { TaskItem } from '../task/TaskItem'
 import { SortableTaskItem } from '../common/SortableTaskItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { SortType, SortDirection } from '../../utils/taskSorting'
-import { useSortHandling } from '../../hooks/useSortHandling'
 
 interface UnifiedGoalsPanelProps {
   // 面板类型配置
@@ -54,12 +53,6 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
   onSortChange,
   className = ''
 }) => {
-  // 使用统一的排序处理Hook - 与原有逻辑保持一致
-  const { handleSortChange } = useSortHandling({
-    tasks,
-    onSortChange
-  })
-  
   // 任务ID列表（为SortableContext缓存）
   const taskIds = useMemo(() => {
     return tasks.map(task => task.id)
@@ -157,7 +150,7 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
           <ColumnSortMenu
             currentSort={sortType}
             currentDirection={sortDirection}
-            onSortChange={handleSortChange}
+            onSortChange={onSortChange}
             className="goals-panel-sort"
             compact={false}
           />

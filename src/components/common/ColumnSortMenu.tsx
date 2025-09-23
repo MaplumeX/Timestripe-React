@@ -127,7 +127,7 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
         onClick={toggleMenu}
         disabled={disabled}
         className={`sort-menu-trigger ${compact ? 'compact' : ''}`}
-        title={`点击设置排序`}
+        title={`当前排序: ${getSortTypeDisplayName(currentSort)} ${currentDirection === 'asc' ? '升序' : '降序'}`}
         type="button"
         aria-expanded={isOpen}
         aria-haspopup="menu"

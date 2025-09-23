@@ -78,7 +78,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   // 统一的排序更新处理
   const handleSortChange = useCallback((containerId: string, sortType: SortType, direction: SortDirection) => {
-    updateContainerSort(containerId, { type: sortType, direction })
+    updateContainerSort(containerId, sortType, direction)
   }, [updateContainerSort])
 
   // 拖拽处理 - 复用Horizons的标准Hook
