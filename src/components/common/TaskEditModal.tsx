@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Task } from '../../types'
 import { useData } from '../../contexts/DataContext'
+import { useSettings } from '../../contexts/SettingsContext'
 import { useNotification } from '../../contexts/NotificationContext'
 import { TaskColorPicker } from '../task/TaskColorPicker'
+import { generateTimeRangeDisplay } from '../../utils/timeRangeDisplay'
 import { 
   FavoriteIcon, 
   PinIcon, 
@@ -53,6 +55,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   const descriptionTextareaRef = useRef<HTMLTextAreaElement>(null)
   const colorPickerButtonRef = useRef<HTMLButtonElement>(null)
   const { favoriteItem, getTaskById, getChildTasks, updateTask, toggleTaskPin } = useData()
+  const { dateDisplayMode } = useSettings()
   const { showSuccess, showError } = useNotification()
 
   useEffect(() => {
@@ -215,6 +218,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
               <span 
                 className="breadcrumb-item"
                 onClick={() => onTaskSwitch?.(parent)}
+                title={`${parent.title} (${generateTimeRangeDisplay(parent, dateDisplayMode)})`}
               >
                 {parent.title}
               </span>
@@ -223,16 +227,16 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
               )}
             </React.Fragment>
           ))}
+          <span className="breadcrumb-separator"> › </span>
+          <span className="breadcrumb-current">
+            {generateTimeRangeDisplay(task, dateDisplayMode)}
+          </span>
         </div>
       )
     }
     
-    // 显示任务创建日期
-    const date = task?.createdAt ? new Date(task.createdAt) : new Date()
-    return date.toLocaleDateString('en-US', { 
-      month: 'long', 
-      day: 'numeric'
-    })
+    // 根据任务的时间精度显示相应的时间范围
+    return generateTimeRangeDisplay(task!, dateDisplayMode)
   }
 
   const handleShare = () => {

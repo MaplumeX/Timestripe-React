@@ -2168,6 +2168,14 @@
   user-select: none;
 }
 
+.breadcrumb-current {
+  color: #ff8c00;
+  font-weight: 600;
+  padding: 2px 3px;
+  border-radius: 4px;
+  background-color: rgba(255, 140, 0, 0.1);
+}
+
 .header-right {
   display: flex;
   align-items: center;
