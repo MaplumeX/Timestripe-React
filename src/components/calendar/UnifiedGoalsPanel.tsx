@@ -67,8 +67,6 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
         horizon: 'years' as const,
         defaultDate: new Date(year, 0, 1),
         placeholder: 'Add yearly goal...',
-        emptyStateTitle: '暂无年度目标',
-        emptyStateHint: '设定你今年想要实现的重大目标',
         navLabel: { prev: '上一年', next: '下一年' },
         className: 'yearly-goals-panel'
       }
@@ -86,8 +84,6 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
         horizon: 'months' as const,
         defaultDate: new Date(year, month, 1),
         placeholder: 'Add monthly goal...',
-        emptyStateTitle: '暂无月度目标', 
-        emptyStateHint: '设定本月的关键目标和里程碑',
         navLabel: { prev: '上个月', next: '下个月' },
         className: 'monthly-goals-panel'
       }
@@ -180,12 +176,7 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
                   />
                 </SortableTaskItem>
               ))
-            ) : (
-              <div className="empty-state">
-                <p>{panelConfig.emptyStateTitle}</p>
-                <p className="empty-hint">{panelConfig.emptyStateHint}</p>
-              </div>
-            )}
+            ) : null}
           </div>
         </SortableContext>
         <TaskInput 

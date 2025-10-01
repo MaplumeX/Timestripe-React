@@ -55,11 +55,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, 
 
   return (
     <div className="activity-timeline">
-      {sortedDates.length === 0 ? (
-        <div className="empty-state">
-          <div className="empty-message">暂无活动记录</div>
-        </div>
-      ) : (
+      {sortedDates.length === 0 ? null : (
         sortedDates.map(dateKey => (
           <TimelineGroup
             key={dateKey}
