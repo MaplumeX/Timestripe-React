@@ -73,24 +73,32 @@ export const WeeksView: React.FC = () => {
   // 生成时间片数据
   const timeSlices = useMemo(() => {
     const slices = []
-    
+    const today = new Date()
+    const todayWeekStart = getWeekStart(today)
+    const todayYear = todayWeekStart.getFullYear()
+    const todayWeekNumber = getWeekNumber(todayWeekStart)
+
     for (let i = 0; i < 5; i++) {
       const offset = (i - 1) * 7  // -7, 0, 7, 14, 21天
       const date = new Date(currentDate)
       date.setDate(currentDate.getDate() + offset)
-      
+
       const weekStart = getWeekStart(date)
       const year = weekStart.getFullYear()
       const weekNumber = getWeekNumber(weekStart)
-      
+
+      // 判断是否是当前周
+      const isCurrentWeek = year === todayYear && weekNumber === todayWeekNumber
+
       slices.push({
         id: `week-${i}`,
         containerId: containerIds[`week-${i}`],
         date: new Date(weekStart),
-        label: `W${weekNumber}, ${year}`
+        label: `W${weekNumber}, ${year}`,
+        isCurrentWeek
       })
     }
-    
+
     return slices
   }, [currentDate, containerIds])
 
@@ -184,7 +192,7 @@ export const WeeksView: React.FC = () => {
           {timeSlices.map((timeSlice, index) => {
             const columnName = `week${index}` as keyof typeof viewSortStates.weeksView
             const sortConfig = viewSortStates.weeksView[columnName]
-            
+
             return (
               <WeekColumn
                 key={timeSlice.id}
@@ -195,6 +203,7 @@ export const WeeksView: React.FC = () => {
                 sortType={viewSortStates.weeksView[`week${index}` as keyof typeof viewSortStates.weeksView].type}
                 sortDirection={viewSortStates.weeksView[`week${index}` as keyof typeof viewSortStates.weeksView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`week${index}`, sortType, direction)}
+                className={timeSlice.isCurrentWeek ? 'current-week' : ''}
               />
             )
           })}

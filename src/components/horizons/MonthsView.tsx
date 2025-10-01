@@ -72,23 +72,30 @@ export const MonthsView: React.FC = () => {
   const timeSlices = useMemo(() => {
     const slices = []
     const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
-    
+    const today = new Date()
+    const todayYear = today.getFullYear()
+    const todayMonth = today.getMonth()
+
     for (let i = 0; i < 5; i++) {
       const offset = i - 1  // -1, 0, 1, 2, 3月
       const date = new Date(currentDate)
       date.setMonth(currentDate.getMonth() + offset, 1)
-      
+
       const year = date.getFullYear()
       const month = date.getMonth()
-      
+
+      // 判断是否是当前月
+      const isCurrentMonth = year === todayYear && month === todayMonth
+
       slices.push({
         id: `month-${i}`,
         containerId: containerIds[`month-${i}`],
         date: new Date(date),
-        label: `${monthNames[month]} ${year}`
+        label: `${monthNames[month]} ${year}`,
+        isCurrentMonth
       })
     }
-    
+
     return slices
   }, [currentDate, containerIds])
 
@@ -180,7 +187,7 @@ export const MonthsView: React.FC = () => {
           {timeSlices.map((timeSlice, index) => {
             const columnName = `month${index}` as keyof typeof viewSortStates.monthsView
             const sortConfig = viewSortStates.monthsView[columnName]
-            
+
             return (
               <MonthColumn
                 key={timeSlice.id}
@@ -191,6 +198,7 @@ export const MonthsView: React.FC = () => {
                 sortType={viewSortStates.monthsView[`month${index}` as keyof typeof viewSortStates.monthsView].type}
                 sortDirection={viewSortStates.monthsView[`month${index}` as keyof typeof viewSortStates.monthsView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`month${index}`, sortType, direction)}
+                className={timeSlice.isCurrentMonth ? 'current-month' : ''}
               />
             )
           })}
