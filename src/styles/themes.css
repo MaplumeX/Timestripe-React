@@ -52,12 +52,12 @@
 /* 深色主题 */
 [data-theme="dark"] {
   /* === 背景层级 === */
-  --bg-primary: #1a1a1a;          /* 主背景 - 深灰 */
+  --bg-primary: #202021;          /* 主背景 - 最亮灰 */
   --bg-secondary: #2d2d2d;        /* 次要背景 - 较浅深灰 */
   --bg-tertiary: #242424;         /* 三级背景 - 侧边栏深灰 */
-  --bg-elevated: #404040;         /* 浮起元素背景 - 中灰 */
-  --bg-hover: #333333;           /* hover状态背景 */
-  --bg-selected: #404040;        /* 选中状态背景 */
+  --bg-elevated: #1a1b1c;         /* 浮起元素背景 - 最深灰 */
+  --bg-hover: #1e1e1f;           /* hover状态背景 */
+  --bg-selected: #1a1b1c;        /* 选中状态背景 */
   
   /* === 文本层级 === */
   --text-primary: #e9ecef;        /* 主文本 - 亮灰 */
