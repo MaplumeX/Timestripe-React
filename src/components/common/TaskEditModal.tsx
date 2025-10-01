@@ -49,32 +49,35 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
   const [parentPath, setParentPath] = useState<Task[]>([])
   const [subTasks, setSubTasks] = useState<Task[]>([])
   const [isPinning, setIsPinning] = useState(false)
-  
+
   const modalRef = useRef<HTMLDivElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
   const descriptionTextareaRef = useRef<HTMLTextAreaElement>(null)
   const colorPickerButtonRef = useRef<HTMLButtonElement>(null)
-  const { favoriteItem, getTaskById, getChildTasks, updateTask, toggleTaskPin } = useData()
+  const { favoriteItem, getTaskById, getChildTasks, updateTask, toggleTaskPin, tasks } = useData()
   const { dateDisplayMode } = useSettings()
   const { showSuccess, showError } = useNotification()
+
+  // 🔥 关键修复：直接从最新的 tasks 数组中获取任务，确保始终使用最新状态
+  const currentTask = task ? tasks.find(t => t.id === task.id) || task : task
 
   useEffect(() => {
     if (task) {
       setTitle(task.title)
       setDescription(task.description || '')
       setCompleted(task.completed)
-      
+
       // 如果是子任务，获取父任务路径
       if (task.parentId) {
         loadParentPath(task.parentId)
       } else {
         setParentPath([])
       }
-      
+
       // 获取子任务列表
       loadSubTasks(task.id)
     }
-  }, [task])
+  }, [task, task?.isPinned])  // 添加 isPinned 到依赖项，确保 pin 状态变化时更新
 
   const loadParentPath = async (parentId: string) => {
     try {
@@ -186,16 +189,15 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
 
   const handlePin = async () => {
     if (!task || isPinning) return
-    
+
     setIsPinning(true)
     try {
       const previousState = task.isPinned
       const action = previousState ? '取消收藏' : '收藏'
-      
+
       await toggleTaskPin(task.id)
-      // 在本地状态中更新isPinned状态以提供即时反馈
-      onTaskUpdated({ isPinned: !task.isPinned })
-      
+      // 移除本地状态更新，让DataContext自动处理状态同步
+
       // 显示成功通知
       showSuccess(`${action}成功`, `任务"${task.title}"已${action}`)
     } catch (error) {
@@ -485,11 +487,11 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
             >
               <FavoriteIcon />
             </button>
-            <button 
-              className={`header-icon ${task?.isPinned ? 'active' : ''} ${isPinning ? 'loading' : ''}`}
+            <button
+              className={`header-icon ${currentTask?.isPinned ? 'active' : ''} ${isPinning ? 'loading' : ''}`}
               onClick={handlePin}
               disabled={isPinning}
-              title={isPinning ? '处理中...' : (task?.isPinned ? "取消收藏" : "收藏任务")}
+              title={isPinning ? '处理中...' : (currentTask?.isPinned ? "取消收藏" : "收藏任务")}
             >
               {isPinning ? (
                 <span className="loading-spinner">⟳</span>

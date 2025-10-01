@@ -3,41 +3,41 @@ import { PrimaryIconBar } from './components/layout/PrimaryIconBar'
 import { SecondarySidebar } from './components/layout/SecondarySidebar'
 import { MainContent } from './components/layout/MainContent'
 import { RightAmbientBar } from './components/layout/RightAmbientBar'
-import { PinnedTasksModal } from './components/common/PinnedTasksModal'
 import { TaskEditModal } from './components/common/TaskEditModal'
-import { DataProvider } from './contexts/DataContext'
+import { DataProvider, useData } from './contexts/DataContext'
 import { SettingsProvider, useSettings } from './contexts/SettingsContext'
 import { NotificationProvider } from './contexts/NotificationContext'
 import { ActiveModule, ActiveView, Task } from './types'
 import './App.css'
 
-function AppContent() {
+function AppWithData() {
   const [activeModule, setActiveModule] = useState<ActiveModule>('horizons')
   const [activeView, setActiveView] = useState<ActiveView>('dashboard')
-  const [showPinnedTasksModal, setShowPinnedTasksModal] = useState(false)
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [showTaskEditModal, setShowTaskEditModal] = useState(false)
   const { currentTheme } = useSettings()
+  const { tasks } = useData()
+
+  // 根据selectedTaskId从最新的tasks数组中获取任务数据，确保状态同步
+  const selectedTask = selectedTaskId ? tasks.find(t => t.id === selectedTaskId) || null : null
 
   // 处理从收藏任务打开任务编辑模态框
   const handleOpenTaskFromPinned = useCallback((task: Task) => {
-    setSelectedTask(task)
+    setSelectedTaskId(task.id)
     setShowTaskEditModal(true)
-    setShowPinnedTasksModal(false)
   }, [])
 
   // 处理TaskEditModal关闭
   const handleCloseTaskEditModal = useCallback(() => {
     setShowTaskEditModal(false)
-    setSelectedTask(null)
+    setSelectedTaskId(null)
   }, [])
 
-  // 处理任务更新
+  // 处理任务更新 - 现在不需要手动更新状态，因为DataContext会自动更新
   const handleTaskUpdated = useCallback((updates: Partial<Task>) => {
-    if (selectedTask) {
-      setSelectedTask(prev => prev ? { ...prev, ...updates } : null)
-    }
-  }, [selectedTask])
+    // selectedTask现在直接从DataContext.tasks获取，会自动反映最新状态
+    // 不需要手动更新selectedTask状态
+  }, [])
 
   // 处理任务删除
   const handleTaskDeleted = useCallback(() => {
@@ -58,46 +58,44 @@ function AppContent() {
   }, [currentTheme])
 
   return (
-    <DataProvider>
-      <div className={`app ${(activeModule === 'calendar' || activeModule === 'workspace') ? 'no-secondary-sidebar' : ''}`}>
-        <PrimaryIconBar 
-          activeModule={activeModule} 
-          onModuleChange={setActiveModule} 
-        />
-        {activeModule !== 'calendar' && activeModule !== 'workspace' && (
-          <SecondarySidebar 
-            activeModule={activeModule}
-            activeView={activeView}
-            onViewChange={setActiveView}
-            onModuleChange={setActiveModule}
-            onShowPinnedTasks={() => setShowPinnedTasksModal(true)}
-            onOpenTaskEdit={handleOpenTaskFromPinned}
-          />
-        )}
-        <MainContent 
+    <div className={`app ${(activeModule === 'calendar' || activeModule === 'workspace') ? 'no-secondary-sidebar' : ''}`}>
+      <PrimaryIconBar 
+        activeModule={activeModule} 
+        onModuleChange={setActiveModule} 
+      />
+      {activeModule !== 'calendar' && activeModule !== 'workspace' && (
+        <SecondarySidebar 
           activeModule={activeModule}
           activeView={activeView}
+          onViewChange={setActiveView}
+          onModuleChange={setActiveModule}
+          onOpenTaskEdit={handleOpenTaskFromPinned}
         />
-        <RightAmbientBar />
-        
-        {/* PinnedTasksModal */}
-        <PinnedTasksModal
-          isOpen={showPinnedTasksModal}
-          onClose={() => setShowPinnedTasksModal(false)}
-          onNavigateToTask={handleOpenTaskFromPinned}
-        />
+      )}
+      <MainContent 
+        activeModule={activeModule}
+        activeView={activeView}
+      />
+      <RightAmbientBar />
 
-        {/* TaskEditModal */}
-        {selectedTask && (
-          <TaskEditModal
-            isOpen={showTaskEditModal}
-            task={selectedTask}
-            onClose={handleCloseTaskEditModal}
-            onTaskUpdated={handleTaskUpdated}
-            onTaskDeleted={handleTaskDeleted}
-          />
-        )}
-      </div>
+      {/* TaskEditModal */}
+      {selectedTask && (
+        <TaskEditModal
+          isOpen={showTaskEditModal}
+          task={selectedTask}
+          onClose={handleCloseTaskEditModal}
+          onTaskUpdated={handleTaskUpdated}
+          onTaskDeleted={handleTaskDeleted}
+        />
+      )}
+    </div>
+  )
+}
+
+function AppContent() {
+  return (
+    <DataProvider>
+      <AppWithData />
     </DataProvider>
   )
 }

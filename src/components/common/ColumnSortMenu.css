@@ -2,12 +2,12 @@
 .column-sort-menu {
   position: relative;
   display: inline-block;
-  margin-left: 8px;
+  /* 移除margin-left，由父容器控制对齐 */
 }
 
 /* 紧凑模式样式 */
 .column-sort-menu.compact {
-  margin-left: 4px;
+  /* 紧凑模式也移除margin，保持父容器控制 */
 }
 
 /* 列头标题和排序菜单的布局 */

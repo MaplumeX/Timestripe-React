@@ -507,29 +507,78 @@ body {
 
 .sidebar-item.pinned-task {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 8px 12px;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 10px 12px;
   min-height: auto;
   text-align: left;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  position: relative;
+  margin-bottom: 2px;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-item.pinned-task:hover {
+  background-color: var(--bg-hover);
+  border-left-color: var(--primary-color);
+  transform: translateX(2px);
 }
 
 .sidebar-item.pinned-task .task-title {
   font-weight: 500;
   color: var(--text-primary);
-  margin-bottom: 2px;
+  margin-bottom: 3px;
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 120px;
+  font-size: 13px;
+  line-height: 1.3;
 }
 
 .sidebar-item.pinned-task .task-horizon {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-tertiary);
   text-transform: uppercase;
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  opacity: 0.7;
+}
+
+/* 添加收藏指示器 */
+.sidebar-item.pinned-task::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  background-color: var(--primary-color);
+  border-radius: 50%;
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-item.pinned-task:hover::after {
+  opacity: 1;
+}
+
+/* 键盘导航支持 */
+.sidebar-item.pinned-task:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  background-color: var(--bg-hover);
+}
+
+.sidebar-item.pinned-task:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* 确保键盘导航时的视觉反馈 */
+.sidebar-item.pinned-task:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .sidebar-item.no-items {
@@ -538,6 +587,16 @@ body {
   color: var(--text-muted);
   text-align: center;
   font-size: 13px;
+}
+
+.sidebar-item.more-items {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+  font-style: italic;
+  border-top: 1px solid var(--border-light);
+  margin-top: 4px;
 }
 
 /* TaskEditModal - Pin Button Active State */
@@ -551,12 +610,7 @@ body {
   opacity: 0.8;
 }
 
-/* PinnedTasksModal Styles */
-.pinned-tasks-modal {
-  max-width: 600px;
-  width: 90vw;
-  max-height: 80vh;
-}
+/* ==================== Notification System Styles ==================== */
 
 .modal-title {
   font-size: 18px;
@@ -811,9 +865,38 @@ body {
     gap: 8px;
   }
   
-  .sidebar-item.pinned-task .task-title {
-    max-width: 100px;
+/* Mobile Responsive - 收藏任务优化 */
+@media (max-width: 768px) {
+  .sidebar-item.pinned-task {
+    padding: 12px 10px;
+    margin-bottom: 3px;
+    border-radius: 8px;
   }
+  
+  .sidebar-item.pinned-task .task-title {
+    font-size: 14px;
+    max-width: none; /* 移动端显示完整标题 */
+  }
+  
+  .sidebar-item.pinned-task .task-horizon {
+    font-size: 9px;
+    padding: 1px 4px;
+    background-color: var(--bg-secondary);
+    border-radius: 4px;
+    margin-top: 2px;
+  }
+  
+  /* 增加触控友好的点击区域 */
+  .sidebar-item.pinned-task {
+    min-height: 48px; /* 符合移动端最小触控规范 */
+  }
+  
+  /* 移动端悬停效果调整 */
+  .sidebar-item.pinned-task:active {
+    transform: scale(0.98);
+    background-color: var(--bg-hover);
+  }
+}
 }
 
 /* ==================== Notification System Styles ==================== */

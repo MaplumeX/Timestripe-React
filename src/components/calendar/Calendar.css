@@ -177,6 +177,18 @@
   min-height: 20px;
   position: relative;
   width: 100%;
+  flex-shrink: 0; /* 防止头部被压缩 */
+}
+
+/* 确保时间标签占据左侧空间，排序菜单始终靠右 */
+.time-header .time-label {
+  flex: 0 0 auto; /* 不伸缩，保持原始宽度 */
+}
+
+/* 确保排序菜单始终靠右对齐 */
+.time-header .time-sort {
+  flex: 0 0 auto; /* 不伸缩，保持原始宽度 */
+  margin-left: auto; /* 强制靠右 */
 }
 
 .time-label {
@@ -195,7 +207,7 @@
 /* 排序菜单样式 - 移除与ColumnSortMenu.css的冲突 */
 /* 排序菜单的显示逻辑现在完全由ColumnSortMenu.css控制 */
 
-/* Day和Week排序按钮尺寸 */
+/* Day和Week排序按钮尺寸和位置 */
 .time-container--day .time-sort .sort-menu-trigger {
   min-width: 16px;
   height: 16px;
@@ -206,6 +218,34 @@
   min-width: 18px;
   height: 18px;
   padding: 3px;
+}
+
+/* 特别针对day-header和week-info的布局优化 */
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  min-height: 20px;
+  position: relative;
+}
+
+.day-header .time-sort {
+  margin-left: auto; /* 确保排序菜单靠右 */
+}
+
+.week-info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin-bottom: 8px;
+  width: 100%;
+}
+
+.week-info .time-sort {
+  margin-left: auto; /* 确保排序菜单靠右 */
 }
 
 /* Hover显示输入框 */
@@ -547,14 +587,7 @@
   font-weight: 700;
 }
 
-.day-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-  min-height: 20px;
-  position: relative;
-}
+/* 已在统一time-header部分定义，无需重复定义 */
 
 .day-number {
   font-size: 14px;
@@ -613,15 +646,7 @@
   grid-column: 8;
 }
 
-.week-info {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  margin-bottom: 8px;
-  width: 100%;
-}
+/* 已在统一time-header部分定义，无需重复定义 */
 
 .week-label {
   font-size: 11px;
