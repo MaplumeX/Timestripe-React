@@ -5,17 +5,16 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { useNotification } from '../../contexts/NotificationContext'
 import { TaskColorPicker } from '../task/TaskColorPicker'
 import { generateTimeRangeDisplay } from '../../utils/timeRangeDisplay'
-import { 
-  FavoriteIcon, 
-  PinIcon, 
-  FocusIcon, 
-  CloseIcon, 
-  DeleteIcon, 
-  ColorIcon, 
-  AddIcon, 
-  MoreIcon, 
-  ExpandIcon, 
-  CollapseIcon, 
+import {
+  PinIcon,
+  FocusIcon,
+  CloseIcon,
+  DeleteIcon,
+  ColorIcon,
+  AddIcon,
+  MoreIcon,
+  ExpandIcon,
+  CollapseIcon,
   BackIcon,
   AdjustIcon,
   AttachIcon,
@@ -480,13 +479,6 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
             </div>
           </div>
           <div className="header-right">
-            <button 
-              className="header-icon" 
-              onClick={handleFavorite}
-              title="Add to Favorites"
-            >
-              <FavoriteIcon />
-            </button>
             <button
               className={`header-icon ${currentTask?.isPinned ? 'active' : ''} ${isPinning ? 'loading' : ''}`}
               onClick={handlePin}
@@ -499,15 +491,15 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                 <PinIcon />
               )}
             </button>
-            <button 
-              className="header-icon" 
+            <button
+              className="header-icon"
               onClick={() => setIsFocusMode(true)}
               title="Focus Mode"
             >
               <FocusIcon />
             </button>
-            <button 
-              className="header-icon" 
+            <button
+              className="header-icon"
               onClick={onClose}
               title="Close"
             >
