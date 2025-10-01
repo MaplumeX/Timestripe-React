@@ -9,7 +9,6 @@ interface ColumnSortMenuProps {
   onSortChange: (sortType: SortType, direction: SortDirection) => void
   disabled?: boolean
   className?: string
-  compact?: boolean  // 紧凑模式，用于小空间显示
 }
 
 export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
@@ -17,8 +16,7 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
   currentDirection,
   onSortChange,
   disabled = false,
-  className = '',
-  compact = false
+  className = ''
 }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
@@ -34,25 +32,25 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
 
   // 智能菜单定位计算
   const calculatePosition = useCallback((triggerRect: DOMRect) => {
-    const menuWidth = compact ? 160 : 200
-    const menuHeight = compact ? 240 : 280
+    const menuWidth = 160  // 紧凑样式固定宽度
+    const menuHeight = 240  // 紧凑样式固定高度
     const viewport = { width: window.innerWidth, height: window.innerHeight }
-    
+
     let top = triggerRect.bottom + 4
     let left = triggerRect.left
-    
+
     // 防止右侧溢出
     if (left + menuWidth > viewport.width) {
       left = triggerRect.right - menuWidth
     }
-    
+
     // 防止底部溢出
     if (top + menuHeight > viewport.height) {
       top = triggerRect.top - menuHeight - 4
     }
-    
+
     setMenuPosition({ top, left })
-  }, [compact])
+  }, [])
 
   // 菜单开关控制
   const toggleMenu = useCallback(() => {
@@ -121,12 +119,12 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
   }, [isOpen, closeMenu])
 
   return (
-    <div className={`column-sort-menu ${compact ? 'compact' : ''} ${className}`}>
+    <div className={`column-sort-menu ${className}`}>
       <button
         ref={triggerRef}
         onClick={toggleMenu}
         disabled={disabled}
-        className={`sort-menu-trigger ${compact ? 'compact' : ''}`}
+        className="sort-menu-trigger"
         title={`当前排序: ${getSortTypeDisplayName(currentSort)} ${currentDirection === 'asc' ? '升序' : '降序'}`}
         type="button"
         aria-expanded={isOpen}
@@ -134,10 +132,10 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
       >
         <span className="sort-dots">⋯</span>
       </button>
-      
+
       {isOpen && (
-        <div 
-          className={`sort-dropdown ${compact ? 'compact' : ''} ${className}`}
+        <div
+          className={`sort-dropdown ${className}`}
           style={{
             position: 'fixed',
             top: `${menuPosition.top}px`,
@@ -157,11 +155,6 @@ export const ColumnSortMenu: React.FC<ColumnSortMenuProps> = ({
                 role="menuitem"
               >
                 <div className="option-name">{option.label}</div>
-                {!compact && (
-                  <div className="option-preview">
-                    {getSortPreviewText(option.value, currentDirection)}
-                  </div>
-                )}
               </button>
             ))}
           </div>

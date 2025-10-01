@@ -148,7 +148,6 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
             currentDirection={sortDirection}
             onSortChange={onSortChange}
             className="goals-panel-sort"
-            compact={false}
           />
           <button 
             onClick={handleNext} 

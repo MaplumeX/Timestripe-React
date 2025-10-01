@@ -1,13 +1,7 @@
-/* 列头排序菜单样式 - 增强版三点菜单 */
+/* 列头排序菜单样式 - 紧凑版三点菜单（默认样式）*/
 .column-sort-menu {
   position: relative;
   display: inline-block;
-  /* 移除margin-left，由父容器控制对齐 */
-}
-
-/* 紧凑模式样式 */
-.column-sort-menu.compact {
-  /* 紧凑模式也移除margin，保持父容器控制 */
 }
 
 /* 列头标题和排序菜单的布局 */
@@ -25,33 +19,24 @@
   background-color: var(--bg-primary);
 }
 
-/* 三点菜单触发按钮 */
+/* 三点菜单触发按钮 - 紧凑样式（默认）*/
 .column-sort-menu .sort-menu-trigger {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
+  padding: 3px;
   border: 1px solid var(--border-primary);
-  border-radius: 6px;
+  border-radius: 3px;
   background: var(--bg-primary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 10px;
   color: var(--text-secondary);
   outline: none;
   transition: all 0.2s ease;
   opacity: 0;
   visibility: hidden;
-  min-width: 24px;
-  height: 24px;
-}
-
-/* 紧凑模式触发按钮 */
-.column-sort-menu .sort-menu-trigger.compact {
-  padding: 3px;
   min-width: 16px;
   height: 16px;
-  font-size: 10px;
-  border-radius: 3px;
 }
 
 .column-sort-menu .sort-menu-trigger:hover {
@@ -76,21 +61,15 @@
   color: var(--text-tertiary);
 }
 
-/* 下拉菜单容器 */
+/* 下拉菜单容器 - 紧凑样式（默认）*/
 .column-sort-menu .sort-dropdown {
   background: var(--bg-elevated);
   border: 1px solid var(--border-primary);
   border-radius: 8px;
   box-shadow: var(--shadow-lg);
-  min-width: 200px;
-  padding: 8px 0;
-  overflow: hidden;
-}
-
-/* 紧凑模式下拉菜单 */
-.column-sort-menu .sort-dropdown.compact {
   min-width: 160px;
   padding: 6px 0;
+  overflow: hidden;
 }
 
 /* 菜单分区 */
@@ -104,26 +83,20 @@
   margin-top: 4px;
 }
 
-/* 分区标题 */
+/* 分区标题 - 紧凑样式（默认）*/
 .column-sort-menu .section-title {
-  padding: 8px 16px 4px;
-  font-size: 11px;
+  padding: 6px 12px 3px;
+  font-size: 10px;
   color: var(--text-tertiary);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-/* 紧凑模式分区标题 */
-.column-sort-menu .sort-dropdown.compact .section-title {
-  padding: 6px 12px 3px;
-  font-size: 10px;
-}
-
-/* 排序选项按钮 */
+/* 排序选项按钮 - 紧凑样式（默认）*/
 .column-sort-menu .sort-option {
   width: 100%;
-  padding: 8px 16px;
+  padding: 6px 12px;
   border: none;
   background: none;
   text-align: left;
@@ -132,11 +105,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-/* 紧凑模式排序选项 */
-.column-sort-menu .sort-dropdown.compact .sort-option {
-  padding: 6px 12px;
+  color: var(--text-primary); /* 使用主题变量，支持夜间模式 */
 }
 
 .column-sort-menu .sort-option:hover {
@@ -158,6 +127,7 @@
   font-size: 11px;
   color: var(--text-tertiary);
   font-style: italic;
+  display: none; /* 紧凑模式下隐藏预览文本 */
 }
 
 .column-sort-menu .sort-option.active .option-preview {
@@ -183,6 +153,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  color: var(--text-primary); /* 使用主题变量，支持夜间模式 */
 }
 
 .column-sort-menu .direction-btn:hover {
@@ -213,15 +184,15 @@
 /* 响应式设计 */
 @media (max-width: 768px) {
   .column-sort-menu .sort-dropdown {
-    min-width: 180px;
+    min-width: 140px;
     left: 50% !important;
     transform: translateX(-50%);
   }
 
   .column-sort-menu .sort-menu-trigger {
-    padding: 4px;
-    min-width: 20px;
-    height: 20px;
+    padding: 2px;
+    min-width: 14px;
+    height: 14px;
   }
 }
 

@@ -159,7 +159,6 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
               currentDirection={sortDirection}
               onSortChange={onSortChange || (() => {})}
               className="time-sort day-cell-sort"
-              compact={true}
             />
           )}
         </div>
@@ -177,7 +176,6 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
               currentDirection={sortDirection}
               onSortChange={onSortChange || (() => {})}
               className="time-sort week-indicator-sort"
-              compact={true}
             />
           )}
         </div>
