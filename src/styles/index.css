@@ -503,6 +503,54 @@ body {
   font-size: 12px;
   color: var(--text-secondary);
   font-weight: normal;
+  margin-left: 4px;
+}
+
+/* Collapsible Section Styles */
+.collapsible-section {
+  margin-bottom: 4px;
+}
+
+.sidebar-item.folder-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+  width: 100%;
+  background: none;
+  border: none;
+}
+
+.sidebar-item.folder-item:hover {
+  background-color: var(--bg-hover);
+}
+
+.folder-icon {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  width: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.folder-label {
+  flex: 1;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.folder-content {
+  margin-left: 20px;
+  margin-top: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border-primary);
 }
 
 .sidebar-item.pinned-task {
@@ -915,7 +963,7 @@ body {
 
 .notification {
   background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-primary);
   border-left: 4px solid var(--primary-color);
   border-radius: 8px;
   padding: 16px;
