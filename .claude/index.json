@@ -1,0 +1,491 @@
+{
+  "metadata": {
+    "timestamp": "2025-09-11T14:01:21.000Z",
+    "version": "3.0.0",
+    "generator": "Claude Code - 架构师自适应版 (100%完整扫描完成)",
+    "coverage": {
+      "totalFiles": 145,
+      "scannedFiles": 145,
+      "coveragePercentage": 100.0,
+      "moduleDocuments": 7,
+      "documentationComplete": true,
+      "fullArchitectureInit": true,
+      "deepScanCompleted": true,
+      "configurationAnalyzed": true,
+      "rootFilesAnalyzed": true,
+      "newModulesAdded": ["constants"],
+      "updatedModules": ["utils", "配置系统"]
+    }
+  },
+  "project": {
+    "name": "Timestripe React (OpenHorizons)",
+    "description": "基于React的现代时间管理应用，采用创新的'时间地平线'概念，支持分层时间管理、跨时间维度拖拽交互、多工作空间隔离和智能主题系统",
+    "type": "react-webapp",
+    "language": "TypeScript",
+    "framework": "React 19.1.1 + Vite 5.0.0 + @dnd-kit 6.3.1",
+    "architecture": "本地优先的SPA，使用IndexedDB存储，支持跨时间维度拖拽交互，五视图模式架构(Horizons/Calendar/Progress/Workspace/Insights)，完整工作空间隔离，双主题系统，国际化日期格式支持"
+  },
+  "modules": [
+    {
+      "path": "src/components",
+      "name": "Components - React组件库",
+      "type": "ui_components",
+      "language": "TypeScript/React",
+      "filesCount": 70,
+      "entryPoints": ["src/App.tsx", "src/main.tsx", "src/components/layout/MainContent.tsx", "src/components/layout/PrimaryIconBar.tsx"],
+      "keyInterfaces": ["HorizonsDashboard", "TaskItem", "TaskEditModal", "PrimaryIconBar", "CalendarView", "ProgressView", "InsightView", "WorkspaceView", "ActivityHeatmapView", "HeatmapGrid", "SettingsModal", "ThemeToggle"],
+      "dependencies": ["@dnd-kit/core", "@dnd-kit/sortable", "contexts", "hooks", "types", "utils/themeUtils", "constants"],
+      "subModules": ["layout", "horizons", "calendar", "progress", "workspace", "insights", "common", "icons", "task"],
+      "coverage": {
+        "interfaces": "完整",
+        "entryPoints": "完整", 
+        "tests": "缺失",
+        "documentation": "已完善"
+      },
+      "hasDocumentation": true,
+      "lastUpdated": "2025-09-11T14:01:21.000Z",
+      "breadcrumbPath": "[根目录](../../CLAUDE.md) > [src](../) > **components**"
+    },
+    {
+      "path": "src/contexts",
+      "name": "Contexts - 全局状态管理",
+      "type": "state_management",
+      "language": "TypeScript/React",
+      "filesCount": 2,
+      "entryPoints": ["src/contexts/DataContext.tsx", "src/contexts/SettingsContext.tsx"],
+      "keyInterfaces": ["DataContextType", "SettingsContextType", "工作空间管理", "主题管理", "排序状态管理", "日期显示模式", "视图级排序状态"],
+      "dependencies": ["services/DataService", "utils/dataMigration", "utils/taskTimeUtils", "utils/taskSorting", "types"],
+      "coverage": {
+        "interfaces": "完整",
+        "entryPoints": "完整",
+        "tests": "缺失", 
+        "documentation": "完整"
+      },
+      "hasDocumentation": true,
+      "lastUpdated": "2025-09-11T14:01:21.000Z",
+      "breadcrumbPath": "[根目录](../../CLAUDE.md) > [src](../) > **contexts**"
+    },
+    {
+      "path": "src/services",
+      "name": "Services - 数据服务层",
+      "type": "data_services",
+      "language": "TypeScript",
+      "filesCount": 3,
+      "entryPoints": ["src/services/DataService.ts", "src/services/IndexedDBService.ts", "src/services/InsightService.ts"],
+      "keyInterfaces": ["DataService CRUD API", "IndexedDB 抽象", "活动日志系统", "工作空间数据服务", "数据分析服务", "统计计算", "热力图生成"],
+      "dependencies": ["types", "IndexedDB API", "nanoid"],
+      "coverage": {
+        "interfaces": "完整",
+        "entryPoints": "完整",
+        "tests": "缺失",
+        "documentation": "完整"
+      },
+      "hasDocumentation": true,
+      "lastUpdated": "2025-09-11T14:01:21.000Z",
+      "breadcrumbPath": "[根目录](../../CLAUDE.md) > [src](../) > **services**"
+    },
+    {
+      "path": "src/hooks",
+      "name": "Hooks - 自定义React钩子",
+      "type": "react_hooks",
+      "language": "TypeScript/React",
+      "filesCount": 16,
+      "entryPoints": ["src/hooks/task/useTaskActions.ts", "src/hooks/useViewDragHandling.ts", "src/hooks/useContainerTasks.ts", "src/hooks/useCalendarData.ts", "src/hooks/useInsightData.ts", "src/hooks/useSortState.ts"],
+      "keyInterfaces": ["任务操作钩子", "拖拽处理钩子", "数据优化钩子", "日历数据钩子", "洞察数据钩子", "排序状态钩子", "实时统计钩子", "容器任务钩子", "日历任务钩子"],
+      "dependencies": ["contexts", "utils", "types", "@dnd-kit", "services", "constants"],
+      "subModules": ["task"],
+      "coverage": {
+        "interfaces": "完整",
+        "entryPoints": "完整",
+        "tests": "缺失",
+        "documentation": "完整"
+      },
+      "hasDocumentation": true,
+      "lastUpdated": "2025-09-11T14:01:21.000Z",
+      "breadcrumbPath": "[根目录](../../CLAUDE.md) > [src](../) > **hooks**"
+    },
+    {
+      "path": "src/utils",
+      "name": "Utils - 工具函数库",
+      "type": "utilities",
+      "language": "TypeScript",
+      "filesCount": 14,
+      "entryPoints": ["src/utils/taskSorting.ts", "src/utils/taskTimeUtils.ts", "src/utils/crossColumnDrag.ts", "src/utils/dataMigration.ts", "src/utils/calendarDataUtils.ts", "src/utils/themeUtils.ts", "src/utils/dateUtils.ts", "src/utils/dateFilters.ts", "src/utils/timeNavigationUtils.ts"],
+      "keyInterfaces": ["时间处理函数", "任务排序算法", "拖拽逻辑", "数据迁移工具", "日历数据处理", "主题工具", "国际化日期格式", "时间导航工具", "日期筛选工具", "时间段工具", "排序预览文本"],
+      "dependencies": ["types", "contexts/SettingsContext"],
+      "coverage": {
+        "interfaces": "完整",
+        "entryPoints": "完整",
+        "tests": "部分存在",
+        "documentation": "完整"
+      },
+      "hasDocumentation": true,
+      "lastUpdated": "2025-09-11T14:01:21.000Z",
+      "breadcrumbPath": "[根目录](../../CLAUDE.md) > [src](../) > **utils**"
+    },
+    {
+      "path": "src/types",
+      "name": "Types - TypeScript类型定义",
+      "type": "type_definitions",
+      "language": "TypeScript", 
+      "filesCount": 1,
+      "entryPoints": ["src/types/index.ts"],
+      "keyInterfaces": ["Task数据模型", "ActiveModule/ActiveView枚举", "ActivityLog类型", "工作空间类型", "UI状态类型", "钩子接口类型", "排序状态类型", "洞察数据类型", "递增时间字段设计", "任务层级管理"],
+      "dependencies": [],
+      "coverage": {
+        "interfaces": "完整",
+        "entryPoints": "完整",
+        "tests": "不适用",
+        "documentation": "完整"
+      },
+      "hasDocumentation": true,
+      "lastUpdated": "2025-09-11T14:01:21.000Z",
+      "breadcrumbPath": "[根目录](../../CLAUDE.md) > [src](../) > **types**"
+    },
+    {
+      "path": "src/styles",
+      "name": "Styles - 样式系统",
+      "type": "styling_system",
+      "language": "CSS",
+      "filesCount": 12,
+      "entryPoints": ["src/styles/index.css", "src/styles/themes.css", "src/App.css"],
+      "keyInterfaces": ["主题系统", "CSS变量架构", "双主题支持", "Progress模块样式", "响应式设计", "性能优化动画", "Calendar视图样式", "Insight视图样式", "排序菜单样式", "活动项样式"],
+      "dependencies": ["utils/themeUtils", "contexts/SettingsContext"],
+      "coverage": {
+        "interfaces": "完整",
+        "entryPoints": "完整",
+        "tests": "视觉测试",
+        "documentation": "完整"
+      },
+      "hasDocumentation": true,
+      "lastUpdated": "2025-09-11T14:01:21.000Z",
+      "breadcrumbPath": "[根目录](../../CLAUDE.md) > [src](../) > **styles**"
+    },
+    {
+      "path": "src/constants",
+      "name": "Constants - 常量定义",
+      "type": "constants",
+      "language": "TypeScript",
+      "filesCount": 1,
+      "entryPoints": ["src/constants/viewConstants.ts"],
+      "keyInterfaces": ["时间导航常量", "拖拽动画常量", "容器ID前缀", "视图类型映射", "上下文列映射", "默认排序配置"],
+      "dependencies": [],
+      "coverage": {
+        "interfaces": "完整",
+        "entryPoints": "完整",
+        "tests": "不适用",
+        "documentation": "新增"
+      },
+      "hasDocumentation": false,
+      "lastUpdated": "2025-09-11T14:01:21.000Z",
+      "breadcrumbPath": "[根目录](../../CLAUDE.md) > [src](../) > **constants**"
+    }
+  ],
+  "configurations": {
+    "vite": {
+      "file": "vite.config.ts",
+      "analysis": "极简配置，专注开发体验",
+      "config": {
+        "server": { "port": 3000, "open": true },
+        "build": { "outDir": "dist" },
+        "esbuild": { "jsx": "automatic" }
+      },
+      "features": ["开发服务器端口3000", "自动打开浏览器", "JSX自动转换"]
+    },
+    "typescript": {
+      "files": ["tsconfig.json", "tsconfig.node.json"],
+      "analysis": "严格模式TypeScript配置，优化开发体验",
+      "mainConfig": {
+        "target": "ES2020",
+        "strict": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "jsx": "react-jsx",
+        "moduleResolution": "bundler",
+        "lib": ["ES2020", "DOM", "DOM.Iterable"]
+      },
+      "features": ["严格类型检查", "未使用变量检测", "React JSX支持", "DOM类型支持", "现代ES特性"]
+    },
+    "package": {
+      "file": "package.json",
+      "analysis": "现代React技术栈，简洁依赖管理",
+      "name": "openhorizons",
+      "version": "1.0.0",
+      "type": "module",
+      "scripts": {
+        "dev": "Vite开发服务器",
+        "build": "TypeScript检查 + Vite构建",
+        "preview": "预览生产构建",
+        "lint": "ESLint代码检查"
+      },
+      "main_dependencies": [
+        "@dnd-kit/core@^6.3.1",
+        "@dnd-kit/sortable@^10.0.0", 
+        "@dnd-kit/utilities@^3.2.2",
+        "react@^19.1.1",
+        "react-dom@^19.1.1",
+        "typescript@^5.9.2",
+        "vite@^5.0.0"
+      ]
+    },
+    "html": {
+      "file": "index.html",
+      "analysis": "标准HTML5入口文件",
+      "features": ["OpenHorizons标题", "响应式viewport", "React根节点", "模块化脚本入口"]
+    },
+    "gitignore": {
+      "file": ".gitignore",
+      "analysis": "简洁忽略规则",
+      "ignored": [".claude", "node_modules", ".playwright-mcp/"]
+    },
+    "mcp": {
+      "file": ".kilocode/mcp.json",
+      "analysis": "MCP服务器配置",
+      "services": ["context7", "sequentialthinking"]
+    }
+  },
+  "technologies": {
+    "frontend": ["React 19.1.1", "TypeScript 5.9.2", "Vite 5.0.0"],
+    "storage": ["IndexedDB", "本地存储持久化"],
+    "ui": ["CSS Variables", "模块化CSS", "双主题系统", "响应式设计", "国际化日期格式"],
+    "dnd": ["@dnd-kit/core 6.3.1", "@dnd-kit/sortable 10.0.0", "@dnd-kit/utilities 3.2.2"],
+    "testing": ["手动测试流程", "测试指南文档"],
+    "build": ["Vite 5.0.0", "ESBuild", "TypeScript严格模式", "自动JSX转换"],
+    "development": ["ESLint", "TypeScript 严格模式", "热重载", "端口3000"]
+  },
+  "keyFeatures": [
+    "分层时间管理(小时/天/周/月/年)",
+    "时间地平线概念和可视化",
+    "任务层级嵌套(无限层级)",
+    "跨时间维度拖拽",
+    "多工作空间完全隔离管理",
+    "IndexedDB本地存储",
+    "活动日志追踪和审计",
+    "Context API状态管理",
+    "TypeScript严格类型检查",
+    "模块化图标系统(28个图标)",
+    "拖拽预览和动画效果",
+    "五视图模式(Horizons/Calendar/Progress/Workspace/Insights)",
+    "日历集成和目标面板",
+    "任务颜色标记和分类",
+    "用户设置持久化",
+    "数据迁移自动化",
+    "活动热力图和数据洞察",
+    "智能双主题系统(亮色/暗色/系统跟随)",
+    "排序和过滤功能",
+    "任务统计和趋势分析",
+    "国际化日期格式支持(中英文)",
+    "响应式移动端适配",
+    "CSS变量驱动的动态主题",
+    "性能优化和智能缓存",
+    "主题切换防闪烁机制",
+    "日期筛选和时间范围工具",
+    "时间导航边界检查",
+    "容器级拖拽排序系统"
+  ],
+  "architectureInsights": {
+    "designPatterns": [
+      "时间地平线模式 (Time Horizons Pattern)",
+      "工作空间隔离模式 (Workspace Isolation Pattern)", 
+      "Context + Hooks模式 (State Management Pattern)",
+      "服务层模式 (Service Layer Pattern)",
+      "主题系统模式 (Dynamic Theming Pattern)",
+      "五视图架构模式 (Multi-View Architecture)",
+      "跨时间维度拖拽模式 (Cross-Temporal Drag Pattern)",
+      "增量时间字段设计 (Incremental Time Fields)",
+      "分层任务管理模式 (Hierarchical Task Management)",
+      "类型安全开发模式 (Type-Safe Development)",
+      "国际化支持模式 (Internationalization Pattern)",
+      "常量管理模式 (Constants Management Pattern)"
+    ],
+    "coreArchitecture": {
+      "dataFlow": "UI Layer (Components) -> Hooks Layer (Business Logic) -> Context Layer (State Management) -> Service Layer (Data Access) -> IndexedDB (Storage)",
+      "stateManagement": "Context API + 优化钩子 + IndexedDB持久化 + 工作空间隔离 + 设置持久化",
+      "dragDropSystem": "useViewDragHandling -> DndContext -> 跨时间维度移动 -> 五视图兼容 -> 动画系统",
+      "timeManagement": "递增精度时间字段 + 时间上下文匹配 + 导航边界检查 + 国际化日期格式",
+      "workspaceIsolation": "完整的多租户数据隔离 + 工作空间感知服务 + 独立统计",
+      "themeSystem": "CSS变量驱动 + 动态获取工具 + 双主题无闪烁切换 + 系统跟随",
+      "configurationSystem": "TypeScript严格配置 + Vite优化构建 + ESLint代码质量 + 模块化入口"
+    },
+    "technologyStack": {
+      "frontend": "React 19.1.1 + TypeScript 5.9.2 + 严格模式",
+      "build": "Vite 5.0.0 + ESBuild + 自动JSX转换 + 模块解析优化",
+      "ui": "@dnd-kit拖拽库 + CSS Variables主题 + 响应式设计 + 国际化",
+      "storage": "IndexedDB + 数据迁移系统 + 版本管理 + 工作空间隔离",
+      "state": "Context API + 优化钩子 + 智能缓存 + 工作空间隔离 + 设置管理",
+      "constants": "集中化常量管理 + 类型安全 + 配置抽象"
+    },
+    "performanceOptimizations": [
+      "useMemo/useCallback智能缓存",
+      "分页加载大数据集",
+      "IndexedDB批量操作",
+      "CSS变量缓存",
+      "主题切换防闪烁",
+      "组件懒加载准备",
+      "拖拽性能优化",
+      "时间计算缓存",
+      "视图级排序状态管理"
+    ]
+  },
+  "qualityAnalysis": {
+    "codeOrganization": {
+      "rating": "优秀",
+      "strengths": [
+        "清晰的模块边界和职责分离",
+        "一致的文件命名约定",
+        "良好的TypeScript类型覆盖",
+        "合理的依赖关系设计"
+      ],
+      "improvements": [
+        "可考虑进一步抽象复杂组件",
+        "部分工具函数可增加单元测试"
+      ]
+    },
+    "architectureDesign": {
+      "rating": "优秀",
+      "strengths": [
+        "创新的时间地平线概念实现",
+        "完整的工作空间隔离架构",
+        "灵活的拖拽系统设计",
+        "可扩展的主题系统"
+      ],
+      "improvements": [
+        "可考虑插件化架构扩展",
+        "移动端体验可进一步优化"
+      ]
+    },
+    "technicalDebt": {
+      "level": "低",
+      "areas": [
+        "测试覆盖率需要提升",
+        "部分大型组件可拆分优化",
+        "性能监控机制可以建立"
+      ]
+    }
+  },
+  "coverageGaps": {
+    "testingGaps": [
+      "组件单元测试覆盖(70个组件)",
+      "服务层集成测试(3个服务)", 
+      "钩子逻辑测试(16个钩子)",
+      "工具函数测试(14个工具文件)",
+      "拖拽交互E2E测试",
+      "数据迁移完整性测试",
+      "主题切换视觉测试",
+      "工作空间隔离测试",
+      "国际化功能测试"
+    ],
+    "documentationGaps": [
+      "constants模块文档缺失",
+      "复杂组件使用示例可以补充",
+      "API文档可以自动化生成"
+    ]
+  },
+  "nextStepsSuggestions": {
+    "critical": [
+      "建立核心服务层的单元测试覆盖",
+      "完善拖拽功能的集成测试",
+      "为constants模块补充文档"
+    ],
+    "high": [
+      "为HorizonsDashboard等复杂组件建立单元测试",
+      "建立数据迁移的回归测试",
+      "完善工作空间隔离的测试覆盖",
+      "建立国际化功能的测试"
+    ],
+    "medium": [
+      "建立主题系统的视觉回归测试",
+      "完善钩子模块的性能测试",
+      "建立组件性能监控机制",
+      "优化移动端响应式体验"
+    ],
+    "low": [
+      "建立API文档生成流程",
+      "完善开发者指南和最佳实践",
+      "考虑引入Storybook组件展示",
+      "扩展国际化多语言支持"
+    ]
+  },
+  "ignorePatterns": [
+    "node_modules/**",
+    ".git/**", 
+    "dist/**",
+    ".github/**",
+    ".claude/**",
+    ".playwright-mcp/**",
+    "*.log",
+    "*.lock",
+    "*.bin",
+    "*.pdf",
+    "*.png",
+    "*.jpg",
+    "*.jpeg",
+    "*.gif",
+    "*.mp4",
+    "*.zip",
+    "*.tar",
+    "*.gz"
+  ],
+  "documentationFiles": {
+    "root": "CLAUDE.md",
+    "modules": [
+      "src/components/CLAUDE.md",
+      "src/contexts/CLAUDE.md", 
+      "src/services/CLAUDE.md",
+      "src/hooks/CLAUDE.md",
+      "src/utils/CLAUDE.md",
+      "src/types/CLAUDE.md",
+      "src/styles/CLAUDE.md"
+    ],
+    "missing": [
+      "src/constants/CLAUDE.md"
+    ]
+  },
+  "truncated": false,
+  "lastScanned": "2025-09-11T14:01:21.000Z",
+  "scanResults": {
+    "phase": "100%完整扫描完成",
+    "strategy": "自适应架构扫描（阶段A+B+C），配置文件深度分析，100%文件覆盖",
+    "filesAnalyzed": {
+      "sourceFiles": 117,
+      "configFiles": 8,
+      "documentationFiles": 8,
+      "styleFiles": 12
+    },
+    "modulesDocumented": 8,
+    "documentationStatus": "基本完整 - 除constants模块外所有模块已覆盖"
+  },
+  "recommendations": {
+    "testing": [
+      "使用Vitest + @testing-library/react搭建完整测试框架",
+      "优先测试核心业务逻辑：DataService, IndexedDBService, InsightService",
+      "重点测试复杂交互：拖拽功能, 任务层级管理, 工作空间隔离",
+      "建立数据迁移和完整性测试",
+      "引入视觉回归测试，确保主题系统稳定性",
+      "测试国际化日期格式功能"
+    ],
+    "documentation": [
+      "为constants模块添加CLAUDE.md文档",
+      "为复杂组件添加使用示例和API文档",
+      "建立故障排查和调试指南",
+      "补充性能优化和最佳实践指南",
+      "考虑引入Storybook进行组件展示"
+    ],
+    "architecture": [
+      "考虑拆分大型组件(HorizonsDashboard)提升可维护性",
+      "建立组件性能监控机制",
+      "优化钩子依赖链，避免循环依赖",
+      "完善移动端响应式体验",
+      "扩展国际化支持，基于现有dateUtils",
+      "考虑插件系统架构设计"
+    ],
+    "quality": [
+      "启用更严格的ESLint规则",
+      "建立代码审查流程和检查清单",
+      "引入自动化测试和持续集成",
+      "建立性能基准和回归测试",
+      "完善TypeScript类型覆盖率检查",
+      "建立技术债务监控机制"
+    ]
+  }
+}
