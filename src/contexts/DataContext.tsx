@@ -75,7 +75,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [favoriteItems, setFavoriteItems] = useState<FavoriteItem[]>([])
   const [boards, setBoards] = useState<Board[]>([])
   const [workspaces, setWorkspaces] = useState<Workspace[]>([])
-  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>('default')
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>(() => {
+    // 从 localStorage 恢复上次选择的工作空间
+    const saved = localStorage.getItem('activeWorkspaceId')
+    return saved || 'default'
+  })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -110,6 +114,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         workspacesData.push(defaultWorkspace)
         currentActiveWorkspaceId = defaultWorkspace.id
         setActiveWorkspaceId(defaultWorkspace.id)
+        localStorage.setItem('activeWorkspaceId', defaultWorkspace.id)
       } else {
         // 寻找默认工作空间
         defaultWorkspace = workspacesData.find(w => w.isDefault) || workspacesData[0]
@@ -117,6 +122,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
           // 如果当前活跃工作空间不存在，切换到第一个可用工作空间
           currentActiveWorkspaceId = workspacesData[0].id
           setActiveWorkspaceId(workspacesData[0].id)
+          localStorage.setItem('activeWorkspaceId', workspacesData[0].id)
         }
       }
 
@@ -614,6 +620,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       if (activeWorkspaceId === id && updatedWorkspaces.length > 0) {
         const newActiveWorkspace = updatedWorkspaces[0]
         setActiveWorkspaceId(newActiveWorkspace.id)
+        // 更新 localStorage
+        localStorage.setItem('activeWorkspaceId', newActiveWorkspace.id)
         // 只刷新任务数据，不需要重新初始化工作空间
         const tasksData = await dataService.getTasksByWorkspace(newActiveWorkspace.id)
         setTasks(tasksData)
@@ -630,11 +638,30 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const switchWorkspace = async (workspaceId: string): Promise<void> => {
     try {
+      // 先清空旧数据,避免短暂显示错误数据
+      setTasks([])
+      setDayTasks([])
+      setWeekTasks([])
+      setMonthTasks([])
+      setYearTasks([])
+
+      // 更新工作空间ID并保存
       setActiveWorkspaceId(workspaceId)
-      // 切换工作空间后刷新数据以显示该工作空间的任务
-      await refreshData()
+      localStorage.setItem('activeWorkspaceId', workspaceId)
+
+      // 直接加载新工作空间数据,避免通过refreshData导致的竞态问题
+      setLoading(true)
+      const tasksData = await dataService.getTasksByWorkspace(workspaceId)
+
+      setTasks(tasksData)
+      setDayTasks(tasksData.filter(task => task.horizon === 'days') as DayTask[])
+      setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
+      setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
+      setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
+      setLoading(false)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to switch workspace')
+      setLoading(false)
       throw err
     }
   }
