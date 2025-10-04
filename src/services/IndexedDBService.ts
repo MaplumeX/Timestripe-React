@@ -3,7 +3,7 @@ import { Task, ActivityLog, Workspace } from '../types'
 class IndexedDBService {
   private db: IDBDatabase | null = null
   private readonly dbName = 'TimestripeDB'
-  private readonly version = 9  // 添加活动日志工作空间索引
+  private readonly version = 1  // 重置为版本1，开发阶段无需向后兼容
 
   async init(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -18,53 +18,26 @@ class IndexedDBService {
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result
 
-        // Create or update object stores
-        let tasksStore: IDBObjectStore
-        
+        // 创建 tasks 存储
         if (!db.objectStoreNames.contains('tasks')) {
-          // 创建新的 tasks 存储
-          tasksStore = db.createObjectStore('tasks', { keyPath: 'id' })
+          const tasksStore = db.createObjectStore('tasks', { keyPath: 'id' })
           tasksStore.createIndex('createdAt', 'createdAt')
           tasksStore.createIndex('completed', 'completed')
-          // 层级管理索引
           tasksStore.createIndex('parentId', 'parentId')
           tasksStore.createIndex('level', 'level')
-          // 工作空间索引
           tasksStore.createIndex('workspaceId', 'workspaceId')
-        } else {
-          // 获取现有的 tasks 存储并添加新索引
-          const transaction = (event.target as IDBOpenDBRequest).transaction!
-          tasksStore = transaction.objectStore('tasks')
-          
-          // 检查并添加缺失的索引
-          if (!tasksStore.indexNames.contains('parentId')) {
-            tasksStore.createIndex('parentId', 'parentId')
-          }
-          if (!tasksStore.indexNames.contains('level')) {
-            tasksStore.createIndex('level', 'level')
-          }
-          // 添加工作空间索引
-          if (!tasksStore.indexNames.contains('workspaceId')) {
-            tasksStore.createIndex('workspaceId', 'workspaceId')
-          }
         }
 
-
+        // 创建 activityLogs 存储
         if (!db.objectStoreNames.contains('activityLogs')) {
           const activityLogsStore = db.createObjectStore('activityLogs', { keyPath: 'id' })
           activityLogsStore.createIndex('timestamp', 'timestamp')
           activityLogsStore.createIndex('type', 'type')
           activityLogsStore.createIndex('entityType', 'entityType')
-          activityLogsStore.createIndex('workspaceId', 'workspaceId')  // 添加工作空间索引
-        } else if (event.oldVersion < 9) {
-          // 为已存在的activityLogs添加workspaceId索引
-          const activityLogsStore = transaction.objectStore('activityLogs')
-          if (!activityLogsStore.indexNames.contains('workspaceId')) {
-            activityLogsStore.createIndex('workspaceId', 'workspaceId')
-          }
+          activityLogsStore.createIndex('workspaceId', 'workspaceId')
         }
 
-        // 创建工作空间存储
+        // 创建 workspaces 存储
         if (!db.objectStoreNames.contains('workspaces')) {
           const workspacesStore = db.createObjectStore('workspaces', { keyPath: 'id' })
           workspacesStore.createIndex('createdAt', 'createdAt')

@@ -2,7 +2,6 @@ import React, { createContext, useContext, useEffect, useState, useMemo } from '
 import { Task, DayTask, WeekTask, MonthTask, YearTask, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
 import { dataService } from '../services/DataService'
 import { createTaskTimeFields } from '../utils/taskTimeUtils'
-import { migrateAllTasks, needsMigration, migrateAllTasksToWorkspace, needsWorkspaceMigration } from '../utils/dataMigration'
 
 interface DataContextType {
   tasks: Task[]
@@ -105,7 +104,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         workspacesData.length = 0
         workspacesData.push(...cleanedWorkspaces)
       }
-      
+
       if (workspacesData.length === 0) {
         defaultWorkspace = await dataService.ensureDefaultWorkspace()
         workspacesData.push(defaultWorkspace)
@@ -121,28 +120,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         }
       }
 
-      // 检查是否需要工作空间迁移 - 获取所有任务进行检查
-      const allTasks = await dataService.getTasks()
-      const needsWorkspaceMigrationTasks = allTasks.filter(needsWorkspaceMigration)
-      
-      if (needsWorkspaceMigrationTasks.length > 0) {
-        // 正在迁移 ${needsWorkspaceMigrationTasks.length} 个任务到默认工作空间...
-        
-        // 执行工作空间迁移
-        const migratedTasks = migrateAllTasksToWorkspace(allTasks, defaultWorkspace.id)
-        
-        // 批量更新到数据库
-        for (const migratedTask of migratedTasks) {
-          if (needsWorkspaceMigration(allTasks.find(t => t.id === migratedTask.id)!)) {
-            await dataService.updateTask(migratedTask.id, {
-              workspaceId: migratedTask.workspaceId
-            })
-          }
-        }
-        
-        // 工作空间迁移完成!
-      }
-
       const [
         tasksData,
         pinnedItemsData,
@@ -155,37 +132,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         dataService.getBoards()
       ])
 
-      // 检查是否需要数据迁移
-      const needsMigrationTasks = tasksData.filter(needsMigration)
-      
-      let finalTasksData = tasksData
-      if (needsMigrationTasks.length > 0) {
-        // 正在迁移 ${needsMigrationTasks.length} 个任务到新的时间字段格式...
-        
-        // 执行迁移
-        const migratedTasks = migrateAllTasks(tasksData)
-        
-        // 批量更新到数据库
-        for (const migratedTask of migratedTasks) {
-          if (needsMigration(migratedTask)) continue // 跳过未迁移的任务
-          
-          await dataService.updateTask(migratedTask.id, {
-            plannedYear: migratedTask.plannedYear,
-            plannedMonth: migratedTask.plannedMonth,
-            plannedWeek: migratedTask.plannedWeek,
-            plannedDay: migratedTask.plannedDay
-          })
-        }
-        
-        finalTasksData = migratedTasks
-        // 数据迁移完成!
-      }
-
-      setTasks(finalTasksData)
-      setDayTasks(finalTasksData.filter(task => task.horizon === 'days') as DayTask[])
-      setWeekTasks(finalTasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
-      setMonthTasks(finalTasksData.filter(task => task.horizon === 'months') as MonthTask[])
-      setYearTasks(finalTasksData.filter(task => task.horizon === 'years') as YearTask[])
+      setTasks(tasksData)
+      setDayTasks(tasksData.filter(task => task.horizon === 'days') as DayTask[])
+      setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
+      setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
+      setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
       setPinnedItems(pinnedItemsData)
       setFavoriteItems(favoriteItemsData)
       setBoards(boardsData)

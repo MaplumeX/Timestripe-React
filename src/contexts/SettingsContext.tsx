@@ -201,65 +201,18 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     if (savedSortStates) {
       try {
         const parsedStates = JSON.parse(savedSortStates) as ColumnSortStates
-        // 验证数据完整性（兼容旧格式）
-        if (parsedStates.day && parsedStates.week && parsedStates.month && parsedStates.year) {
-          // 检查是否为新格式（包含 type 和 direction）
-          if (typeof parsedStates.day === 'object' && 'type' in parsedStates.day && 'direction' in parsedStates.day) {
-            // 确保包含所有必需字段，包括新增的 monthGoals
-            const completeStates: ColumnSortStates = {
-              day: parsedStates.day || { type: 'createdAt', direction: 'asc' },
-              week: parsedStates.week || { type: 'createdAt', direction: 'asc' },
-              month: parsedStates.month || { type: 'createdAt', direction: 'asc' },
-              year: parsedStates.year || { type: 'createdAt', direction: 'asc' },
-              monthGoals: (parsedStates as any).monthGoals || { type: 'createdAt', direction: 'asc' }
-            }
-            setColumnSortStatesState(completeStates)
-            // 如果缺少 monthGoals 字段，更新 localStorage
-            if (!(parsedStates as any).monthGoals) {
-              localStorage.setItem('columnSortStates', JSON.stringify(completeStates))
-            }
-          } else {
-            // 迁移旧格式数据 - 添加 monthGoals 字段
-            const migratedStates: ColumnSortStates = {
-              day: { type: parsedStates.day as SortType, direction: 'asc' },
-              week: { type: parsedStates.week as SortType, direction: 'asc' },
-              month: { type: parsedStates.month as SortType, direction: 'asc' },
-              year: { type: parsedStates.year as SortType, direction: 'asc' },
-              monthGoals: { type: 'createdAt', direction: 'asc' }
-            }
-            setColumnSortStatesState(migratedStates)
-            localStorage.setItem('columnSortStates', JSON.stringify(migratedStates))
-          }
-        }
+        setColumnSortStatesState(parsedStates)
       } catch (error) {
         console.warn('Failed to parse column sort states from localStorage:', error)
       }
     }
-    
-    // 新增：加载视图级排序状态
+
+    // 加载视图级排序状态
     const savedViewSortStates = localStorage.getItem('viewSortStates')
     if (savedViewSortStates) {
       try {
         const parsedViewStates = JSON.parse(savedViewSortStates) as ViewSortStates
-        // 验证数据完整性 - 检查必需的视图是否存在
-        if (parsedViewStates.daysView && parsedViewStates.weeksView && parsedViewStates.monthsView) {
-          // 兼容性处理：如果没有calendarView，添加默认值
-          const completeViewStates: ViewSortStates = {
-            ...parsedViewStates,
-            calendarView: parsedViewStates.calendarView || {
-              yearGoals: { type: 'createdAt', direction: 'asc' },
-              monthGoals: { type: 'createdAt', direction: 'asc' },
-              dayDefault: { type: 'createdAt', direction: 'asc' },
-              weekDefault: { type: 'createdAt', direction: 'asc' }
-            }
-          }
-          setViewSortStatesState(completeViewStates)
-          
-          // 如果缺少calendarView，更新localStorage
-          if (!parsedViewStates.calendarView) {
-            localStorage.setItem('viewSortStates', JSON.stringify(completeViewStates))
-          }
-        }
+        setViewSortStatesState(parsedViewStates)
       } catch (error) {
         console.warn('Failed to parse view sort states from localStorage:', error)
       }
