@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react'
+import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react'
 import { Task, DayTask, WeekTask, MonthTask, YearTask, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
 import { dataService } from '../services/DataService'
 import { createTaskTimeFields } from '../utils/taskTimeUtils'
@@ -83,6 +83,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // 🔒 防止React.StrictMode导致的双重初始化
+  const initRef = useRef(false)
+
   const refreshData = async () => {
     try {
       setLoading(true)
@@ -140,6 +143,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   }
 
   useEffect(() => {
+    // ✅ 防止React.StrictMode双重渲染导致的重复初始化
+    // 在严格模式下,第二次渲染时initRef.current已经是true,直接跳过
+    if (initRef.current) return
+    initRef.current = true
+
     refreshData()
   }, [])
 
