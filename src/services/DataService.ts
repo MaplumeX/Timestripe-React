@@ -461,22 +461,6 @@ class DataService {
     }
   }
 
-  async ensureDefaultWorkspace(): Promise<Workspace> {
-    await this.init()
-    const workspaces = await this.getWorkspaces()
-    const defaultWorkspace = workspaces.find(w => w.isDefault)
-    
-    if (defaultWorkspace) {
-      return defaultWorkspace
-    }
-    
-    // 创建默认工作空间
-    return await this.createWorkspace({
-      name: '默认工作空间',
-      description: '系统默认工作空间',
-      isDefault: true
-    })
-  }
 
 }
 

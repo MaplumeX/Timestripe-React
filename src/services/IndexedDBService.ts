@@ -41,7 +41,6 @@ class IndexedDBService {
         if (!db.objectStoreNames.contains('workspaces')) {
           const workspacesStore = db.createObjectStore('workspaces', { keyPath: 'id' })
           workspacesStore.createIndex('createdAt', 'createdAt')
-          workspacesStore.createIndex('isDefault', 'isDefault')
         }
       }
     })
@@ -487,23 +486,6 @@ class IndexedDBService {
 
   async getTasksByWorkspace(workspaceId: string): Promise<Task[]> {
     return await this.getByIndex('tasks', 'workspaceId', workspaceId)
-  }
-
-  async getDefaultWorkspace(): Promise<Workspace | null> {
-    return new Promise((resolve, reject) => {
-      if (!this.db) {
-        reject(new Error('Database not initialized'))
-        return
-      }
-
-      const transaction = this.db.transaction('workspaces', 'readonly')
-      const store = transaction.objectStore('workspaces')
-      const index = store.index('isDefault')
-      const request = index.get(IDBKeyRange.only(true))
-
-      request.onerror = () => reject(request.error)
-      request.onsuccess = () => resolve(request.result || null)
-    })
   }
 
 }

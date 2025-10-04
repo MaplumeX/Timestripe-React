@@ -172,7 +172,6 @@ export interface Workspace {
   color?: string
   createdAt: Date
   updatedAt: Date
-  isDefault?: boolean  // 标记是否为默认工作空间
 }
 
 export interface WorkspaceStats {

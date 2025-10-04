@@ -16,7 +16,6 @@ Services模块是Timestripe React应用的数据服务层，负责数据持久�
 ```typescript
 // DataService初始化
 await dataService.init() // 初始化IndexedDBService
-await dataService.ensureDefaultWorkspace() // 确保默认工作空间存在
 
 // 服务依赖关系
 DataService → IndexedDBService → IndexedDB浏览器API
@@ -60,7 +59,6 @@ async updateWorkspace(id: string, updates: Partial<Workspace>): Promise<void>
 async deleteWorkspace(id: string): Promise<void>
 async getTasksByWorkspace(workspaceId: string): Promise<Task[]>
 async getWorkspaceStats(workspaceId: string): Promise<WorkspaceStats>
-async ensureDefaultWorkspace(): Promise<Workspace>
 ```
 
 **活动日志**:
@@ -133,7 +131,7 @@ const DB_CONFIG = {
     },
     workspaces: {
       keyPath: 'id',
-      indexes: ['createdAt', 'isDefault']
+      indexes: ['createdAt']
     }
   }
 }
@@ -203,7 +201,6 @@ interface Workspace {
   name: string
   description?: string
   color?: string
-  isDefault?: boolean
   createdAt: Date
   updatedAt: Date
 }

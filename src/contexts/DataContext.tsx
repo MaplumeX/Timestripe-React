@@ -87,43 +87,28 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     try {
       setLoading(true)
       setError(null)
-      
-      // 首先加载工作空间信息
-      const workspacesData = await dataService.getWorkspaces()
-      
-      // 确保有默认工作空间
-      let currentActiveWorkspaceId = activeWorkspaceId
-      let defaultWorkspace: Workspace | null = null
-      
-      // 检查是否有多个默认工作空间（数据不一致问题）
-      const defaultWorkspaces = workspacesData.filter(w => w.isDefault)
-      if (defaultWorkspaces.length > 1) {
-        // 发现多个默认工作空间，正在清理...
-        // 保留第一个默认工作空间，删除其他的
-        for (let i = 1; i < defaultWorkspaces.length; i++) {
-          await dataService.deleteWorkspace(defaultWorkspaces[i].id)
-        }
-        // 重新加载工作空间数据
-        const cleanedWorkspaces = await dataService.getWorkspaces()
-        workspacesData.length = 0
-        workspacesData.push(...cleanedWorkspaces)
+
+      // 加载工作空间信息
+      let workspacesData = await dataService.getWorkspaces()
+
+      // 确保至少有一个工作空间
+      if (workspacesData.length === 0) {
+        const newWorkspace = await dataService.createWorkspace({
+          name: '默认工作空间',
+          description: '系统默认工作空间'
+        })
+        workspacesData = [newWorkspace]
+        setActiveWorkspaceId(newWorkspace.id)
+        localStorage.setItem('activeWorkspaceId', newWorkspace.id)
       }
 
-      if (workspacesData.length === 0) {
-        defaultWorkspace = await dataService.ensureDefaultWorkspace()
-        workspacesData.push(defaultWorkspace)
-        currentActiveWorkspaceId = defaultWorkspace.id
-        setActiveWorkspaceId(defaultWorkspace.id)
-        localStorage.setItem('activeWorkspaceId', defaultWorkspace.id)
-      } else {
-        // 寻找默认工作空间
-        defaultWorkspace = workspacesData.find(w => w.isDefault) || workspacesData[0]
-        if (!workspacesData.find(w => w.id === activeWorkspaceId)) {
-          // 如果当前活跃工作空间不存在，切换到第一个可用工作空间
-          currentActiveWorkspaceId = workspacesData[0].id
-          setActiveWorkspaceId(workspacesData[0].id)
-          localStorage.setItem('activeWorkspaceId', workspacesData[0].id)
-        }
+      // 验证 activeWorkspaceId 有效性
+      let currentActiveWorkspaceId = activeWorkspaceId
+      if (!workspacesData.find(w => w.id === activeWorkspaceId)) {
+        // 如果当前活跃工作空间不存在，切换到第一个可用工作空间
+        currentActiveWorkspaceId = workspacesData[0].id
+        setActiveWorkspaceId(currentActiveWorkspaceId)
+        localStorage.setItem('activeWorkspaceId', currentActiveWorkspaceId)
       }
 
       const [
