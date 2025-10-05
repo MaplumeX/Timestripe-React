@@ -17,10 +17,7 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
   onModuleChange,
   onOpenGoalEdit
 }) => {
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    pinned: false,
-    boards: false
-  })
+  const [pinnedExpanded, setPinnedExpanded] = useState(false)
   const { pinnedGoals } = useData() // 获取收藏目标列表
 
   // 性能优化：限制显示的收藏目标数量，防止侧边栏过于拥挤
@@ -32,14 +29,6 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
   }, [pinnedGoals])
 
   const hasMoreGoals = pinnedGoals.length > 10
-
-  // 切换折叠状态
-  const toggleSection = (sectionId: string) => {
-    setExpandedSections(prev => ({
-      ...prev,
-      [sectionId]: !prev[sectionId]
-    }))
-  }
 
   const horizonViews = [
     { id: 'dashboard' as const, label: 'Horizons' },
@@ -71,74 +60,52 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
       </div>
 
       <div className="sidebar-section">
-        <div className="sidebar-title">Curation</div>
+        <button
+          className="sidebar-item folder-item"
+          onClick={() => setPinnedExpanded(!pinnedExpanded)}
+        >
+          <span className="folder-label">Pinned</span>
+          {pinnedGoals.length > 0 && (
+            <span className="count">({pinnedGoals.length})</span>
+          )}
+          <span className="folder-icon">{pinnedExpanded ? '▼' : '▶'}</span>
+        </button>
 
-        {/* Pinned 折叠项 */}
-        <div className="collapsible-section">
-          <button
-            className="sidebar-item folder-item"
-            onClick={() => toggleSection('pinned')}
-          >
-            <span className="folder-icon">{expandedSections.pinned ? '▼' : '▶'}</span>
-            <span className="folder-label">Pinned</span>
-            {pinnedGoals.length > 0 && (
-              <span className="count">({pinnedGoals.length})</span>
+        {pinnedExpanded && (
+          <div className="folder-content">
+            {pinnedGoals.length === 0 ? (
+              <div className="sidebar-item no-items">No pinned goals</div>
+            ) : (
+              <>
+                {displayGoals.map((goal) => (
+                  <button
+                    key={goal.id}
+                    className="sidebar-item pinned-goal"
+                    onClick={() => onOpenGoalEdit?.(goal)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        onOpenGoalEdit?.(goal)
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`打开收藏目标：${goal.title} (${goal.horizon})`}
+                    title={`点击编辑目标: ${goal.title}${goal.description ? ' - ' + goal.description : ''}`}
+                  >
+                    <span className="goal-title">{goal.title}</span>
+                    <span className="goal-horizon">{goal.horizon}</span>
+                  </button>
+                ))}
+                {hasMoreGoals && (
+                  <div className="sidebar-item more-items">
+                    +{pinnedGoals.length - 10} 更多目标...
+                  </div>
+                )}
+              </>
             )}
-          </button>
-
-          {expandedSections.pinned && (
-            <div className="folder-content">
-              {pinnedGoals.length === 0 ? (
-                <div className="sidebar-item no-items">No pinned goals</div>
-              ) : (
-                <>
-                  {displayGoals.map((goal) => (
-                    <button
-                      key={goal.id}
-                      className="sidebar-item pinned-goal"
-                      onClick={() => onOpenGoalEdit?.(goal)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          onOpenGoalEdit?.(goal)
-                        }
-                      }}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`打开收藏目标：${goal.title} (${goal.horizon})`}
-                      title={`点击编辑目标: ${goal.title}${goal.description ? ' - ' + goal.description : ''}`}
-                    >
-                      <span className="goal-title">{goal.title}</span>
-                      <span className="goal-horizon">{goal.horizon}</span>
-                    </button>
-                  ))}
-                  {hasMoreGoals && (
-                    <div className="sidebar-item more-items">
-                      +{pinnedGoals.length - 10} 更多目标...
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Boards 折叠项 */}
-        <div className="collapsible-section">
-          <button
-            className="sidebar-item folder-item"
-            onClick={() => toggleSection('boards')}
-          >
-            <span className="folder-icon">{expandedSections.boards ? '▼' : '▶'}</span>
-            <span className="folder-label">Boards</span>
-          </button>
-
-          {expandedSections.boards && (
-            <div className="folder-content">
-              <div className="sidebar-item no-items">No boards</div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )

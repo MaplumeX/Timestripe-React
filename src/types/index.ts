@@ -71,16 +71,6 @@ export interface FavoriteItem {
   favoritedAt: Date
 }
 
-export interface Board {
-  id: string
-  title: string
-  description?: string
-  color?: string
-  items: string[]
-  createdAt: Date
-  updatedAt: Date
-}
-
 export interface ActivityLog {
   id: string
   type: 'goal_created' | 'goal_completed' | 'goal_deleted' | 'goal_updated'

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react'
-import { Goal, DayGoal, WeekGoal, MonthGoal, YearGoal, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
+import { Goal, DayGoal, WeekGoal, MonthGoal, YearGoal, PinnedItem, FavoriteItem, ActivityLog, Workspace, WorkspaceStats } from '../types'
 import { dataService } from '../services/DataService'
 import { createGoalTimeFields } from '../utils/goalTimeUtils'
 
@@ -12,7 +12,6 @@ interface DataContextType {
   pinnedGoals: Goal[]  // 添加收藏目标计算属性
   pinnedItems: PinnedItem[]
   favoriteItems: FavoriteItem[]
-  boards: Board[]
   workspaces: Workspace[]
   activeWorkspaceId: string
   loading: boolean
@@ -37,9 +36,6 @@ interface DataContextType {
   unpinItem: (id: string) => Promise<void>
   favoriteItem: (item: Omit<FavoriteItem, 'id' | 'createdAt' | 'favoritedAt'>) => Promise<void>
   unfavoriteItem: (id: string) => Promise<void>
-  createBoard: (board: Omit<Board, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>
-  updateBoard: (id: string, updates: Partial<Board>) => Promise<void>
-  deleteBoard: (id: string) => Promise<void>
   // Activity Log methods
   getActivityLogs: (limit?: number, offset?: number) => Promise<ActivityLog[]>
   getActivityLogsByWorkspace: (workspaceId: string, limit?: number, offset?: number) => Promise<ActivityLog[]>
@@ -73,7 +69,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [yearGoals, setYearGoals] = useState<YearGoal[]>([])
   const [pinnedItems, setPinnedItems] = useState<PinnedItem[]>([])
   const [favoriteItems, setFavoriteItems] = useState<FavoriteItem[]>([])
-  const [boards, setBoards] = useState<Board[]>([])
   const [workspaces, setWorkspaces] = useState<Workspace[]>([])
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>(() => {
     // 从 localStorage 恢复上次选择的工作空间
@@ -117,13 +112,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const [
         goalsData,
         pinnedItemsData,
-        favoriteItemsData,
-        boardsData
+        favoriteItemsData
       ] = await Promise.all([
         dataService.getGoalsByWorkspace(currentActiveWorkspaceId), // 只获取当前工作空间的目标
         dataService.getPinnedItems(),
-        dataService.getFavoriteItems(),
-        dataService.getBoards()
+        dataService.getFavoriteItems()
       ])
 
       setGoals(goalsData)
@@ -133,7 +126,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       setYearGoals(goalsData.filter(goal => goal.horizon === 'years') as YearGoal[])
       setPinnedItems(pinnedItemsData)
       setFavoriteItems(favoriteItemsData)
-      setBoards(boardsData)
       setWorkspaces(workspacesData)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load data')
@@ -370,36 +362,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       await refreshData()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to unfavorite item')
-      throw err
-    }
-  }
-
-  const createBoard = async (board: Omit<Board, 'id' | 'createdAt' | 'updatedAt'>) => {
-    try {
-      await dataService.createBoard(board)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create board')
-      throw err
-    }
-  }
-
-  const updateBoard = async (id: string, updates: Partial<Board>) => {
-    try {
-      await dataService.updateBoard(id, updates)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update board')
-      throw err
-    }
-  }
-
-  const deleteBoard = async (id: string) => {
-    try {
-      await dataService.deleteBoard(id)
-      await refreshData()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete board')
       throw err
     }
   }
@@ -677,7 +639,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     pinnedGoals,
     pinnedItems,
     favoriteItems,
-    boards,
     workspaces,
     activeWorkspaceId,
     loading,
@@ -700,9 +661,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     unpinItem,
     favoriteItem,
     unfavoriteItem,
-    createBoard,
-    updateBoard,
-    deleteBoard,
     getActivityLogs,
     getActivityLogsByWorkspace,
     createWorkspace,
