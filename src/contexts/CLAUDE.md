@@ -23,7 +23,7 @@ Contexts模块负责Timestripe React应用的全局状态管理，通过React Co
 **启动流程**:
 1. `SettingsProvider` 初始化用户偏好设置
 2. `DataProvider` 初始化数据服务，执行数据迁移
-3. 通过 `refreshData()` 加载所有任务和相关数据
+3. 通过 `refreshData()` 加载所有目标和相关数据
 4. 提供全局状态访问hooks
 
 ## 对外接口
@@ -33,12 +33,12 @@ Contexts模块负责Timestripe React应用的全局状态管理，通过React Co
 **核心状态**:
 ```typescript
 interface DataContextType {
-  // 任务状态
-  tasks: Task[]
-  dayTasks: DayTask[]
-  weekTasks: WeekTask[]
-  monthTasks: MonthTask[]
-  yearTasks: YearTask[]
+  // 目标状态
+  goals: Goal[]
+  dayGoals: DayGoal[]
+  weekGoals: WeekGoal[]
+  monthGoals: MonthGoal[]
+  yearGoals: YearGoal[]
   
   // 管理数据
   pinnedItems: PinnedItem[]
@@ -51,15 +51,15 @@ interface DataContextType {
   
   // 操作方法
   refreshData: () => Promise<void>
-  createTask: (task: TaskInput) => Promise<Task>
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
-  deleteTask: (id: string) => Promise<void>
+  createGoal: (goal: GoalInput) => Promise<Goal>
+  updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
+  deleteGoal: (id: string) => Promise<void>
   
   // 层级管理
-  createSubTask: (parentId: string, taskData: SubTaskInput) => Promise<Task>
-  getChildTasks: (parentId: string) => Promise<Task[]>
-  getRootTasks: () => Promise<Task[]>
-  moveTaskToParent: (taskId: string, newParentId?: string) => Promise<void>
+  createSubGoal: (parentId: string, goalData: SubGoalInput) => Promise<Goal>
+  getChildGoals: (parentId: string) => Promise<Goal[]>
+  getRootGoals: () => Promise<Goal[]>
+  moveGoalToParent: (goalId: string, newParentId?: string) => Promise<void>
   
   // 活动日志
   getActivityLogs: (limit?: number, offset?: number) => Promise<ActivityLog[]>
@@ -68,7 +68,7 @@ interface DataContextType {
 
 **Hook使用**:
 ```typescript
-const { tasks, createTask, updateTask } = useData()
+const { goals, createGoal, updateGoal } = useData()
 ```
 
 ### SettingsContext 接口
@@ -87,7 +87,7 @@ interface SettingsContextType {
 ### 核心依赖
 - `services/DataService` - 数据操作服务
 - `utils/dataMigration` - 数据迁移逻辑
-- `utils/taskTimeUtils` - 时间字段处理
+- `utils/goalTimeUtils` - 时间字段处理
 - `types/` - 完整类型定义
 
 ### 数据持久化
@@ -100,11 +100,11 @@ interface SettingsContextType {
 ### 状态结构
 ```typescript
 // DataProvider内部状态
-const [tasks, setTasks] = useState<Task[]>([])
-const [dayTasks, setDayTasks] = useState<DayTask[]>([])
-const [weekTasks, setWeekTasks] = useState<WeekTask[]>([])
-const [monthTasks, setMonthTasks] = useState<MonthTask[]>([])
-const [yearTasks, setYearTasks] = useState<YearTask[]>([])
+const [goals, setGoals] = useState<Goal[]>([])
+const [dayGoals, setDayGoals] = useState<DayGoal[]>([])
+const [weekGoals, setWeekGoals] = useState<WeekGoal[]>([])
+const [monthGoals, setMonthGoals] = useState<MonthGoal[]>([])
+const [yearGoals, setYearGoals] = useState<YearGoal[]>([])
 const [loading, setLoading] = useState(true)
 const [error, setError] = useState<string | null>(null)
 ```
@@ -116,9 +116,9 @@ const [error, setError] = useState<string | null>(null)
 4. **错误处理**: 操作失败时回滚状态并显示错误
 
 ### 时间字段处理
-- 创建任务时自动计算时间字段 (`plannedYear`, `plannedMonth`等)
+- 创建目标时自动计算时间字段 (`plannedYear`, `plannedMonth`等)
 - 支持通过 `defaultDate` 参数自定义时间上下文
-- 子任务继承父任务的时间字段设置
+- 子目标继承父目标的时间字段设置
 
 ## 测试与质量
 
@@ -129,7 +129,7 @@ const [error, setError] = useState<string | null>(null)
 - 数据CRUD操作的状态同步
 - 错误状态的处理和恢复
 - 数据迁移逻辑的正确性
-- 任务层级操作的数据一致性
+- 目标层级操作的数据一致性
 
 **性能优化**:
 - 使用 `useMemo` 缓存计算密集型状态
@@ -148,15 +148,15 @@ A:
 ### Q: 数据迁移是如何工作的？
 A: 
 - 在 `refreshData()` 中检查是否需要迁移
-- 使用 `migrateAllTasks()` 处理旧数据格式
+- 使用 `migrateAllGoals()` 处理旧数据格式
 - 批量更新到数据库并同步到状态
 - 确保向后兼容性
 
-### Q: 任务层级关系如何维护？
+### Q: 目标层级关系如何维护？
 A: 
-- 创建子任务时更新父任务的 `childrenIds`
-- 同步更新全局tasks状态和分类任务状态
-- 删除任务时级联处理子任务关系
+- 创建子目标时更新父目标的 `childrenIds`
+- 同步更新全局goals状态和分类目标状态
+- 删除目标时级联处理子目标关系
 - 通过 `level` 字段控制显示层级
 
 ### Q: 如何处理Context性能问题？
@@ -170,7 +170,7 @@ A:
 
 ### 核心文件
 - `DataContext.tsx` - 数据管理上下文，533行代码
-  - 任务CRUD操作
+  - 目标CRUD操作
   - 层级管理功能
   - 数据迁移处理
   - 活动日志管理
@@ -183,7 +183,7 @@ A:
 ### 关键特性
 
 **DataContext核心功能**:
-- 分类任务管理 (按时间地平线分类)
+- 分类目标管理 (按时间地平线分类)
 - 增量状态更新优化
 - 完整的错误处理机制
 - 数据迁移自动化执行
@@ -191,7 +191,7 @@ A:
 
 **性能优化措施**:
 - 创建操作使用增量更新而非全量刷新
-- 子任务创建时同步更新父任务的 `childrenIds`
+- 子目标创建时同步更新父目标的 `childrenIds`
 - 批量操作减少数据库访问次数
 - 合理的错误边界处理
 

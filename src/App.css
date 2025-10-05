@@ -302,7 +302,7 @@
   position: relative;
 }
 
-.add-task-btn {
+.add-goal-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -314,7 +314,7 @@
   font-size: 12px;
 }
 
-.add-task-btn:hover {
+.add-goal-btn:hover {
   color: var(--text-secondary);
   border-color: var(--border-hover);
   background-color: var(--bg-hover);
@@ -588,8 +588,8 @@
   background-color: var(--bg-primary);
 }
 
-/* Task Item Styles */
-.task-item {
+/* Goal Item Styles */
+.goal-item {
   display: flex;
   align-items: center;
   padding: 6px 1px;
@@ -601,22 +601,22 @@
   box-sizing: border-box;
 }
 
-.task-item:not(:hover):not(.menu-open) {
+.goal-item:not(:hover):not(.menu-open) {
   transition: background-color 0.2s ease-out;
 }
 
-/* 当任务有背景颜色时，让内联样式生效 */
-.task-item.has-background {
-  background-color: var(--task-bg-color, transparent) !important;
+/* 当目标有背景颜色时，让内联样式生效 */
+.goal-item.has-background {
+  background-color: var(--goal-bg-color, transparent) !important;
 }
 
 
-.task-item:hover:not(.has-background),
-.task-item.menu-open:not(.has-background) {
+.goal-item:hover:not(.has-background),
+.goal-item.menu-open:not(.has-background) {
   background-color: var(--bg-hover);
 }
 
-.task-actions {
+.goal-actions {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -626,43 +626,43 @@
   transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-.task-item:hover .task-actions,
-.task-item.menu-open .task-actions {
+.goal-item:hover .goal-actions,
+.goal-item.menu-open .goal-actions {
   opacity: 1;
   visibility: visible;
 }
 
-.task-item.completed {
+.goal-item.completed {
 }
 
-.task-item.completed .task-title {
+.goal-item.completed .goal-title {
   text-decoration: line-through;
 }
 
-.task-checkbox {
+.goal-checkbox {
   margin-right: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.task-checkbox input {
+.goal-checkbox input {
   width: 16px;
   height: 16px;
   cursor: pointer;
 }
 
-.task-content {
+.goal-content {
   flex: 1;
 }
 
-.task-title-row {
+.goal-title-row {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.task-title {
+.goal-title {
   font-size: 14px;
   color: var(--text-primary);
   margin-bottom: 0;
@@ -671,7 +671,7 @@
   flex-shrink: 0;
 }
 
-.task-description-indicator {
+.goal-description-indicator {
   display: flex;
   align-items: center;
   opacity: 0.7;
@@ -679,17 +679,17 @@
   margin-left: 0;
 }
 
-.task-description-indicator:hover {
+.goal-description-indicator:hover {
   opacity: 1;
 }
 
-.task-time {
+.goal-time {
   font-size: 12px;
   color: var(--text-secondary);
 }
 
 
-.task-priority {
+.goal-priority {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -697,8 +697,8 @@
 }
 
 
-/* Add Task Button */
-.add-task-btn {
+/* Add Goal Button */
+.add-goal-btn {
   width: 100%;
   padding: 8px;
   border: 2px dashed var(--border-secondary);
@@ -709,7 +709,7 @@
   cursor: pointer;
 }
 
-.add-task-btn:hover {
+.add-goal-btn:hover {
   border-color: var(--color-info);
   color: var(--color-info);
   background-color: var(--bg-secondary);
@@ -1184,12 +1184,12 @@
   margin: 16px;
 }
 
-/* Enhanced Task Input Styles */
-.task-input-compact {
+/* Enhanced Goal Input Styles */
+.goal-input-compact {
   margin-bottom: 2px;
 }
 
-.task-input-trigger {
+.goal-input-trigger {
   display: flex;
   align-items: center;
   padding: 6px 1px;
@@ -1201,7 +1201,7 @@
   transition: background-color 0.2s ease-out;
 }
 
-.task-input-trigger:hover {
+.goal-input-trigger:hover {
   background-color: var(--bg-hover);
 }
 
@@ -1215,12 +1215,12 @@
   flex-shrink: 0;
 }
 
-.task-input-trigger .add-checkbox {
+.goal-input-trigger .add-checkbox {
   margin-right: 12px;
 }
 
-/* Ensure baseline alignment with task title */
-.task-input-trigger .placeholder-text {
+/* Ensure baseline alignment with goal title */
+.goal-input-trigger .placeholder-text {
   margin-bottom: 0;
 }
 
@@ -1233,7 +1233,7 @@
   display: inline-block; /* 确保高度计算一致 */
 }
 
-.task-input-expanded {
+.goal-input-expanded {
   background-color: var(--bg-primary);
   border: 1px solid var(--border-primary);
   padding: 8px;
@@ -1241,19 +1241,19 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.task-input-form {
+.goal-input-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.task-input-header {
+.goal-input-header {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.task-title-input {
+.goal-title-input {
   flex: 1;
   padding: 8px 12px;
   border: 1px solid transparent;
@@ -1262,27 +1262,27 @@
   background-color: var(--bg-secondary);
 }
 
-.task-title-input:hover,
-.task-title-input:focus {
+.goal-title-input:hover,
+.goal-title-input:focus {
   border-color: var(--border-secondary);
   background-color: var(--bg-primary);
 }
 
-/* Task Input Active State */
-.task-item.task-input-active {
+/* Goal Input Active State */
+.goal-item.goal-input-active {
   border: 1px solid transparent;
   background-color: var(--bg-primary);
   box-sizing: border-box;
   cursor: default;
 }
 
-.task-item.task-input-active:hover {
+.goal-item.goal-input-active:hover {
   background-color: var(--bg-primary);
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   border: 1px solid var(--border-primary);
 }
 
-.task-item.task-input-active .task-title-input {
+.goal-item.goal-input-active .goal-title-input {
   /* Reset all input default styles */
   background-color: transparent;
   border: none;
@@ -1291,7 +1291,7 @@
   margin: 0;
   width: 100%;
   
-  /* Match task-title exactly */
+  /* Match goal-title exactly */
   font-size: 14px;
   color: var(--text-primary);
   margin-bottom: 4px;
@@ -1308,26 +1308,26 @@
   font-weight: inherit;
 }
 
-.task-item.task-input-active .task-title-input:focus {
+.goal-item.goal-input-active .goal-title-input:focus {
   /* Remove any focus styles to keep it looking like normal text */
   background-color: transparent;
   border: none;
   outline: none;
 }
 
-.task-item.task-input-active .task-title-input::placeholder {
+.goal-item.goal-input-active .goal-title-input::placeholder {
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.2;
 }
 
-.task-item.task-input-active .task-content {
+.goal-item.goal-input-active .goal-content {
   flex: 1;
   display: flex;
   align-items: center;
 }
 
-.task-item.task-input-active .task-input-form {
+.goal-item.goal-input-active .goal-input-form {
   width: 100%;
   margin: 0;
   padding: 0;
@@ -1335,24 +1335,24 @@
 }
 
 /* Ensure checkbox alignment in input mode */
-.task-item.task-input-active .task-checkbox {
+.goal-item.goal-input-active .goal-checkbox {
   margin-right: 12px;
   display: flex;
   align-items: center;
   padding-top: 0;
 }
 
-.task-item.task-input-active .add-checkbox {
+.goal-item.goal-input-active .add-checkbox {
   margin-top: 0;
   flex-shrink: 0;
 }
 
-.task-input-actions {
+.goal-input-actions {
   display: flex;
   gap: 4px;
 }
 
-.task-action-btn {
+.goal-action-btn {
   width: 32px;
   height: 32px;
   border: 1px solid var(--border-secondary);
@@ -1365,12 +1365,12 @@
   font-size: 14px;
 }
 
-.task-action-btn:hover {
+.goal-action-btn:hover {
   background-color: var(--bg-secondary);
   border-color: var(--text-muted);
 }
 
-.task-submit-btn {
+.goal-submit-btn {
   width: 32px;
   height: 32px;
   border: 1px solid var(--color-info);
@@ -1384,18 +1384,18 @@
   font-size: 14px;
 }
 
-.task-submit-btn:hover:not(:disabled) {
+.goal-submit-btn:hover:not(:disabled) {
   background-color: var(--color-info);
   border-color: var(--color-info);
 }
 
-.task-submit-btn:disabled {
+.goal-submit-btn:disabled {
   background-color: var(--text-secondary);
   border-color: var(--text-secondary);
   cursor: not-allowed;
 }
 
-.task-advanced-options {
+.goal-advanced-options {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1427,7 +1427,7 @@
   flex: 1;
 }
 
-.task-description-input {
+.goal-description-input {
   padding: 8px 12px;
   border: 1px solid var(--border-secondary);
   border-radius: 6px;
@@ -1436,7 +1436,7 @@
   outline: none;
 }
 
-.task-description-input:focus {
+.goal-description-input:focus {
   border-color: var(--color-info);
 }
 
@@ -1476,7 +1476,7 @@
   font-weight: 500;
 }
 
-.task-date-input {
+.goal-date-input {
   padding: 8px 12px;
   border: 1px solid var(--border-secondary);
   border-radius: 6px;
@@ -1484,7 +1484,7 @@
   outline: none;
 }
 
-.task-date-input:focus {
+.goal-date-input:focus {
   border-color: var(--color-info);
 }
 
@@ -1513,7 +1513,7 @@
   color: var(--bg-primary);
 }
 
-.task-input-footer {
+.goal-input-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1521,7 +1521,7 @@
   border-top: 1px solid var(--border-primary);
 }
 
-.task-preview {
+.goal-preview {
   flex: 1;
 }
 
@@ -1578,20 +1578,20 @@
   border: 1px solid var(--border-primary);
 }
 
-/* Enhanced Task Item Styles */
-.task-item.editing {
+/* Enhanced Goal Item Styles */
+.goal-item.editing {
   background-color: var(--bg-secondary);
   border: 2px solid var(--color-info);
 }
 
-.task-edit-form {
+.goal-edit-form {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 8px;
 }
 
-.task-edit-input {
+.goal-edit-input {
   width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--border-secondary);
@@ -1600,11 +1600,11 @@
   outline: none;
 }
 
-.task-edit-input:focus {
+.goal-edit-input:focus {
   border-color: var(--color-info);
 }
 
-.task-edit-textarea {
+.goal-edit-textarea {
   width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--border-secondary);
@@ -1614,29 +1614,29 @@
   outline: none;
 }
 
-.task-edit-textarea:focus {
+.goal-edit-textarea:focus {
   border-color: var(--color-info);
 }
 
-.task-edit-row {
+.goal-edit-row {
   display: flex;
   gap: 12px;
 }
 
-.task-edit-priority {
+.goal-edit-priority {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.task-edit-priority label {
+.goal-edit-priority label {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
-.task-edit-select {
+.goal-edit-select {
   padding: 6px 8px;
   border: 1px solid var(--border-secondary);
   border-radius: 4px;
@@ -1644,30 +1644,30 @@
   outline: none;
 }
 
-.task-edit-select:focus {
+.goal-edit-select:focus {
   border-color: var(--color-info);
 }
 
-.task-edit-tags {
+.goal-edit-tags {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.task-edit-tags label {
+.goal-edit-tags label {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
-.task-edit-actions {
+.goal-edit-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 8px;
 }
 
-.task-edit-btn {
+.goal-edit-btn {
   padding: 6px 12px;
   border: 1px solid var(--border-secondary);
   border-radius: 4px;
@@ -1675,35 +1675,35 @@
   cursor: pointer;
 }
 
-.task-edit-btn.cancel {
+.goal-edit-btn.cancel {
   background-color: var(--bg-secondary);
   color: var(--text-secondary);
 }
 
-.task-edit-btn.cancel:hover {
+.goal-edit-btn.cancel:hover {
   background-color: var(--border-primary);
 }
 
-.task-edit-btn.save {
+.goal-edit-btn.save {
   background-color: var(--color-info);
   color: var(--bg-primary);
   border-color: var(--color-info);
 }
 
-.task-edit-btn.save:hover:not(:disabled) {
+.goal-edit-btn.save:hover:not(:disabled) {
   background-color: var(--color-info);
 }
 
-.task-edit-btn.save:disabled {
+.goal-edit-btn.save:disabled {
   background-color: var(--text-secondary);
   cursor: not-allowed;
 }
 
-.task-menu {
+.goal-menu {
   position: relative;
 }
 
-.task-menu-btn {
+.goal-menu-btn {
   width: 24px;
   height: 24px;
   border: none;
@@ -1717,11 +1717,11 @@
   color: var(--text-secondary);
 }
 
-.task-menu-btn:hover {
+.goal-menu-btn:hover {
   background-color: var(--bg-secondary);
 }
 
-.task-menu-dropdown {
+.goal-menu-dropdown {
   position: fixed;
   background-color: var(--bg-primary);
   border: 1px solid var(--border-secondary);
@@ -2055,7 +2055,7 @@
   background: #a8a8a8;
 }
 
-/* Timestripe-Style Task Edit Modal */
+/* Timestripe-Style Goal Edit Modal */
 .timestripe-modal-overlay {
   position: fixed;
   top: 0;
@@ -2229,19 +2229,19 @@
   background: rgba(0, 0, 0, 0.15);
 }
 
-/* Task Main Section */
-.task-main {
+/* Goal Main Section */
+.goal-main {
   display: flex;
   align-items: flex-start;
   gap: 20px;
   margin-bottom: 32px;
 }
 
-.task-checkbox-container {
+.goal-checkbox-container {
   padding-top: 10px;
 }
 
-.task-checkbox-large {
+.goal-checkbox-large {
   width: 28px;
   height: 28px;
   cursor: pointer;
@@ -2249,11 +2249,11 @@
   transform: scale(1.1);
 }
 
-.task-title-container {
+.goal-title-container {
   flex: 1;
 }
 
-.task-title-large {
+.goal-title-large {
   width: 100%;
   border: none;
   outline: none;
@@ -2269,11 +2269,11 @@
 
 }
 
-.task-title-large::placeholder {
+.goal-title-large::placeholder {
   color: rgba(31, 41, 55, 0.3);
 }
 
-.task-title-large:focus {
+.goal-title-large:focus {
   /* 保持完全透明，无背景色 */
 }
 
@@ -2286,12 +2286,12 @@
   border-radius: 0;
 }
 
-/* Subtasks Header */
-.subtasks-header {
+/* Subgoals Header */
+.subgoals-header {
   margin-bottom: 12px;
 }
 
-.subtasks-header h4 {
+.subgoals-header h4 {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
@@ -2491,7 +2491,7 @@
   color: #374151;
 }
 
-.focus-mode-task {
+.focus-mode-goal {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -2541,13 +2541,13 @@
   color: rgba(55, 65, 81, 0.4);
 }
 
-/* 任务层级管理样式 - 简化版本 */
-.task-item-container {
+/* 目标层级管理样式 - 简化版本 */
+.goal-item-container {
   display: flex;
   flex-direction: column;
 }
 
-.task-hierarchy-controls {
+.goal-hierarchy-controls {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2588,7 +2588,7 @@
   text-align: center; /* 居中⋮⋮字符 */
 }
 
-/* 拖拽句柄占位空间 - 为TaskInput提供与TaskItem一致的布局 */
+/* 拖拽句柄占位空间 - 为GoalInput提供与GoalItem一致的布局 */
 .drag-handle-spacer {
   width: 8px; /* 匹配drag-handle宽度 */
   margin-right: 4px; /* 匹配drag-handle右边距 */
@@ -2596,8 +2596,8 @@
   /* 不显示任何内容，只是占位空间 */
 }
 
-/* 任务项被hover时显示拖拽句柄 */
-.task-item:hover .drag-handle {
+/* 目标项被hover时显示拖拽句柄 */
+.goal-item:hover .drag-handle {
   opacity: 0.6;
 }
 
@@ -2611,19 +2611,19 @@
   cursor: grabbing;
 }
 
-.sortable-task-item.dragging .drag-handle {
+.sortable-goal-item.dragging .drag-handle {
   cursor: grabbing;
   opacity: 1 !important;
   color: var(--text-primary);
 }
 
 /* 拖拽预览容器样式 */
-.drag-preview-container .task-item:not(.has-background) {
+.drag-preview-container .goal-item:not(.has-background) {
   background-color: var(--bg-hover) !important;
 }
 
-/* 确保拖拽预览中的子任务也有hover背景色 */
-.drag-preview-container .child-tasks .task-item:not(.has-background) {
+/* 确保拖拽预览中的子目标也有hover背景色 */
+.drag-preview-container .child-goals .goal-item:not(.has-background) {
   background-color: var(--bg-hover) !important;
 }
 
@@ -2637,33 +2637,33 @@
   color: var(--text-secondary);
 }
 
-.child-tasks {
+.child-goals {
   display: flex;
   flex-direction: column;
 }
 
-/* 创建子任务按钮样式 */
-.menu-item[title="Add Subtask"] {
+/* 创建子目标按钮样式 */
+.menu-item[title="Add Subgoal"] {
   color: var(--color-success);
 }
 
-.menu-item[title="Add Subtask"]:hover {
+.menu-item[title="Add Subgoal"]:hover {
   background-color: #d4edda;
 }
 
-/* 子任务样式 */
-.subtasks-section {
+/* 子目标样式 */
+.subgoals-section {
   margin-top: 24px;
   padding-top: 0px;
 }
 
-.subtasks-list {
+.subgoals-list {
   display: flex;
   flex-direction: column;
   margin-bottom: 16px;
 }
 
-.subtask-item {
+.subgoal-item {
   display: flex;
   align-items: flex-start;
   padding: 12px;
@@ -2674,49 +2674,49 @@
   transition: all 0.15s ease;
 }
 
-.subtask-item:hover {
+.subgoal-item:hover {
   border-color: var(--overlay-light);
   box-shadow: 0 2px 8px var(--overlay-light);
 }
 
-.subtask-checkbox-container {
+.subgoal-checkbox-container {
   padding-top: 2px;
   margin-right: 12px;
 }
 
-.subtask-checkbox {
+.subgoal-checkbox {
   width: 18px;
   height: 18px;
   cursor: pointer;
   accent-color: #ff8c00;
 }
 
-.subtask-title-container {
+.subgoal-title-container {
   flex: 1;
 }
 
-.subtask-title {
+.subgoal-title {
   font-size: 16px;
   line-height: 1.4;
   color: #374151;
   transition: all 0.15s ease;
 }
 
-.subtask-title.completed {
+.subgoal-title.completed {
   text-decoration: line-through;
   color: var(--text-tertiary);
 }
 
-.subtask-actions {
+.subgoal-actions {
   visibility: hidden;
   transition: visibility 0.15s ease;
 }
 
-.subtask-item:hover .subtask-actions {
+.subgoal-item:hover .subgoal-actions {
   visibility: visible;
 }
 
-.subtask-delete-btn {
+.subgoal-delete-btn {
   background: transparent;
   border: none;
   cursor: pointer;
@@ -2731,13 +2731,13 @@
   transition: all 0.15s ease;
 }
 
-.subtask-delete-btn:hover {
+.subgoal-delete-btn:hover {
   background-color: rgba(239, 68, 68, 0.1);
   color: #ef4444;
 }
 
-/* 添加子任务输入框样式 */
-.add-subtask-container {
+/* 添加子目标输入框样式 */
+.add-subgoal-container {
   padding: 16px;
   background-color: rgba(0, 0, 0, 0.02);
   border-radius: 8px;
@@ -2745,7 +2745,7 @@
   margin-top: 16px;
 }
 
-.add-subtask-input {
+.add-subgoal-input {
   width: 100%;
   border: none;
   outline: none;
@@ -2758,18 +2758,18 @@
   margin-bottom: 12px;
 }
 
-.add-subtask-input::placeholder {
+.add-subgoal-input::placeholder {
   color: rgba(55, 65, 81, 0.4);
 }
 
-.add-subtask-actions {
+.add-subgoal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
 }
 
-.add-subtask-btn,
-.cancel-subtask-btn {
+.add-subgoal-btn,
+.cancel-subgoal-btn {
   padding: 6px 12px;
   border-radius: 6px;
   font-size: 14px;
@@ -2779,35 +2779,35 @@
   transition: all 0.15s ease;
 }
 
-.add-subtask-btn {
+.add-subgoal-btn {
   background-color: #ff8c00;
   color: var(--bg-primary);
 }
 
-.add-subtask-btn:hover:not(:disabled) {
+.add-subgoal-btn:hover:not(:disabled) {
   background-color: #e67e00;
 }
 
-.add-subtask-btn:disabled {
+.add-subgoal-btn:disabled {
   background-color: #d1d5db;
   cursor: not-allowed;
 }
 
-.cancel-subtask-btn {
+.cancel-subgoal-btn {
   background-color: transparent;
   color: #6b7280;
 }
 
-.cancel-subtask-btn:hover {
+.cancel-subgoal-btn:hover {
   background-color: var(--overlay-light);
 }
 
-/* 递归子任务样式 */
-.subtask-nested-container {
+/* 递归子目标样式 */
+.subgoal-nested-container {
   margin-bottom: 4px;
 }
 
-.subtask-expand-btn {
+.subgoal-expand-btn {
   background: none;
   border: none;
   cursor: pointer;
@@ -2823,12 +2823,12 @@
   margin-right: 8px;
 }
 
-.subtask-expand-btn:hover {
+.subgoal-expand-btn:hover {
   background-color: var(--bg-secondary);
   color: var(--text-secondary);
 }
 
-.subtask-add-child-btn {
+.subgoal-add-child-btn {
   background: transparent;
   border: none;
   cursor: pointer;
@@ -2844,25 +2844,25 @@
   margin-right: 4px;
 }
 
-.subtask-add-child-btn:hover {
+.subgoal-add-child-btn:hover {
   background-color: rgba(40, 167, 69, 0.1);
   color: #1e7e34;
 }
 
-.subtask-expand-placeholder {
+.subgoal-expand-placeholder {
   width: 16px;
   height: 16px;
   display: inline-block;
   margin-right: 8px;
 }
 
-.subtask-children {
+.subgoal-children {
   padding-left: 8px;
   margin-top: 4px;
 }
 
-/* 子任务项样式优化 */
-.subtask-item {
+/* 子目标项样式优化 */
+.subgoal-item {
   display: flex;
   align-items: flex-start;
   padding: 8px 12px;
@@ -2872,7 +2872,7 @@
   transition: all 0.15s ease;
 }
 
-.subtask-item:hover {
+.subgoal-item:hover {
   border: 1px solid var(--overlay-light);
   box-shadow: 0 2px 8px var(--overlay-light);
 }

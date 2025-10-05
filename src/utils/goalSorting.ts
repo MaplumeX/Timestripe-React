@@ -13,28 +13,28 @@ export function arrayMove<T>(array: T[], from: number, to: number): T[] {
 }
 
 /**
- * 基于任务创建时间的简单排序函数
+ * 基于目标创建时间的简单排序函数
  */
-export function sortTasksByCreatedAt<T extends { createdAt: Date }>(tasks: T[]): T[] {
-  return tasks.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+export function sortGoalsByCreatedAt<T extends { createdAt: Date }>(goals: T[]): T[] {
+  return goals.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 }
 
 /**
- * 根据拖拽结果重新排序任务数组
+ * 根据拖拽结果重新排序目标数组
  */
-export function reorderTasks<T extends { id: string; createdAt: Date }>(
-  tasks: T[], 
+export function reorderGoals<T extends { id: string; createdAt: Date }>(
+  goals: T[], 
   activeId: string, 
   overId: string
 ): T[] {
-  const oldIndex = tasks.findIndex(task => task.id === activeId)
-  const newIndex = tasks.findIndex(task => task.id === overId)
+  const oldIndex = goals.findIndex(goal => goal.id === activeId)
+  const newIndex = goals.findIndex(goal => goal.id === overId)
   
   if (oldIndex === -1 || newIndex === -1) {
-    return tasks
+    return goals
   }
   
-  return arrayMove(tasks, oldIndex, newIndex)
+  return arrayMove(goals, oldIndex, newIndex)
 }
 
 /**
@@ -44,10 +44,10 @@ export type SortType = 'createdAt' | 'updatedAt' | 'alphabetical' | 'backgroundC
 export type SortDirection = 'asc' | 'desc'
 
 /**
- * 根据指定字段和方向对任务进行排序（优化版本）
+ * 根据指定字段和方向对目标进行排序（优化版本）
  * 使用缓存和优化的比较函数提升大量数据的排序性能
  */
-export function sortTasksByField<T extends {
+export function sortGoalsByField<T extends {
   id: string;
   title: string;
   createdAt: Date;
@@ -55,12 +55,12 @@ export function sortTasksByField<T extends {
   backgroundColor?: string;
   customOrder?: number;
 }>(
-  tasks: T[],
+  goals: T[],
   sortType: SortType,
   direction: SortDirection = 'asc'
 ): T[] {
   // 空数组或单元素数组直接返回
-  if (tasks.length <= 1) return tasks;
+  if (goals.length <= 1) return goals;
   
   const multiplier = direction === 'asc' ? 1 : -1;
   
@@ -68,7 +68,7 @@ export function sortTasksByField<T extends {
   const compareFunction = getOptimizedComparator<T>(sortType, multiplier);
   
   // 使用原生 sort 方法，V8 引擎已高度优化
-  return [...tasks].sort(compareFunction);
+  return [...goals].sort(compareFunction);
 }
 
 /**

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { SortType, SortDirection } from '../utils/taskSorting'
+import { SortType, SortDirection } from '../utils/goalSorting'
 
 interface UseSortStateProps {
   externalSortType?: SortType

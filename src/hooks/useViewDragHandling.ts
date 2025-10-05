@@ -1,8 +1,8 @@
 import { useState, useCallback, useMemo } from 'react'
 import { DragEndEvent, DragStartEvent, DragOverEvent, DropAnimation, defaultDropAnimation } from '@dnd-kit/core'
-import { Task, SortDirection } from '../types'
-import { findTaskContainer, isValidCrossColumnMove, updateTaskTimeFields } from '../utils/crossColumnDrag'
-import { sortTasksByField, arrayMove } from '../utils/taskSorting'
+import { Goal, SortDirection } from '../types'
+import { findGoalContainer, isValidCrossColumnMove, updateGoalTimeFields } from '../utils/crossColumnDrag'
+import { sortGoalsByField, arrayMove } from '../utils/goalSorting'
 
 interface TimeSlice {
   id: string
@@ -47,8 +47,8 @@ function parseDateFromContainerId(containerId: string): Date | null {
 }
 
 interface UseViewDragHandlingProps {
-  containerTasks: Record<string, Task[]>
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  containerGoals: Record<string, Goal[]>
+  updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
   refreshData: () => Promise<void>
   timeSlices: TimeSlice[]
   contextColumn?: TimeSlice
@@ -59,8 +59,8 @@ interface UseViewDragHandlingProps {
 }
 
 export const useViewDragHandling = ({
-  containerTasks,
-  updateTask,
+  containerGoals,
+  updateGoal,
   refreshData,
   timeSlices,
   contextColumn,
@@ -69,16 +69,16 @@ export const useViewDragHandling = ({
   updateViewSort,
   updateColumnSort
 }: UseViewDragHandlingProps) => {
-  const [dragPreviewTasks, setDragPreviewTasks] = useState<Record<string, Task[]> | null>(null)
-  const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
+  const [dragPreviewGoals, setDragPreviewGoals] = useState<Record<string, Goal[]> | null>(null)
+  const [activeGoalId, setActiveGoalId] = useState<string | null>(null)
 
-  // 实时预览容器任务：优先使用拖拽预览数据，否则使用原始数据
-  const previewContainerTasks = useMemo(() => {
-    if (dragPreviewTasks) {
-      return dragPreviewTasks
+  // 实时预览容器目标：优先使用拖拽预览数据，否则使用原始数据
+  const previewContainerGoals = useMemo(() => {
+    if (dragPreviewGoals) {
+      return dragPreviewGoals
     }
-    return containerTasks
-  }, [dragPreviewTasks, containerTasks, viewType])
+    return containerGoals
+  }, [dragPreviewGoals, containerGoals, viewType])
 
   // 获取列索引的辅助函数 - 增强支持 calendar viewType
   const getColumnIndexFromContainerId = useCallback((containerId: string): number | string | null => {
@@ -172,50 +172,50 @@ export const useViewDragHandling = ({
 
   // 拖拽开始处理
   const handleDragStart = useCallback(({ active }: DragStartEvent) => {
-    setActiveTaskId(active.id as string)
+    setActiveGoalId(active.id as string)
     
     // 初始化预览状态为当前状态的深拷贝
-    const previewState: Record<string, Task[]> = {}
-    Object.keys(containerTasks).forEach(key => {
-      previewState[key] = [...containerTasks[key]]
+    const previewState: Record<string, Goal[]> = {}
+    Object.keys(containerGoals).forEach(key => {
+      previewState[key] = [...containerGoals[key]]
     })
-    setDragPreviewTasks(previewState)
-  }, [containerTasks, viewType])
+    setDragPreviewGoals(previewState)
+  }, [containerGoals, viewType])
 
   // 拖拽悬停处理（实时DOM更新）
   const handleDragOver = useCallback(({ active, over }: DragOverEvent) => {
     if (!over) return
 
-    const baseTasks = dragPreviewTasks || containerTasks
-    const activeContainer = findTaskContainer(active.id as string, baseTasks)
+    const baseGoals = dragPreviewGoals || containerGoals
+    const activeContainer = findGoalContainer(active.id as string, baseGoals)
     let targetContainer = over.id as string
     
     // 优化容器识别
-    if (!baseTasks.hasOwnProperty(targetContainer)) {
-      targetContainer = findTaskContainer(over.id as string, baseTasks) || targetContainer
+    if (!baseGoals.hasOwnProperty(targetContainer)) {
+      targetContainer = findGoalContainer(over.id as string, baseGoals) || targetContainer
     }
     
     if (!activeContainer || !targetContainer) {
       return
     }
 
-    // 跨栏拖拽 - 实时移动任务
+    // 跨栏拖拽 - 实时移动目标
     if (activeContainer !== targetContainer && 
         isValidCrossColumnMove(activeContainer, targetContainer)) {
 
-      setDragPreviewTasks((prevTasks: Record<string, Task[]> | null) => {
-        const currentTasks = prevTasks || containerTasks
+      setDragPreviewGoals((prevGoals: Record<string, Goal[]> | null) => {
+        const currentGoals = prevGoals || containerGoals
         
-        const activeItems = currentTasks[activeContainer]
-        const targetItems = currentTasks[targetContainer]
-        const activeTask = activeItems.find((task: Task) => task.id === active.id)
+        const activeItems = currentGoals[activeContainer]
+        const targetItems = currentGoals[targetContainer]
+        const activeGoal = activeItems.find((goal: Goal) => goal.id === active.id)
         
-        if (!activeTask) return currentTasks
+        if (!activeGoal) return currentGoals
 
         // 计算插入位置
         let insertIndex = 0
         if (over.id !== targetContainer) {
-          insertIndex = targetItems.findIndex((task: Task) => task.id === over.id)
+          insertIndex = targetItems.findIndex((goal: Goal) => goal.id === over.id)
           if (insertIndex === -1) {
             insertIndex = targetItems.length
           }
@@ -224,74 +224,74 @@ export const useViewDragHandling = ({
         }
 
         // 创建新的容器状态
-        const newTasks = {
-          ...currentTasks,
-          [activeContainer]: activeItems.filter((task: Task) => task.id !== active.id),
+        const newGoals = {
+          ...currentGoals,
+          [activeContainer]: activeItems.filter((goal: Goal) => goal.id !== active.id),
           [targetContainer]: [
             ...targetItems.slice(0, insertIndex),
-            activeTask,
+            activeGoal,
             ...targetItems.slice(insertIndex)
           ]
         }
 
-        return newTasks
+        return newGoals
       })
     }
     // 列内排序 - 实时重排序
     else if (activeContainer === targetContainer && over.id !== active.id) {
 
-      setDragPreviewTasks((prevTasks: Record<string, Task[]> | null) => {
-        const currentTasks = prevTasks || containerTasks
-        const containerItems = currentTasks[activeContainer]
+      setDragPreviewGoals((prevGoals: Record<string, Goal[]> | null) => {
+        const currentGoals = prevGoals || containerGoals
+        const containerItems = currentGoals[activeContainer]
         
         if (!containerItems || containerItems.length <= 1) {
-          return currentTasks
+          return currentGoals
         }
 
-        const activeIndex = containerItems.findIndex((task: Task) => task.id === active.id)
-        const overIndex = containerItems.findIndex((task: Task) => task.id === over.id)
+        const activeIndex = containerItems.findIndex((goal: Goal) => goal.id === active.id)
+        const overIndex = containerItems.findIndex((goal: Goal) => goal.id === over.id)
         
         if (activeIndex === -1 || overIndex === -1 || activeIndex === overIndex) {
-          return currentTasks
+          return currentGoals
         }
 
         const reorderedItems = arrayMove(containerItems, activeIndex, overIndex)
 
-        const newTasks = {
-          ...currentTasks,
+        const newGoals = {
+          ...currentGoals,
           [activeContainer]: reorderedItems
         }
 
-        return newTasks
+        return newGoals
       })
     }
-  }, [containerTasks, dragPreviewTasks, viewType])
+  }, [containerGoals, dragPreviewGoals, viewType])
 
   // 拖拽结束处理
   const handleDragEnd = useCallback(async ({ active, over }: DragEndEvent) => {
-    const activeTaskId = active.id as string
+    const activeGoalId = active.id as string
     
-    setActiveTaskId(null)
+    setActiveGoalId(null)
     
-    if (!dragPreviewTasks || !over) {
-      setDragPreviewTasks(null)
+    if (!dragPreviewGoals || !over) {
+      setDragPreviewGoals(null)
       return
     }
 
-    const previewTasks = dragPreviewTasks
-    const originalActiveContainer = findTaskContainer(activeTaskId, containerTasks)
-    const previewActiveContainer = findTaskContainer(activeTaskId, previewTasks)
+    const previewGoals = dragPreviewGoals
+    const originalActiveContainer = findGoalContainer(activeGoalId, containerGoals)
+    const previewActiveContainer = findGoalContainer(activeGoalId, previewGoals)
     
     if (!originalActiveContainer) {
-      setDragPreviewTasks(null)
+      setDragPreviewGoals(null)
       return
     }
 
     try {
       // 跨栏移动 - 更新时间字段并重新排序
       if (originalActiveContainer !== previewActiveContainer && previewActiveContainer) {
-        const task = containerTasks[originalActiveContainer].find((t: Task) => t.id === activeTaskId)
-        if (task) {
+        const goal = containerGoals[originalActiveContainer].find((t: Goal) => t.id === activeGoalId)
+        if (goal) {
           
           // 计算参考日期
           let referenceDate = currentDate
@@ -307,15 +307,15 @@ export const useViewDragHandling = ({
             }
           }
           
-          // 更新任务的时间字段
-          const timeFieldUpdates = updateTaskTimeFields(task, previewActiveContainer, referenceDate)
-          await updateTask(activeTaskId, timeFieldUpdates)
+          // 更新目标的时间字段
+          const timeFieldUpdates = updateGoalTimeFields(goal, previewActiveContainer, referenceDate)
+          await updateGoal(activeGoalId, timeFieldUpdates)
           
           // 重新排序目标列
-          const targetColumnTasks = previewTasks[previewActiveContainer]
+          const targetColumnGoals = previewGoals[previewActiveContainer]
           const now = new Date()
-          const reorderUpdates = targetColumnTasks.map((t: Task, index: number) =>
-            updateTask(t.id, { 
+          const reorderUpdates = targetColumnGoals.map((t: Goal, index: number) =>
+            updateGoal(t.id, { 
               customOrder: (index + 1) * 100,
               updatedAt: now
             })
@@ -360,21 +360,21 @@ export const useViewDragHandling = ({
       }
       // 列内排序 - 更新customOrder
       else if (originalActiveContainer === previewActiveContainer) {
-        const originalOrder = containerTasks[originalActiveContainer]
-        const previewOrder = previewTasks[originalActiveContainer]
+        const originalOrder = containerGoals[originalActiveContainer]
+        const previewOrder = previewGoals[originalActiveContainer]
         
         // 检查顺序是否真的发生了变化
         const orderChanged = originalOrder.length !== previewOrder.length || 
-                           originalOrder.some((task: Task, index: number) => 
-                             task.id !== previewOrder[index]?.id
+                           originalOrder.some((goal: Goal, index: number) => 
+                             goal.id !== previewOrder[index]?.id
                            )
         
         if (orderChanged) {
           
           // 批量更新customOrder
           const now = new Date()
-          const updates = previewOrder.map((task: Task, index: number) =>
-            updateTask(task.id, { 
+          const updates = previewOrder.map((goal: Goal, index: number) =>
+            updateGoal(goal.id, { 
               customOrder: (index + 1) * 100,
               updatedAt: now
             })
@@ -420,25 +420,25 @@ export const useViewDragHandling = ({
     } catch (error) {
       console.error(`${viewType}View: Failed to persist drag changes:`, error)
     } finally {
-      setDragPreviewTasks(null)
+      setDragPreviewGoals(null)
     }
   }, [
-    containerTasks, dragPreviewTasks, viewType, updateTask, currentDate, 
+    containerGoals, dragPreviewGoals, viewType, updateGoal, currentDate, 
     timeSlices, getColumnIndexFromContainerId, getColumnName, 
     updateViewSort, updateColumnSort
   ])
 
-  // 获取活动任务用于DragOverlay
-  const activeTask = useMemo(() => {
-    if (!activeTaskId) return null
+  // 获取活动目标用于DragOverlay
+  const activeGoal = useMemo(() => {
+    if (!activeGoalId) return null
     
-    const tasksToSearch = previewContainerTasks
-    for (const tasks of Object.values(tasksToSearch)) {
-      const task = (tasks as Task[]).find((t: Task) => t.id === activeTaskId)
-      if (task) return task
+    const goalsToSearch = previewContainerGoals
+    for (const goals of Object.values(goalsToSearch)) {
+      const goal = (goals as Goal[]).find((t: Goal) => t.id === activeGoalId)
+      if (goal) return goal
     }
     return null
-  }, [activeTaskId, previewContainerTasks])
+  }, [activeGoalId, previewContainerGoals])
 
   // 拖拽动画配置
   const dropAnimation: DropAnimation = {
@@ -447,9 +447,9 @@ export const useViewDragHandling = ({
   }
 
   return {
-    previewContainerTasks,
-    activeTaskId,
-    activeTask,
+    previewContainerGoals,
+    activeGoalId,
+    activeGoal,
     dropAnimation,
     handleDragStart,
     handleDragOver,

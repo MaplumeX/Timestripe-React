@@ -66,16 +66,16 @@ const WorkspaceCard: React.FC<WorkspaceCardProps> = ({
       {stats && (
         <div className="workspace-stats">
           <div className="stat-item">
-            <span className="stat-label">总任务</span>
-            <span className="stat-value">{stats.totalTasks}</span>
+            <span className="stat-label">总目标</span>
+            <span className="stat-value">{stats.totalGoals}</span>
           </div>
           <div className="stat-item">
             <span className="stat-label">已完成</span>
-            <span className="stat-value">{stats.completedTasks}</span>
+            <span className="stat-value">{stats.completedGoals}</span>
           </div>
           <div className="stat-item">
             <span className="stat-label">进行中</span>
-            <span className="stat-value">{stats.activeTasks}</span>
+            <span className="stat-value">{stats.activeGoals}</span>
           </div>
         </div>
       )}

@@ -136,9 +136,9 @@ export class CalendarContainerUtils {
         return `${year}年${month}月目标`
       }
       case 'day':
-        return `日期任务`
+        return `日期目标`
       case 'week':
-        return `周任务`
+        return `周目标`
       default:
         return containerId
     }

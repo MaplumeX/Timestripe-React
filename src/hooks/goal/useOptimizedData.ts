@@ -1,29 +1,29 @@
 import { useCallback } from 'react'
 import { useData } from '../../contexts/DataContext'
-import { Task } from '../../types'
-import { useOptimizedTaskUpdates, useTaskSelectors } from './useOptimizedUpdates'
+import { Goal } from '../../types'
+import { useOptimizedGoalUpdates, useGoalSelectors } from './useOptimizedUpdates'
 
 /**
  * 增强版的useData hook，提供优化的增量更新功能
  */
 export const useOptimizedData = () => {
   const originalDataContext = useData()
-  const taskUpdaters = useOptimizedTaskUpdates()
-  const taskSelectors = useTaskSelectors(originalDataContext.tasks)
+  const goalUpdaters = useOptimizedGoalUpdates()
+  const goalSelectors = useGoalSelectors(originalDataContext.goals)
 
-  // 优化的任务更新函数
-  const optimizedUpdateTask = useCallback(async (id: string, updates: Partial<Task>) => {
+  // 优化的目标更新函数
+  const optimizedUpdateGoal = useCallback(async (id: string, updates: Partial<Goal>) => {
     try {
       // 乐观更新 - 先更新UI
-      const existingTask = originalDataContext.tasks.find(t => t.id === id)
-      if (existingTask) {
+      const existingGoal = originalDataContext.goals.find(t => t.id === id)
+      if (existingGoal) {
         // TODO: 实现乐观更新机制
-        // const optimisticTask = { ...existingTask, ...updates }
+        // const optimisticGoal = { ...existingGoal, ...updates }
         // 这里可以触发局部状态更新，而不是全量刷新
       }
 
       // 然后执行实际的数据更新
-      await originalDataContext.updateTask(id, updates)
+      await originalDataContext.updateGoal(id, updates)
     } catch (error) {
       // 如果更新失败，回滚乐观更新
       console.error('Optimistic update failed, reverting:', error)
@@ -31,49 +31,49 @@ export const useOptimizedData = () => {
     }
   }, [originalDataContext])
 
-  // 优化的任务删除函数
-  const optimizedDeleteTask = useCallback(async (id: string) => {
+  // 优化的目标删除函数
+  const optimizedDeleteGoal = useCallback(async (id: string) => {
     try {
       // 乐观删除 - 先从UI中移除
       // 这里可以触发局部状态更新
 
       // 然后执行实际删除
-      await originalDataContext.deleteTask(id)
+      await originalDataContext.deleteGoal(id)
     } catch (error) {
-      // 如果删除失败，恢复任务显示
+      // 如果删除失败，恢复目标显示
       console.error('Optimistic delete failed, reverting:', error)
       throw error
     }
   }, [originalDataContext])
 
-  // 批量任务操作
-  const batchUpdateTasks = useCallback(async (updates: Array<{ id: string; updates: Partial<Task> }>) => {
+  // 批量目标操作
+  const batchUpdateGoals = useCallback(async (updates: Array<{ id: string; updates: Partial<Goal> }>) => {
     try {
       // 并行执行所有更新
       await Promise.all(
-        updates.map(({ id, updates: taskUpdates }) => 
-          optimizedUpdateTask(id, taskUpdates)
+        updates.map(({ id, updates: goalUpdates }) => 
+          optimizedUpdateGoal(id, goalUpdates)
         )
       )
     } catch (error) {
       console.error('Batch update failed:', error)
       throw error
     }
-  }, [optimizedUpdateTask])
+  }, [optimizedUpdateGoal])
 
   return {
     // 原始的数据和方法
     ...originalDataContext,
     
     // 优化的方法
-    updateTask: optimizedUpdateTask,
-    deleteTask: optimizedDeleteTask,
-    batchUpdateTasks,
+    updateGoal: optimizedUpdateGoal,
+    deleteGoal: optimizedDeleteGoal,
+    batchUpdateGoals,
     
     // 选择器和计算属性
-    taskSelectors,
+    goalSelectors,
     
     // 工具函数
-    taskUpdaters
+    goalUpdaters
   }
 }

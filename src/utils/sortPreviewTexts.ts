@@ -1,4 +1,4 @@
-import { SortType, SortDirection } from './taskSorting'
+import { SortType, SortDirection } from './goalSorting'
 
 /**
  * 排序预览文本常量

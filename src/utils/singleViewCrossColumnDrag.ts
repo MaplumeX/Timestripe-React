@@ -1,9 +1,9 @@
-import { Task } from '../types'
-import { getWeekNumber } from './taskTimeUtils'
+import { Goal } from '../types'
+import { getWeekNumber } from './goalTimeUtils'
 
 /**
  * 单View跨栏拖拽工具函数
- * 支持在同一视图内的不同时间段之间移动任务
+ * 支持在同一视图内的不同时间段之间移动目标
  */
 
 // 单View容器标识格式
@@ -128,18 +128,18 @@ export function getSingleViewHorizonFromContainerId(containerId: string): Single
 }
 
 /**
- * 查找任务所属的容器ID（单View版本）- 优化版本
+ * 查找目标所属的容器ID（单View版本）- 优化版本
  * 借鉴 example 的双重检查策略
  */
-export function findTaskContainerInSingleView(taskId: string, containerTasks: Record<string, Task[]>): string | null {
-  // 首先检查taskId是否本身就是容器ID（快速路径）
-  if (taskId in containerTasks) {
-    return taskId
+export function findGoalContainerInSingleView(goalId: string, containerGoals: Record<string, Goal[]>): string | null {
+  // 首先检查goalId是否本身就是容器ID（快速路径）
+  if (goalId in containerGoals) {
+    return goalId
   }
   
-  // 然后查找包含该任务ID的容器（遍历查找）
-  const container = Object.keys(containerTasks).find(containerId =>
-    containerTasks[containerId].some(task => task.id === taskId)
+  // 然后查找包含该目标ID的容器（遍历查找）
+  const container = Object.keys(containerGoals).find(containerId =>
+    containerGoals[containerId].some(goal => goal.id === goalId)
   )
   
   return container || null
@@ -186,20 +186,20 @@ export function isValidSingleViewCrossColumnMove(sourceContainerId: string, targ
 }
 
 /**
- * 根据目标容器和时间上下文更新任务的时间字段（DaysView版本）
+ * 根据目标容器和时间上下文更新目标的时间字段（DaysView版本）
  */
-export function updateTaskTimeFieldsForDaysView(
-  _task: Task, 
+export function updateGoalTimeFieldsForDaysView(
+  _goal: Goal, 
   targetContainerId: string, 
   allDays: Date[]
-): Partial<Task> {
+): Partial<Goal> {
   const targetHorizon = getSingleViewHorizonFromContainerId(targetContainerId)
   
   if (!targetHorizon) {
     throw new Error(`Invalid container ID: ${targetContainerId}`)
   }
 
-  const updates: Partial<Task> = {}
+  const updates: Partial<Goal> = {}
 
   if (targetHorizon === 'day') {
     // 从容器ID解析目标日期
@@ -239,20 +239,20 @@ export function updateTaskTimeFieldsForDaysView(
 }
 
 /**
- * 根据目标容器和时间上下文更新任务的时间字段（WeeksView版本）
+ * 根据目标容器和时间上下文更新目标的时间字段（WeeksView版本）
  */
-export function updateTaskTimeFieldsForWeeksView(
-  _task: Task, 
+export function updateGoalTimeFieldsForWeeksView(
+  _goal: Goal, 
   targetContainerId: string, 
   allWeeks: { weekNumber: number; year: number }[]
-): Partial<Task> {
+): Partial<Goal> {
   const targetHorizon = getSingleViewHorizonFromContainerId(targetContainerId)
   
   if (!targetHorizon) {
     throw new Error(`Invalid container ID: ${targetContainerId}`)
   }
 
-  const updates: Partial<Task> = {}
+  const updates: Partial<Goal> = {}
 
   if (targetHorizon === 'week') {
     // 从容器ID解析目标周数据
@@ -308,20 +308,20 @@ export function updateTaskTimeFieldsForWeeksView(
 }
 
 /**
- * 根据目标容器和时间上下文更新任务的时间字段（MonthsView版本）
+ * 根据目标容器和时间上下文更新目标的时间字段（MonthsView版本）
  */
-export function updateTaskTimeFieldsForMonthsView(
-  _task: Task, 
+export function updateGoalTimeFieldsForMonthsView(
+  _goal: Goal, 
   targetContainerId: string, 
   allMonths: { monthIndex: number; year: number }[]
-): Partial<Task> {
+): Partial<Goal> {
   const targetHorizon = getSingleViewHorizonFromContainerId(targetContainerId)
   
   if (!targetHorizon) {
     throw new Error(`Invalid container ID: ${targetContainerId}`)
   }
 
-  const updates: Partial<Task> = {}
+  const updates: Partial<Goal> = {}
 
   if (targetHorizon === 'month') {
     // 从容器ID解析目标月份数据
@@ -355,12 +355,12 @@ export function updateTaskTimeFieldsForMonthsView(
 }
 
 /**
- * 根据目标容器和时间上下文更新任务的时间字段（YearsView版本）
+ * 根据目标容器和时间上下文更新目标的时间字段（YearsView版本）
  */
-export function updateTaskTimeFieldsForYearsView(
-  _task: Task, 
+export function updateGoalTimeFieldsForYearsView(
+  _goal: Goal, 
   targetContainerId: string
-): Partial<Task> {
+): Partial<Goal> {
   const targetHorizon = getSingleViewHorizonFromContainerId(targetContainerId)
   
   if (!targetHorizon) {
@@ -379,7 +379,7 @@ export function updateTaskTimeFieldsForYearsView(
     throw new Error(`Invalid year in container ID: ${targetContainerId}`)
   }
 
-  const updates: Partial<Task> = {
+  const updates: Partial<Goal> = {
     horizon: 'years',
     plannedYear: year,
     plannedMonth: undefined,

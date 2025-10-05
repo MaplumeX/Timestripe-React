@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { Task, SortType, SortDirection } from '../../types'
+import { Goal, SortType, SortDirection } from '../../types'
 import { CalendarHeader } from './CalendarHeader'
 import { TimeContainer } from './TimeContainer'
 import { useCalendarData } from '../../hooks/useCalendarData'
@@ -9,7 +9,7 @@ interface SimplifiedCalendarGridProps {
   month: number
   selectedDate: Date
   onDateChange: (date: Date) => void
-  containerTasks: Record<string, Task[]>
+  containerGoals: Record<string, Goal[]>
   showSortMenus?: boolean
   sortStates: Record<string, { type: SortType; direction: SortDirection }>
   onSortChange: (containerId: string, sortType: SortType, direction: SortDirection) => void
@@ -27,7 +27,7 @@ interface SimplifiedCalendarGridProps {
  * 架构简化：
  * - 移除复杂的Provider模式
  * - 直接使用useCalendarData获取布局数据
- * - 任务数据完全来自外部传入
+ * - 目标数据完全来自外部传入
  * - 排序状态外部管理，内部仅负责UI展示
  */
 export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
@@ -35,22 +35,22 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
   month,
   selectedDate,
   onDateChange,
-  containerTasks,
+  containerGoals,
   showSortMenus = true,
   sortStates,
   onSortChange
 }) => {
   const today = useMemo(() => new Date(), [])
 
-  // 使用useCalendarData获取布局信息，但不处理任务数据
+  // 使用useCalendarData获取布局信息，但不处理目标数据
   const { weeks, monthNames, weekdayHeaders } = useCalendarData({
     year,
     month,
     selectedDate,
     today,
-    containerTasks, // 传入用于生成容器ID，但不用于任务分组
-    dayTasks: [], // 空数组，因为任务数据从外部传入
-    weekTasks: [] // 空数组，因为任务数据从外部传入
+    containerGoals, // 传入用于生成容器ID，但不用于目标分组
+    dayGoals: [], // 空数组，因为目标数据从外部传入
+    weekGoals: [] // 空数组，因为目标数据从外部传入
   })
 
   return (
@@ -67,7 +67,7 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
           <div key={`week-${weekIndex}`} className="calendar-week">
             {/* 7个日容器 */}
             {weekData.days.map((dayData: any) => {
-              const dayTasks = containerTasks[dayData.containerId] || []
+              const dayGoals = containerGoals[dayData.containerId] || []
               const daySortState = sortStates[dayData.containerId] || { type: 'createdAt', direction: 'asc' }
               
               return (
@@ -76,7 +76,7 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
                   timeType="day"
                   date={dayData.date}
                   containerId={dayData.containerId}
-                  tasks={dayTasks}
+                  goals={dayGoals}
                   isCurrentMonth={dayData.isCurrentMonth}
                   isToday={dayData.isToday}
                   isSelected={dayData.isSelected}
@@ -93,7 +93,7 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
             
             {/* 1个周容器 */}
             {(() => {
-              const weekTasks = containerTasks[weekData.weekContainerId] || []
+              const weekGoals = containerGoals[weekData.weekContainerId] || []
               const weekSortState = sortStates[weekData.weekContainerId] || { type: 'createdAt', direction: 'asc' }
               
               return (
@@ -102,7 +102,7 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
                   timeType="week"
                   date={weekData.weekStartDate}
                   containerId={weekData.weekContainerId}
-                  tasks={weekTasks}
+                  goals={weekGoals}
                   weekNumber={weekData.weekNumber}
                   showSortMenu={showSortMenus}
                   sortType={weekSortState.type}

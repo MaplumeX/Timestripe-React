@@ -10,8 +10,8 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
-import { ActiveView, Task } from '../../types'
-import { SortType } from '../../utils/taskSorting'
+import { ActiveView, Goal } from '../../types'
+import { SortType } from '../../utils/goalSorting'
 import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
 import { MonthColumn } from './MonthColumn'
@@ -20,10 +20,10 @@ import { DaysView } from './DaysView'
 import { WeeksView } from './WeeksView'
 import { MonthsView } from './MonthsView'
 import { YearsView } from './YearsView'
-import { TaskDragOverlay } from '../common/TaskDragOverlay'
+import { GoalDragOverlay } from '../common/GoalDragOverlay'
 import { generateContainerIds } from '../../utils/crossColumnDrag'
-import { matchesTimeContext } from '../../utils/taskTimeUtils'
-import { sortTasksByField } from '../../utils/taskSorting'
+import { matchesTimeContext } from '../../utils/goalTimeUtils'
+import { sortGoalsByField } from '../../utils/goalSorting'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
 import { TIME_NAVIGATION } from '../../constants/viewConstants'
@@ -43,7 +43,7 @@ interface HorizonsDashboardProps {
 export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   activeView
 }) => {
-  const { dayTasks, weekTasks, monthTasks, yearTasks, updateTask, refreshData } = useData()
+  const { dayGoals, weekGoals, monthGoals, yearGoals, updateGoal, refreshData } = useData()
   const { columnSortStates, updateColumnSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(() => new Date())
   
@@ -97,40 +97,40 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     return ids
   }, [currentDate])
 
-  // Dashboard特殊处理：手动构建容器任务（每列使用不同任务源）
-  const containerTasks = useMemo(() => {
-    const tasks: Record<string, Task[]> = {}
+  // Dashboard特殊处理：手动构建容器目标（每列使用不同目标源）
+  const containerGoals = useMemo(() => {
+    const goals: Record<string, Goal[]> = {}
     
-    // Day列 - 使用dayTasks
-    const dayTasksFiltered = dayTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'day')
+    // Day列 - 使用dayGoals
+    const dayGoalsFiltered = dayGoals.filter(goal => 
+      !goal.parentId && matchesTimeContext(goal, currentDate, 'day')
     )
-    const sortedDayTasks = sortTasksByField(dayTasksFiltered, columnSortStates.day.type, columnSortStates.day.direction)
-    tasks[containerIds.day] = sortedDayTasks
+    const sortedDayGoals = sortGoalsByField(dayGoalsFiltered, columnSortStates.day.type, columnSortStates.day.direction)
+    goals[containerIds.day] = sortedDayGoals
 
-    // Week列 - 使用weekTasks  
-    const weekTasksFiltered = weekTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'week')
+    // Week列 - 使用weekGoals  
+    const weekGoalsFiltered = weekGoals.filter(goal => 
+      !goal.parentId && matchesTimeContext(goal, currentDate, 'week')
     )
-    const sortedWeekTasks = sortTasksByField(weekTasksFiltered, columnSortStates.week.type, columnSortStates.week.direction)
-    tasks[containerIds.week] = sortedWeekTasks
+    const sortedWeekGoals = sortGoalsByField(weekGoalsFiltered, columnSortStates.week.type, columnSortStates.week.direction)
+    goals[containerIds.week] = sortedWeekGoals
 
-    // Month列 - 使用monthTasks
-    const monthTasksFiltered = monthTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'month')
+    // Month列 - 使用monthGoals
+    const monthGoalsFiltered = monthGoals.filter(goal => 
+      !goal.parentId && matchesTimeContext(goal, currentDate, 'month')
     )
-    const sortedMonthTasks = sortTasksByField(monthTasksFiltered, columnSortStates.month.type, columnSortStates.month.direction)
-    tasks[containerIds.month] = sortedMonthTasks
+    const sortedMonthGoals = sortGoalsByField(monthGoalsFiltered, columnSortStates.month.type, columnSortStates.month.direction)
+    goals[containerIds.month] = sortedMonthGoals
 
-    // Year列 - 使用yearTasks
-    const yearTasksFiltered = yearTasks.filter(task => 
-      !task.parentId && matchesTimeContext(task, currentDate, 'year')
+    // Year列 - 使用yearGoals
+    const yearGoalsFiltered = yearGoals.filter(goal => 
+      !goal.parentId && matchesTimeContext(goal, currentDate, 'year')
     )
-    const sortedYearTasks = sortTasksByField(yearTasksFiltered, columnSortStates.year.type, columnSortStates.year.direction)
-    tasks[containerIds.year] = sortedYearTasks
+    const sortedYearGoals = sortGoalsByField(yearGoalsFiltered, columnSortStates.year.type, columnSortStates.year.direction)
+    goals[containerIds.year] = sortedYearGoals
     
-    return tasks
-  }, [dayTasks, weekTasks, monthTasks, yearTasks, currentDate, containerIds, columnSortStates])
+    return goals
+  }, [dayGoals, weekGoals, monthGoals, yearGoals, currentDate, containerIds, columnSortStates])
 
   // 时间片数据（用于Hook）
   const timeSlices = useMemo(() => [
@@ -147,15 +147,15 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
 
   // 使用拖拽处理Hook
   const {
-    previewContainerTasks,
-    activeTask,
+    previewContainerGoals,
+    activeGoal,
     dropAnimation,
     handleDragStart,
     handleDragOver,
     handleDragEnd
   } = useViewDragHandling({
-    containerTasks,
-    updateTask,
+    containerGoals,
+    updateGoal,
     refreshData,
     timeSlices,
     currentDate,
@@ -165,8 +165,8 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
 
   // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
-    previewContainerTasks,
-    updateTask,
+    previewContainerGoals,
+    updateGoal,
     refreshData,
     updateSort: (columnType, sortType, direction) => updateColumnSort(columnType, sortType, direction),
     getContainerIdForColumn,
@@ -203,7 +203,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             sortType={columnSortStates.day.type}
             sortDirection={columnSortStates.day.direction}
             onSortChange={(sortType, direction) => handleSortChange('day', sortType, direction)}
-            tasks={previewContainerTasks[containerIds.day]}
+            goals={previewContainerGoals[containerIds.day]}
           />
           <WeekColumn 
             referenceDate={currentDate}
@@ -217,7 +217,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             sortType={columnSortStates.week.type}
             sortDirection={columnSortStates.week.direction}
             onSortChange={(sortType, direction) => handleSortChange('week', sortType, direction)}
-            tasks={previewContainerTasks[containerIds.week]}
+            goals={previewContainerGoals[containerIds.week]}
           />
           <MonthColumn 
             referenceDate={currentDate}
@@ -231,7 +231,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             sortType={columnSortStates.month.type}
             sortDirection={columnSortStates.month.direction}
             onSortChange={(sortType, direction) => handleSortChange('month', sortType, direction)}
-            tasks={previewContainerTasks[containerIds.month]}
+            goals={previewContainerGoals[containerIds.month]}
           />
           <YearColumn 
             referenceDate={currentDate}
@@ -245,12 +245,12 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
             sortType={columnSortStates.year.type}
             sortDirection={columnSortStates.year.direction}
             onSortChange={(sortType, direction) => handleSortChange('year', sortType, direction)}
-            tasks={previewContainerTasks[containerIds.year]}
+            goals={previewContainerGoals[containerIds.year]}
           />
         </div>
       </div>
-      <TaskDragOverlay 
-        activeTask={activeTask}
+      <GoalDragOverlay 
+        activeGoal={activeGoal}
         dropAnimation={dropAnimation}
       />
     </DndContext>

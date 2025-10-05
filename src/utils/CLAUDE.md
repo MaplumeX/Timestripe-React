@@ -7,7 +7,7 @@
 
 ## 模块职责
 
-Utils模块提供Timestripe React应用的纯函数工具库，包含时间处理、任务排序、拖拽操作、数据迁移等核心算法。这些工具函数独立于React组件，具有良好的可测试性和复用性，为应用的业务逻辑提供稳定的基础设施。
+Utils模块提供Timestripe React应用的纯函数工具库，包含时间处理、目标排序、拖拽操作、数据迁移等核心算法。这些工具函数独立于React组件，具有良好的可测试性和复用性，为应用的业务逻辑提供稳定的基础设施。
 
 ## 入口与启动
 
@@ -16,9 +16,9 @@ Utils模块提供Timestripe React应用的纯函数工具库，包含时间处�
 utils/
 ├── dateUtils.ts          # 日期处理基础函数
 ├── dateFilters.ts        # 日期筛选和过滤
-├── taskTimeUtils.ts      # 任务时间字段处理
+├── goalTimeUtils.ts      # 目标时间字段处理
 ├── timeNavigationUtils.ts # 时间导航计算
-├── taskSorting.ts        # 任务排序算法
+├── goalSorting.ts        # 目标排序算法
 ├── crossColumnDrag.ts    # 跨列拖拽逻辑
 ├── dataMigration.ts      # 数据迁移工具
 └── ...
@@ -28,8 +28,8 @@ utils/
 ```typescript
 // 按需导入具体工具函数
 import { formatDate, addDays } from '../utils/dateUtils'
-import { sortTasksByField, reorderTasks } from '../utils/taskSorting'
-import { createTaskTimeFields, matchesTimeContext } from '../utils/taskTimeUtils'
+import { sortGoalsByField, reorderGoals } from '../utils/goalSorting'
+import { createGoalTimeFields, matchesTimeContext } from '../utils/goalTimeUtils'
 ```
 
 ## 对外接口
@@ -50,16 +50,16 @@ addMonths(date: Date, months: number): Date
 getWeekNumber(date: Date): number
 ```
 
-**taskTimeUtils.ts** - 任务时间字段处理
+**goalTimeUtils.ts** - 目标时间字段处理
 ```typescript
 // 时间字段生成
-createTaskTimeFields(date: Date, precision: TimePrecision): TimeFields
-matchesTimeContext(task: Task, referenceDate: Date, horizon: string): boolean
+createGoalTimeFields(date: Date, precision: TimePrecision): TimeFields
+matchesTimeContext(goal: Goal, referenceDate: Date, horizon: string): boolean
 generateTimeSegmentKey(date: Date, horizon: string): string
 
 // 时间上下文验证
-isTaskInTimeRange(task: Task, startDate: Date, endDate: Date): boolean
-getTaskTimeContext(task: Task): TimeContext
+isGoalInTimeRange(goal: Goal, startDate: Date, endDate: Date): boolean
+getGoalTimeContext(goal: Goal): TimeContext
 ```
 
 **timeNavigationUtils.ts** - 时间导航工具
@@ -75,16 +75,16 @@ addMonthsWithBoundary(date: Date, months: number): Date
 addYearsWithBoundary(year: number, years: number): Date
 ```
 
-### 任务处理工具
+### 目标处理工具
 
-**taskSorting.ts** - 任务排序和重排序
+**goalSorting.ts** - 目标排序和重排序
 ```typescript
 // 排序功能
-sortTasksByField<T>(tasks: T[], sortType: SortType, direction: SortDirection): T[]
-sortTasksByCreatedAt<T>(tasks: T[]): T[]
+sortGoalsByField<T>(goals: T[], sortType: SortType, direction: SortDirection): T[]
+sortGoalsByCreatedAt<T>(goals: T[]): T[]
 
 // 拖拽重排序
-reorderTasks<T>(tasks: T[], activeId: string, overId: string): T[]
+reorderGoals<T>(goals: T[], activeId: string, overId: string): T[]
 arrayMove<T>(array: T[], from: number, to: number): T[]
 
 // 排序类型
@@ -107,12 +107,12 @@ calculateTimeTransition(fromContainer: string, toContainer: string): TimeTransit
 **dataMigration.ts** - 数据迁移和版本升级
 ```typescript
 // 迁移检测
-needsMigration(task: Task): boolean
-migrateAllTasks(tasks: Task[]): Task[]
+needsMigration(goal: Goal): boolean
+migrateAllGoals(goals: Goal[]): Goal[]
 
 // 数据版本处理
-migrateTaskTimeFields(task: Task): Task
-validateTaskData(task: Task): ValidationResult
+migrateGoalTimeFields(goal: Goal): Goal
+validateGoalData(goal: Goal): ValidationResult
 ```
 
 **timeSegmentUtils.ts** - 时间段工具
@@ -120,7 +120,7 @@ validateTaskData(task: Task): ValidationResult
 // 时间段处理
 parseTimeSegmentKey(key: string): TimeSegmentInfo
 createTimeSegmentKey(date: Date, horizon: string): string
-getTimeSegmentTasks(tasks: Task[], segmentKey: string): Task[]
+getTimeSegmentGoals(goals: Goal[], segmentKey: string): Goal[]
 ```
 
 ## 关键依赖与配置
@@ -151,7 +151,7 @@ const TIME_BOUNDARIES = {
 const SORT_CONFIG = {
   CACHE_SIZE: 100,
   DEBOUNCE_MS: 300,
-  PERFORMANCE_THRESHOLD: 1000 // 任务数量阈值
+  PERFORMANCE_THRESHOLD: 1000 // 目标数量阈值
 }
 ```
 
@@ -195,13 +195,13 @@ interface DragContext {
 ### 算法复杂度
 
 **排序算法**:
-- `sortTasksByField`: O(n log n) - 使用原生sort
-- `reorderTasks`: O(n) - 线性查找和移动
+- `sortGoalsByField`: O(n log n) - 使用原生sort
+- `reorderGoals`: O(n) - 线性查找和移动
 - 大数据集优化: 使用缓存和增量更新
 
 **时间计算**:
 - `matchesTimeContext`: O(1) - 简单比较操作
-- `createTaskTimeFields`: O(1) - 直接计算
+- `createGoalTimeFields`: O(1) - 直接计算
 - 周数计算使用高效算法
 
 ## 测试与质量
@@ -219,15 +219,15 @@ describe('dateUtils', () => {
 })
 
 // 排序算法测试
-describe('taskSorting', () => {
-  test('sortTasksByField maintains stability', () => {})
-  test('reorderTasks handles edge cases', () => {})
+describe('goalSorting', () => {
+  test('sortGoalsByField maintains stability', () => {})
+  test('reorderGoals handles edge cases', () => {})
   test('performance with large datasets', () => {})
 })
 ```
 
 **性能基准测试**:
-- 1000+任务的排序性能
+- 1000+目标的排序性能
 - 跨时间维度拖拽响应时间
 - 数据迁移的内存使用
 
@@ -236,7 +236,7 @@ describe('taskSorting', () => {
 ### Q: 如何添加新的排序类型？
 A: 
 1. 更新 `SortType` 类型定义
-2. 在 `sortTasksByField` 中添加排序逻辑
+2. 在 `sortGoalsByField` 中添加排序逻辑
 3. 更新相关UI组件的排序选项
 4. 添加对应的测试用例
 
@@ -253,7 +253,7 @@ A:
 - 保持向后兼容性
 - 迁移过程中的错误恢复
 
-### Q: 如何优化大量任务的排序性能？
+### Q: 如何优化大量目标的排序性能？
 A: 
 - 使用缓存避免重复计算
 - 实现增量排序算法
@@ -274,7 +274,7 @@ A:
 - 时间段筛选器
 - 日期匹配算法
 
-**taskTimeUtils.ts** - 任务时间字段处理
+**goalTimeUtils.ts** - 目标时间字段处理
 - 时间字段生成和验证
 - 时间上下文匹配
 - 时间段键值生成
@@ -286,12 +286,12 @@ A:
 
 **timeSegmentUtils.ts** - 时间段工具
 - 时间段解析和生成
-- 时间段任务筛选
+- 时间段目标筛选
 - 跨时间段数据处理
 
-### 任务处理工具
+### 目标处理工具
 
-**taskSorting.ts** - 任务排序核心算法
+**goalSorting.ts** - 目标排序核心算法
 - 多种排序策略实现
 - 拖拽重排序逻辑
 - 排序性能优化
@@ -327,7 +327,7 @@ A:
 
 **智能时间匹配**:
 - 递增精度时间字段匹配
-- 跨时间尺度任务查询
+- 跨时间尺度目标查询
 - 时区感知的时间计算
 
 **安全拖拽机制**:

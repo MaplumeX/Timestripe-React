@@ -1,12 +1,12 @@
 import React, { useMemo, useCallback } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Task } from '../../types'
-import { TaskInput } from '../common/TaskInput'
-import { TaskItem } from '../task/TaskItem'
-import { SortableTaskItem } from '../common/SortableTaskItem'
+import { Goal } from '../../types'
+import { GoalInput } from '../common/GoalInput'
+import { GoalItem } from '../goal/GoalItem'
+import { SortableGoalItem } from '../common/SortableGoalItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
-import { SortType, SortDirection } from '../../utils/taskSorting'
+import { SortType, SortDirection } from '../../utils/goalSorting'
 
 interface UnifiedGoalsPanelProps {
   // 面板类型配置
@@ -18,7 +18,7 @@ interface UnifiedGoalsPanelProps {
   
   // 标准 Column 接口 - 与Horizons对齐
   containerId: string
-  tasks: Task[]
+  goals: Goal[]
   sortType: SortType
   sortDirection: SortDirection
   onSortChange: (sortType: SortType, direction: SortDirection) => void
@@ -47,16 +47,16 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
   referenceDate,
   onDateChange,
   containerId,
-  tasks,
+  goals,
   sortType,
   sortDirection,
   onSortChange,
   className = ''
 }) => {
-  // 任务ID列表（为SortableContext缓存）
-  const taskIds = useMemo(() => {
-    return tasks.map(task => task.id)
-  }, [tasks])
+  // 目标ID列表（为SortableContext缓存）
+  const goalIds = useMemo(() => {
+    return goals.map(goal => goal.id)
+  }, [goals])
   
   // 根据timeType生成配置
   const panelConfig = useMemo(() => {
@@ -162,28 +162,28 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
       <div className="goals-content">
         <SortableContext 
           id={containerId}
-          items={taskIds}
+          items={goalIds}
           strategy={verticalListSortingStrategy}
         >
           <div ref={setNodeRef}>
-            {tasks.length > 0 ? (
-              tasks.map((task) => (
-                <SortableTaskItem key={task.id} id={task.id}>
-                  <TaskItem 
-                    task={task}
+            {goals.length > 0 ? (
+              goals.map((goal) => (
+                <SortableGoalItem key={goal.id} id={goal.id}>
+                  <GoalItem 
+                    goal={goal}
                     showDate={false}
                   />
-                </SortableTaskItem>
+                </SortableGoalItem>
               ))
             ) : null}
           </div>
         </SortableContext>
-        <TaskInput 
+        <GoalInput 
           placeholder={panelConfig.placeholder}
           horizon={panelConfig.horizon}
           defaultDate={panelConfig.defaultDate}
-          onTaskCreated={() => {
-            // Task will be automatically refreshed via data context
+          onGoalCreated={() => {
+            // Goal will be automatically refreshed via data context
           }}
           className="hover-show-input"
         />

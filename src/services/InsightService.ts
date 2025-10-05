@@ -1,10 +1,10 @@
-import { Task, ActivityLog } from '../types'
+import { Goal, ActivityLog } from '../types'
 
 export interface WeekStats {
   weekLabel: string    // "W35" 格式
-  completed: number    // 完成任务数
-  pending: number      // 未完成任务数
-  total: number        // 总任务数
+  completed: number    // 完成目标数
+  pending: number      // 未完成目标数
+  total: number        // 总目标数
 }
 
 export interface MonthlyStats {
@@ -15,9 +15,9 @@ export interface MonthlyStats {
 
 export interface MonthStats {
   monthLabel: string   // "1月", "2月"... "12月"
-  completed: number    // 完成任务数
-  pending: number      // 未完成任务数
-  total: number        // 总任务数
+  completed: number    // 完成目标数
+  pending: number      // 未完成目标数
+  total: number        // 总目标数
 }
 
 export interface YearlyStats {
@@ -29,7 +29,7 @@ export interface HeatmapData {
   date: string         // "2024-01-15" 格式
   dayOfWeek: number    // 0-6 (周日到周六)
   weekIndex: number    // 0-51 (年内周数索引)
-  taskCount: number    // 完成任务数量
+  goalCount: number    // 完成目标数量
   intensity: number    // 0-4 强度等级
 }
 
@@ -38,15 +38,15 @@ export interface ActivityHeatmap {
   endDate: Date        // 当前日期
   totalDays: number    // 365
   data: HeatmapData[]  // 365个数据点
-  maxTasks: number     // 最大任务数（用于强度计算）
+  maxGoals: number     // 最大目标数（用于强度计算）
 }
 
 class InsightService {
   /**
    * 生成年统计数据（最近2年）
    */
-  generateYearlyStats(tasks: Task[], workspaceId: string): YearlyStats[] {
-    const workspaceTasks = tasks.filter(task => task.workspaceId === workspaceId)
+  generateYearlyStats(goals: Goal[], workspaceId: string): YearlyStats[] {
+    const workspaceGoals = goals.filter(goal => goal.workspaceId === workspaceId)
     const result: YearlyStats[] = []
     const now = new Date()
     const currentYear = now.getFullYear()
@@ -58,22 +58,22 @@ class InsightService {
       // 创建年度模板
       const yearStats = this.createYearTemplate(targetYear)
       
-      // 填充实际数据 - 统计在该年计划的所有任务
+      // 填充实际数据 - 统计在该年计划的所有目标
       yearStats.months.forEach(monthStats => {
         const monthNumber = this.getMonthNumberFromLabel(monthStats.monthLabel)
         
-        // 筛选条件：在该年该月计划的任务
-        const monthTasks = workspaceTasks.filter(task => {
+        // 筛选条件：在该年该月计划的目标
+        const monthGoals = workspaceGoals.filter(goal => {
           // 基础条件：必须有年计划且年份匹配
-          if (!task.plannedYear || task.plannedYear !== targetYear) return false
+          if (!goal.plannedYear || goal.plannedYear !== targetYear) return false
           
-          // 精确匹配：有月计划的任务必须月份匹配，无月计划的任务归入所有月份
-          return !task.plannedMonth || task.plannedMonth === monthNumber
+          // 精确匹配：有月计划的目标必须月份匹配，无月计划的目标归入所有月份
+          return !goal.plannedMonth || goal.plannedMonth === monthNumber
         })
         
-        monthStats.completed = monthTasks.filter(task => task.completed).length
-        monthStats.pending = monthTasks.filter(task => !task.completed).length
-        monthStats.total = monthTasks.length
+        monthStats.completed = monthGoals.filter(goal => goal.completed).length
+        monthStats.pending = monthGoals.filter(goal => !goal.completed).length
+        monthStats.total = monthGoals.length
       })
       
       result.push(yearStats)
@@ -83,10 +83,10 @@ class InsightService {
   }
 
   /**
-   * 生成任务活动热力图（最近365天）
+   * 生成目标活动热力图（最近365天）
    */
-  generateActivityHeatmap(tasks: Task[], workspaceId: string): ActivityHeatmap {
-    const workspaceTasks = tasks.filter(task => task.workspaceId === workspaceId)
+  generateActivityHeatmap(goals: Goal[], workspaceId: string): ActivityHeatmap {
+    const workspaceGoals = goals.filter(goal => goal.workspaceId === workspaceId)
     const now = new Date()
     
     // 计算365天前的日期
@@ -102,40 +102,40 @@ class InsightService {
     // 创建热力图模板
     const heatmapTemplate = this.createHeatmapTemplate(startDate, now)
     
-    // 统计每日完成任务数量
-    const dailyTaskCounts = new Map<string, number>()
+    // 统计每日完成目标数量
+    const dailyGoalCounts = new Map<string, number>()
     
-    workspaceTasks
-      .filter(task => task.completed) // 只统计已完成任务
-      .forEach(task => {
-        if (!task.updatedAt) return
+    workspaceGoals
+      .filter(goal => goal.completed) // 只统计已完成目标
+      .forEach(goal => {
+        if (!goal.updatedAt) return
         
-        const taskDate = new Date(task.updatedAt)
-        if (taskDate >= startDate && taskDate <= now) {
-          const dateKey = taskDate.toISOString().split('T')[0]
-          dailyTaskCounts.set(dateKey, (dailyTaskCounts.get(dateKey) || 0) + 1)
+        const goalDate = new Date(goal.updatedAt)
+        if (goalDate >= startDate && goalDate <= now) {
+          const dateKey = goalDate.toISOString().split('T')[0]
+          dailyGoalCounts.set(dateKey, (dailyGoalCounts.get(dateKey) || 0) + 1)
         }
       })
     
-    // 计算最大任务数用于强度等级
-    const maxTasks = Math.max(...Array.from(dailyTaskCounts.values()), 1)
+    // 计算最大目标数用于强度等级
+    const maxGoals = Math.max(...Array.from(dailyGoalCounts.values()), 1)
     
     // 填充实际数据
     heatmapTemplate.data.forEach(dayData => {
-      const taskCount = dailyTaskCounts.get(dayData.date) || 0
-      dayData.taskCount = taskCount
-      dayData.intensity = this.calculateIntensity(taskCount, maxTasks)
+      const goalCount = dailyGoalCounts.get(dayData.date) || 0
+      dayData.goalCount = goalCount
+      dayData.intensity = this.calculateIntensity(goalCount, maxGoals)
     })
     
-    heatmapTemplate.maxTasks = maxTasks
+    heatmapTemplate.maxGoals = maxGoals
     return heatmapTemplate
   }
 
   /**
    * 生成月统计数据（最近4个月）
    */
-  generateMonthlyStats(tasks: Task[], workspaceId: string): MonthlyStats[] {
-    const workspaceTasks = tasks.filter(task => task.workspaceId === workspaceId)
+  generateMonthlyStats(goals: Goal[], workspaceId: string): MonthlyStats[] {
+    const workspaceGoals = goals.filter(goal => goal.workspaceId === workspaceId)
     const result: MonthlyStats[] = []
     const now = new Date()
     
@@ -148,22 +148,22 @@ class InsightService {
       // 创建月度模板
       const monthStats = this.createMonthTemplate(year, month)
       
-      // 填充实际数据 - 统计在该周计划的所有任务
+      // 填充实际数据 - 统计在该周计划的所有目标
       monthStats.weeks.forEach(weekStats => {
         const weekNumber = parseInt(weekStats.weekLabel.substring(1))
         
-        // 筛选条件：在该周计划的任务
-        const weekTasks = workspaceTasks.filter(task => {
+        // 筛选条件：在该周计划的目标
+        const weekGoals = workspaceGoals.filter(goal => {
           // 必须有周计划字段
-          if (!task.plannedWeek || !task.plannedYear) return false
+          if (!goal.plannedWeek || !goal.plannedYear) return false
           
           // 必须在目标年份和周数
-          return task.plannedYear === year && task.plannedWeek === weekNumber
+          return goal.plannedYear === year && goal.plannedWeek === weekNumber
         })
         
-        weekStats.completed = weekTasks.filter(task => task.completed).length
-        weekStats.pending = weekTasks.filter(task => !task.completed).length
-        weekStats.total = weekTasks.length
+        weekStats.completed = weekGoals.filter(goal => goal.completed).length
+        weekStats.pending = weekGoals.filter(goal => !goal.completed).length
+        weekStats.total = weekGoals.length
       })
       
       result.push(monthStats)
@@ -191,7 +191,7 @@ class InsightService {
         date: dateString,
         dayOfWeek,
         weekIndex, // 不再限制周数，使用实际计算值
-        taskCount: 0,
+        goalCount: 0,
         intensity: 0
       })
       
@@ -203,15 +203,15 @@ class InsightService {
       endDate: new Date(endDate),
       totalDays: data.length,
       data,
-      maxTasks: 0
+      maxGoals: 0
     }
   }
   
-  private calculateIntensity(taskCount: number, maxTasks: number): number {
-    if (taskCount === 0) return 0
-    if (taskCount <= 2) return 1
-    if (taskCount <= 5) return 2
-    if (taskCount <= 9) return 3
+  private calculateIntensity(goalCount: number, maxGoals: number): number {
+    if (goalCount === 0) return 0
+    if (goalCount <= 2) return 1
+    if (goalCount <= 5) return 2
+    if (goalCount <= 9) return 3
     return 4
   }
   

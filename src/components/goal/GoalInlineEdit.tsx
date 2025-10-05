@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 
-interface TaskInlineEditProps {
+interface GoalInlineEditProps {
   title: string
   description: string
   onTitleChange: (title: string) => void
@@ -10,7 +10,7 @@ interface TaskInlineEditProps {
   level?: number
 }
 
-export const TaskInlineEdit: React.FC<TaskInlineEditProps> = React.memo(({
+export const GoalInlineEdit: React.FC<GoalInlineEditProps> = React.memo(({
   title,
   description,
   onTitleChange,
@@ -42,42 +42,42 @@ export const TaskInlineEdit: React.FC<TaskInlineEditProps> = React.memo(({
 
   return (
     <div 
-      className="task-item editing"
+      className="goal-item editing"
       style={{ marginLeft: `${level * 20}px` }}
     >
-      <div className="task-edit-form">
+      <div className="goal-edit-form">
         <input
           ref={titleInputRef}
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="task-edit-input"
-          placeholder="Task title..."
-          aria-label="Task title"
+          className="goal-edit-input"
+          placeholder="Goal title..."
+          aria-label="Goal title"
         />
         
         <textarea
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="task-edit-textarea"
+          className="goal-edit-textarea"
           placeholder="Description..."
           rows={2}
-          aria-label="Task description"
+          aria-label="Goal description"
         />
 
-        <div className="task-edit-actions">
+        <div className="goal-edit-actions">
           <button 
             onClick={onCancel} 
-            className="task-edit-btn cancel"
+            className="goal-edit-btn cancel"
             type="button"
           >
             Cancel
           </button>
           <button 
             onClick={onSave} 
-            className="task-edit-btn save" 
+            className="goal-edit-btn save" 
             disabled={!canSave}
             type="button"
           >
@@ -89,4 +89,4 @@ export const TaskInlineEdit: React.FC<TaskInlineEditProps> = React.memo(({
   )
 })
 
-TaskInlineEdit.displayName = 'TaskInlineEdit'
+GoalInlineEdit.displayName = 'GoalInlineEdit'

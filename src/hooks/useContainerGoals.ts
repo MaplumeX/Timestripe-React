@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { Task, SortDirection } from '../types'
-import { matchesTimeContext } from '../utils/taskTimeUtils'
-import { sortTasksByField, SortType } from '../utils/taskSorting'
+import { Goal, SortDirection } from '../types'
+import { matchesTimeContext } from '../utils/goalTimeUtils'
+import { sortGoalsByField, SortType } from '../utils/goalSorting'
 
 interface TimeSlice {
   id: string
@@ -17,11 +17,11 @@ interface SortState {
   direction: SortDirection
 }
 
-interface UseContainerTasksProps {
-  // 基础任务数据 - 支持多个任务源
-  taskSources: {
-    baseTasks: Task[]
-    contextTasks?: Task[]
+interface UseContainerGoalsProps {
+  // 基础目标数据 - 支持多个目标源
+  goalSources: {
+    baseGoals: Goal[]
+    contextGoals?: Goal[]
   }
   
   // 时间片配置
@@ -37,24 +37,24 @@ interface UseContainerTasksProps {
   contextType?: 'day' | 'week' | 'month' | 'year'
 }
 
-export const useContainerTasks = ({
-  taskSources,
+export const useContainerGoals = ({
+  goalSources,
   timeSlices,
   contextColumn,
   sortStates,
   viewType,
   timeContext,
   contextType
-}: UseContainerTasksProps): Record<string, Task[]> => {
+}: UseContainerGoalsProps): Record<string, Goal[]> => {
   
   return useMemo(() => {
-    const tasks: Record<string, Task[]> = {}
+    const goals: Record<string, Goal[]> = {}
     
-    // 处理时间片任务
+    // 处理时间片目标
     timeSlices.forEach((slice, index) => {
-      // 过滤匹配时间上下文的任务
-      const filteredTasks = taskSources.baseTasks.filter(task => 
-        !task.parentId && matchesTimeContext(task, slice.date, timeContext)
+      // 过滤匹配时间上下文的目标
+      const filteredGoals = goalSources.baseGoals.filter(goal => 
+        !goal.parentId && matchesTimeContext(goal, slice.date, timeContext)
       )
       
       // 获取对应列的排序配置
@@ -70,14 +70,14 @@ export const useContainerTasks = ({
       }
       
       // 应用排序
-      const sortedTasks = sortTasksByField(filteredTasks, sortConfig.type, sortConfig.direction)
-      tasks[slice.containerId] = sortedTasks
+      const sortedGoals = sortGoalsByField(filteredGoals, sortConfig.type, sortConfig.direction)
+      goals[slice.containerId] = sortedGoals
     })
     
-    // 处理上下文列任务（如果存在）
-    if (contextColumn && taskSources.contextTasks && contextType) {
-      const filteredContextTasks = taskSources.contextTasks.filter(task => 
-        !task.parentId && matchesTimeContext(task, contextColumn.date, contextType)
+    // 处理上下文列目标（如果存在）
+    if (contextColumn && goalSources.contextGoals && contextType) {
+      const filteredContextGoals = goalSources.contextGoals.filter(goal => 
+        !goal.parentId && matchesTimeContext(goal, contextColumn.date, contextType)
       )
       
       // 获取上下文列的排序配置
@@ -90,14 +90,14 @@ export const useContainerTasks = ({
         contextSortConfig = sortStates[contextKey] || { type: 'createdAt', direction: 'desc' }
       }
       
-      const sortedContextTasks = sortTasksByField(filteredContextTasks, contextSortConfig.type, contextSortConfig.direction)
-      tasks[contextColumn.containerId] = sortedContextTasks
+      const sortedContextGoals = sortGoalsByField(filteredContextGoals, contextSortConfig.type, contextSortConfig.direction)
+      goals[contextColumn.containerId] = sortedContextGoals
     }
     
-    return tasks
+    return goals
   }, [
-    taskSources.baseTasks,
-    taskSources.contextTasks,
+    goalSources.baseGoals,
+    goalSources.contextGoals,
     timeSlices,
     contextColumn,
     sortStates,

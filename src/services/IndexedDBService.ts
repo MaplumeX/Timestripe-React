@@ -1,4 +1,4 @@
-import { Task, ActivityLog, Workspace } from '../types'
+import { Goal, ActivityLog, Workspace } from '../types'
 
 class IndexedDBService {
   private db: IDBDatabase | null = null
@@ -18,14 +18,14 @@ class IndexedDBService {
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result
 
-        // 创建 tasks 存储
-        if (!db.objectStoreNames.contains('tasks')) {
-          const tasksStore = db.createObjectStore('tasks', { keyPath: 'id' })
-          tasksStore.createIndex('createdAt', 'createdAt')
-          tasksStore.createIndex('completed', 'completed')
-          tasksStore.createIndex('parentId', 'parentId')
-          tasksStore.createIndex('level', 'level')
-          tasksStore.createIndex('workspaceId', 'workspaceId')
+        // 创建 goals 存储
+        if (!db.objectStoreNames.contains('goals')) {
+          const goalsStore = db.createObjectStore('goals', { keyPath: 'id' })
+          goalsStore.createIndex('createdAt', 'createdAt')
+          goalsStore.createIndex('completed', 'completed')
+          goalsStore.createIndex('parentId', 'parentId')
+          goalsStore.createIndex('level', 'level')
+          goalsStore.createIndex('workspaceId', 'workspaceId')
         }
 
         // 创建 activityLogs 存储
@@ -154,36 +154,36 @@ class IndexedDBService {
     })
   }
 
-  // Task methods
-  async addTask(task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
+  // Goal methods
+  async addGoal(goal: Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
     const id = crypto.randomUUID()
     
     // 确保层级字段有默认值
-    const newTask: Task = {
-      ...task,
+    const newGoal: Goal = {
+      ...goal,
       id,
       createdAt: new Date(),
       updatedAt: new Date(),
       // 层级字段默认值
-      childrenIds: task.childrenIds || [],
-      level: task.level || 0
+      childrenIds: goal.childrenIds || [],
+      level: goal.level || 0
     }
     
-    await this.add('tasks', newTask)
+    await this.add('goals', newGoal)
     
-    // 如果有父任务，更新父任务的子任务列表
-    if (task.parentId) {
-      await this.addChildToParent(task.parentId, id)
+    // 如果有父目标，更新父目标的子目标列表
+    if (goal.parentId) {
+      await this.addChildToParent(goal.parentId, id)
     }
     
     return id
   }
 
-  // 将子任务ID添加到父任务的childrenIds中
+  // 将子目标ID添加到父目标的childrenIds中
   private async addChildToParent(parentId: string, childId: string): Promise<void> {
-    const parent = await this.getTask(parentId)
+    const parent = await this.getGoal(parentId)
     if (parent) {
-      // 确保 childrenIds 字段存在，为旧任务提供默认值
+      // 确保 childrenIds 字段存在，为旧目标提供默认值
       const existingChildrenIds = parent.childrenIds || []
       const updatedParent = {
         ...parent,
@@ -191,15 +191,15 @@ class IndexedDBService {
         level: parent.level || 0,
         updatedAt: new Date()
       }
-      await this.update('tasks', parentId, updatedParent)
+      await this.update('goals', parentId, updatedParent)
     }
   }
 
-  // 从父任务的childrenIds中移除子任务ID
+  // 从父目标的childrenIds中移除子目标ID
   private async removeChildFromParent(parentId: string, childId: string): Promise<void> {
-    const parent = await this.getTask(parentId)
+    const parent = await this.getGoal(parentId)
     if (parent) {
-      // 确保 childrenIds 字段存在，为旧任务提供默认值
+      // 确保 childrenIds 字段存在，为旧目标提供默认值
       const existingChildrenIds = parent.childrenIds || []
       const updatedParent = {
         ...parent,
@@ -207,7 +207,7 @@ class IndexedDBService {
         level: parent.level || 0,
         updatedAt: new Date()
       }
-      await this.update('tasks', parentId, updatedParent)
+      await this.update('goals', parentId, updatedParent)
     }
   }
 
@@ -247,103 +247,103 @@ class IndexedDBService {
     })
   }
 
-  async getTask(id: string): Promise<Task | null> {
-    const task = await this.get('tasks', id)
-    if (!task) return null
+  async getGoal(id: string): Promise<Goal | null> {
+    const goal = await this.get('goals', id)
+    if (!goal) return null
     
-    // 为旧任务添加默认的层级字段
+    // 为旧目标添加默认的层级字段
     return {
-      ...task,
-      childrenIds: task.childrenIds || [],
-      level: task.level || 0
+      ...goal,
+      childrenIds: goal.childrenIds || [],
+      level: goal.level || 0
     }
   }
 
-  async getAllTasks(): Promise<Task[]> {
-    const tasks = await this.getAll('tasks')
-    // 为旧任务添加默认的层级字段并按创建时间排序
-    const tasksWithDefaults = tasks.map(task => ({
-      ...task,
-      childrenIds: task.childrenIds || [],
-      level: task.level || 0
+  async getAllGoals(): Promise<Goal[]> {
+    const goals = await this.getAll('goals')
+    // 为旧目标添加默认的层级字段并按创建时间排序
+    const goalsWithDefaults = goals.map(goal => ({
+      ...goal,
+      childrenIds: goal.childrenIds || [],
+      level: goal.level || 0
     }))
-    tasksWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-    return tasksWithDefaults
+    goalsWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    return goalsWithDefaults
   }
 
-  async updateTask(id: string, updates: Partial<Task>): Promise<void> {
-    const existing = await this.getTask(id)
+  async updateGoal(id: string, updates: Partial<Goal>): Promise<void> {
+    const existing = await this.getGoal(id)
     if (!existing) {
-      throw new Error('Task not found')
+      throw new Error('Goal not found')
     }
-    await this.update('tasks', id, { ...existing, ...updates, updatedAt: new Date() })
+    await this.update('goals', id, { ...existing, ...updates, updatedAt: new Date() })
   }
 
-  async deleteTask(id: string): Promise<void> {
-    const task = await this.getTask(id)
-    if (task) {
-      // 如果有父任务，从父任务的子任务列表中移除
-      if (task.parentId) {
-        await this.removeChildFromParent(task.parentId, id)
+  async deleteGoal(id: string): Promise<void> {
+    const goal = await this.getGoal(id)
+    if (goal) {
+      // 如果有父目标，从父目标的子目标列表中移除
+      if (goal.parentId) {
+        await this.removeChildFromParent(goal.parentId, id)
       }
       
-      // 删除任务
-      await this.delete('tasks', id)
+      // 删除目标
+      await this.delete('goals', id)
     }
   }
 
-  // 获取子任务
-  async getChildTasks(parentId: string): Promise<Task[]> {
+  // 获取子目标
+  async getChildGoals(parentId: string): Promise<Goal[]> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'))
         return
       }
 
-      const transaction = this.db.transaction('tasks', 'readonly')
-      const store = transaction.objectStore('tasks')
+      const transaction = this.db.transaction('goals', 'readonly')
+      const store = transaction.objectStore('goals')
       const index = store.index('parentId')
       const request = index.getAll(parentId)
 
       request.onerror = () => reject(request.error)
       request.onsuccess = () => {
-        const tasks = request.result as Task[]
-        // 为旧任务添加默认的层级字段并按sortOrder排序
-        const tasksWithDefaults = tasks.map(task => ({
-          ...task,
-          childrenIds: task.childrenIds || [],
-          level: task.level || 0
+        const goals = request.result as Goal[]
+        // 为旧目标添加默认的层级字段并按sortOrder排序
+        const goalsWithDefaults = goals.map(goal => ({
+          ...goal,
+          childrenIds: goal.childrenIds || [],
+          level: goal.level || 0
         }))
-        tasksWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-        resolve(tasksWithDefaults)
+        goalsWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+        resolve(goalsWithDefaults)
       }
     })
   }
 
-  // 获取根任务（没有父任务的任务）
-  async getRootTasks(): Promise<Task[]> {
+  // 获取根目标（没有父目标的目标）
+  async getRootGoals(): Promise<Goal[]> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'))
         return
       }
 
-      const transaction = this.db.transaction('tasks', 'readonly')
-      const store = transaction.objectStore('tasks')
+      const transaction = this.db.transaction('goals', 'readonly')
+      const store = transaction.objectStore('goals')
       const request = store.getAll()
 
       request.onerror = () => reject(request.error)
       request.onsuccess = () => {
-        const allTasks = request.result as Task[]
-        const rootTasks = allTasks.filter(task => !task.parentId)
-        // 为旧任务添加默认的层级字段并按sortOrder排序
-        const rootTasksWithDefaults = rootTasks.map(task => ({
-          ...task,
-          childrenIds: task.childrenIds || [],
-          level: task.level || 0
+        const allGoals = request.result as Goal[]
+        const rootGoals = allGoals.filter(goal => !goal.parentId)
+        // 为旧目标添加默认的层级字段并按sortOrder排序
+        const rootGoalsWithDefaults = rootGoals.map(goal => ({
+          ...goal,
+          childrenIds: goal.childrenIds || [],
+          level: goal.level || 0
         }))
-        rootTasksWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-        resolve(rootTasksWithDefaults)
+        rootGoalsWithDefaults.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+        resolve(rootGoalsWithDefaults)
       }
     })
   }
@@ -395,52 +395,52 @@ class IndexedDBService {
 
   // 时间段管理方法
   /**
-   * 获取指定时间段内的任务
+   * 获取指定时间段内的目标
    * @param timeSegmentKey 时间段标识符，如 "days:2024-08-27"
-   * @returns 该时间段内的任务数组，按sortOrder排序
+   * @returns 该时间段内的目标数组，按sortOrder排序
    */
-  async getTasksInTimeSegment(timeSegmentKey: string): Promise<Task[]> {
-    const allTasks = await this.getAllTasks()
+  async getGoalsInTimeSegment(timeSegmentKey: string): Promise<Goal[]> {
+    const allGoals = await this.getAllGoals()
     const [horizon, timeValue] = timeSegmentKey.split(':')
     
-    const tasksInSegment = allTasks.filter(task => {
+    const goalsInSegment = allGoals.filter(goal => {
       try {
-        // 根据horizon类型匹配任务
+        // 根据horizon类型匹配目标
         switch (horizon) {
           case 'days':
           case 'hours':
-            if (!task.plannedDay) return false
-            const taskDate = task.plannedDay.toISOString().split('T')[0]
-            return taskDate === timeValue && task.horizon === horizon
+            if (!goal.plannedDay) return false
+            const goalDate = goal.plannedDay.toISOString().split('T')[0]
+            return goalDate === timeValue && goal.horizon === horizon
           
           case 'weeks': {
-            if (!task.plannedWeek || task.horizon !== 'weeks') return false
-            const taskWeekKey = `${task.plannedYear}-W${String(task.plannedWeek).padStart(2, '0')}`
-            return taskWeekKey === timeValue
+            if (!goal.plannedWeek || goal.horizon !== 'weeks') return false
+            const goalWeekKey = `${goal.plannedYear}-W${String(goal.plannedWeek).padStart(2, '0')}`
+            return goalWeekKey === timeValue
           }
           
           case 'months': {
-            if (!task.plannedMonth || task.horizon !== 'months') return false
-            const taskMonthKey = `${task.plannedYear}-${String(task.plannedMonth).padStart(2, '0')}`
-            return taskMonthKey === timeValue
+            if (!goal.plannedMonth || goal.horizon !== 'months') return false
+            const goalMonthKey = `${goal.plannedYear}-${String(goal.plannedMonth).padStart(2, '0')}`
+            return goalMonthKey === timeValue
           }
           
           case 'years':
-            if (task.horizon !== 'years') return false
-            return String(task.plannedYear) === timeValue
+            if (goal.horizon !== 'years') return false
+            return String(goal.plannedYear) === timeValue
           
           default:
             return false
         }
       } catch (error) {
-        console.warn('Error filtering task for time segment:', error)
+        console.warn('Error filtering goal for time segment:', error)
         return false
       }
     })
     
     // 按创建时间排序
-    tasksInSegment.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-    return tasksInSegment
+    goalsInSegment.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    return goalsInSegment
   }
 
   // Workspace operations
@@ -484,8 +484,8 @@ class IndexedDBService {
     await this.delete('workspaces', id)
   }
 
-  async getTasksByWorkspace(workspaceId: string): Promise<Task[]> {
-    return await this.getByIndex('tasks', 'workspaceId', workspaceId)
+  async getGoalsByWorkspace(workspaceId: string): Promise<Goal[]> {
+    return await this.getByIndex('goals', 'workspaceId', workspaceId)
   }
 
 }

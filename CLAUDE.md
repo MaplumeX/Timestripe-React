@@ -9,7 +9,7 @@
 
 ## 项目愿景
 
-Timestripe React（OpenHorizons）是一个基于React的现代时间管理应用，采用创新的"时间地平线"概念，帮助用户在不同时间尺度上规划和管理任务。项目核心理念是通过分层时间管理（小时/天/周/月/年），让用户能够同时关注短期执行与长期目标，实现时间管理的全景化视图。
+Timestripe React（OpenHorizons）是一个基于React的现代时间管理应用，采用创新的"时间地平线"概念，帮助用户在不同时间尺度上规划和管理目标。项目核心理念是通过分层时间管理（小时/天/周/月/年），让用户能够同时关注短期执行与长期目标，实现时间管理的全景化视图。
 
 ## 架构总览
 
@@ -18,14 +18,14 @@ Timestripe React（OpenHorizons）是一个基于React的现代时间管理应�
 - **构建工具**: Vite 5.0.0 (端口3000，自动打开浏览器)
 - **状态管理**: Context API (DataContext, SettingsContext)
 - **数据存储**: IndexedDB (客户端本地存储，工作空间隔离)
-- **拖拽交互**: @dnd-kit/core 6.3.1 (支持跨时间尺度任务移动)
+- **拖拽交互**: @dnd-kit/core 6.3.1 (支持跨时间尺度目标移动)
 - **样式系统**: CSS Variables + 模块化CSS + 双主题支持 + 国际化
 - **开发工具**: ESLint, TypeScript严格模式, 自动JSX转换
 
 ### 核心设计概念
 1. **时间地平线 (Time Horizons)**: 将时间分为5个尺度层级
    - Hours: 小时级精细管理
-   - Days: 日常任务规划
+   - Days: 日常目标规划
    - Weeks: 周度目标追踪
    - Months: 月度项目管理
    - Years: 年度愿景规划
@@ -37,10 +37,10 @@ Timestripe React（OpenHorizons）是一个基于React的现代时间管理应�
    - **Workspace**: 多工作空间管理
    - **Insights**: 数据洞察 + 活动热力图
 
-3. **层级任务管理**: 支持任务与子任务的无限嵌套
-4. **跨时间维度拖拽**: 任务可在不同时间尺度间自由移动
-5. **活动日志追踪**: 完整的任务操作历史记录
-6. **多工作空间隔离**: 支持任务按工作空间完全隔离管理
+3. **层级目标管理**: 支持目标与子目标的无限嵌套
+4. **跨时间维度拖拽**: 目标可在不同时间尺度间自由移动
+5. **活动日志追踪**: 完整的目标操作历史记录
+6. **多工作空间隔离**: 支持目标按工作空间完全隔离管理
 7. **智能主题系统**: 支持亮色、暗色主题及系统跟随模式
 8. **国际化支持**: 中英文日期格式，支持扩展更多语言
 
@@ -63,7 +63,7 @@ graph TD
     C --> M["📊 progress"];
     C --> N["📦 common"];
     C --> O["🎯 icons"];
-    C --> P["✅ task"];
+    C --> P["✅ goal"];
     C --> Q["📅 calendar"];
     C --> R["💡 insights"];
     C --> S["🏢 workspace"];
@@ -75,7 +75,7 @@ graph TD
     E --> W["💾 IndexedDBService"];
     E --> X["📈 InsightService"];
 
-    F --> Y["✅ task hooks"];
+    F --> Y["✅ goal hooks"];
     F --> Z["🖱️ ui hooks"];
     F --> AA["📊 data hooks"];
 
@@ -105,12 +105,12 @@ graph TD
 
 | 模块路径 | 职责描述 | 关键文件 | 覆盖率 |
 |---------|----------|----------|--------|
-| [src/components](./src/components/CLAUDE.md) | React组件库 | 布局、时间视图、任务组件、图标系统 | ✅ 完整 (70+ 组件) |
+| [src/components](./src/components/CLAUDE.md) | React组件库 | 布局、时间视图、目标组件、图标系统 | ✅ 完整 (70+ 组件) |
 | [src/contexts](./src/contexts/CLAUDE.md) | 全局状态管理 | DataContext、SettingsContext | ✅ 完整 (2/2) |
 | [src/services](./src/services/CLAUDE.md) | 数据服务层 | DataService、IndexedDBService、InsightService | ✅ 完整 (3/3) |
-| [src/hooks](./src/hooks/CLAUDE.md) | 自定义钩子 | 任务操作、拖拽处理、状态管理 | ✅ 完整 (16+ hooks) |
+| [src/hooks](./src/hooks/CLAUDE.md) | 自定义钩子 | 目标操作、拖拽处理、状态管理 | ✅ 完整 (16+ hooks) |
 | [src/utils](./src/utils/CLAUDE.md) | 工具函数库 | 时间计算、排序、拖拽、数据迁移、主题工具 | ✅ 完整 (14+ utils) |
-| [src/types](./src/types/CLAUDE.md) | TypeScript类型定义 | 任务模型、界面状态、日志类型 | ✅ 完整 (1/1) |
+| [src/types](./src/types/CLAUDE.md) | TypeScript类型定义 | 目标模型、界面状态、日志类型 | ✅ 完整 (1/1) |
 | [src/styles](./src/styles/CLAUDE.md) | 样式系统 | 主题系统、全局样式、模块化CSS | ✅ 完整 (12+ files) |
 | [src/constants](./src/constants/CLAUDE.md) | 常量定义 | 视图常量、时间导航、动画配置 | ✅ 完整 (1/1) |
 
@@ -194,7 +194,7 @@ src/
 │   ├── workspace/  # 工作空间管理 (Cards, Forms, CRUD)
 │   ├── common/     # 通用组件 (模态框、输入框、排序菜单、主题切换)
 │   ├── icons/      # SVG图标组件 (28个模块化图标)
-│   └── task/       # 任务相关 (TaskItem, Hierarchy, ColorPicker)
+│   └── goal/       # 目标相关 (GoalItem, Hierarchy, ColorPicker)
 ├── contexts/       # React Context状态管理 (2个核心上下文)
 ├── services/       # 数据服务与API层 (3个核心服务)
 ├── hooks/          # 自定义React Hooks (16个专用hooks)
@@ -213,9 +213,9 @@ src/
 4. **服务层模式**: 数据访问与UI解耦
 5. **主题系统模式**: CSS变量驱动的动态主题
 6. **五视图架构模式**: 统一数据层，多样展示形式
-7. **跨时间维度拖拽模式**: 时间尺度间任务自由移动
+7. **跨时间维度拖拽模式**: 时间尺度间目标自由移动
 8. **增量时间字段设计**: 递增精度的时间数据模型
-9. **分层任务管理模式**: 无限嵌套的任务层级系统
+9. **分层目标管理模式**: 无限嵌套的目标层级系统
 10. **类型安全开发模式**: TypeScript严格模式全覆盖
 11. **国际化支持模式**: 中英文日期格式，可扩展多语言
 12. **常量管理模式**: 集中化配置，类型安全常量
@@ -285,7 +285,7 @@ IndexedDB (Storage Layer)
 
 **优先测试范围** (按重要性排序):
 1. **核心服务层**: DataService, IndexedDBService, InsightService
-2. **复杂交互**: 拖拽功能, 任务层级管理, 工作空间隔离
+2. **复杂交互**: 拖拽功能, 目标层级管理, 工作空间隔离
 3. **数据完整性**: dataMigration utils, 时间字段计算
 4. **主题系统**: 动态主题切换, CSS变量兼容性
 5. **国际化功能**: 日期格式化, 语言切换
@@ -300,10 +300,10 @@ IndexedDB (Storage Layer)
 - **导入顺序**: React → 第三方库 → 本地模块
 
 ### 命名约定
-- **组件**: `PascalCase` (如: `TaskItem`, `HorizonsDashboard`)
-- **Hooks**: `use` + `PascalCase` (如: `useTaskActions`, `useInsightData`)
-- **工具函数**: `camelCase` (如: `sortTasksByField`, `getThemeColor`)
-- **类型定义**: `PascalCase` + Interface (如: `Task`, `ActivityLog`)
+- **组件**: `PascalCase` (如: `GoalItem`, `HorizonsDashboard`)
+- **Hooks**: `use` + `PascalCase` (如: `useGoalActions`, `useInsightData`)
+- **工具函数**: `camelCase` (如: `sortGoalsByField`, `getThemeColor`)
+- **类型定义**: `PascalCase` + Interface (如: `Goal`, `ActivityLog`)
 - **常量**: `UPPER_SNAKE_CASE` (如: `TIME_NAVIGATION`, `DRAG_ANIMATION`)
 
 ### 性能优化指导
@@ -318,12 +318,12 @@ IndexedDB (Storage Layer)
 ### 开发助手提示
 - **添加功能**: 优先考虑时间地平线概念的一致性与五视图模式兼容性
 - **重构代码**: 保持组件职责单一，避免God Component，维护工作空间隔离
-- **性能优化**: 关注大量任务场景下的渲染性能，优化拖拽交互流畅性
+- **性能优化**: 关注大量目标场景下的渲染性能，优化拖拽交互流畅性
 - **用户体验**: 拖拽操作需提供清晰的视觉反馈，确保主题切换无闪烁
 
 ### 常见开发场景
 1. **新增时间视图**: 继承现有Column组件模式，更新路由和时间计算逻辑
-2. **扩展任务属性**: 更新Task接口，处理数据迁移，更新相关组件和服务
+2. **扩展目标属性**: 更新Goal接口，处理数据迁移，更新相关组件和服务
 3. **添加交互功能**: 使用现有拖拽hooks，确保跨时间维度兼容性
 4. **优化查询性能**: 利用IndexedDB索引和缓存策略，使用优化hooks
 5. **新增主题色**: 在themes.css中定义CSS变量，使用themeUtils动态获取
@@ -331,7 +331,7 @@ IndexedDB (Storage Layer)
 
 ### 代码审查要点
 - 是否正确处理时间字段 (plannedYear, plannedMonth, plannedWeek等)
-- 任务层级操作是否维护了数据一致性
+- 目标层级操作是否维护了数据一致性
 - 拖拽操作是否支持所有时间维度和视图模式
 - 新功能是否添加了相应的活动日志记录
 - 工作空间隔离是否正确实现，数据不互相污染

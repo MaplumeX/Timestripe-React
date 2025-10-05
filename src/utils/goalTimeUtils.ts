@@ -1,11 +1,11 @@
-import { Task } from '../types'
+import { Goal } from '../types'
 
-export type TaskPrecision = 'year' | 'month' | 'week' | 'day'
+export type GoalPrecision = 'year' | 'month' | 'week' | 'day'
 
-export const getTaskPrecision = (task: Task): TaskPrecision => {
-  if (task.plannedDay !== undefined) return 'day'
-  if (task.plannedWeek !== undefined) return 'week'  
-  if (task.plannedMonth !== undefined) return 'month'
+export const getGoalPrecision = (goal: Goal): GoalPrecision => {
+  if (goal.plannedDay !== undefined) return 'day'
+  if (goal.plannedWeek !== undefined) return 'week'  
+  if (goal.plannedMonth !== undefined) return 'month'
   return 'year'
 }
 
@@ -39,28 +39,28 @@ export const getWeekStart = (date: Date): Date => {
   return startOfWeek
 }
 
-export const matchesTimeContext = (task: Task, referenceDate: Date, expectedPrecision: TaskPrecision): boolean => {
-  const taskPrecision = getTaskPrecision(task)
+export const matchesTimeContext = (goal: Goal, referenceDate: Date, expectedPrecision: GoalPrecision): boolean => {
+  const goalPrecision = getGoalPrecision(goal)
   
-  // Only show tasks that match the expected precision level
-  if (taskPrecision !== expectedPrecision) return false
+  // Only show goals that match the expected precision level
+  if (goalPrecision !== expectedPrecision) return false
   
   const referenceYear = referenceDate.getFullYear()
   const referenceMonth = referenceDate.getMonth() + 1 // Convert to 1-12
   
   // Year must always match
-  if (task.plannedYear !== referenceYear) return false
+  if (goal.plannedYear !== referenceYear) return false
   
   switch (expectedPrecision) {
     case 'day':
-      return task.plannedDay ? isSameDay(task.plannedDay, referenceDate) : false
+      return goal.plannedDay ? isSameDay(goal.plannedDay, referenceDate) : false
       
     case 'week':
       const referenceWeekNumber = getWeekNumber(referenceDate)
-      return task.plannedWeek === referenceWeekNumber
+      return goal.plannedWeek === referenceWeekNumber
       
     case 'month':
-      return task.plannedMonth === referenceMonth
+      return goal.plannedMonth === referenceMonth
       
     case 'year':
       return true // Year already matched above
@@ -70,7 +70,7 @@ export const matchesTimeContext = (task: Task, referenceDate: Date, expectedPrec
   }
 }
 
-export const createTaskTimeFields = (referenceDate: Date, precision: TaskPrecision) => {
+export const createGoalTimeFields = (referenceDate: Date, precision: GoalPrecision) => {
   const targetDate = new Date(referenceDate)
   targetDate.setHours(0, 0, 0, 0) // Normalize to start of day
   

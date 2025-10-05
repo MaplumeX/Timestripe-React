@@ -20,11 +20,11 @@ types/
 **使用模式**:
 ```typescript
 // 从统一入口导入类型
-import { Task, ActivityLog, ActiveModule } from '../types'
-import type { DayTask, WeekTask, MonthTask, YearTask } from '../types'
+import { Goal, ActivityLog, ActiveModule } from '../types'
+import type { DayGoal, WeekGoal, MonthGoal, YearGoal } from '../types'
 
 // 类型扩展和组合
-interface ExtendedTask extends Task {
+interface ExtendedGoal extends Goal {
   customField: string
 }
 ```
@@ -50,55 +50,55 @@ export type SortDirection = 'asc' | 'desc'
 export type SortType = 'createdAt' | 'updatedAt' | 'alphabetical' | 'backgroundColor' | 'custom'
 ```
 
-### 任务数据模型
+### 目标数据模型
 
-**基础任务接口**:
+**基础目标接口**:
 ```typescript
-export interface BaseTask {
+export interface BaseGoal {
   id: string
   title: string
   description?: string
   completed: boolean
   createdAt: Date
   updatedAt: Date
-  backgroundColor?: string  // 任务背景颜色
+  backgroundColor?: string  // 目标背景颜色
   workspaceId: string        // 工作空间ID
   
   // 递增时间字段设计
-  plannedYear: number         // 必选：所有任务都有年份
-  plannedMonth?: number       // 可选：月级及以下精度任务才有 (1-12)
-  plannedWeek?: number        // 可选：周级任务才有（年内第几周）
-  plannedDay?: Date          // 可选：日级任务才有（完整日期）
+  plannedYear: number         // 必选：所有目标都有年份
+  plannedMonth?: number       // 可选：月级及以下精度目标才有 (1-12)
+  plannedWeek?: number        // 可选：周级目标才有（年内第几周）
+  plannedDay?: Date          // 可选：日级目标才有（完整日期）
   
   // 层级管理字段
-  parentId?: string        // 父任务ID
-  childrenIds: string[]    // 子任务ID数组
-  level: number           // 层级深度 (0=根任务, 1=一级子任务...)
+  parentId?: string        // 父目标ID
+  childrenIds: string[]    // 子目标ID数组
+  level: number           // 层级深度 (0=根目标, 1=一级子目标...)
   
   // 排序字段
   customOrder?: number    // 用户拖拽排序后的自定义序号
 }
 ```
 
-**任务类型变体**:
+**目标类型变体**:
 ```typescript
-export interface Task extends BaseTask {
+export interface Goal extends BaseGoal {
   horizon: 'hours' | 'days' | 'weeks' | 'months' | 'years'
 }
 
-export interface DayTask extends BaseTask {
+export interface DayGoal extends BaseGoal {
   horizon: 'days'
 }
 
-export interface WeekTask extends BaseTask {
+export interface WeekGoal extends BaseGoal {
   horizon: 'weeks'
 }
 
-export interface MonthTask extends BaseTask {
+export interface MonthGoal extends BaseGoal {
   horizon: 'months'
 }
 
-export interface YearTask extends BaseTask {
+export interface YearGoal extends BaseGoal {
   horizon: 'years'
 }
 ```
@@ -109,7 +109,7 @@ export interface YearTask extends BaseTask {
 ```typescript
 export interface PinnedItem {
   id: string
-  type: 'task'
+  type: 'goal'
   itemId: string
   title: string
   description?: string
@@ -119,7 +119,7 @@ export interface PinnedItem {
 
 export interface FavoriteItem {
   id: string
-  type: 'task'
+  type: 'goal'
   itemId: string
   title: string
   description?: string
@@ -147,15 +147,15 @@ export interface Board {
 ```typescript
 export interface ActivityLog {
   id: string
-  type: 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'
-  entityType: 'task' | 'subtask'
+  type: 'goal_created' | 'goal_completed' | 'goal_deleted' | 'goal_updated'
+  entityType: 'goal' | 'subgoal'
   entityId: string
   title: string
   description?: string
   timestamp: Date
   workspaceId: string  // 添加工作空间ID字段
   metadata?: {
-    parentTaskId?: string
+    parentGoalId?: string
     timeSpent?: number
   }
 }
@@ -176,9 +176,9 @@ export interface Workspace {
 
 export interface WorkspaceStats {
   id: string
-  totalTasks: number
-  completedTasks: number
-  activeTasks: number
+  totalGoals: number
+  completedGoals: number
+  activeGoals: number
   lastActivity: Date
 }
 ```
@@ -250,7 +250,7 @@ export type ContainerSortStates = {
 
 **统计数据类型**:
 ```typescript
-export interface TaskStats {
+export interface GoalStats {
   total: number
   completed: number
   pending: number
@@ -273,14 +273,14 @@ export interface HeatmapData {
 
 export interface MonthlyStats {
   month: Date
-  taskCount: number
+  goalCount: number
   completionRate: number
   averageCompletionTime: number
 }
 
 export interface YearlyStats {
   year: number
-  taskCount: number
+  goalCount: number
   completionRate: number
   monthlyBreakdown: MonthlyStats[]
 }
@@ -294,7 +294,7 @@ export interface DragState {
   isDragging: boolean
   activeId: string | null
   overId: string | null
-  dragType: 'task' | 'sort'
+  dragType: 'goal' | 'sort'
 }
 
 export interface DropAnimation {
@@ -374,17 +374,17 @@ export interface ContainerIds {
 **数据钩子类型**:
 ```typescript
 export interface UseOptimizedDataReturn {
-  optimizedTasks: Task[]
-  taskById: Map<string, Task>
-  tasksByParent: Map<string, Task[]>
+  optimizedGoals: Goal[]
+  goalById: Map<string, Goal>
+  goalsByParent: Map<string, Goal[]>
   cacheHitRate: number
   lastUpdateTime: Date
 }
 
-export interface UseTaskActionsReturn {
-  handleCreateTask: (taskData: Partial<Task>) => Promise<void>
-  handleUpdateTask: (id: string, updates: Partial<Task>) => Promise<void>
-  handleDeleteTask: (id: string) => Promise<void>
+export interface UseGoalActionsReturn {
+  handleCreateGoal: (goalData: Partial<Goal>) => Promise<void>
+  handleUpdateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
+  handleDeleteGoal: (id: string) => Promise<void>
   handleToggleComplete: (id: string, completed: boolean) => Promise<void>
   isLoading: boolean
   error: string | null
@@ -394,8 +394,8 @@ export interface UseTaskActionsReturn {
 **UI钩子类型**:
 ```typescript
 export interface UseViewDragHandlingParams {
-  containerTasks: Record<string, Task[]>
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  containerGoals: Record<string, Goal[]>
+  updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
   refreshData: () => Promise<void>
   timeSlices: TimeSlice[]
   currentDate: Date
@@ -404,8 +404,8 @@ export interface UseViewDragHandlingParams {
 }
 
 export interface UseViewDragHandlingReturn {
-  previewContainerTasks: Record<string, Task[]>
-  activeTask: Task | null
+  previewContainerGoals: Record<string, Goal[]>
+  activeGoal: Goal | null
   dropAnimation: DropAnimation | null
   handleDragStart: (event: any) => void
   handleDragOver: (event: any) => void
@@ -424,7 +424,7 @@ export interface UseViewDragHandlingReturn {
 ### 类型设计原则
 ```typescript
 // 1. 接口优于类型别名（除简单类型外）
-interface Task {
+interface Goal {
   // 更好的扩展性和错误提示
 }
 
@@ -432,7 +432,7 @@ interface Task {
 type ActiveModule = 'horizons' | 'calendar' | 'progress' | 'workspace' | 'insights'
 
 // 3. 可选属性明确标注
-interface Task {
+interface Goal {
   id: string              // 必需
   description?: string    // 可选
 }
@@ -456,18 +456,18 @@ interface ApiResponse<T> {
 
 **继承关系**:
 ```
-BaseTask (基础任务接口)
-├── Task (通用任务)
-├── DayTask (日任务)
-├── WeekTask (周任务)  
-├── MonthTask (月任务)
-└── YearTask (年任务)
+BaseGoal (基础目标接口)
+├── Goal (通用目标)
+├── DayGoal (日目标)
+├── WeekGoal (周目标)  
+├── MonthGoal (月目标)
+└── YearGoal (年目标)
 ```
 
 **组合关系**:
 ```
 Workspace (工作空间)
-├── Task[] (包含任务)
+├── Goal[] (包含目标)
 ├── ActivityLog[] (活动日志)
 └── WorkspaceStats (统计信息)
 ```
@@ -477,7 +477,7 @@ Workspace (工作空间)
 **时间字段约束**:
 ```typescript
 // 递增精度设计确保数据一致性
-interface BaseTask {
+interface BaseGoal {
   plannedYear: number        // 总是存在
   plannedMonth?: number      // month及以下精度才有
   plannedWeek?: number       // week精度才有  
@@ -488,10 +488,10 @@ interface BaseTask {
 **层级约束**:
 ```typescript
 // 层级关系约束
-interface BaseTask {
-  level: number            // 0=根任务
-  parentId?: string       // level>0时必须有父任务
-  childrenIds: string[]   // 子任务ID列表
+interface BaseGoal {
+  level: number            // 0=根目标
+  parentId?: string       // level>0时必须有父目标
+  childrenIds: string[]   // 子目标ID列表
 }
 ```
 
@@ -499,23 +499,23 @@ interface BaseTask {
 
 **类型守卫**:
 ```typescript
-export function isTask(obj: any): obj is Task {
+export function isGoal(obj: any): obj is Goal {
   return typeof obj === 'object' && 
          typeof obj.id === 'string' &&
          typeof obj.title === 'string' &&
          typeof obj.horizon === 'string'
 }
 
-export function isDayTask(task: Task): task is DayTask {
-  return task.horizon === 'days'
+export function isDayGoal(goal: Goal): goal is DayGoal {
+  return goal.horizon === 'days'
 }
 ```
 
 **类型转换工具**:
 ```typescript
-export type TaskInput = Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'workspaceId'>
-export type TaskUpdate = Partial<Pick<Task, 'title' | 'description' | 'completed' | 'backgroundColor'>>
-export type SubTaskInput = Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'workspaceId'>
+export type GoalInput = Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'workspaceId'>
+export type GoalUpdate = Partial<Pick<Goal, 'title' | 'description' | 'completed' | 'backgroundColor'>>
+export type SubGoalInput = Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'workspaceId'>
 ```
 
 ## 测试与质量
@@ -525,21 +525,21 @@ export type SubTaskInput = Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parent
 **建议类型测试**:
 ```typescript
 // 类型测试示例
-import { Task, DayTask, isTask } from '../types'
+import { Goal, DayGoal, isGoal } from '../types'
 
 // 编译时类型检查
-const testTask: Task = {
+const testGoal: Goal = {
   id: 'test',
-  title: 'Test Task',
+  title: 'Test Goal',
   horizon: 'days',
   // 其他必需字段...
 }
 
 // 运行时类型检查
 describe('Type Guards', () => {
-  test('isTask correctly identifies Task objects', () => {
-    expect(isTask(testTask)).toBe(true)
-    expect(isTask({})).toBe(false)
+  test('isGoal correctly identifies Goal objects', () => {
+    expect(isGoal(testGoal)).toBe(true)
+    expect(isGoal({})).toBe(false)
   })
 })
 ```
@@ -554,8 +554,8 @@ describe('Type Guards', () => {
 
 ### Q: 如何扩展现有的类型定义？
 A: 
-1. 使用接口继承：`interface ExtendedTask extends Task`
-2. 使用交叉类型：`type EnhancedTask = Task & { customField: string }`
+1. 使用接口继承：`interface ExtendedGoal extends Goal`
+2. 使用交叉类型：`type EnhancedGoal = Goal & { customField: string }`
 3. 使用模块声明扩展：适用于第三方库类型扩展
 4. 保持向后兼容性
 
@@ -593,7 +593,7 @@ A:
 
 **业务核心类型**:
 - `ActiveModule`, `ActiveView` - 应用模块和视图状态
-- `BaseTask`, `Task`, `DayTask` 等 - 任务数据模型
+- `BaseGoal`, `Goal`, `DayGoal` 等 - 目标数据模型
 - `Workspace`, `WorkspaceStats` - 工作空间管理
 - `ActivityLog` - 操作审计日志
 
@@ -604,7 +604,7 @@ A:
 - `TimeSlice` - 时间片段
 
 **数据分析类型**:
-- `TaskStats`, `TrendData` - 统计分析
+- `GoalStats`, `TrendData` - 统计分析
 - `HeatmapData` - 活动热力图
 - `MonthlyStats`, `YearlyStats` - 时间段统计
 
@@ -614,7 +614,7 @@ A:
 - `TimeContext` - 时间上下文匹配
 
 **钩子接口类型**:
-- `UseTaskActionsReturn` - 任务操作钩子
+- `UseGoalActionsReturn` - 目标操作钩子
 - `UseViewDragHandlingParams` - 拖拽处理钩子
 - `UseOptimizedDataReturn` - 数据优化钩子
 
@@ -622,10 +622,10 @@ A:
 
 **递增精度时间模型**:
 - 支持从年到日的递增精度时间字段
-- 确保不同时间尺度任务的兼容性
+- 确保不同时间尺度目标的兼容性
 - 优化时间范围查询性能
 
-**层级任务系统**:
+**层级目标系统**:
 - 完整的父子关系建模
 - 支持无限层级嵌套
 - 层级约束和验证

@@ -3,9 +3,9 @@ import { getThemeColor, THEME_COLORS } from '../../../utils/themeUtils'
 
 export interface BarData {
   label: string        // 显示标签
-  completed: number    // 完成任务数
-  pending: number      // 未完成任务数
-  total: number        // 总任务数
+  completed: number    // 完成目标数
+  pending: number      // 未完成目标数
+  total: number        // 总目标数
 }
 
 interface StatBarProps {
@@ -43,7 +43,7 @@ export const StatBar: React.FC<StatBarProps> = ({
 
   return (
     <g>
-      {/* 未完成任务部分 - 灰色在上 */}
+      {/* 未完成目标部分 - 灰色在上 */}
       {pendingHeight > 0 && (
         <rect
           x={x}
@@ -55,7 +55,7 @@ export const StatBar: React.FC<StatBarProps> = ({
         />
       )}
       
-      {/* 已完成任务部分 - 黑色在下 */}
+      {/* 已完成目标部分 - 黑色在下 */}
       {completedHeight > 0 && (
         <rect
           x={x}

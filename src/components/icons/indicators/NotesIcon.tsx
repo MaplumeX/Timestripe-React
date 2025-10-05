@@ -2,8 +2,8 @@ import React from 'react'
 import { IconBase, IconProps } from '../IconBase'
 
 /**
- * NotesIcon - 表示任务有描述/备注的指示器图标
- * 使用简洁的文档图标设计，适合在任务项中作为小图标显示
+ * NotesIcon - 表示目标有描述/备注的指示器图标
+ * 使用简洁的文档图标设计，适合在目标项中作为小图标显示
  */
 export const NotesIcon: React.FC<IconProps> = (props) => {
   return (

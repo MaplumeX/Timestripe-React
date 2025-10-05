@@ -31,24 +31,24 @@ InsightService → DataService → 数据聚合和统计
 
 ### DataService - 主数据服务
 
-**任务CRUD操作**:
+**目标CRUD操作**:
 ```typescript
-// 任务管理
-async createTask(taskData: TaskInput): Promise<Task>
-async getTasks(): Promise<Task[]>
-async getTaskById(id: string): Promise<Task | null>
-async updateTask(id: string, updates: Partial<Task>): Promise<void>
-async deleteTask(id: string): Promise<void>
+// 目标管理
+async createGoal(goalData: GoalInput): Promise<Goal>
+async getGoals(): Promise<Goal[]>
+async getGoalById(id: string): Promise<Goal | null>
+async updateGoal(id: string, updates: Partial<Goal>): Promise<void>
+async deleteGoal(id: string): Promise<void>
 
 // 层级管理
-async createSubTask(parentId: string, taskData: SubTaskInput): Promise<Task>
-async getChildTasks(parentId: string): Promise<Task[]>
-async getRootTasks(): Promise<Task[]>
-async moveTaskToParent(taskId: string, newParentId?: string): Promise<void>
+async createSubGoal(parentId: string, goalData: SubGoalInput): Promise<Goal>
+async getChildGoals(parentId: string): Promise<Goal[]>
+async getRootGoals(): Promise<Goal[]>
+async moveGoalToParent(goalId: string, newParentId?: string): Promise<void>
 
 // 时间段管理
-async getTasksInTimeSegment(timeSegmentKey: string): Promise<Task[]>
-async moveTaskToTimeSegment(taskId: string, newTimeSegmentKey: string): Promise<void>
+async getGoalsInTimeSegment(timeSegmentKey: string): Promise<Goal[]>
+async moveGoalToTimeSegment(goalId: string, newTimeSegmentKey: string): Promise<void>
 ```
 
 **工作空间管理**:
@@ -57,7 +57,7 @@ async createWorkspace(workspaceData: WorkspaceInput): Promise<Workspace>
 async getWorkspaces(): Promise<Workspace[]>
 async updateWorkspace(id: string, updates: Partial<Workspace>): Promise<void>
 async deleteWorkspace(id: string): Promise<void>
-async getTasksByWorkspace(workspaceId: string): Promise<Task[]>
+async getGoalsByWorkspace(workspaceId: string): Promise<Goal[]>
 async getWorkspaceStats(workspaceId: string): Promise<WorkspaceStats>
 ```
 
@@ -75,15 +75,15 @@ async getActivityLogsByDateRange(startDate: Date, endDate: Date): Promise<Activi
 **数据库管理**:
 ```typescript
 async init(): Promise<void> // 初始化数据库连接和表结构
-async addTask(taskData: TaskData): Promise<string> // 添加任务返回ID
-async getAllTasks(): Promise<Task[]> // 获取所有任务
-async updateTask(id: string, updates: Partial<Task>): Promise<void>
-async deleteTask(id: string): Promise<void> // 级联删除子任务
+async addGoal(goalData: GoalData): Promise<string> // 添加目标返回ID
+async getAllGoals(): Promise<Goal[]> // 获取所有目标
+async updateGoal(id: string, updates: Partial<Goal>): Promise<void>
+async deleteGoal(id: string): Promise<void> // 级联删除子目标
 
 // 索引查询
-async getTasksByWorkspace(workspaceId: string): Promise<Task[]>
-async getChildTasks(parentId: string): Promise<Task[]>
-async getRootTasks(): Promise<Task[]> // parentId为null的任务
+async getGoalsByWorkspace(workspaceId: string): Promise<Goal[]>
+async getChildGoals(parentId: string): Promise<Goal[]>
+async getRootGoals(): Promise<Goal[]> // parentId为null的目标
 
 // 工作空间操作
 async addWorkspace(workspaceData: WorkspaceData): Promise<string>
@@ -101,7 +101,7 @@ async deleteWorkspace(id: string): Promise<void>
 
 **统计分析**:
 ```typescript
-async getTaskStatsByPeriod(period: 'week' | 'month' | 'year'): Promise<TaskStats[]>
+async getGoalStatsByPeriod(period: 'week' | 'month' | 'year'): Promise<GoalStats[]>
 async getCompletionTrends(workspaceId: string, days: number): Promise<TrendData[]>
 async getActivityHeatmap(workspaceId: string, year: number): Promise<HeatmapData>
 async getWorkspaceInsights(workspaceId: string): Promise<WorkspaceInsights>
@@ -121,7 +121,7 @@ const DB_CONFIG = {
   name: 'TimestripeDB',
   version: 9,
   stores: {
-    tasks: {
+    goals: {
       keyPath: 'id',
       indexes: ['createdAt', 'completed', 'parentId', 'level', 'workspaceId']
     },
@@ -147,9 +147,9 @@ const DB_CONFIG = {
 
 ### 核心数据结构
 
-**Task数据模型**:
+**Goal数据模型**:
 ```typescript
-interface Task {
+interface Goal {
   id: string // 唯一标识符
   title: string
   description?: string
@@ -164,9 +164,9 @@ interface Task {
   plannedDay?: Date // 可选：具体日期
   
   // 层级管理
-  parentId?: string // 父任务ID
-  childrenIds: string[] // 子任务ID数组
-  level: number // 层级深度(0=根任务)
+  parentId?: string // 父目标ID
+  childrenIds: string[] // 子目标ID数组
+  level: number // 层级深度(0=根目标)
   
   // 系统字段
   horizon: 'hours' | 'days' | 'weeks' | 'months' | 'years'
@@ -180,15 +180,15 @@ interface Task {
 ```typescript
 interface ActivityLog {
   id: string
-  type: 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'
-  entityType: 'task' | 'subtask'
+  type: 'goal_created' | 'goal_completed' | 'goal_deleted' | 'goal_updated'
+  entityType: 'goal' | 'subgoal'
   entityId: string
   title: string
   description?: string
   workspaceId: string
   timestamp: Date
   metadata?: {
-    parentTaskId?: string
+    parentGoalId?: string
     timeSpent?: number
   }
 }
@@ -208,14 +208,14 @@ interface Workspace {
 
 ### 数据关系设计
 
-**任务层级关系**:
+**目标层级关系**:
 - 父子关系通过 `parentId` 和 `childrenIds` 维护
 - 支持无限层级嵌套
-- 级联删除：删除父任务时自动删除所有子任务
-- 层级一致性：移动任务时自动调整层级深度
+- 级联删除：删除父目标时自动删除所有子目标
+- 层级一致性：移动目标时自动调整层级深度
 
 **工作空间隔离**:
-- 所有任务必须关联工作空间 (`workspaceId`)
+- 所有目标必须关联工作空间 (`workspaceId`)
 - 活动日志按工作空间分组
 - 支持工作空间级别的数据导出和备份
 
@@ -223,7 +223,7 @@ interface Workspace {
 ```typescript
 // 时间段key格式: "horizon:timeValue"
 // 例: "days:2025-09-03", "weeks:2025-W36", "months:2025-09"
-moveTaskToTimeSegment(taskId, "months:2025-09")
+moveGoalToTimeSegment(goalId, "months:2025-09")
 // 自动解析并更新 plannedYear=2025, plannedMonth=9
 ```
 
@@ -235,7 +235,7 @@ moveTaskToTimeSegment(taskId, "months:2025-09")
 ```typescript
 // 数据服务测试
 describe('DataService', () => {
-  test('任务CRUD操作完整性', async () => {})
+  test('目标CRUD操作完整性', async () => {})
   test('层级关系维护正确性', async () => {})
   test('工作空间数据隔离', async () => {})
   test('活动日志记录准确性', async () => {})
@@ -252,12 +252,12 @@ describe('IndexedDBService', () => {
 
 **性能监控**:
 - IndexedDB操作响应时间
-- 大量任务查询性能 (1000+任务)
+- 大量目标查询性能 (1000+目标)
 - 内存使用监控
 - 数据迁移执行时间
 
 **数据完整性保证**:
-- 创建任务时自动记录活动日志
+- 创建目标时自动记录活动日志
 - 删除操作的级联处理
 - 数据库事务确保原子性操作
 - 定期数据一致性检查
@@ -274,14 +274,14 @@ A:
 ### Q: 数据迁移策略是什么？
 A: 
 - 版本检测：在DataContext中检查数据格式
-- 批量迁移：`migrateAllTasks()` 处理旧格式数据
+- 批量迁移：`migrateAllGoals()` 处理旧格式数据
 - 增量更新：只迁移需要更新的数据
 - 错误恢复：迁移失败时保持原数据不变
 
 ### Q: 工作空间删除时如何处理关联数据？
 A: 
-- 预检查：删除前验证是否存在关联任务
-- 数据清理：提示用户先迁移或删除任务
+- 预检查：删除前验证是否存在关联目标
+- 数据清理：提示用户先迁移或删除目标
 - 最后工作空间保护：至少保留一个工作空间
 - 活动日志保留：保留历史日志用于审计
 
@@ -296,11 +296,11 @@ A:
 ### 核心服务文件
 
 **DataService.ts** (483行) - 主数据服务
-- 任务CRUD和层级管理
+- 目标CRUD和层级管理
 - 工作空间管理功能
 - 活动日志记录
 - 数据迁移协调
-- 时间段任务查询
+- 时间段目标查询
 
 **IndexedDBService.ts** (约500行) - 数据库操作服务
 - IndexedDB连接管理
@@ -310,7 +310,7 @@ A:
 - 批量操作支持
 
 **InsightService.ts** - 数据分析服务
-- 任务统计分析
+- 目标统计分析
 - 完成趋势计算
 - 活动热力图生成
 - 工作效率分析
@@ -323,7 +323,7 @@ A:
 - 自动备份和恢复机制
 
 **业务逻辑处理**:
-- 复杂的任务层级关系管理
+- 复杂的目标层级关系管理
 - 智能时间字段处理
 - 工作空间数据隔离
 - 完整的操作审计日志
@@ -338,7 +338,7 @@ A:
 - 数据分析和洞察服务
 - 多工作空间管理
 - 活动热力图生成
-- 任务完成趋势分析
+- 目标完成趋势分析
 
 ---
 

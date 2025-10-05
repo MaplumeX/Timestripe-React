@@ -1,4 +1,4 @@
-import { Task } from '../types'
+import { Goal } from '../types'
 
 /**
  * 跨列拖拽工具函数 - 增强版，支持Calendar模块
@@ -124,11 +124,11 @@ export function mapCalendarContainerToHorizon(containerId: string): HorizonType 
 }
 
 /**
- * 查找任务所属的容器ID
+ * 查找目标所属的容器ID
  */
-export function findTaskContainer(taskId: string, containerTasks: Record<string, Task[]>): string | null {
-  for (const [containerId, tasks] of Object.entries(containerTasks)) {
-    if (tasks.some(task => task.id === taskId)) {
+export function findGoalContainer(goalId: string, containerGoals: Record<string, Goal[]>): string | null {
+  for (const [containerId, goals] of Object.entries(containerGoals)) {
+    if (goals.some(goal => goal.id === goalId)) {
       return containerId
     }
   }
@@ -136,9 +136,9 @@ export function findTaskContainer(taskId: string, containerTasks: Record<string,
 }
 
 /**
- * 根据目标容器和参考日期更新任务的时间字段 - 增强版
+ * 根据目标容器和参考日期更新目标的时间字段 - 增强版
  */
-export function updateTaskTimeFields(task: Task, targetContainerId: string, referenceDate: Date): Partial<Task> {
+export function updateGoalTimeFields(goal: Goal, targetContainerId: string, referenceDate: Date): Partial<Goal> {
   let targetHorizon = getHorizonFromContainerId(targetContainerId)
   
   // 如果是Calendar容器，映射到标准时间维度
@@ -155,7 +155,7 @@ export function updateTaskTimeFields(task: Task, targetContainerId: string, refe
   const weekNumber = getWeekNumber(referenceDate)
 
   // 基础更新：设置horizon
-  const updates: Partial<Task> = {
+  const updates: Partial<Goal> = {
     horizon: targetHorizon === 'day' ? 'days' : 
              targetHorizon === 'week' ? 'weeks' :
              targetHorizon === 'month' ? 'months' : 'years'
@@ -231,38 +231,38 @@ export function isValidCrossColumnMove(sourceContainerId: string, targetContaine
 }
 
 /**
- * 从容器任务映射中移除任务
+ * 从容器目标映射中移除目标
  */
-export function removeTaskFromContainer(
-  containerTasks: Record<string, Task[]>, 
+export function removeGoalFromContainer(
+  containerGoals: Record<string, Goal[]>, 
   containerId: string, 
-  taskId: string
-): Record<string, Task[]> {
+  goalId: string
+): Record<string, Goal[]> {
   return {
-    ...containerTasks,
-    [containerId]: containerTasks[containerId]?.filter(task => task.id !== taskId) || []
+    ...containerGoals,
+    [containerId]: containerGoals[containerId]?.filter(goal => goal.id !== goalId) || []
   }
 }
 
 /**
- * 向容器添加任务
+ * 向容器添加目标
  */
-export function addTaskToContainer(
-  containerTasks: Record<string, Task[]>, 
+export function addGoalToContainer(
+  containerGoals: Record<string, Goal[]>, 
   containerId: string, 
-  task: Task,
+  goal: Goal,
   index?: number
-): Record<string, Task[]> {
-  const containerTaskList = [...(containerTasks[containerId] || [])]
+): Record<string, Goal[]> {
+  const containerGoalList = [...(containerGoals[containerId] || [])]
   
   if (index !== undefined) {
-    containerTaskList.splice(index, 0, task)
+    containerGoalList.splice(index, 0, goal)
   } else {
-    containerTaskList.push(task)
+    containerGoalList.push(goal)
   }
 
   return {
-    ...containerTasks,
-    [containerId]: containerTaskList
+    ...containerGoals,
+    [containerId]: containerGoalList
   }
 }

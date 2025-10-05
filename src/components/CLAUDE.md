@@ -7,7 +7,7 @@
 
 ## 模块职责
 
-Components模块是Timestripe React应用的UI组件库，提供完整的用户界面实现。采用模块化设计，按功能域划分为布局、时间管理、进度追踪、通用组件、图标系统和任务管理等子模块。
+Components模块是Timestripe React应用的UI组件库，提供完整的用户界面实现。采用模块化设计，按功能域划分为布局、时间管理、进度追踪、通用组件、图标系统和目标管理等子模块。
 
 ## 入口与启动
 
@@ -40,11 +40,11 @@ HorizonsDashboard/ProgressView/Calendar
 - `[Day/Week/Month/Year]Column` - 各时间尺度列组件
 - `[Hours/Days/Weeks/Months/Years]View` - 各时间维度视图
 
-**任务管理** (`task/`):
-- `TaskItem` - 任务项组件
-- `TaskHierarchy` - 任务层级显示
-- `TaskEditModal` - 任务编辑模态框
-- `TaskColorPicker` - 任务颜色选择器
+**目标管理** (`goal/`):
+- `GoalItem` - 目标项组件
+- `GoalHierarchy` - 目标层级显示
+- `GoalEditModal` - 目标编辑模态框
+- `GoalColorPicker` - 目标颜色选择器
 
 **图标系统** (`icons/`):
 - 模块化SVG图标组件
@@ -79,9 +79,9 @@ interface MainContentProps {
   activeView: ActiveView
 }
 
-interface TaskItemProps {
-  task: Task
-  onEdit: (task: Task) => void
+interface GoalItemProps {
+  goal: Goal
+  onEdit: (goal: Goal) => void
   onDelete: (id: string) => void
   level?: number // 层级缩进
 }
@@ -89,7 +89,7 @@ interface TaskItemProps {
 interface ColumnProps {
   referenceDate: Date
   containerId: string
-  tasks: Task[]
+  goals: Goal[]
   sortType: SortType
   onSortChange: (type: SortType, direction: SortDirection) => void
   // 导航控制
@@ -109,7 +109,7 @@ interface ColumnProps {
 **当前状态**: 无专门的组件测试
 
 **测试建议**:
-- 优先测试复杂交互组件: `HorizonsDashboard`, `TaskHierarchy`
+- 优先测试复杂交互组件: `HorizonsDashboard`, `GoalHierarchy`
 - 拖拽功能的集成测试
 - 图标组件的快照测试
 - 模态框组件的用户交互测试
@@ -128,18 +128,18 @@ A:
 3. 在 `HorizonsDashboard.tsx` 中注册新视图
 4. 更新 `types/index.ts` 中的 `ActiveView` 类型
 
-### Q: 任务拖拽功能如何工作？
+### Q: 目标拖拽功能如何工作？
 A: 
 - 使用 `@dnd-kit` 实现拖拽
-- `TaskDragOverlay` 提供拖拽预览
+- `GoalDragOverlay` 提供拖拽预览
 - `useViewDragHandling` hook处理跨时间维度拖拽逻辑
 - 支持同时间尺度内排序和跨时间尺度移动
 
-### Q: 如何自定义任务颜色？
+### Q: 如何自定义目标颜色？
 A: 
-- 使用 `TaskColorPicker` 组件
-- 颜色信息存储在Task.backgroundColor字段
-- 通过DataContext更新任务颜色
+- 使用 `GoalColorPicker` 组件
+- 颜色信息存储在Goal.backgroundColor字段
+- 通过DataContext更新目标颜色
 - CSS变量系统支持主题色彩管理
 
 ## 相关文件清单
@@ -164,13 +164,13 @@ A:
 - `components/` - 进度相关子组件
 
 ### 通用组件 (common/)
-- `TaskInput.tsx` - 任务输入组件
-- `TaskEditModal.tsx` - 任务编辑模态框
+- `GoalInput.tsx` - 目标输入组件
+- `GoalEditModal.tsx` - 目标编辑模态框
 - `SettingsModal.tsx` - 设置模态框
 - `ViewNavigation.tsx` - 视图导航
 - `ColumnSortMenu.tsx` + `.css` - 列排序菜单
-- `TaskDragOverlay.tsx` - 拖拽覆盖层
-- `SortableTaskItem.tsx` - 可排序任务项
+- `GoalDragOverlay.tsx` - 拖拽覆盖层
+- `SortableGoalItem.tsx` - 可排序目标项
 
 ### 图标系统 (icons/)
 - `index.ts` - 图标导出索引
@@ -179,13 +179,13 @@ A:
 - `actions/` - 操作图标 (Add, Edit, Delete, Color等)
 - `indicators/` - 指示图标 (Expand, Collapse, More等)
 
-### 任务组件 (task/)
-- `index.ts` - 任务组件导出
-- `TaskItem.tsx` - 单个任务显示
-- `TaskHierarchy.tsx` - 任务层级管理
-- `TaskInlineEdit.tsx` - 任务行内编辑
-- `TaskMenu.tsx` - 任务右键菜单
-- `TaskColorPicker.tsx` - 任务颜色选择
+### 目标组件 (goal/)
+- `index.ts` - 目标组件导出
+- `GoalItem.tsx` - 单个目标显示
+- `GoalHierarchy.tsx` - 目标层级管理
+- `GoalInlineEdit.tsx` - 目标行内编辑
+- `GoalMenu.tsx` - 目标右键菜单
+- `GoalColorPicker.tsx` - 目标颜色选择
 
 ---
 

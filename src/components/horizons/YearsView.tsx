@@ -12,9 +12,9 @@ import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { YearColumn } from './YearColumn'
-import { TaskDragOverlay } from '../common/TaskDragOverlay'
+import { GoalDragOverlay } from '../common/GoalDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
-import { useContainerTasks } from '../../hooks/useContainerTasks'
+import { useContainerGoals } from '../../hooks/useContainerGoals'
 import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
 import { 
   addYearsWithBoundary, 
@@ -24,7 +24,7 @@ import {
 } from '../../utils/timeNavigationUtils'
 
 export const YearsView: React.FC = () => {
-  const { yearTasks, updateTask, refreshData } = useData()
+  const { yearGoals, updateGoal, refreshData } = useData()
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
@@ -83,10 +83,10 @@ export const YearsView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器任务（YearsView没有上下文列）
-  const containerTasks = useContainerTasks({
-    taskSources: {
-      baseTasks: yearTasks
+  // 使用Hook管理容器目标（YearsView没有上下文列）
+  const containerGoals = useContainerGoals({
+    goalSources: {
+      baseGoals: yearGoals
     },
     timeSlices,
     contextColumn: undefined,
@@ -106,15 +106,15 @@ export const YearsView: React.FC = () => {
 
   // 使用拖拽处理Hook
   const {
-    previewContainerTasks,
-    activeTask,
+    previewContainerGoals,
+    activeGoal,
     dropAnimation,
     handleDragStart,
     handleDragOver,
     handleDragEnd
   } = useViewDragHandling({
-    containerTasks,
-    updateTask,
+    containerGoals,
+    updateGoal,
     refreshData,
     timeSlices,
     currentDate,
@@ -124,8 +124,8 @@ export const YearsView: React.FC = () => {
 
   // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
-    previewContainerTasks,
-    updateTask,
+    previewContainerGoals,
+    updateGoal,
     refreshData,
     updateSort: (columnType, sortType, direction) => updateViewSort('yearsView', columnType, sortType, direction),
     getContainerIdForColumn,
@@ -160,7 +160,7 @@ export const YearsView: React.FC = () => {
                 referenceDate={timeSlice.date}
                 title={timeSlice.label}
                 containerId={timeSlice.containerId}
-                tasks={previewContainerTasks[timeSlice.containerId]}
+                goals={previewContainerGoals[timeSlice.containerId]}
                 sortType={viewSortStates.yearsView[`year${index}` as keyof typeof viewSortStates.yearsView].type}
                 sortDirection={viewSortStates.yearsView[`year${index}` as keyof typeof viewSortStates.yearsView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`year${index}`, sortType, direction)}
@@ -181,8 +181,8 @@ export const YearsView: React.FC = () => {
         />
       </div>
       
-      <TaskDragOverlay 
-        activeTask={activeTask}
+      <GoalDragOverlay 
+        activeGoal={activeGoal}
         dropAnimation={dropAnimation}
       />
     </DndContext>

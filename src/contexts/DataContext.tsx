@@ -1,15 +1,15 @@
 import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react'
-import { Task, DayTask, WeekTask, MonthTask, YearTask, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
+import { Goal, DayGoal, WeekGoal, MonthGoal, YearGoal, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
 import { dataService } from '../services/DataService'
-import { createTaskTimeFields } from '../utils/taskTimeUtils'
+import { createGoalTimeFields } from '../utils/goalTimeUtils'
 
 interface DataContextType {
-  tasks: Task[]
-  dayTasks: DayTask[]
-  weekTasks: WeekTask[]
-  monthTasks: MonthTask[]
-  yearTasks: YearTask[]
-  pinnedTasks: Task[]  // 添加收藏任务计算属性
+  goals: Goal[]
+  dayGoals: DayGoal[]
+  weekGoals: WeekGoal[]
+  monthGoals: MonthGoal[]
+  yearGoals: YearGoal[]
+  pinnedGoals: Goal[]  // 添加收藏目标计算属性
   pinnedItems: PinnedItem[]
   favoriteItems: FavoriteItem[]
   boards: Board[]
@@ -18,21 +18,21 @@ interface DataContextType {
   loading: boolean
   error: string | null
   refreshData: () => Promise<void>
-  createTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<Task>
-  createDayTask: (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<DayTask>
-  createWeekTask: (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<WeekTask>
-  createMonthTask: (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<MonthTask>
-  createYearTask: (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<YearTask>
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
-  deleteTask: (id: string) => Promise<void>
-  getTaskById: (id: string) => Promise<Task | null>
+  createGoal: (goal: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<Goal>
+  createDayGoal: (goal: Omit<DayGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<DayGoal>
+  createWeekGoal: (goal: Omit<WeekGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<WeekGoal>
+  createMonthGoal: (goal: Omit<MonthGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<MonthGoal>
+  createYearGoal: (goal: Omit<YearGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<YearGoal>
+  updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
+  deleteGoal: (id: string) => Promise<void>
+  getGoalById: (id: string) => Promise<Goal | null>
   // 层级管理方法
-  createSubTask: (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<Task>
-  getChildTasks: (parentId: string) => Promise<Task[]>
-  getRootTasks: () => Promise<Task[]>
-  moveTaskToParent: (taskId: string, newParentId?: string) => Promise<void>
-  // 收藏任务管理方法
-  toggleTaskPin: (taskId: string) => Promise<void>
+  createSubGoal: (parentId: string, goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<Goal>
+  getChildGoals: (parentId: string) => Promise<Goal[]>
+  getRootGoals: () => Promise<Goal[]>
+  moveGoalToParent: (goalId: string, newParentId?: string) => Promise<void>
+  // 收藏目标管理方法
+  toggleGoalPin: (goalId: string) => Promise<void>
   pinItem: (item: Omit<PinnedItem, 'id' | 'createdAt' | 'pinnedAt'>) => Promise<void>
   unpinItem: (id: string) => Promise<void>
   favoriteItem: (item: Omit<FavoriteItem, 'id' | 'createdAt' | 'favoritedAt'>) => Promise<void>
@@ -66,11 +66,11 @@ interface DataProviderProps {
 }
 
 export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
-  const [tasks, setTasks] = useState<Task[]>([])
-  const [dayTasks, setDayTasks] = useState<DayTask[]>([])
-  const [weekTasks, setWeekTasks] = useState<WeekTask[]>([])
-  const [monthTasks, setMonthTasks] = useState<MonthTask[]>([])
-  const [yearTasks, setYearTasks] = useState<YearTask[]>([])
+  const [goals, setGoals] = useState<Goal[]>([])
+  const [dayGoals, setDayGoals] = useState<DayGoal[]>([])
+  const [weekGoals, setWeekGoals] = useState<WeekGoal[]>([])
+  const [monthGoals, setMonthGoals] = useState<MonthGoal[]>([])
+  const [yearGoals, setYearGoals] = useState<YearGoal[]>([])
   const [pinnedItems, setPinnedItems] = useState<PinnedItem[]>([])
   const [favoriteItems, setFavoriteItems] = useState<FavoriteItem[]>([])
   const [boards, setBoards] = useState<Board[]>([])
@@ -115,22 +115,22 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       }
 
       const [
-        tasksData,
+        goalsData,
         pinnedItemsData,
         favoriteItemsData,
         boardsData
       ] = await Promise.all([
-        dataService.getTasksByWorkspace(currentActiveWorkspaceId), // 只获取当前工作空间的任务
+        dataService.getGoalsByWorkspace(currentActiveWorkspaceId), // 只获取当前工作空间的目标
         dataService.getPinnedItems(),
         dataService.getFavoriteItems(),
         dataService.getBoards()
       ])
 
-      setTasks(tasksData)
-      setDayTasks(tasksData.filter(task => task.horizon === 'days') as DayTask[])
-      setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
-      setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
-      setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
+      setGoals(goalsData)
+      setDayGoals(goalsData.filter(goal => goal.horizon === 'days') as DayGoal[])
+      setWeekGoals(goalsData.filter(goal => goal.horizon === 'weeks') as WeekGoal[])
+      setMonthGoals(goalsData.filter(goal => goal.horizon === 'months') as MonthGoal[])
+      setYearGoals(goalsData.filter(goal => goal.horizon === 'years') as YearGoal[])
       setPinnedItems(pinnedItemsData)
       setFavoriteItems(favoriteItemsData)
       setBoards(boardsData)
@@ -151,19 +151,19 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     refreshData()
   }, [])
 
-  // 计算收藏任务列表
-  const pinnedTasks = useMemo(() => {
-    return tasks.filter(task => task.isPinned === true)
-  }, [tasks])
+  // 计算收藏目标列表
+  const pinnedGoals = useMemo(() => {
+    return goals.filter(goal => goal.isPinned === true)
+  }, [goals])
 
-  const createTask = async (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Task> => {
+  const createGoal = async (goal: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Goal> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
-      const referenceDate = (task as any).defaultDate || new Date()
+      const referenceDate = (goal as any).defaultDate || new Date()
       
       // 根据horizon确定精度
       let precision: 'day' | 'week' | 'month' | 'year'
-      switch (task.horizon) {
+      switch (goal.horizon) {
         case 'days': precision = 'day'; break
         case 'weeks': precision = 'week'; break
         case 'months': precision = 'month'; break
@@ -171,165 +171,165 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         default: precision = 'day'
       }
       
-      const timeFields = createTaskTimeFields(referenceDate, precision)
+      const timeFields = createGoalTimeFields(referenceDate, precision)
       
-      const taskWithDefaults = {
-        ...task,
+      const goalWithDefaults = {
+        ...goal,
         ...timeFields,
         workspaceId: activeWorkspaceId  // 添加当前活跃工作空间ID
       }
       
       // 移除辅助字段
-      delete (taskWithDefaults as any).defaultDate
+      delete (goalWithDefaults as any).defaultDate
       
-      const newTask = await dataService.createTask(taskWithDefaults)
+      const newGoal = await dataService.createGoal(goalWithDefaults)
       await refreshData()
-      return newTask
+      return newGoal
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create task')
+      setError(err instanceof Error ? err.message : 'Failed to create goal')
       throw err
     }
   }
 
-  const createDayTask = async (task: Omit<DayTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<DayTask> => {
+  const createDayGoal = async (goal: Omit<DayGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<DayGoal> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
-      const referenceDate = (task as any).defaultDate || new Date()
-      const timeFields = createTaskTimeFields(referenceDate, 'day')
+      const referenceDate = (goal as any).defaultDate || new Date()
+      const timeFields = createGoalTimeFields(referenceDate, 'day')
       
       // 确保层级字段有默认值，并添加时间字段
-      const taskWithDefaults = {
-        ...task,
+      const goalWithDefaults = {
+        ...goal,
         horizon: 'days' as const,
         ...timeFields,
         workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
-        childrenIds: task.childrenIds || [],
-        level: task.level || 0
+        childrenIds: goal.childrenIds || [],
+        level: goal.level || 0
       }
       
       // 移除辅助字段
-      delete (taskWithDefaults as any).defaultDate
+      delete (goalWithDefaults as any).defaultDate
       
-      const newTask = await dataService.createTask(taskWithDefaults)
+      const newGoal = await dataService.createGoal(goalWithDefaults)
       // Incremental update instead of full refresh to avoid component re-rendering
-      setTasks(prev => [...prev, newTask])
-      setDayTasks(prev => [...prev, newTask as DayTask])
-      return newTask as DayTask
+      setGoals(prev => [...prev, newGoal])
+      setDayGoals(prev => [...prev, newGoal as DayGoal])
+      return newGoal as DayGoal
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create day task')
+      setError(err instanceof Error ? err.message : 'Failed to create day goal')
       throw err
     }
   }
 
-  const createWeekTask = async (task: Omit<WeekTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<WeekTask> => {
+  const createWeekGoal = async (goal: Omit<WeekGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<WeekGoal> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
-      const referenceDate = (task as any).defaultDate || new Date()
-      const timeFields = createTaskTimeFields(referenceDate, 'week')
+      const referenceDate = (goal as any).defaultDate || new Date()
+      const timeFields = createGoalTimeFields(referenceDate, 'week')
       
-      const taskWithDefaults = {
-        ...task,
+      const goalWithDefaults = {
+        ...goal,
         horizon: 'weeks' as const,
         ...timeFields,
         workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
-        childrenIds: task.childrenIds || [],
-        level: task.level || 0
+        childrenIds: goal.childrenIds || [],
+        level: goal.level || 0
       }
       
       // 移除辅助字段
-      delete (taskWithDefaults as any).defaultDate
+      delete (goalWithDefaults as any).defaultDate
       
-      const newTask = await dataService.createTask(taskWithDefaults)
-      setTasks(prev => [...prev, newTask])
-      setWeekTasks(prev => [...prev, newTask as WeekTask])
-      return newTask as WeekTask
+      const newGoal = await dataService.createGoal(goalWithDefaults)
+      setGoals(prev => [...prev, newGoal])
+      setWeekGoals(prev => [...prev, newGoal as WeekGoal])
+      return newGoal as WeekGoal
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create week task')
+      setError(err instanceof Error ? err.message : 'Failed to create week goal')
       throw err
     }
   }
 
-  const createMonthTask = async (task: Omit<MonthTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<MonthTask> => {
+  const createMonthGoal = async (goal: Omit<MonthGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<MonthGoal> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
-      const referenceDate = (task as any).defaultDate || new Date()
-      const timeFields = createTaskTimeFields(referenceDate, 'month')
+      const referenceDate = (goal as any).defaultDate || new Date()
+      const timeFields = createGoalTimeFields(referenceDate, 'month')
       
-      const taskWithDefaults = {
-        ...task,
+      const goalWithDefaults = {
+        ...goal,
         horizon: 'months' as const,
         ...timeFields,
         workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
-        childrenIds: task.childrenIds || [],
-        level: task.level || 0
+        childrenIds: goal.childrenIds || [],
+        level: goal.level || 0
       }
       
       // 移除辅助字段
-      delete (taskWithDefaults as any).defaultDate
+      delete (goalWithDefaults as any).defaultDate
       
-      const newTask = await dataService.createTask(taskWithDefaults)
-      setTasks(prev => [...prev, newTask])
-      setMonthTasks(prev => [...prev, newTask as MonthTask])
-      return newTask as MonthTask
+      const newGoal = await dataService.createGoal(goalWithDefaults)
+      setGoals(prev => [...prev, newGoal])
+      setMonthGoals(prev => [...prev, newGoal as MonthGoal])
+      return newGoal as MonthGoal
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create month task')
+      setError(err instanceof Error ? err.message : 'Failed to create month goal')
       throw err
     }
   }
 
-  const createYearTask = async (task: Omit<YearTask, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<YearTask> => {
+  const createYearGoal = async (goal: Omit<YearGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<YearGoal> => {
     try {
       // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
-      const referenceDate = (task as any).defaultDate || new Date()
-      const timeFields = createTaskTimeFields(referenceDate, 'year')
+      const referenceDate = (goal as any).defaultDate || new Date()
+      const timeFields = createGoalTimeFields(referenceDate, 'year')
       
-      const taskWithDefaults = {
-        ...task,
+      const goalWithDefaults = {
+        ...goal,
         horizon: 'years' as const,
         ...timeFields,
         workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
-        childrenIds: task.childrenIds || [],
-        level: task.level || 0
+        childrenIds: goal.childrenIds || [],
+        level: goal.level || 0
       }
       
       // 移除辅助字段
-      delete (taskWithDefaults as any).defaultDate
+      delete (goalWithDefaults as any).defaultDate
       
-      const newTask = await dataService.createTask(taskWithDefaults)
-      setTasks(prev => [...prev, newTask])
-      setYearTasks(prev => [...prev, newTask as YearTask])
-      return newTask as YearTask
+      const newGoal = await dataService.createGoal(goalWithDefaults)
+      setGoals(prev => [...prev, newGoal])
+      setYearGoals(prev => [...prev, newGoal as YearGoal])
+      return newGoal as YearGoal
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create year task')
+      setError(err instanceof Error ? err.message : 'Failed to create year goal')
       throw err
     }
   }
 
-  const updateTask = async (id: string, updates: Partial<Task>) => {
+  const updateGoal = async (id: string, updates: Partial<Goal>) => {
     try {
-      await dataService.updateTask(id, updates)
+      await dataService.updateGoal(id, updates)
       await refreshData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update task')
+      setError(err instanceof Error ? err.message : 'Failed to update goal')
       throw err
     }
   }
 
-  const deleteTask = async (id: string) => {
+  const deleteGoal = async (id: string) => {
     try {
-      await dataService.deleteTask(id)
+      await dataService.deleteGoal(id)
       await refreshData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete task')
+      setError(err instanceof Error ? err.message : 'Failed to delete goal')
       throw err
     }
   }
 
-  const getTaskById = async (id: string) => {
+  const getGoalById = async (id: string) => {
     try {
-      return await dataService.getTaskById(id)
+      return await dataService.getGoalById(id)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to get task')
+      setError(err instanceof Error ? err.message : 'Failed to get goal')
       throw err
     }
   }
@@ -423,158 +423,158 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   }
 
   // 层级管理方法实现
-  const createSubTask = async (parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Task> => {
+  const createSubGoal = async (parentId: string, goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Goal> => {
     try {
-      // 获取父任务信息以确定时间字段
-      const parentTask = await dataService.getTaskById(parentId)
-      if (!parentTask) {
-        throw new Error('Parent task not found')
+      // 获取父目标信息以确定时间字段
+      const parentGoal = await dataService.getGoalById(parentId)
+      if (!parentGoal) {
+        throw new Error('Parent goal not found')
       }
 
-      // 子任务继承父任务的时间字段和工作空间
-      const taskWithTimeFields = {
-        ...taskData,
-        plannedYear: parentTask.plannedYear,
-        plannedMonth: parentTask.plannedMonth,
-        plannedWeek: parentTask.plannedWeek,
-        plannedDay: parentTask.plannedDay,
-        workspaceId: parentTask.workspaceId  // 继承父任务的工作空间ID
+      // 子目标继承父目标的时间字段和工作空间
+      const goalWithTimeFields = {
+        ...goalData,
+        plannedYear: parentGoal.plannedYear,
+        plannedMonth: parentGoal.plannedMonth,
+        plannedWeek: parentGoal.plannedWeek,
+        plannedDay: parentGoal.plannedDay,
+        workspaceId: parentGoal.workspaceId  // 继承父目标的工作空间ID
       }
 
       // 移除辅助字段
-      delete (taskWithTimeFields as any).defaultDate
+      delete (goalWithTimeFields as any).defaultDate
 
-      const newTask = await dataService.createSubTask(parentId, taskWithTimeFields)
+      const newGoal = await dataService.createSubGoal(parentId, goalWithTimeFields)
       
-      // 1. 更新全局任务列表：添加新子任务 + 同步更新父任务的 childrenIds
-      setTasks(prev => {
-        const updatedTasks = prev.map(task => 
-          task.id === parentId 
-            ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
-            : task
+      // 1. 更新全局目标列表：添加新子目标 + 同步更新父目标的 childrenIds
+      setGoals(prev => {
+        const updatedGoals = prev.map(goal => 
+          goal.id === parentId 
+            ? { ...goal, childrenIds: [...(goal.childrenIds || []), newGoal.id] }
+            : goal
         )
-        return [...updatedTasks, newTask]
+        return [...updatedGoals, newGoal]
       })
       
-      // 2. 根据horizon更新对应的任务列表，同样需要同步更新父任务
-      switch (newTask.horizon) {
+      // 2. 根据horizon更新对应的目标列表，同样需要同步更新父目标
+      switch (newGoal.horizon) {
         case 'days':
-          setDayTasks(prev => {
-            const updatedTasks = prev.map(task => 
-              task.id === parentId 
-                ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
-                : task
+          setDayGoals(prev => {
+            const updatedGoals = prev.map(goal => 
+              goal.id === parentId 
+                ? { ...goal, childrenIds: [...(goal.childrenIds || []), newGoal.id] }
+                : goal
             )
-            return [...updatedTasks, newTask as DayTask]
+            return [...updatedGoals, newGoal as DayGoal]
           })
           break
         case 'weeks':
-          setWeekTasks(prev => {
-            const updatedTasks = prev.map(task => 
-              task.id === parentId 
-                ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
-                : task
+          setWeekGoals(prev => {
+            const updatedGoals = prev.map(goal => 
+              goal.id === parentId 
+                ? { ...goal, childrenIds: [...(goal.childrenIds || []), newGoal.id] }
+                : goal
             )
-            return [...updatedTasks, newTask as WeekTask]
+            return [...updatedGoals, newGoal as WeekGoal]
           })
           break
         case 'months':
-          setMonthTasks(prev => {
-            const updatedTasks = prev.map(task => 
-              task.id === parentId 
-                ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
-                : task
+          setMonthGoals(prev => {
+            const updatedGoals = prev.map(goal => 
+              goal.id === parentId 
+                ? { ...goal, childrenIds: [...(goal.childrenIds || []), newGoal.id] }
+                : goal
             )
-            return [...updatedTasks, newTask as MonthTask]
+            return [...updatedGoals, newGoal as MonthGoal]
           })
           break
         case 'years':
-          setYearTasks(prev => {
-            const updatedTasks = prev.map(task => 
-              task.id === parentId 
-                ? { ...task, childrenIds: [...(task.childrenIds || []), newTask.id] }
-                : task
+          setYearGoals(prev => {
+            const updatedGoals = prev.map(goal => 
+              goal.id === parentId 
+                ? { ...goal, childrenIds: [...(goal.childrenIds || []), newGoal.id] }
+                : goal
             )
-            return [...updatedTasks, newTask as YearTask]
+            return [...updatedGoals, newGoal as YearGoal]
           })
           break
       }
-      return newTask
+      return newGoal
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create sub task')
+      setError(err instanceof Error ? err.message : 'Failed to create sub goal')
       throw err
     }
   }
 
-  const getChildTasks = async (parentId: string): Promise<Task[]> => {
+  const getChildGoals = async (parentId: string): Promise<Goal[]> => {
     try {
-      return await dataService.getChildTasks(parentId)
+      return await dataService.getChildGoals(parentId)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to get child tasks')
+      setError(err instanceof Error ? err.message : 'Failed to get child goals')
       throw err
     }
   }
 
-  const getRootTasks = async (): Promise<Task[]> => {
+  const getRootGoals = async (): Promise<Goal[]> => {
     try {
-      return await dataService.getRootTasks()
+      return await dataService.getRootGoals()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to get root tasks')
+      setError(err instanceof Error ? err.message : 'Failed to get root goals')
       throw err
     }
   }
 
-  const moveTaskToParent = async (taskId: string, newParentId?: string): Promise<void> => {
+  const moveGoalToParent = async (goalId: string, newParentId?: string): Promise<void> => {
     try {
-      await dataService.moveTaskToParent(taskId, newParentId)
+      await dataService.moveGoalToParent(goalId, newParentId)
       await refreshData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to move task')
+      setError(err instanceof Error ? err.message : 'Failed to move goal')
       throw err
     }
   }
 
-  // 收藏任务切换方法（性能优化版）
-  const toggleTaskPin = async (taskId: string): Promise<void> => {
+  // 收藏目标切换方法（性能优化版）
+  const toggleGoalPin = async (goalId: string): Promise<void> => {
     try {
-      // 获取当前任务
-      const currentTask = tasks.find(t => t.id === taskId)
-      if (!currentTask) {
-        throw new Error('Task not found')
+      // 获取当前目标
+      const currentGoal = goals.find(t => t.id === goalId)
+      if (!currentGoal) {
+        throw new Error('Goal not found')
       }
       
-      const newPinnedState = !currentTask.isPinned
+      const newPinnedState = !currentGoal.isPinned
       
       // 更新数据库
-      await dataService.updateTask(taskId, {
+      await dataService.updateGoal(goalId, {
         isPinned: newPinnedState
       })
       
-      // 🟢 增量更新：只更新相关任务，避免全量刷新
-      const updatedTask = { ...currentTask, isPinned: newPinnedState, updatedAt: new Date() }
+      // 🟢 增量更新：只更新相关目标，避免全量刷新
+      const updatedGoal = { ...currentGoal, isPinned: newPinnedState, updatedAt: new Date() }
       
-      // 更新主任务列表
-      setTasks(prev => prev.map(t => t.id === taskId ? updatedTask : t))
+      // 更新主目标列表
+      setGoals(prev => prev.map(t => t.id === goalId ? updatedGoal : t))
       
-      // 根据任务类型更新对应的分类任务列表
-      switch (updatedTask.horizon) {
+      // 根据目标类型更新对应的分类目标列表
+      switch (updatedGoal.horizon) {
         case 'days':
-          setDayTasks(prev => prev.map(t => t.id === taskId ? updatedTask as DayTask : t))
+          setDayGoals(prev => prev.map(t => t.id === goalId ? updatedGoal as DayGoal : t))
           break
         case 'weeks':
-          setWeekTasks(prev => prev.map(t => t.id === taskId ? updatedTask as WeekTask : t))
+          setWeekGoals(prev => prev.map(t => t.id === goalId ? updatedGoal as WeekGoal : t))
           break
         case 'months':
-          setMonthTasks(prev => prev.map(t => t.id === taskId ? updatedTask as MonthTask : t))
+          setMonthGoals(prev => prev.map(t => t.id === goalId ? updatedGoal as MonthGoal : t))
           break
         case 'years':
-          setYearTasks(prev => prev.map(t => t.id === taskId ? updatedTask as YearTask : t))
+          setYearGoals(prev => prev.map(t => t.id === goalId ? updatedGoal as YearGoal : t))
           break
       }
       
-      // pinnedTasks 会通过 useMemo 自动重新计算
+      // pinnedGoals 会通过 useMemo 自动重新计算
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to toggle task pin')
+      setError(err instanceof Error ? err.message : 'Failed to toggle goal pin')
       throw err
     }
   }
@@ -615,13 +615,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         setActiveWorkspaceId(newActiveWorkspace.id)
         // 更新 localStorage
         localStorage.setItem('activeWorkspaceId', newActiveWorkspace.id)
-        // 只刷新任务数据，不需要重新初始化工作空间
-        const tasksData = await dataService.getTasksByWorkspace(newActiveWorkspace.id)
-        setTasks(tasksData)
-        setDayTasks(tasksData.filter(task => task.horizon === 'days') as DayTask[])
-        setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
-        setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
-        setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
+        // 只刷新目标数据，不需要重新初始化工作空间
+        const goalsData = await dataService.getGoalsByWorkspace(newActiveWorkspace.id)
+        setGoals(goalsData)
+        setDayGoals(goalsData.filter(goal => goal.horizon === 'days') as DayGoal[])
+        setWeekGoals(goalsData.filter(goal => goal.horizon === 'weeks') as WeekGoal[])
+        setMonthGoals(goalsData.filter(goal => goal.horizon === 'months') as MonthGoal[])
+        setYearGoals(goalsData.filter(goal => goal.horizon === 'years') as YearGoal[])
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete workspace')
@@ -632,11 +632,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const switchWorkspace = async (workspaceId: string): Promise<void> => {
     try {
       // 先清空旧数据,避免短暂显示错误数据
-      setTasks([])
-      setDayTasks([])
-      setWeekTasks([])
-      setMonthTasks([])
-      setYearTasks([])
+      setGoals([])
+      setDayGoals([])
+      setWeekGoals([])
+      setMonthGoals([])
+      setYearGoals([])
 
       // 更新工作空间ID并保存
       setActiveWorkspaceId(workspaceId)
@@ -644,13 +644,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
       // 直接加载新工作空间数据,避免通过refreshData导致的竞态问题
       setLoading(true)
-      const tasksData = await dataService.getTasksByWorkspace(workspaceId)
+      const goalsData = await dataService.getGoalsByWorkspace(workspaceId)
 
-      setTasks(tasksData)
-      setDayTasks(tasksData.filter(task => task.horizon === 'days') as DayTask[])
-      setWeekTasks(tasksData.filter(task => task.horizon === 'weeks') as WeekTask[])
-      setMonthTasks(tasksData.filter(task => task.horizon === 'months') as MonthTask[])
-      setYearTasks(tasksData.filter(task => task.horizon === 'years') as YearTask[])
+      setGoals(goalsData)
+      setDayGoals(goalsData.filter(goal => goal.horizon === 'days') as DayGoal[])
+      setWeekGoals(goalsData.filter(goal => goal.horizon === 'weeks') as WeekGoal[])
+      setMonthGoals(goalsData.filter(goal => goal.horizon === 'months') as MonthGoal[])
+      setYearGoals(goalsData.filter(goal => goal.horizon === 'years') as YearGoal[])
       setLoading(false)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to switch workspace')
@@ -669,12 +669,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   }
 
   const value: DataContextType = {
-    tasks,
-    dayTasks,
-    weekTasks,
-    monthTasks,
-    yearTasks,
-    pinnedTasks,
+    goals,
+    dayGoals,
+    weekGoals,
+    monthGoals,
+    yearGoals,
+    pinnedGoals,
     pinnedItems,
     favoriteItems,
     boards,
@@ -683,19 +683,19 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     loading,
     error,
     refreshData,
-    createTask,
-    createDayTask,
-    createWeekTask,
-    createMonthTask,
-    createYearTask,
-    updateTask,
-    deleteTask,
-    getTaskById,
-    createSubTask,
-    getChildTasks,
-    getRootTasks,
-    moveTaskToParent,
-    toggleTaskPin,
+    createGoal,
+    createDayGoal,
+    createWeekGoal,
+    createMonthGoal,
+    createYearGoal,
+    updateGoal,
+    deleteGoal,
+    getGoalById,
+    createSubGoal,
+    getChildGoals,
+    getRootGoals,
+    moveGoalToParent,
+    toggleGoalPin,
     pinItem,
     unpinItem,
     favoriteItem,

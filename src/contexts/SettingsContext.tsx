@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { SortType, SortDirection } from '../utils/taskSorting'
+import { SortType, SortDirection } from '../utils/goalSorting'
 
 export type DateDisplayMode = 'chinese' | 'english'
 export type ThemeMode = 'light' | 'dark' | 'system'

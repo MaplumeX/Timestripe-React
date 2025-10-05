@@ -4,40 +4,40 @@ import { useData } from '../../../contexts/DataContext'
 
 interface ActivityItemProps {
   activity: ActivityLog
-  onTaskClick?: (taskId: string) => void
+  onGoalClick?: (goalId: string) => void
 }
 
-export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClick }) => {
-  const { getTaskById } = useData()
-  const [parentTaskTitle, setParentTaskTitle] = useState<string | null>(null)
+export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onGoalClick }) => {
+  const { getGoalById } = useData()
+  const [parentGoalTitle, setParentGoalTitle] = useState<string | null>(null)
 
-  // 获取父任务标题
+  // 获取父目标标题
   useEffect(() => {
-    const fetchParentTaskTitle = async () => {
-      if (activity.metadata?.parentTaskId) {
+    const fetchParentGoalTitle = async () => {
+      if (activity.metadata?.parentGoalId) {
         try {
-          const parentTask = await getTaskById(activity.metadata.parentTaskId)
-          if (parentTask) {
-            setParentTaskTitle(parentTask.title)
+          const parentGoal = await getGoalById(activity.metadata.parentGoalId)
+          if (parentGoal) {
+            setParentGoalTitle(parentGoal.title)
           }
         } catch (error) {
-          console.error('Failed to fetch parent task:', error)
-          setParentTaskTitle(null)
+          console.error('Failed to fetch parent goal:', error)
+          setParentGoalTitle(null)
         }
       }
     }
 
-    fetchParentTaskTitle()
-  }, [activity.metadata?.parentTaskId, getTaskById])
+    fetchParentGoalTitle()
+  }, [activity.metadata?.parentGoalId, getGoalById])
   const getActivityIcon = (type: ActivityLog['type']) => {
     switch (type) {
-      case 'task_created':
+      case 'goal_created':
         return '➕'
-      case 'task_completed':
+      case 'goal_completed':
         return '✅'
-      case 'task_deleted':
+      case 'goal_deleted':
         return '🗑️'
-      case 'task_updated':
+      case 'goal_updated':
         return '✏️'
       default:
         return '📝'
@@ -46,13 +46,13 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClic
 
   const getActivityText = (type: ActivityLog['type']) => {
     switch (type) {
-      case 'task_created':
+      case 'goal_created':
         return '创建了'
-      case 'task_completed':
+      case 'goal_completed':
         return '完成了'
-      case 'task_deleted':
+      case 'goal_deleted':
         return '删除了'
-      case 'task_updated':
+      case 'goal_updated':
         return '更新了'
       default:
         return '操作了'
@@ -61,10 +61,10 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClic
 
   const getEntityTypeText = (entityType: ActivityLog['entityType']) => {
     switch (entityType) {
-      case 'task':
-        return '任务'
-      case 'subtask':
-        return '子任务'
+      case 'goal':
+        return '目标'
+      case 'subgoal':
+        return '子目标'
       default:
         return '项目'
     }
@@ -98,10 +98,10 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClic
               {getEntityTypeText(activity.entityType)}
             </span>
             <span 
-              className={`activity-title ${activity.type !== 'task_deleted' ? 'clickable' : ''}`}
+              className={`activity-title ${activity.type !== 'goal_deleted' ? 'clickable' : ''}`}
               onClick={() => {
-                if (activity.type !== 'task_deleted' && onTaskClick && activity.entityId) {
-                  onTaskClick(activity.entityId)
+                if (activity.type !== 'goal_deleted' && onGoalClick && activity.entityId) {
+                  onGoalClick(activity.entityId)
                 }
               }}
             >
@@ -115,9 +115,9 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onTaskClic
             </div>
           )}
           
-          {parentTaskTitle && (
+          {parentGoalTitle && (
             <div className="activity-parent">
-              父任务: {parentTaskTitle}
+              父目标: {parentGoalTitle}
             </div>
           )}
         </div>

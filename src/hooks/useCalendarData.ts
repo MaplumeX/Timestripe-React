@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { Task } from '../types'
-import { getWeekNumber, isSameDay, matchesTimeContext } from '../utils/taskTimeUtils'
-import { sortTasksByField } from '../utils/taskSorting'
+import { Goal } from '../types'
+import { getWeekNumber, isSameDay, matchesTimeContext } from '../utils/goalTimeUtils'
+import { sortGoalsByField } from '../utils/goalSorting'
 
 export interface DayData {
   date: Date
@@ -9,7 +9,7 @@ export interface DayData {
   isToday: boolean
   isSelected: boolean
   containerId: string
-  tasks: Task[]
+  goals: Goal[]
 }
 
 export interface WeekData {
@@ -17,7 +17,7 @@ export interface WeekData {
   days: DayData[]
   weekStartDate: Date
   weekContainerId: string
-  weekTasks: Task[]
+  weekGoals: Goal[]
 }
 
 export interface CalendarData {
@@ -31,9 +31,9 @@ interface UseCalendarDataProps {
   month: number
   selectedDate: Date
   today: Date
-  containerTasks?: Record<string, Task[]>
-  dayTasks: Task[]
-  weekTasks: Task[]
+  containerGoals?: Record<string, Goal[]>
+  dayGoals: Goal[]
+  weekGoals: Goal[]
 }
 
 /**
@@ -50,9 +50,9 @@ export const useCalendarData = ({
   month,
   selectedDate,
   today,
-  containerTasks,
-  dayTasks,
-  weekTasks
+  containerGoals,
+  dayGoals,
+  weekGoals
 }: UseCalendarDataProps): CalendarData => {
   // 生成日历网格数据
   const weeks = useMemo(() => {
@@ -74,18 +74,18 @@ export const useCalendarData = ({
       const weekNumber = getWeekNumber(current)
       const weekContainerId = `week-${weekStartDate.getFullYear()}-${weekNumber}`
       
-      // 获取当周的任务数据
-      let weekTasksForWeek: Task[] = []
-      if (containerTasks && containerTasks[weekContainerId]) {
-        weekTasksForWeek = containerTasks[weekContainerId]
+      // 获取当周的目标数据
+      let weekGoalsForWeek: Goal[] = []
+      if (containerGoals && containerGoals[weekContainerId]) {
+        weekGoalsForWeek = containerGoals[weekContainerId]
       } else {
-        // 后备方案：从weekTasks中过滤
-        const filteredWeekTasks = weekTasks.filter(task => 
-          !task.parentId && 
-          task.plannedYear === weekStartDate.getFullYear() &&
-          task.plannedWeek === weekNumber
+        // 后备方案：从weekGoals中过滤
+        const filteredWeekGoals = weekGoals.filter(goal => 
+          !goal.parentId && 
+          goal.plannedYear === weekStartDate.getFullYear() &&
+          goal.plannedWeek === weekNumber
         )
-        weekTasksForWeek = sortTasksByField(filteredWeekTasks, 'createdAt', 'asc')
+        weekGoalsForWeek = sortGoalsByField(filteredWeekGoals, 'createdAt', 'asc')
       }
       
       const weekData: WeekData = {
@@ -93,7 +93,7 @@ export const useCalendarData = ({
         days: [],
         weekStartDate,
         weekContainerId,
-        weekTasks: weekTasksForWeek
+        weekGoals: weekGoalsForWeek
       }
       
       // 生成1周7天的数据
@@ -111,16 +111,16 @@ export const useCalendarData = ({
         // 生成容器ID
         const containerId = `day-${currentDateCopy.getFullYear()}-${currentDateCopy.getMonth()}-${currentDateCopy.getDate()}`
         
-        // 获取当天的任务数据
-        let dayTasksForDate: Task[] = []
-        if (containerTasks && containerTasks[containerId]) {
-          dayTasksForDate = containerTasks[containerId]
+        // 获取当天的目标数据
+        let dayGoalsForDate: Goal[] = []
+        if (containerGoals && containerGoals[containerId]) {
+          dayGoalsForDate = containerGoals[containerId]
         } else {
-          // 后备方案：从dayTasks中过滤
-          const filteredDayTasks = dayTasks.filter(task => 
-            !task.parentId && matchesTimeContext(task, currentDateCopy, 'day')
+          // 后备方案：从dayGoals中过滤
+          const filteredDayGoals = dayGoals.filter(goal => 
+            !goal.parentId && matchesTimeContext(goal, currentDateCopy, 'day')
           )
-          dayTasksForDate = sortTasksByField(filteredDayTasks, 'createdAt', 'asc')
+          dayGoalsForDate = sortGoalsByField(filteredDayGoals, 'createdAt', 'asc')
         }
         
         weekData.days.push({
@@ -129,7 +129,7 @@ export const useCalendarData = ({
           isToday,
           isSelected,
           containerId,
-          tasks: dayTasksForDate
+          goals: dayGoalsForDate
         })
         
         current.setDate(current.getDate() + 1)
@@ -159,7 +159,7 @@ export const useCalendarData = ({
     }
     
     return weeksData
-  }, [year, month, selectedDate, today, containerTasks, dayTasks, weekTasks])
+  }, [year, month, selectedDate, today, containerGoals, dayGoals, weekGoals])
 
   // 静态数据
   const monthNames = [

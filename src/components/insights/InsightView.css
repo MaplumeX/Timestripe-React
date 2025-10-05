@@ -130,7 +130,7 @@
   margin-top: 2px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-primary); /* 使用主题主文本色，与已完成任务颜色一致 */
+  color: var(--text-primary); /* 使用主题主文本色，与已完成目标颜色一致 */
   font-family: system-ui, -apple-system, sans-serif;
   text-align: center;
 }
@@ -150,7 +150,7 @@
   margin-top: 2px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-primary); /* 使用主题主文本色，与已完成任务颜色一致 */
+  color: var(--text-primary); /* 使用主题主文本色，与已完成目标颜色一致 */
   font-family: system-ui, -apple-system, sans-serif;
   text-align: center;
 }

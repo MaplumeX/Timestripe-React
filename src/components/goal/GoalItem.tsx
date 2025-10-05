@@ -1,55 +1,55 @@
 import React, { useRef, useEffect, useCallback, useState } from 'react'
-import { Task } from '../../types'
-import { useTaskActions } from '../../hooks/task/useTaskActions'
-import { useTaskHierarchy } from '../../hooks/task/useTaskHierarchy'
-import { useTaskState } from '../../hooks/task/useTaskState'
-import { TaskMenu } from './TaskMenu'
-import { TaskInlineEdit } from './TaskInlineEdit'
-import { TaskEditModal } from '../common/TaskEditModal'
-import { TaskInput } from '../common/TaskInput'
+import { Goal } from '../../types'
+import { useGoalActions } from '../../hooks/goal/useGoalActions'
+import { useGoalHierarchy } from '../../hooks/goal/useGoalHierarchy'
+import { useGoalState } from '../../hooks/goal/useGoalState'
+import { GoalMenu } from './GoalMenu'
+import { GoalInlineEdit } from './GoalInlineEdit'
+import { GoalEditModal } from '../common/GoalEditModal'
+import { GoalInput } from '../common/GoalInput'
 import { ExpandIcon, CollapseIcon, MoreIcon, NotesIcon } from '../icons'
 
 /**
- * 从父任务的时间字段推导出子任务的 defaultDate
- * 基于父任务的计划时间字段，按精度优先级返回合适的日期
+ * 从父目标的时间字段推导出子目标的 defaultDate
+ * 基于父目标的计划时间字段，按精度优先级返回合适的日期
  */
-function getDefaultDateFromTask(task: Task): Date {
+function getDefaultDateFromGoal(goal: Goal): Date {
   // 优先使用最精确的时间字段
-  if (task.plannedDay) {
-    return new Date(task.plannedDay)
+  if (goal.plannedDay) {
+    return new Date(goal.plannedDay)
   }
   
-  if (task.plannedMonth) {
-    return new Date(task.plannedYear, task.plannedMonth - 1, 1)
+  if (goal.plannedMonth) {
+    return new Date(goal.plannedYear, goal.plannedMonth - 1, 1)
   }
   
   // 兜底使用年份
-  return new Date(task.plannedYear, 0, 1)
+  return new Date(goal.plannedYear, 0, 1)
 }
 
-interface TaskItemProps {
-  task: Task
-  onTaskUpdated?: () => void
+interface GoalItemProps {
+  goal: Goal
+  onGoalUpdated?: () => void
   showDate?: boolean
   level?: number
-  onTaskSwitch?: (task: Task) => void
+  onGoalSwitch?: (goal: Goal) => void
 }
 
-export const TaskItem: React.FC<TaskItemProps> = React.memo(({ 
-  task, 
-  onTaskUpdated, 
+export const GoalItem: React.FC<GoalItemProps> = React.memo(({ 
+  goal, 
+  onGoalUpdated, 
   showDate = false,
   level = 0,
-  onTaskSwitch
+  onGoalSwitch
 }) => {
-  const taskItemRef = useRef<HTMLDivElement>(null)
+  const goalItemRef = useRef<HTMLDivElement>(null)
   const [showEditModal, setShowEditModal] = useState(false)
   const [colorPickerTimeout, setColorPickerTimeout] = useState<number | null>(null)
 
   // 自定义hooks
-  const { state, actions } = useTaskState(task)
-  const taskActions = useTaskActions({ task, onTaskUpdated })
-  const hierarchy = useTaskHierarchy({ task, onTaskUpdated })
+  const { state, actions } = useGoalState(goal)
+  const goalActions = useGoalActions({ goal, onGoalUpdated })
+  const hierarchy = useGoalHierarchy({ goal, onGoalUpdated })
 
   // 清理定时器
   useEffect(() => {
@@ -60,16 +60,16 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
     }
   }, [colorPickerTimeout])
 
-  // 同步任务变化到状态 - 只在任务ID或关键字段变化时更新
+  // 同步目标变化到状态 - 只在目标ID或关键字段变化时更新
   useEffect(() => {
-    actions.resetEditForm(task)
-  }, [task.id, task.title, task.description, actions.resetEditForm])
+    actions.resetEditForm(goal)
+  }, [goal.id, goal.title, goal.description, actions.resetEditForm])
 
   // 处理点击外部关闭菜单
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (taskItemRef.current && 
-          !taskItemRef.current.contains(event.target as Node) && 
+      if (goalItemRef.current && 
+          !goalItemRef.current.contains(event.target as Node) && 
           state.isMenuOpen) {
         actions.closeMenu()
       }
@@ -79,60 +79,60 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [state.isMenuOpen, actions])
 
-  // 任务操作处理
+  // 目标操作处理
   const handleToggleComplete = useCallback(async () => {
     try {
       actions.setUIState('loading')
-      await taskActions.toggleComplete()
+      await goalActions.toggleComplete()
       actions.setUIState('idle')
     } catch (error) {
-      actions.setError('Failed to update task')
+      actions.setError('Failed to update goal')
     }
-  }, [taskActions, actions])
+  }, [goalActions, actions])
 
   const handleInlineEditSave = useCallback(async () => {
     try {
       actions.setUIState('loading')
-      await taskActions.updateBatch({
+      await goalActions.updateBatch({
         title: state.editTitle.trim(),
         description: state.editDescription.trim() || undefined
       })
       actions.setUIState('idle')
     } catch (error) {
-      actions.setError('Failed to save task')
+      actions.setError('Failed to save goal')
     }
-  }, [taskActions, actions, state.editTitle, state.editDescription])
+  }, [goalActions, actions, state.editTitle, state.editDescription])
 
   const handleInlineEditCancel = useCallback(() => {
-    actions.resetEditForm(task)
+    actions.resetEditForm(goal)
     actions.setUIState('idle')
-  }, [task, actions])
+  }, [goal, actions])
 
   // 菜单操作处理
   const handleEdit = useCallback(() => {
     setShowEditModal(true)
   }, [])
 
-  const handleAddSubTask = useCallback(() => {
-    hierarchy.toggleAddSubTaskInput()
+  const handleAddSubGoal = useCallback(() => {
+    hierarchy.toggleAddSubGoalInput()
   }, [hierarchy])
 
   const handleDelete = useCallback(async () => {
     try {
       actions.setUIState('loading')
-      await taskActions.deleteCurrentTask()
+      await goalActions.deleteCurrentGoal()
     } catch (error) {
-      actions.setError('Failed to delete task')
+      actions.setError('Failed to delete goal')
     }
-  }, [taskActions, actions])
+  }, [goalActions, actions])
 
   const handleColorChange = useCallback(async (color: string) => {
     try {
-      await taskActions.updateBackgroundColor(color)
+      await goalActions.updateBackgroundColor(color)
     } catch (error) {
       actions.setError('Failed to update color')
     }
-  }, [taskActions, actions])
+  }, [goalActions, actions])
 
   // 颜色选择器延迟处理
   const handleColorPickerMouseEnter = useCallback(() => {
@@ -152,25 +152,25 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   }, [actions])
 
   // 模态框处理
-  const handleTaskSwitch = useCallback((targetTask: Task) => {
-    actions.setCurrentEditingTask(targetTask)
+  const handleGoalSwitch = useCallback((targetGoal: Goal) => {
+    actions.setCurrentEditingGoal(targetGoal)
   }, [actions])
 
-  const handleModalTaskUpdated = useCallback((updatedTask: Partial<Task>) => {
-    taskActions.updateBatch(updatedTask)
-    onTaskUpdated?.()
-  }, [taskActions, onTaskUpdated])
+  const handleModalGoalUpdated = useCallback((updatedGoal: Partial<Goal>) => {
+    goalActions.updateBatch(updatedGoal)
+    onGoalUpdated?.()
+  }, [goalActions, onGoalUpdated])
 
-  const handleModalTaskDeleted = useCallback((_taskId: string) => {
-    taskActions.deleteCurrentTask()
+  const handleModalGoalDeleted = useCallback((_goalId: string) => {
+    goalActions.deleteCurrentGoal()
     setShowEditModal(false)
-    onTaskUpdated?.()
-  }, [taskActions, onTaskUpdated])
+    onGoalUpdated?.()
+  }, [goalActions, onGoalUpdated])
 
   // 渲染内联编辑状态
   if (state.uiState === 'editing') {
     return (
-      <TaskInlineEdit
+      <GoalInlineEdit
         title={state.editTitle}
         description={state.editDescription}
         onTitleChange={actions.setEditTitle}
@@ -182,17 +182,17 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
     )
   }
 
-  // 主要任务显示
+  // 主要目标显示
   return (
     <>
-      {/* 父任务主体 */}
+      {/* 父目标主体 */}
       <div 
-        ref={taskItemRef}
-        className={`task-item ${task.completed ? 'completed' : ''} ${state.isMenuOpen ? 'menu-open' : ''} ${task.backgroundColor ? 'has-background' : ''}`}
+        ref={goalItemRef}
+        className={`goal-item ${goal.completed ? 'completed' : ''} ${state.isMenuOpen ? 'menu-open' : ''} ${goal.backgroundColor ? 'has-background' : ''}`}
         style={{ 
           marginLeft: `${level * 20}px`,
-          '--task-bg-color': task.backgroundColor || 'transparent',
-          opacity: task.completed ? 0.7 : 1
+          '--goal-bg-color': goal.backgroundColor || 'transparent',
+          opacity: goal.completed ? 0.7 : 1
         } as React.CSSProperties}
         tabIndex={state.isMenuOpen ? 0 : -1}
       >
@@ -202,12 +202,12 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         </div>
 
         {/* 层级控制按钮 */}
-        <div className="task-hierarchy-controls">
+        <div className="goal-hierarchy-controls">
           {hierarchy.hasChildren ? (
             <button
               onClick={hierarchy.toggleChildrenVisibility}
               className="hierarchy-toggle"
-              title={hierarchy.showChildren ? 'Collapse subtasks' : 'Expand subtasks'}
+              title={hierarchy.showChildren ? 'Collapse subgoals' : 'Expand subgoals'}
               type="button"
               aria-expanded={hierarchy.showChildren}
               disabled={hierarchy.loading}
@@ -220,19 +220,19 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         </div>
 
         {/* 复选框 */}
-        <div className="task-checkbox" data-no-drag>
+        <div className="goal-checkbox" data-no-drag>
           <input
             type="checkbox"
-            checked={task.completed}
+            checked={goal.completed}
             onChange={handleToggleComplete}
             disabled={state.uiState === 'loading'}
-            aria-label={`Mark task "${task.title}" as ${task.completed ? 'incomplete' : 'complete'}`}
+            aria-label={`Mark goal "${goal.title}" as ${goal.completed ? 'incomplete' : 'complete'}`}
           />
         </div>
       
-        {/* 任务内容 */}
+        {/* 目标内容 */}
         <div 
-          className="task-content"
+          className="goal-content"
           data-no-drag
           onClick={() => setShowEditModal(true)}
           style={{ cursor: 'pointer' }}
@@ -245,80 +245,80 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
             }
           }}
         >
-          <div className="task-title-row">
-            <div className="task-title">{task.title}</div>
-            {task.description && (
-              <div className="task-description-indicator">
+          <div className="goal-title-row">
+            <div className="goal-title">{goal.title}</div>
+            {goal.description && (
+              <div className="goal-description-indicator">
                 <NotesIcon 
                   size="small" 
                   color="var(--icon-color-muted)"
-                  title="This task has a description"
-                  aria-label="Task has description"
+                  title="This goal has a description"
+                  aria-label="Goal has description"
                 />
               </div>
             )}
           </div>
         </div>
 
-        {/* 任务操作菜单 */}
-        <div className="task-actions" data-no-drag>
-          <TaskMenu
+        {/* 目标操作菜单 */}
+        <div className="goal-actions" data-no-drag>
+          <GoalMenu
             isOpen={state.isMenuOpen}
             onToggle={actions.toggleMenu}
             onClose={actions.closeMenu}
             onEdit={handleEdit}
-            onAddSubTask={handleAddSubTask}
+            onAddSubGoal={handleAddSubGoal}
             onDelete={handleDelete}
             showColorPicker={state.showColorPicker}
             onShowColorPicker={handleColorPickerMouseEnter}
             onHideColorPicker={handleColorPickerMouseLeave}
-            currentBackgroundColor={task.backgroundColor}
+            currentBackgroundColor={goal.backgroundColor}
             onColorChange={handleColorChange}
           />
         </div>
       </div>
 
-      {/* 子任务列表 - 渲染在父任务下方 */}
-      {hierarchy.showChildren && hierarchy.childTasks.map((childTask) => (
-        <TaskItem
-          key={childTask.id}
-          task={childTask}
-          onTaskUpdated={hierarchy.handleChildTaskUpdated}
+      {/* 子目标列表 - 渲染在父目标下方 */}
+      {hierarchy.showChildren && hierarchy.childGoals.map((childGoal) => (
+        <GoalItem
+          key={childGoal.id}
+          goal={childGoal}
+          onGoalUpdated={hierarchy.handleChildGoalUpdated}
           showDate={showDate}
           level={level + 1}
-          onTaskSwitch={onTaskSwitch}
+          onGoalSwitch={onGoalSwitch}
         />
       ))}
       
-      {/* 添加子任务输入框 */}
-      {hierarchy.showAddSubTaskInput && (
-        <TaskInput
-          onTaskCreated={() => {
-            hierarchy.handleChildTaskUpdated()
+      {/* 添加子目标输入框 */}
+      {hierarchy.showAddSubGoalInput && (
+        <GoalInput
+          onGoalCreated={() => {
+            hierarchy.handleChildGoalUpdated()
           }}
-          placeholder="Add a subtask..."
-          parentTaskId={task.id}
-          horizon={task.horizon === 'hours' ? 'days' : task.horizon}
+          placeholder="Add a subgoal..."
+          parentGoalId={goal.id}
+          horizon={goal.horizon === 'hours' ? 'days' : goal.horizon}
           level={level + 1}
           autoExpand={true}
-          defaultDate={getDefaultDateFromTask(task)}
+          defaultDate={getDefaultDateFromGoal(goal)}
         />
       )}
       
       {/* 编辑模态框 */}
-      <TaskEditModal
+      <GoalEditModal
         isOpen={showEditModal}
         onClose={() => {
           setShowEditModal(false)
-          actions.setCurrentEditingTask(task)
+          actions.setCurrentEditingGoal(goal)
         }}
-        task={state.currentEditingTask}
-        onTaskUpdated={handleModalTaskUpdated}
-        onTaskDeleted={handleModalTaskDeleted}
-        onTaskSwitch={handleTaskSwitch}
+        goal={state.currentEditingGoal}
+        onGoalUpdated={handleModalGoalUpdated}
+        onGoalDeleted={handleModalGoalDeleted}
+        onGoalSwitch={handleGoalSwitch}
       />
     </>
   )
 })
 
-TaskItem.displayName = 'TaskItem'
+GoalItem.displayName = 'GoalItem'

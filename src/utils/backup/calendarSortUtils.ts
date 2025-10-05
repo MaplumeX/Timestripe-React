@@ -12,7 +12,7 @@
  * - 提供统一的接口隐藏复杂性
  */
 
-import { SortType, SortDirection } from './taskSorting'
+import { SortType, SortDirection } from '../goalSorting'
 import { CalendarContainerUtils } from './containerIdUtils'
 
 /**

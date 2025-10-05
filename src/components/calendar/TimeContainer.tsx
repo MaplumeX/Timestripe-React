@@ -1,12 +1,12 @@
 import React, { useMemo, memo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Task, TimeType, SortType, SortDirection } from '../../types'
-import { TaskInput } from '../common/TaskInput'
-import { TaskItem } from '../task/TaskItem'
-import { SortableTaskItem } from '../common/SortableTaskItem'
+import { Goal, TimeType, SortType, SortDirection } from '../../types'
+import { GoalInput } from '../common/GoalInput'
+import { GoalItem } from '../goal/GoalItem'
+import { SortableGoalItem } from '../common/SortableGoalItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
-import { getWeekNumber } from '../../utils/taskTimeUtils'
+import { getWeekNumber } from '../../utils/goalTimeUtils'
 
 // 移除本地类型定义，使用统一类型系统
 // export type TimeType = 'day' | 'week' -- 已移至types/index.ts
@@ -16,7 +16,7 @@ interface TimeContainerProps {
   timeType: TimeType
   date: Date
   containerId: string
-  tasks: Task[]  // 直接传入已排序的任务数据
+  goals: Goal[]  // 直接传入已排序的目标数据
   
   // 日期模式特有属性
   isCurrentMonth?: boolean
@@ -45,7 +45,7 @@ interface TimeContainerProps {
  * 职责（简化后）：
  * - 支持day和week两种时间类型的统一UI容器
  * - 仅负责UI渲染和事件传递，不再处理数据转换和排序逻辑
- * - 接收已处理的任务数据和排序状态，直接渲染
+ * - 接收已处理的目标数据和排序状态，直接渲染
  * - 保持网格布局的视觉效果
  * 
  * 重构变更：
@@ -63,7 +63,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
   timeType,
   date,
   containerId,
-  tasks: externalTasks,  // 重命名以明确表示这是外部传入的已处理数据
+  goals: externalGoals,  // 重命名以明确表示这是外部传入的已处理数据
   
   // 日期模式属性
   isCurrentMonth = true,
@@ -89,10 +89,10 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
   const horizon = timeType === 'day' ? 'days' : 'weeks'
   
   // 根据时间类型获取默认占位符
-  const defaultPlaceholder = timeType === 'day' ? "Add task..." : "Add weekly goal..."
+  const defaultPlaceholder = timeType === 'day' ? "Add goal..." : "Add weekly goal..."
   
-  // 直接使用外部传入的已排序任务数据，不再处理数据过滤和排序
-  const finalTasks = externalTasks
+  // 直接使用外部传入的已排序目标数据，不再处理数据过滤和排序
+  const finalGoals = externalGoals
 
   // 判断是否为当前时间段（day模式使用isToday，week模式需要计算）
   const isCurrentTimePeriod = useMemo(() => {
@@ -110,10 +110,10 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     }
   }, [timeType, isToday, weekNumber, date])
 
-  // 任务ID列表（为SortableContext缓存）
-  const taskIds = useMemo(() => {
-    return finalTasks.map(task => task.id)
-  }, [finalTasks])
+  // 目标ID列表（为SortableContext缓存）
+  const goalIds = useMemo(() => {
+    return finalGoals.map(goal => goal.id)
+  }, [finalGoals])
   
   // 设置可拖放区域
   const { setNodeRef } = useDroppable({
@@ -134,7 +134,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
         isCurrentMonth ? 'current-month' : 'other-month',
         isToday ? 'today' : '',
         isSelected ? 'selected' : '',
-        finalTasks.length > 0 ? 'has-tasks' : ''
+        finalGoals.length > 0 ? 'has-goals' : ''
       )
     } else {
       baseClasses.push(
@@ -145,7 +145,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     }
     
     return baseClasses.filter(Boolean).join(' ')
-  }, [timeType, className, isCurrentMonth, isToday, isSelected, finalTasks.length, isCurrentTimePeriod])
+  }, [timeType, className, isCurrentMonth, isToday, isSelected, finalGoals.length, isCurrentTimePeriod])
   
   // 生成时间标识内容
   const renderTimeHeader = () => {
@@ -183,47 +183,47 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     }
   }
   
-  // 生成任务容器内容
-  const renderTasksContainer = () => {
-    const tasksClassName = timeType === 'day' 
-      ? 'time-tasks day-tasks' 
-      : 'time-tasks week-tasks'
+  // 生成目标容器内容
+  const renderGoalsContainer = () => {
+    const goalsClassName = timeType === 'day' 
+      ? 'time-goals day-goals' 
+      : 'time-goals week-goals'
     const inputContainerClassName = timeType === 'day' 
-      ? 'time-task-input-container day-task-input-container' 
-      : 'time-task-input-container week-task-input-container'
+      ? 'time-goal-input-container day-goal-input-container' 
+      : 'time-goal-input-container week-goal-input-container'
     
     return (
-      <div className={tasksClassName}>
+      <div className={goalsClassName}>
         <SortableContext 
           id={containerId}
-          items={taskIds}
+          items={goalIds}
           strategy={verticalListSortingStrategy}
         >
           <div ref={setNodeRef}>
-            {finalTasks.map((task) => (
-              <SortableTaskItem key={task.id} id={task.id}>
-                <TaskItem 
-                  task={task}
+            {finalGoals.map((goal) => (
+              <SortableGoalItem key={goal.id} id={goal.id}>
+                <GoalItem 
+                  goal={goal}
                   showDate={false}
-                  onTaskUpdated={() => {
-                    // Task will be automatically refreshed via data context
+                  onGoalUpdated={() => {
+                    // Goal will be automatically refreshed via data context
                   }}
                 />
-              </SortableTaskItem>
+              </SortableGoalItem>
             ))}
           </div>
         </SortableContext>
         
-        {/* 添加任务输入框 - 保留位置空间，hover时显示内容 */}
+        {/* 添加目标输入框 - 保留位置空间，hover时显示内容 */}
         <div className={inputContainerClassName}>
-          <TaskInput 
+          <GoalInput 
             placeholder={placeholder || defaultPlaceholder}
             horizon={horizon}
             defaultDate={date}
-            onTaskCreated={() => {
-              // Task will be automatically refreshed via data context
+            onGoalCreated={() => {
+              // Goal will be automatically refreshed via data context
             }}
-            className="hover-show-input task-input--compact"
+            className="hover-show-input goal-input--compact"
           />
         </div>
       </div>
@@ -233,7 +233,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
   return (
     <div className={containerClassName} onClick={onClick}>
       {renderTimeHeader()}
-      {renderTasksContainer()}
+      {renderGoalsContainer()}
     </div>
   )
 })

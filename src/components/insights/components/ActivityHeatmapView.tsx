@@ -50,8 +50,8 @@ export const ActivityHeatmapView: React.FC<ActivityHeatmapViewProps> = ({ data }
   return (
     <div className="activity-heatmap-view">
       <div className="heatmap-header">
-        <h3>任务活动</h3>
-        <p>最近一年的每日任务完成情况</p>
+        <h3>目标活动</h3>
+        <p>最近一年的每日目标完成情况</p>
       </div>
       
       <HeatmapGrid data={data} />

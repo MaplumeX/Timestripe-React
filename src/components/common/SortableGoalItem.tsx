@@ -3,13 +3,13 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { isCalendarGrid } from '../../utils/gridDetection'
 
-interface SortableTaskItemProps {
+interface SortableGoalItemProps {
   children: React.ReactNode
   id: string
   disabled?: boolean
 }
 
-export const SortableTaskItem: React.FC<SortableTaskItemProps> = ({ 
+export const SortableGoalItem: React.FC<SortableGoalItemProps> = ({ 
   children, 
   id, 
   disabled = false 
@@ -124,7 +124,7 @@ export const SortableTaskItem: React.FC<SortableTaskItemProps> = ({
       style={getOptimizedStyle()} 
       {...attributes}
       {...filteredListeners}
-      className={`sortable-task-item ${isDragging ? 'dragging' : ''} ${isInCalendarGrid ? 'in-calendar-grid' : ''}`}
+      className={`sortable-goal-item ${isDragging ? 'dragging' : ''} ${isInCalendarGrid ? 'in-calendar-grid' : ''}`}
     >
       {children}
     </div>

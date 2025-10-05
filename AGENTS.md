@@ -4,7 +4,7 @@ This guide summarizes structure, conventions, and workflows for contributing to 
 
 ## Project Structure & Module Organization
 - `src/components/`: UI modules (horizons, progress, common, icons).
-- `src/hooks/`: reusable hooks (e.g., `task/*`).
+- `src/hooks/`: reusable hooks (e.g., `goal/*`).
 - `src/contexts/`: app state (`DataContext`, `SettingsContext`).
 - `src/services/`: data access (`IndexedDBService`, `DataService`).
 - `src/utils/`: dates, sorting, drag helpers.
@@ -22,8 +22,8 @@ This guide summarizes structure, conventions, and workflows for contributing to 
 
 ## Coding Style & Naming Conventions
 - TypeScript (strict). Prefer explicit types over `any`.
-- React function components; file names in `PascalCase` (e.g., `TaskItem.tsx`).
-- Hooks start with `use*` and use `camelCase` (e.g., `useTaskState`).
+- React function components; file names in `PascalCase` (e.g., `GoalItem.tsx`).
+- Hooks start with `use*` and use `camelCase` (e.g., `useGoalState`).
 - Use named exports; colocate component styles (e.g., `Component.css`) when present.
 - Run `npm run lint` before committing.
 

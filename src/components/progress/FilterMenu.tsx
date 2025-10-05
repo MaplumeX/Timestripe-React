@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 
-type ActivityType = 'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'
+type ActivityType = 'all' | 'goal_created' | 'goal_completed' | 'goal_deleted' | 'goal_updated'
 
 interface FilterMenuProps {
   selectedTypes: ActivityType[]
@@ -25,10 +25,10 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
 
   const filterOptions = [
     { value: 'all' as ActivityType, label: '全部活动', icon: '📋' },
-    { value: 'task_created' as ActivityType, label: '创建任务', icon: '➕' },
-    { value: 'task_completed' as ActivityType, label: '完成任务', icon: '✅' },
-    { value: 'task_deleted' as ActivityType, label: '删除任务', icon: '🗑️' },
-    { value: 'task_updated' as ActivityType, label: '更新任务', icon: '✏️' }
+    { value: 'goal_created' as ActivityType, label: '创建目标', icon: '➕' },
+    { value: 'goal_completed' as ActivityType, label: '完成目标', icon: '✅' },
+    { value: 'goal_deleted' as ActivityType, label: '删除目标', icon: '🗑️' },
+    { value: 'goal_updated' as ActivityType, label: '更新目标', icon: '✏️' }
   ]
 
   const getSelectedLabel = () => {

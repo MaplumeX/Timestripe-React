@@ -1,4 +1,4 @@
-import { getWeekNumber, isSameDay } from './taskTimeUtils'
+import { getWeekNumber, isSameDay } from './goalTimeUtils'
 
 /**
  * 纯函数工具库 - 日历数据处理
@@ -118,17 +118,17 @@ export const groupDatesByWeek = (dates: Date[]): Date[][] => {
 }
 
 /**
- * 计算周的任务统计信息
- * @param tasks 任务数组
- * @returns 任务统计对象
+ * 计算周的目标统计信息
+ * @param goals 目标数组
+ * @returns 目标统计对象
  */
-export const calculateWeekTaskStats = (tasks: any[]): {
+export const calculateWeekGoalStats = (goals: any[]): {
   total: number
   completed: number
   progressPercentage: number
 } => {
-  const total = tasks.length
-  const completed = tasks.filter(task => task.completed).length
+  const total = goals.length
+  const completed = goals.filter(goal => goal.completed).length
   const progressPercentage = total > 0 ? Math.round((completed / total) * 100) : 0
   
   return {

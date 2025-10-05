@@ -202,8 +202,8 @@
   color: var(--text-primary);
 }
 
-/* 任务容器 */
-.time-tasks {
+/* 目标容器 */
+.time-goals {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -255,7 +255,7 @@
 }
 
 /* Hover显示输入框 */
-.time-task-input-container {
+.time-goal-input-container {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -406,13 +406,13 @@
 
 /* 拖放区域样式 - 确保空容器也有拖放区域 */
 .goals-content > div[data-rfd-droppable-context-id],
-.time-tasks > div[data-rfd-droppable-context-id] {
+.time-goals > div[data-rfd-droppable-context-id] {
   min-height: 40px;
   transition: background-color 0.2s ease;
 }
 
 .goals-content > div[data-rfd-droppable-context-id]:empty,
-.time-tasks > div[data-rfd-droppable-context-id]:empty {
+.time-goals > div[data-rfd-droppable-context-id]:empty {
   min-height: 60px;
   border: 2px dashed transparent;
   border-radius: 4px;
@@ -420,7 +420,7 @@
 
 /* 拖拽悬停状态 */
 .goals-content > div[data-rfd-droppable-context-id][data-rfd-droppable-id*="over"],
-.time-tasks > div[data-rfd-droppable-context-id][data-rfd-droppable-id*="over"] {
+.time-goals > div[data-rfd-droppable-context-id][data-rfd-droppable-id*="over"] {
   background-color: var(--bg-elevated);
   border-color: var(--border-interactive);
 }
@@ -431,9 +431,9 @@
   visibility: visible;
 }
 
-/* 目标面板任务项 */
-.yearly-goals-panel .task-item,
-.monthly-goals-panel .task-item {
+/* 目标面板目标项 */
+.yearly-goals-panel .goal-item,
+.monthly-goals-panel .goal-item {
   margin: 4px 0;
   border-radius: 8px;
   transition: all 0.2s ease;
@@ -441,14 +441,14 @@
   /* 移除z-index，避免干扰下拉菜单 */
 }
 
-.yearly-goals-panel .task-item:hover,
-.monthly-goals-panel .task-item:hover {
+.yearly-goals-panel .goal-item:hover,
+.monthly-goals-panel .goal-item:hover {
   background-color: var(--bg-secondary);
 }
 
 /* 目标面板输入框 */
-.yearly-task-input-container,
-.monthly-task-input-container {
+.yearly-goal-input-container,
+.monthly-goal-input-container {
   min-height: 36px;
   margin-top: 8px;
   padding: 4px 0;
@@ -570,7 +570,7 @@
   color: inherit;
 }
 
-.day-tasks {
+.day-goals {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -578,7 +578,7 @@
   overflow: hidden;
 }
 
-.day-tasks .task-item {
+.day-goals .goal-item {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -587,12 +587,12 @@
   line-height: 1.2;
 }
 
-.day-tasks .task-checkbox input {
+.day-goals .goal-checkbox input {
   width: 12px;
   height: 12px;
 }
 
-.day-tasks .task-title {
+.day-goals .goal-title {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -602,7 +602,7 @@
   font-size: 10px;
 }
 
-.day-tasks .task-title.completed {
+.day-goals .goal-title.completed {
   text-decoration: line-through;
   opacity: 0.6;
 }
@@ -634,7 +634,7 @@
   font-weight: 700;
 }
 
-.week-tasks {
+.week-goals {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -686,8 +686,8 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-/* 任务项动画 */
-@keyframes task-fade-in {
+/* 目标项动画 */
+@keyframes goal-fade-in {
   from {
     opacity: 0;
     transform: translateY(-4px);
@@ -698,19 +698,19 @@
   }
 }
 
-.time-container .time-tasks .task-item {
-  animation: task-fade-in 0.2s ease-out;
+.time-container .time-goals .goal-item {
+  animation: goal-fade-in 0.2s ease-out;
   margin-bottom: 1px;
   padding: 4px 1px;
   font-size: 12px;
 }
 
 /* 拖拽相关动画 */
-.time-container .sortable-task-item {
+.time-container .sortable-goal-item {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.time-container .sortable-task-item.dragging .drag-handle {
+.time-container .sortable-goal-item.dragging .drag-handle {
   cursor: grabbing;
   opacity: 1 !important;
   color: var(--text-primary);
@@ -797,57 +797,57 @@
  * ======================================== */
 
 /* Day cell compact input */
-.day-tasks .task-input--compact .task-input-trigger {
+.day-goals .goal-input--compact .goal-input-trigger {
   padding: 2px;
   border-radius: 3px;
 }
 
-.day-tasks .task-input--compact .add-checkbox {
+.day-goals .goal-input--compact .add-checkbox {
   width: 12px;
   height: 12px;
 }
 
-.day-tasks .task-input--compact .placeholder-text {
+.day-goals .goal-input--compact .placeholder-text {
   font-size: 10px;
   line-height: 1.1;
   height: 12px;
 }
 
-.day-tasks .task-input--compact .task-title-input {
+.day-goals .goal-input--compact .goal-title-input {
   font-size: 10px;
   line-height: 1.1;
   height: 12px;
 }
 
 /* Week indicator compact input */
-.week-tasks .task-input--compact .task-input-trigger {
+.week-goals .goal-input--compact .goal-input-trigger {
   padding: 1px 3px;
   border-radius: 2px;
 }
 
-.week-tasks .task-input--compact .add-checkbox {
+.week-goals .goal-input--compact .add-checkbox {
   width: 8px;
   height: 8px;
 }
 
-.week-tasks .task-input--compact .placeholder-text {
+.week-goals .goal-input--compact .placeholder-text {
   font-size: 8px;
   line-height: 1.0;
   height: 10px;
 }
 
-.week-tasks .task-input--compact .task-title-input {
+.week-goals .goal-input--compact .goal-title-input {
   font-size: 8px;
   line-height: 1.0;
   height: 10px;
 }
 
-/* 紧凑任务项样式 */
-.compact-task-item {
+/* 紧凑目标项样式 */
+.compact-goal-item {
   margin: 1px 0;
 }
 
-.compact-task-item .task-item {
+.compact-goal-item .goal-item {
   padding: 2px 4px;
   font-size: 10px;
   line-height: 1.2;
@@ -855,18 +855,18 @@
   min-height: 16px;
 }
 
-.compact-task-item .task-content {
+.compact-goal-item .goal-content {
   padding: 1px 2px;
   flex: 1;
   overflow: hidden;
 }
 
-.compact-task-item .task-title-row {
+.compact-goal-item .goal-title-row {
   gap: 2px;
   align-items: center;
 }
 
-.compact-task-item .task-title {
+.compact-goal-item .goal-title {
   font-size: 9px;
   line-height: 1.1;
   overflow: hidden;
@@ -875,37 +875,37 @@
   flex: 1;
 }
 
-.compact-task-item .task-checkbox input {
+.compact-goal-item .goal-checkbox input {
   width: 10px;
   height: 10px;
   flex-shrink: 0;
 }
 
-.compact-task-item .drag-handle {
+.compact-goal-item .drag-handle {
   display: none;
 }
 
-.compact-task-item .task-hierarchy-controls {
+.compact-goal-item .goal-hierarchy-controls {
   width: 12px;
   flex-shrink: 0;
 }
 
-.compact-task-item .task-actions {
+.compact-goal-item .goal-actions {
   opacity: 0;
   transition: opacity 0.2s ease;
   flex-shrink: 0;
 }
 
-.compact-task-item:hover .task-actions {
+.compact-goal-item:hover .goal-actions {
   opacity: 1;
 }
 
-/* 周任务紧凑样式 */
-.week-tasks .compact-task-item {
+/* 周目标紧凑样式 */
+.week-goals .compact-goal-item {
   margin: 1px 0;
 }
 
-.week-tasks .compact-task-item .task-item {
+.week-goals .compact-goal-item .goal-item {
   padding: 1px 3px;
   font-size: 8px;
   line-height: 1.1;
@@ -913,7 +913,7 @@
   min-height: 12px;
 }
 
-.week-tasks .compact-task-item .task-title {
+.week-goals .compact-goal-item .goal-title {
   font-size: 8px;
   line-height: 1.0;
   overflow: hidden;
@@ -921,12 +921,12 @@
   white-space: nowrap;
 }
 
-.week-tasks .compact-task-item .task-checkbox input {
+.week-goals .compact-goal-item .goal-checkbox input {
   width: 8px;
   height: 8px;
 }
 
-.week-tasks .compact-task-item .drag-handle {
+.week-goals .compact-goal-item .drag-handle {
   display: none;
 }
 
@@ -960,22 +960,22 @@
   outline-offset: -2px;
 }
 
-/* 任务数量指示器 */
+/* 目标数量指示器 */
 .time-header::after {
-  content: attr(data-task-count);
-  display: var(--show-task-count, none);
+  content: attr(data-goal-count);
+  display: var(--show-goal-count, none);
   font-size: 8px;
   color: var(--text-muted);
   margin-left: 4px;
   opacity: 0.6;
 }
 
-.time-container.has-tasks .time-header::after {
-  --show-task-count: inline-block;
+.time-container.has-goals .time-header::after {
+  --show-goal-count: inline-block;
 }
 
-/* 更多任务指示器 */
-.more-tasks-indicator {
+/* 更多目标指示器 */
+.more-goals-indicator {
   font-size: 9px;
   color: var(--text-secondary);
   text-align: center;
@@ -983,7 +983,7 @@
   font-style: italic;
 }
 
-.day-tasks .more-tasks-indicator {
+.day-goals .more-goals-indicator {
   font-size: 8px;
   color: var(--text-secondary);
   text-align: center;
@@ -1055,7 +1055,7 @@
 }
 
 /* Grid中的可排序项目 */
-.sortable-task-item.in-calendar-grid {
+.sortable-goal-item.in-calendar-grid {
   /* 在Grid中保持相对定位 */
   position: relative;
   /* 确保拖拽时的层级正确 */
@@ -1065,7 +1065,7 @@
 }
 
 /* Grid拖拽中的状态 */
-.sortable-task-item.in-calendar-grid.dragging {
+.sortable-goal-item.in-calendar-grid.dragging {
   /* 使用visibility隐藏而非opacity，避免布局影响 */
   visibility: hidden;
   /* 保持Grid位置占用 */
@@ -1075,7 +1075,7 @@
 }
 
 /* Grid拖拽悬停状态 */
-.sortable-task-item.in-calendar-grid[data-dnd-sortable-over] {
+.sortable-goal-item.in-calendar-grid[data-dnd-sortable-over] {
   /* 悬停时的视觉反馈 */
   background-color: var(--bg-hover, rgba(0, 123, 255, 0.05));
   /* 边框提示 */
@@ -1117,31 +1117,31 @@
   transition: all 0.2s ease;
 }
 
-/* 任务项在Grid中的拖拽手柄优化 */
-.sortable-task-item.in-calendar-grid .drag-handle {
+/* 目标项在Grid中的拖拽手柄优化 */
+.sortable-goal-item.in-calendar-grid .drag-handle {
   /* 确保拖拽手柄在Grid中可见 */
   opacity: 0.6;
   transition: opacity 0.2s ease;
 }
 
-.sortable-task-item.in-calendar-grid:hover .drag-handle,
-.sortable-task-item.in-calendar-grid .drag-handle:focus {
+.sortable-goal-item.in-calendar-grid:hover .drag-handle,
+.sortable-goal-item.in-calendar-grid .drag-handle:focus {
   opacity: 1;
 }
 
 /* Grid拖拽时的全局光标 */
-.calendar-grid:has(.sortable-task-item.in-calendar-grid.dragging) {
+.calendar-grid:has(.sortable-goal-item.in-calendar-grid.dragging) {
   cursor: grabbing;
 }
 
 /* Grid拖拽预览的位置修正 */
 @supports (display: grid) {
-  .sortable-task-item.in-calendar-grid {
+  .sortable-goal-item.in-calendar-grid {
     /* 现代浏览器中使用更精确的Grid支持 */
     contain: layout style;
   }
   
-  .sortable-task-item.in-calendar-grid.dragging {
+  .sortable-goal-item.in-calendar-grid.dragging {
     /* 在支持contain的浏览器中优化性能 */
     contain: none;
   }

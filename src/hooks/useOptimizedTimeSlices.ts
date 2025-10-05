@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { getWeekNumber } from '../utils/taskTimeUtils'
+import { getWeekNumber } from '../utils/goalTimeUtils'
 import { 
   generateCalendarDayContainerId, 
   generateCalendarWeekContainerId 

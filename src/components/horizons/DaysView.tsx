@@ -13,10 +13,10 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
-import { TaskDragOverlay } from '../common/TaskDragOverlay'
-import { getWeekNumber } from '../../utils/taskTimeUtils'
+import { GoalDragOverlay } from '../common/GoalDragOverlay'
+import { getWeekNumber } from '../../utils/goalTimeUtils'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
-import { useContainerTasks } from '../../hooks/useContainerTasks'
+import { useContainerGoals } from '../../hooks/useContainerGoals'
 import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
 import { useSortHandling } from '../../hooks/useSortHandling'
 import { 
@@ -27,7 +27,7 @@ import {
 } from '../../utils/timeNavigationUtils'
 
 export const DaysView: React.FC = () => {
-  const { dayTasks, weekTasks, updateTask, refreshData } = useData()
+  const { dayGoals, weekGoals, updateGoal, refreshData } = useData()
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
@@ -106,11 +106,11 @@ export const DaysView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器任务
-  const containerTasks = useContainerTasks({
-    taskSources: {
-      baseTasks: dayTasks,
-      contextTasks: weekTasks
+  // 使用Hook管理容器目标
+  const containerGoals = useContainerGoals({
+    goalSources: {
+      baseGoals: dayGoals,
+      contextGoals: weekGoals
     },
     timeSlices,
     contextColumn: weekContextColumn,
@@ -134,15 +134,15 @@ export const DaysView: React.FC = () => {
 
   // 使用拖拽处理Hook
   const {
-    previewContainerTasks,
-    activeTask,
+    previewContainerGoals,
+    activeGoal,
     dropAnimation,
     handleDragStart,
     handleDragOver,
     handleDragEnd
   } = useViewDragHandling({
-    containerTasks,
-    updateTask,
+    containerGoals,
+    updateGoal,
     refreshData,
     timeSlices,
     contextColumn: weekContextColumn,
@@ -153,8 +153,8 @@ export const DaysView: React.FC = () => {
 
   // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
-    previewContainerTasks,
-    updateTask,
+    previewContainerGoals,
+    updateGoal,
     refreshData,
     updateSort: (columnType, sortType, direction) => updateViewSort('daysView', columnType, sortType, direction),
     getContainerIdForColumn,
@@ -188,7 +188,7 @@ export const DaysView: React.FC = () => {
                 key={timeSlice.id}
                 referenceDate={timeSlice.date}
                 containerId={timeSlice.containerId}
-                tasks={previewContainerTasks[timeSlice.containerId]}
+                goals={previewContainerGoals[timeSlice.containerId]}
                 sortType={viewSortStates.daysView[`day${index}` as keyof typeof viewSortStates.daysView].type}
                 sortDirection={viewSortStates.daysView[`day${index}` as keyof typeof viewSortStates.daysView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`day${index}`, sortType, direction)}
@@ -203,7 +203,7 @@ export const DaysView: React.FC = () => {
             title={weekContextColumn.label}
             className="week-context-in-days"
             containerId={weekContextColumn.containerId}
-            tasks={previewContainerTasks[weekContextColumn.containerId]}
+            goals={previewContainerGoals[weekContextColumn.containerId]}
             sortType={viewSortStates.daysView.weekContext.type}
             sortDirection={viewSortStates.daysView.weekContext.direction}
             onSortChange={(sortType, direction) => handleSortChange('weekContext', sortType, direction)}
@@ -221,8 +221,8 @@ export const DaysView: React.FC = () => {
         />
       </div>
       
-      <TaskDragOverlay 
-        activeTask={activeTask}
+      <GoalDragOverlay 
+        activeGoal={activeGoal}
         dropAnimation={dropAnimation}
       />
     </DndContext>

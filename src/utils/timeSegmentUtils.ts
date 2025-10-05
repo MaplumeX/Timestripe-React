@@ -1,41 +1,41 @@
-import { Task } from '../types'
+import { Goal } from '../types'
 
 /**
- * 生成任务的时间段唯一标识符
- * @param task 任务对象
+ * 生成目标的时间段唯一标识符
+ * @param goal 目标对象
  * @returns 时间段标识符，如 "days:2024-08-27", "weeks:2024-W34"
  */
-export function generateTimeSegmentKey(task: Task): string {
-  switch (task.horizon) {
+export function generateTimeSegmentKey(goal: Goal): string {
+  switch (goal.horizon) {
     case 'days':
-      if (!task.plannedDay) {
-        throw new Error('Day task must have plannedDay')
+      if (!goal.plannedDay) {
+        throw new Error('Day goal must have plannedDay')
       }
-      return `days:${task.plannedDay.toISOString().split('T')[0]}`
+      return `days:${goal.plannedDay.toISOString().split('T')[0]}`
     
     case 'weeks':
-      if (!task.plannedWeek) {
-        throw new Error('Week task must have plannedWeek')
+      if (!goal.plannedWeek) {
+        throw new Error('Week goal must have plannedWeek')
       }
-      return `weeks:${task.plannedYear}-W${String(task.plannedWeek).padStart(2, '0')}`
+      return `weeks:${goal.plannedYear}-W${String(goal.plannedWeek).padStart(2, '0')}`
     
     case 'months':
-      if (!task.plannedMonth) {
-        throw new Error('Month task must have plannedMonth')
+      if (!goal.plannedMonth) {
+        throw new Error('Month goal must have plannedMonth')
       }
-      return `months:${task.plannedYear}-${String(task.plannedMonth).padStart(2, '0')}`
+      return `months:${goal.plannedYear}-${String(goal.plannedMonth).padStart(2, '0')}`
     
     case 'years':
-      return `years:${task.plannedYear}`
+      return `years:${goal.plannedYear}`
     
     case 'hours':
-      if (!task.plannedDay) {
-        throw new Error('Hour task must have plannedDay')
+      if (!goal.plannedDay) {
+        throw new Error('Hour goal must have plannedDay')
       }
-      return `hours:${task.plannedDay.toISOString().split('T')[0]}`
+      return `hours:${goal.plannedDay.toISOString().split('T')[0]}`
     
     default:
-      throw new Error(`Unsupported horizon: ${task.horizon}`)
+      throw new Error(`Unsupported horizon: ${goal.horizon}`)
   }
 }
 
@@ -46,7 +46,7 @@ export function generateTimeSegmentKey(task: Task): string {
  * @returns 时间段标识符
  */
 export function generateTimeSegmentKeyFromDate(
-  horizon: Task['horizon'], 
+  horizon: Goal['horizon'], 
   referenceDate: Date
 ): string {
   const year = referenceDate.getFullYear()
@@ -88,42 +88,42 @@ function getWeekNumber(date: Date): number {
 }
 
 /**
- * 检查任务是否属于指定的时间段
- * @param task 任务对象
+ * 检查目标是否属于指定的时间段
+ * @param goal 目标对象
  * @param targetTimeSegmentKey 目标时间段标识符
  * @returns 是否匹配
  */
-export function taskMatchesTimeSegment(task: Task, targetTimeSegmentKey: string): boolean {
+export function goalMatchesTimeSegment(goal: Goal, targetTimeSegmentKey: string): boolean {
   try {
-    const taskTimeSegmentKey = generateTimeSegmentKey(task)
-    return taskTimeSegmentKey === targetTimeSegmentKey
+    const goalTimeSegmentKey = generateTimeSegmentKey(goal)
+    return goalTimeSegmentKey === targetTimeSegmentKey
   } catch (error) {
-    console.warn('Error matching task time segment:', error)
+    console.warn('Error matching goal time segment:', error)
     return false
   }
 }
 
 /**
- * 按时间段对任务进行分组
- * @param tasks 任务数组
- * @returns 按时间段分组的任务映射
+ * 按时间段对目标进行分组
+ * @param goals 目标数组
+ * @returns 按时间段分组的目标映射
  */
-export function groupTasksByTimeSegment(tasks: Task[]): Record<string, Task[]> {
-  const groups: Record<string, Task[]> = {}
+export function groupGoalsByTimeSegment(goals: Goal[]): Record<string, Goal[]> {
+  const groups: Record<string, Goal[]> = {}
   
-  for (const task of tasks) {
+  for (const goal of goals) {
     try {
-      const timeSegmentKey = generateTimeSegmentKey(task)
+      const timeSegmentKey = generateTimeSegmentKey(goal)
       if (!groups[timeSegmentKey]) {
         groups[timeSegmentKey] = []
       }
-      groups[timeSegmentKey].push(task)
+      groups[timeSegmentKey].push(goal)
     } catch (error) {
-      console.warn('Error grouping task:', task, error)
+      console.warn('Error grouping goal:', goal, error)
     }
   }
   
-  // 对每个时间段内的任务按创建时间排序
+  // 对每个时间段内的目标按创建时间排序
   for (const timeSegmentKey in groups) {
     groups[timeSegmentKey].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
   }

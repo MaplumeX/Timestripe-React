@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { ActiveModule, ActiveView, Task } from '../../types'
+import { ActiveModule, ActiveView, Goal } from '../../types'
 import { useData } from '../../contexts/DataContext'
 
 interface SecondarySidebarProps {
@@ -7,7 +7,7 @@ interface SecondarySidebarProps {
   activeView: ActiveView
   onViewChange: (view: ActiveView) => void
   onModuleChange: (module: ActiveModule) => void
-  onOpenTaskEdit?: (task: Task) => void // 直接打开任务编辑的回调
+  onOpenGoalEdit?: (goal: Goal) => void // 直接打开目标编辑的回调
 }
 
 export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
@@ -15,23 +15,23 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
   activeView,
   onViewChange,
   onModuleChange,
-  onOpenTaskEdit
+  onOpenGoalEdit
 }) => {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     pinned: false,
     boards: false
   })
-  const { pinnedTasks } = useData() // 获取收藏任务列表
+  const { pinnedGoals } = useData() // 获取收藏目标列表
 
-  // 性能优化：限制显示的收藏任务数量，防止侧边栏过于拥挤
-  const displayTasks = useMemo(() => {
-    const MAX_DISPLAY_TASKS = 10 // 最多显示10个收藏任务
-    return pinnedTasks.length > MAX_DISPLAY_TASKS
-      ? pinnedTasks.slice(0, MAX_DISPLAY_TASKS)
-      : pinnedTasks
-  }, [pinnedTasks])
+  // 性能优化：限制显示的收藏目标数量，防止侧边栏过于拥挤
+  const displayGoals = useMemo(() => {
+    const MAX_DISPLAY_GOALS = 10 // 最多显示10个收藏目标
+    return pinnedGoals.length > MAX_DISPLAY_GOALS
+      ? pinnedGoals.slice(0, MAX_DISPLAY_GOALS)
+      : pinnedGoals
+  }, [pinnedGoals])
 
-  const hasMoreTasks = pinnedTasks.length > 10
+  const hasMoreGoals = pinnedGoals.length > 10
 
   // 切换折叠状态
   const toggleSection = (sectionId: string) => {
@@ -81,40 +81,40 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
           >
             <span className="folder-icon">{expandedSections.pinned ? '▼' : '▶'}</span>
             <span className="folder-label">Pinned</span>
-            {pinnedTasks.length > 0 && (
-              <span className="count">({pinnedTasks.length})</span>
+            {pinnedGoals.length > 0 && (
+              <span className="count">({pinnedGoals.length})</span>
             )}
           </button>
 
           {expandedSections.pinned && (
             <div className="folder-content">
-              {pinnedTasks.length === 0 ? (
-                <div className="sidebar-item no-items">No pinned tasks</div>
+              {pinnedGoals.length === 0 ? (
+                <div className="sidebar-item no-items">No pinned goals</div>
               ) : (
                 <>
-                  {displayTasks.map((task) => (
+                  {displayGoals.map((goal) => (
                     <button
-                      key={task.id}
-                      className="sidebar-item pinned-task"
-                      onClick={() => onOpenTaskEdit?.(task)}
+                      key={goal.id}
+                      className="sidebar-item pinned-goal"
+                      onClick={() => onOpenGoalEdit?.(goal)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault()
-                          onOpenTaskEdit?.(task)
+                          onOpenGoalEdit?.(goal)
                         }
                       }}
                       tabIndex={0}
                       role="button"
-                      aria-label={`打开收藏任务：${task.title} (${task.horizon})`}
-                      title={`点击编辑任务: ${task.title}${task.description ? ' - ' + task.description : ''}`}
+                      aria-label={`打开收藏目标：${goal.title} (${goal.horizon})`}
+                      title={`点击编辑目标: ${goal.title}${goal.description ? ' - ' + goal.description : ''}`}
                     >
-                      <span className="task-title">{task.title}</span>
-                      <span className="task-horizon">{task.horizon}</span>
+                      <span className="goal-title">{goal.title}</span>
+                      <span className="goal-horizon">{goal.horizon}</span>
                     </button>
                   ))}
-                  {hasMoreTasks && (
+                  {hasMoreGoals && (
                     <div className="sidebar-item more-items">
-                      +{pinnedTasks.length - 10} 更多任务...
+                      +{pinnedGoals.length - 10} 更多目标...
                     </div>
                   )}
                 </>

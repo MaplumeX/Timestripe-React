@@ -1,7 +1,7 @@
 import React from 'react'
-import { useColorPickerPosition } from '../../hooks/task/useMenuPosition'
+import { useColorPickerPosition } from '../../hooks/goal/useMenuPosition'
 
-interface TaskColorPickerProps {
+interface GoalColorPickerProps {
   isVisible: boolean
   isMenuOpen: boolean
   triggerRef: React.RefObject<HTMLButtonElement>
@@ -24,7 +24,7 @@ const AVAILABLE_COLORS = [
   { value: '#e8eaf6', name: '浅靛蓝' },
 ] as const
 
-export const TaskColorPicker: React.FC<TaskColorPickerProps> = React.memo(({
+export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
   isVisible,
   isMenuOpen,
   triggerRef,
@@ -92,4 +92,4 @@ export const TaskColorPicker: React.FC<TaskColorPickerProps> = React.memo(({
   )
 })
 
-TaskColorPicker.displayName = 'TaskColorPicker'
+GoalColorPicker.displayName = 'GoalColorPicker'

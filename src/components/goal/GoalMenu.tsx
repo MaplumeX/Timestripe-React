@@ -1,14 +1,14 @@
 import React, { useRef, useCallback } from 'react'
-import { useMenuPosition } from '../../hooks/task/useMenuPosition'
-import { TaskColorPicker } from './TaskColorPicker'
+import { useMenuPosition } from '../../hooks/goal/useMenuPosition'
+import { GoalColorPicker } from './GoalColorPicker'
 import { MoreIcon, DeleteIcon, ColorIcon, AddIcon, CollapseIcon, EditIcon } from '../icons'
 
-interface TaskMenuProps {
+interface GoalMenuProps {
   isOpen: boolean
   onToggle: () => void
   onClose: () => void
   onEdit: () => void
-  onAddSubTask: () => void
+  onAddSubGoal: () => void
   onDelete: () => void
   
   // 颜色选择器相关
@@ -19,12 +19,12 @@ interface TaskMenuProps {
   onColorChange: (color: string) => void
 }
 
-export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
+export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
   isOpen,
   onToggle,
   onClose,
   onEdit,
-  onAddSubTask,
+  onAddSubGoal,
   onDelete,
   showColorPicker,
   onShowColorPicker,
@@ -48,10 +48,10 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
     onClose()
   }, [onEdit, onClose])
 
-  const handleAddSubTask = useCallback(() => {
-    onAddSubTask()
+  const handleAddSubGoal = useCallback(() => {
+    onAddSubGoal()
     onClose()
-  }, [onAddSubTask, onClose])
+  }, [onAddSubGoal, onClose])
 
   const handleDelete = useCallback(() => {
     onDelete()
@@ -65,11 +65,11 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
   }, [onColorChange, onClose])
 
   return (
-    <div className="task-menu">
+    <div className="goal-menu">
       <button 
         ref={menuButtonRef}
         onClick={onToggle}
-        className="task-menu-btn"
+        className="goal-menu-btn"
         title="More options"
         type="button"
         aria-expanded={isOpen}
@@ -80,7 +80,7 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
       
       {isOpen && (
         <div 
-          className="task-menu-dropdown"
+          className="goal-menu-dropdown"
           style={{
             position: 'fixed',
             top: `${position.top}px`,
@@ -99,12 +99,12 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
           </button>
           
           <button
-            onClick={handleAddSubTask}
+            onClick={handleAddSubGoal}
             className="menu-item"
             type="button"
             role="menuitem"
           >
-            <AddIcon /> Add SubTask
+            <AddIcon /> Add SubGoal
           </button>
           
           <button 
@@ -121,7 +121,7 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
             <span className="menu-item-arrow"><CollapseIcon /></span>
           </button>
           
-          <TaskColorPicker
+          <GoalColorPicker
             isVisible={showColorPicker}
             isMenuOpen={isOpen}
             triggerRef={colorPickerButtonRef as React.RefObject<HTMLButtonElement>}
@@ -145,4 +145,4 @@ export const TaskMenu: React.FC<TaskMenuProps> = React.memo(({
   )
 })
 
-TaskMenu.displayName = 'TaskMenu'
+GoalMenu.displayName = 'GoalMenu'

@@ -13,9 +13,9 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { MonthColumn } from './MonthColumn'
 import { YearColumn } from './YearColumn'
-import { TaskDragOverlay } from '../common/TaskDragOverlay'
+import { GoalDragOverlay } from '../common/GoalDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
-import { useContainerTasks } from '../../hooks/useContainerTasks'
+import { useContainerGoals } from '../../hooks/useContainerGoals'
 import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
 import { 
   addMonthsWithBoundary, 
@@ -25,7 +25,7 @@ import {
 } from '../../utils/timeNavigationUtils'
 
 export const MonthsView: React.FC = () => {
-  const { monthTasks, yearTasks, updateTask, refreshData } = useData()
+  const { monthGoals, yearGoals, updateGoal, refreshData } = useData()
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
@@ -111,11 +111,11 @@ export const MonthsView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器任务
-  const containerTasks = useContainerTasks({
-    taskSources: {
-      baseTasks: monthTasks,
-      contextTasks: yearTasks
+  // 使用Hook管理容器目标
+  const containerGoals = useContainerGoals({
+    goalSources: {
+      baseGoals: monthGoals,
+      contextGoals: yearGoals
     },
     timeSlices,
     contextColumn: yearContextColumn,
@@ -139,15 +139,15 @@ export const MonthsView: React.FC = () => {
 
   // 使用拖拽处理Hook
   const {
-    previewContainerTasks,
-    activeTask,
+    previewContainerGoals,
+    activeGoal,
     dropAnimation,
     handleDragStart,
     handleDragOver,
     handleDragEnd
   } = useViewDragHandling({
-    containerTasks,
-    updateTask,
+    containerGoals,
+    updateGoal,
     refreshData,
     timeSlices,
     contextColumn: yearContextColumn,
@@ -158,8 +158,8 @@ export const MonthsView: React.FC = () => {
 
   // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
-    previewContainerTasks,
-    updateTask,
+    previewContainerGoals,
+    updateGoal,
     refreshData,
     updateSort: (columnType, sortType, direction) => updateViewSort('monthsView', columnType, sortType, direction),
     getContainerIdForColumn,
@@ -194,7 +194,7 @@ export const MonthsView: React.FC = () => {
                 referenceDate={timeSlice.date}
                 title={timeSlice.label}
                 containerId={timeSlice.containerId}
-                tasks={previewContainerTasks[timeSlice.containerId]}
+                goals={previewContainerGoals[timeSlice.containerId]}
                 sortType={viewSortStates.monthsView[`month${index}` as keyof typeof viewSortStates.monthsView].type}
                 sortDirection={viewSortStates.monthsView[`month${index}` as keyof typeof viewSortStates.monthsView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`month${index}`, sortType, direction)}
@@ -209,7 +209,7 @@ export const MonthsView: React.FC = () => {
             title={yearContextColumn.label}
             className="year-context-in-months"
             containerId={yearContextColumn.containerId}
-            tasks={previewContainerTasks[yearContextColumn.containerId]}
+            goals={previewContainerGoals[yearContextColumn.containerId]}
             sortType={viewSortStates.monthsView.yearContext.type}
             sortDirection={viewSortStates.monthsView.yearContext.direction}
             onSortChange={(sortType, direction) => handleSortChange('yearContext', sortType, direction)}
@@ -227,8 +227,8 @@ export const MonthsView: React.FC = () => {
         />
       </div>
       
-      <TaskDragOverlay 
-        activeTask={activeTask}
+      <GoalDragOverlay 
+        activeGoal={activeGoal}
         dropAnimation={dropAnimation}
       />
     </DndContext>

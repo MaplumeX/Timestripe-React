@@ -5,10 +5,10 @@ import './components/ActivityItem.css'
 
 interface ActivityTimelineProps {
   activities: ActivityLog[]
-  onTaskClick?: (taskId: string) => void
+  onGoalClick?: (goalId: string) => void
 }
 
-export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, onTaskClick }) => {
+export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, onGoalClick }) => {
   // 按日期分组活动
   const groupedActivities = activities.reduce((groups, activity) => {
     const date = new Date(activity.timestamp)
@@ -62,7 +62,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, 
             date={dateKey}
             activities={groupedActivities[dateKey]}
             formatDate={formatDate}
-            onTaskClick={onTaskClick}
+            onGoalClick={onGoalClick}
           />
         ))
       )}

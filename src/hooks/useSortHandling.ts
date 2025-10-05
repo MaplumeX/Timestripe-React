@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useData } from '../contexts/DataContext'
-import { Task, SortType, SortDirection } from '../types'
+import { Goal, SortType, SortDirection } from '../types'
 
 /**
  * 统一排序处理Hook
@@ -9,7 +9,7 @@ import { Task, SortType, SortDirection } from '../types'
  * 支持自定义排序的完整处理流程
  */
 interface UseSortHandlingParams {
-  tasks: Task[]
+  goals: Goal[]
   onSortChange?: (sortType: SortType, direction: SortDirection) => void
 }
 
@@ -18,10 +18,10 @@ interface UseSortHandlingReturn {
 }
 
 export const useSortHandling = ({
-  tasks,
+  goals,
   onSortChange
 }: UseSortHandlingParams): UseSortHandlingReturn => {
-  const { updateTask, refreshData } = useData()
+  const { updateGoal, refreshData } = useData()
 
   /**
    * 统一的排序处理逻辑
@@ -30,8 +30,8 @@ export const useSortHandling = ({
   const handleSortChange = useCallback(async (sortType: SortType, direction: SortDirection) => {
     // 对于自定义排序，需要先设置 customOrder 字段
     if (sortType === 'custom') {
-      const updatePromises = tasks.map((task, index) => 
-        updateTask(task.id, {
+      const updatePromises = goals.map((goal, index) => 
+        updateGoal(goal.id, {
           customOrder: (index + 1) * 100,  // 100, 200, 300...
           updatedAt: new Date()
         })
@@ -50,7 +50,7 @@ export const useSortHandling = ({
       // 普通排序直接回调
       onSortChange?.(sortType, direction)
     }
-  }, [tasks, updateTask, refreshData, onSortChange])
+  }, [goals, updateGoal, refreshData, onSortChange])
 
   return {
     handleSortChange

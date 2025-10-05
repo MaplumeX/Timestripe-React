@@ -1,33 +1,33 @@
 import React from 'react'
 import { DragOverlay, DropAnimation } from '@dnd-kit/core'
-import { Task } from '../../types'
-import { TaskItem } from '../task/TaskItem'
+import { Goal } from '../../types'
+import { GoalItem } from '../goal/GoalItem'
 
-export interface TaskDragOverlayProps {
-  activeTask: Task | null
+export interface GoalDragOverlayProps {
+  activeGoal: Goal | null
   dropAnimation?: DropAnimation
 }
 
 /**
- * 通用任务拖拽预览组件
+ * 通用目标拖拽预览组件
  * 
- * 使用真实的TaskItem组件，确保拖拽预览与原始任务保持完全一致的视觉效果，
+ * 使用真实的GoalItem组件，确保拖拽预览与原始目标保持完全一致的视觉效果，
  * 包括折叠状态、层级显示等。通过CSS禁用所有交互功能。
  * 
  * 关键特性：
- * - 折叠状态同步：预览中的子任务显示/隐藏状态与原始任务一致
+ * - 折叠状态同步：预览中的子目标显示/隐藏状态与原始目标一致
  * - 完全禁用交互：所有点击、编辑、菜单操作都被禁用
- * - 视觉一致性：使用相同的TaskItem组件确保样式完全一致
+ * - 视觉一致性：使用相同的GoalItem组件确保样式完全一致
  * 
  * @param props 拖拽预览属性
  */
-export const TaskDragOverlay: React.FC<TaskDragOverlayProps> = ({
-  activeTask,
+export const GoalDragOverlay: React.FC<GoalDragOverlayProps> = ({
+  activeGoal,
   dropAnimation
 }) => {
   return (
     <DragOverlay dropAnimation={dropAnimation}>
-      {activeTask ? (
+      {activeGoal ? (
         <div 
           className="drag-preview-container"
           style={{ 
@@ -45,23 +45,23 @@ export const TaskDragOverlay: React.FC<TaskDragOverlayProps> = ({
           }}
         >
           <div 
-            className="drag-preview-task-container"
+            className="drag-preview-goal-container"
             style={{ 
-              // 确保TaskItem内部也没有边框
+              // 确保GoalItem内部也没有边框
               border: 'none',
               outline: 'none'
             }}
           >
             {/* 
-              TaskItem会自动从全局状态获取折叠状态，
-              确保预览中的子任务显示/隐藏与原始任务一致
+              GoalItem会自动从全局状态获取折叠状态，
+              确保预览中的子目标显示/隐藏与原始目标一致
             */}
-            <TaskItem
-              task={activeTask}
-              onTaskUpdated={() => {}} // 禁用更新回调
+            <GoalItem
+              goal={activeGoal}
+              onGoalUpdated={() => {}} // 禁用更新回调
               showDate={false}
               level={0}
-              onTaskSwitch={() => {}} // 禁用任务切换
+              onGoalSwitch={() => {}} // 禁用目标切换
             />
           </div>
         </div>

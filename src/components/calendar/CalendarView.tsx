@@ -10,12 +10,12 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
-import { Task, SortType, SortDirection } from '../../types'
+import { Goal, SortType, SortDirection } from '../../types'
 import { UnifiedGoalsPanel } from './UnifiedGoalsPanel'
 import { SimplifiedCalendarGrid } from './SimplifiedCalendarGrid'
-import { TaskDragOverlay } from '../common/TaskDragOverlay'
+import { GoalDragOverlay } from '../common/GoalDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
-import { useCalendarContainerTasks } from '../../hooks/useCalendarContainerTasks'
+import { useCalendarContainerGoals } from '../../hooks/useCalendarContainerGoals'
 import './Calendar.css'
 
 interface CalendarViewProps {
@@ -28,7 +28,7 @@ interface CalendarViewProps {
  * 
  * 架构简化：
  * - 移除CalendarDataProvider复杂封装
- * - 采用useCalendarContainerTasks统一数据管理
+ * - 采用useCalendarContainerGoals统一数据管理
  * - 使用UnifiedGoalsPanel替代两个专用面板组件
  * - 简化状态管理为单一排序状态源
  * - 保持原有的三面板UI布局和交互体验
@@ -43,7 +43,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   selectedDate: initialSelectedDate,
   onDateChange
 }) => {
-  const { updateTask, refreshData } = useData()
+  const { updateGoal, refreshData } = useData()
   const { 
     containerSortStates, 
     updateContainerSort 
@@ -52,8 +52,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [currentYear, setCurrentYear] = useState(selectedDate.getFullYear())
   const [currentMonth, setCurrentMonth] = useState(selectedDate.getMonth())
 
-  // 使用简化的Calendar容器任务Hook
-  const { containerTasks, containerIds } = useCalendarContainerTasks({
+  // 使用简化的Calendar容器目标Hook
+  const { containerGoals, containerIds } = useCalendarContainerGoals({
     year: currentYear,
     month: currentMonth,
     selectedDate,
@@ -83,15 +83,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   // 拖拽处理 - 复用Horizons的标准Hook
   const {
-    previewContainerTasks,
-    activeTask,
+    previewContainerGoals,
+    activeGoal,
     dropAnimation,
     handleDragStart,
     handleDragOver,
     handleDragEnd
   } = useViewDragHandling({
-    containerTasks,
-    updateTask,
+    containerGoals,
+    updateGoal,
     refreshData,
     timeSlices,
     currentDate: new Date(currentYear, currentMonth, 1),
@@ -124,7 +124,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       referenceDate: new Date(currentYear, currentMonth, selectedDate.getDate()),
       onDateChange: handleDateChange,
       containerId: containerIds.year,
-      tasks: previewContainerTasks[containerIds.year] || [],
+      goals: previewContainerGoals[containerIds.year] || [],
       sortType: sortState.type,
       sortDirection: sortState.direction,
       onSortChange: (sortType: SortType, direction: SortDirection) => 
@@ -136,7 +136,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     currentMonth, 
     selectedDate, 
     handleDateChange,
-    previewContainerTasks, 
+    previewContainerGoals, 
     containerSortStates,
     handleSortChange
   ])
@@ -149,7 +149,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       referenceDate: new Date(currentYear, currentMonth, selectedDate.getDate()),
       onDateChange: handleDateChange,
       containerId: containerIds.month,
-      tasks: previewContainerTasks[containerIds.month] || [],
+      goals: previewContainerGoals[containerIds.month] || [],
       sortType: sortState.type,
       sortDirection: sortState.direction,
       onSortChange: (sortType: SortType, direction: SortDirection) => 
@@ -161,7 +161,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     currentMonth, 
     selectedDate,
     handleDateChange,
-    previewContainerTasks,
+    previewContainerGoals,
     containerSortStates,
     handleSortChange
   ])
@@ -192,15 +192,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             month={currentMonth}
             selectedDate={selectedDate}
             onDateChange={handleDateChange}
-            containerTasks={previewContainerTasks}
+            containerGoals={previewContainerGoals}
             showSortMenus={true}
             sortStates={containerSortStates}
             onSortChange={handleSortChange}
           />
         </div>
       </div>
-      <TaskDragOverlay 
-        activeTask={activeTask}
+      <GoalDragOverlay 
+        activeGoal={activeGoal}
         dropAnimation={dropAnimation}
       />
     </DndContext>

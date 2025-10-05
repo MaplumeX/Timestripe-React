@@ -1,36 +1,36 @@
 import { useReducer, useMemo } from 'react'
-import { Task } from '../../types'
+import { Goal } from '../../types'
 
-// 任务状态类型
-export type TaskUIState = 'idle' | 'editing' | 'loading' | 'error'
+// 目标状态类型
+export type GoalUIState = 'idle' | 'editing' | 'loading' | 'error'
 
 // 状态接口
-interface TaskState {
-  uiState: TaskUIState
+interface GoalState {
+  uiState: GoalUIState
   isMenuOpen: boolean
   showColorPicker: boolean
   editTitle: string
   editDescription: string
-  currentEditingTask: Task
+  currentEditingGoal: Goal
   error?: string
 }
 
 // 动作类型
-type TaskAction =
-  | { type: 'SET_UI_STATE'; payload: TaskUIState }
+type GoalAction =
+  | { type: 'SET_UI_STATE'; payload: GoalUIState }
   | { type: 'TOGGLE_MENU' }
   | { type: 'CLOSE_MENU' }
   | { type: 'SHOW_COLOR_PICKER' }
   | { type: 'HIDE_COLOR_PICKER' }
   | { type: 'SET_EDIT_TITLE'; payload: string }
   | { type: 'SET_EDIT_DESCRIPTION'; payload: string }
-  | { type: 'RESET_EDIT_FORM'; payload: Task }
-  | { type: 'SET_CURRENT_EDITING_TASK'; payload: Task }
+  | { type: 'RESET_EDIT_FORM'; payload: Goal }
+  | { type: 'SET_CURRENT_EDITING_GOAL'; payload: Goal }
   | { type: 'SET_ERROR'; payload?: string }
   | { type: 'CLEAR_ERROR' }
 
 // Reducer函数
-const taskStateReducer = (state: TaskState, action: TaskAction): TaskState => {
+const goalStateReducer = (state: GoalState, action: GoalAction): GoalState => {
   switch (action.type) {
     case 'SET_UI_STATE':
       return { ...state, uiState: action.payload, error: undefined }
@@ -66,11 +66,11 @@ const taskStateReducer = (state: TaskState, action: TaskAction): TaskState => {
         ...state,
         editTitle: action.payload.title,
         editDescription: action.payload.description || '',
-        currentEditingTask: action.payload
+        currentEditingGoal: action.payload
       }
     
-    case 'SET_CURRENT_EDITING_TASK':
-      return { ...state, currentEditingTask: action.payload }
+    case 'SET_CURRENT_EDITING_GOAL':
+      return { ...state, currentEditingGoal: action.payload }
     
     case 'SET_ERROR':
       return { ...state, error: action.payload, uiState: 'error' }
@@ -84,21 +84,21 @@ const taskStateReducer = (state: TaskState, action: TaskAction): TaskState => {
 }
 
 // Hook主体
-export const useTaskState = (initialTask: Task) => {
-  const initialState: TaskState = {
+export const useGoalState = (initialGoal: Goal) => {
+  const initialState: GoalState = {
     uiState: 'idle',
     isMenuOpen: false,
     showColorPicker: false,
-    editTitle: initialTask.title,
-    editDescription: initialTask.description || '',
-    currentEditingTask: initialTask
+    editTitle: initialGoal.title,
+    editDescription: initialGoal.description || '',
+    currentEditingGoal: initialGoal
   }
 
-  const [state, dispatch] = useReducer(taskStateReducer, initialState)
+  const [state, dispatch] = useReducer(goalStateReducer, initialState)
 
   // 封装的动作函数 - 使用useMemo确保引用稳定性
   const actions = useMemo(() => ({
-    setUIState: (uiState: TaskUIState) => {
+    setUIState: (uiState: GoalUIState) => {
       dispatch({ type: 'SET_UI_STATE', payload: uiState })
     },
 
@@ -126,12 +126,12 @@ export const useTaskState = (initialTask: Task) => {
       dispatch({ type: 'SET_EDIT_DESCRIPTION', payload: description })
     },
 
-    resetEditForm: (task: Task) => {
-      dispatch({ type: 'RESET_EDIT_FORM', payload: task })
+    resetEditForm: (goal: Goal) => {
+      dispatch({ type: 'RESET_EDIT_FORM', payload: goal })
     },
 
-    setCurrentEditingTask: (task: Task) => {
-      dispatch({ type: 'SET_CURRENT_EDITING_TASK', payload: task })
+    setCurrentEditingGoal: (goal: Goal) => {
+      dispatch({ type: 'SET_CURRENT_EDITING_GOAL', payload: goal })
     },
 
     setError: (error?: string) => {

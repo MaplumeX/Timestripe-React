@@ -8,27 +8,27 @@
 
 ## 模块职责
 
-Hooks模块提供Timestripe React应用的自定义React钩子库，封装复杂的业务逻辑和状态管理，提高代码复用性和组件可维护性。包含任务操作钩子、UI交互钩子、数据处理钩子和拖拽处理钩子等，为组件层提供高效的逻辑抽象。
+Hooks模块提供Timestripe React应用的自定义React钩子库，封装复杂的业务逻辑和状态管理，提高代码复用性和组件可维护性。包含目标操作钩子、UI交互钩子、数据处理钩子和拖拽处理钩子等，为组件层提供高效的逻辑抽象。
 
 ## 入口与启动
 
 **钩子组织结构**:
 ```
 hooks/
-├── task/              # 任务相关钩子
-│   ├── useTaskActions.ts     # 任务操作钩子
-│   ├── useTaskHierarchy.ts   # 任务层级管理
+├── goal/              # 目标相关钩子
+│   ├── useGoalActions.ts     # 目标操作钩子
+│   ├── useGoalHierarchy.ts   # 目标层级管理
 │   ├── useOptimizedData.ts   # 数据优化钩子
-│   ├── useTaskCache.ts       # 任务缓存
-│   ├── useTaskState.ts       # 任务状态管理
-│   ├── useTaskCollapseState.ts # 折叠状态
+│   ├── useGoalCache.ts       # 目标缓存
+│   ├── useGoalState.ts       # 目标状态管理
+│   ├── useGoalCollapseState.ts # 折叠状态
 │   ├── useMenuPosition.ts    # 菜单定位
 │   └── index.ts              # 统一导出
 ├── useViewDragHandling.ts    # 视图拖拽处理
 ├── useHorizonsSortHandling.ts # 时间地平线排序
-├── useContainerTasks.ts      # 容器任务管理
+├── useContainerGoals.ts      # 容器目标管理
 ├── useCalendarData.ts        # 日历数据处理
-├── useCalendarTasks.ts       # 日历任务处理
+├── useCalendarGoals.ts       # 日历目标处理
 ├── useInsightData.ts         # 洞察数据处理
 └── useSortState.ts           # 排序状态管理
 ```
@@ -36,71 +36,71 @@ hooks/
 **使用模式**:
 ```typescript
 // 按功能域导入
-import { useTaskActions, useTaskHierarchy } from './hooks/task'
+import { useGoalActions, useGoalHierarchy } from './hooks/goal'
 import { useViewDragHandling } from './hooks/useViewDragHandling'
-import { useOptimizedData } from './hooks/task/useOptimizedData'
+import { useOptimizedData } from './hooks/goal/useOptimizedData'
 ```
 
 ## 对外接口
 
-### 任务管理钩子
+### 目标管理钩子
 
-**useTaskActions** - 任务操作钩子
+**useGoalActions** - 目标操作钩子
 ```typescript
-interface UseTaskActionsReturn {
+interface UseGoalActionsReturn {
   // 基础操作
-  handleCreateTask: (taskData: TaskInput) => Promise<void>
-  handleUpdateTask: (id: string, updates: Partial<Task>) => Promise<void>
-  handleDeleteTask: (id: string) => Promise<void>
+  handleCreateGoal: (goalData: GoalInput) => Promise<void>
+  handleUpdateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
+  handleDeleteGoal: (id: string) => Promise<void>
   handleToggleComplete: (id: string, completed: boolean) => Promise<void>
   
   // 层级操作
-  handleCreateSubTask: (parentId: string, taskData: SubTaskInput) => Promise<void>
-  handleMoveTask: (taskId: string, newParentId?: string) => Promise<void>
+  handleCreateSubGoal: (parentId: string, goalData: SubGoalInput) => Promise<void>
+  handleMoveGoal: (goalId: string, newParentId?: string) => Promise<void>
   
   // 状态
   isLoading: boolean
   error: string | null
 }
 
-const useTaskActions = (): UseTaskActionsReturn
+const useGoalActions = (): UseGoalActionsReturn
 ```
 
-**useTaskHierarchy** - 任务层级管理
+**useGoalHierarchy** - 目标层级管理
 ```typescript
-interface UseTaskHierarchyReturn {
+interface UseGoalHierarchyReturn {
   // 层级查询
-  getTaskChildren: (parentId: string) => Task[]
-  getTaskDepth: (taskId: string) => number
-  getTaskPath: (taskId: string) => Task[]
+  getGoalChildren: (parentId: string) => Goal[]
+  getGoalDepth: (goalId: string) => number
+  getGoalPath: (goalId: string) => Goal[]
   
   // 层级操作
-  expandTask: (taskId: string) => void
-  collapseTask: (taskId: string) => void
-  toggleExpansion: (taskId: string) => void
+  expandGoal: (goalId: string) => void
+  collapseGoal: (goalId: string) => void
+  toggleExpansion: (goalId: string) => void
   
   // 状态
-  expandedTasks: Set<string>
-  isExpanded: (taskId: string) => boolean
+  expandedGoals: Set<string>
+  isExpanded: (goalId: string) => boolean
 }
 
-const useTaskHierarchy = (tasks: Task[]): UseTaskHierarchyReturn
+const useGoalHierarchy = (goals: Goal[]): UseGoalHierarchyReturn
 ```
 
 **useOptimizedData** - 数据优化钩子
 ```typescript
 interface UseOptimizedDataReturn {
-  // 优化的任务数据
-  optimizedTasks: Task[]
-  taskById: Map<string, Task>
-  tasksByParent: Map<string, Task[]>
+  // 优化的目标数据
+  optimizedGoals: Goal[]
+  goalById: Map<string, Goal>
+  goalsByParent: Map<string, Goal[]>
   
   // 性能统计
   cacheHitRate: number
   lastUpdateTime: Date
 }
 
-const useOptimizedData = (tasks: Task[]): UseOptimizedDataReturn
+const useOptimizedData = (goals: Goal[]): UseOptimizedDataReturn
 ```
 
 ### UI交互钩子
@@ -108,8 +108,8 @@ const useOptimizedData = (tasks: Task[]): UseOptimizedDataReturn
 **useViewDragHandling** - 视图拖拽处理
 ```typescript
 interface UseViewDragHandlingParams {
-  containerTasks: Record<string, Task[]>
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  containerGoals: Record<string, Goal[]>
+  updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
   refreshData: () => Promise<void>
   timeSlices: TimeSlice[]
   currentDate: Date
@@ -119,8 +119,8 @@ interface UseViewDragHandlingParams {
 
 interface UseViewDragHandlingReturn {
   // 拖拽状态
-  previewContainerTasks: Record<string, Task[]>
-  activeTask: Task | null
+  previewContainerGoals: Record<string, Goal[]>
+  activeGoal: Goal | null
   dropAnimation: DropAnimation | null
   
   // 事件处理
@@ -135,8 +135,8 @@ const useViewDragHandling = (params: UseViewDragHandlingParams): UseViewDragHand
 **useHorizonsSortHandling** - 时间地平线排序处理
 ```typescript
 interface UseHorizonsSortHandlingParams {
-  previewContainerTasks: Record<string, Task[]>
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  previewContainerGoals: Record<string, Goal[]>
+  updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
   refreshData: () => Promise<void>
   updateSort: (columnType: string, sortType: SortType, direction: SortDirection) => void
   getContainerIdForColumn: (columnType: string) => string
@@ -152,31 +152,31 @@ const useHorizonsSortHandling = (params: UseHorizonsSortHandlingParams): UseHori
 
 ### 数据处理钩子
 
-**useContainerTasks** - 容器任务管理
+**useContainerGoals** - 容器目标管理
 ```typescript
-interface UseContainerTasksParams {
-  tasks: Task[]
+interface UseContainerGoalsParams {
+  goals: Goal[]
   containerIds: ContainerIds
   currentDate: Date
   sortStates: SortStates
 }
 
-interface UseContainerTasksReturn {
-  containerTasks: Record<string, Task[]>
-  taskCounts: Record<string, number>
+interface UseContainerGoalsReturn {
+  containerGoals: Record<string, Goal[]>
+  goalCounts: Record<string, number>
   isEmpty: boolean
 }
 
-const useContainerTasks = (params: UseContainerTasksParams): UseContainerTasksReturn
+const useContainerGoals = (params: UseContainerGoalsParams): UseContainerGoalsReturn
 ```
 
 **useCalendarData** - 日历数据处理
 ```typescript
 interface UseCalendarDataReturn {
   // 日历数据
-  calendarTasks: Record<string, Task[]> // 按日期分组
-  monthTasks: Task[]
-  yearTasks: Task[]
+  calendarGoals: Record<string, Goal[]> // 按日期分组
+  monthGoals: Goal[]
+  yearGoals: Goal[]
   
   // 导航状态
   currentMonth: Date
@@ -185,36 +185,36 @@ interface UseCalendarDataReturn {
   // 操作方法
   goToMonth: (date: Date) => void
   goToYear: (year: number) => void
-  getTasksForDate: (date: Date) => Task[]
+  getGoalsForDate: (date: Date) => Goal[]
 }
 
 const useCalendarData = (): UseCalendarDataReturn
 ```
 
-**useCalendarTasks** - 日历任务处理
+**useCalendarGoals** - 日历目标处理
 ```typescript
-interface UseCalendarTasksParams {
+interface UseCalendarGoalsParams {
   currentMonth: Date
   currentYear: number
 }
 
-interface UseCalendarTasksReturn {
-  // 任务数据
-  dayTasks: DayTask[]
-  monthTasks: MonthTask[]
-  yearTasks: YearTask[]
+interface UseCalendarGoalsReturn {
+  // 目标数据
+  dayGoals: DayGoal[]
+  monthGoals: MonthGoal[]
+  yearGoals: YearGoal[]
   
   // 过滤和分组
-  getTasksForDate: (date: Date) => Task[]
-  getMonthlyGoals: () => Task[]
-  getYearlyGoals: () => Task[]
+  getGoalsForDate: (date: Date) => Goal[]
+  getMonthlyGoals: () => Goal[]
+  getYearlyGoals: () => Goal[]
   
   // 加载状态
   loading: boolean
   error: string | null
 }
 
-const useCalendarTasks = (params: UseCalendarTasksParams): UseCalendarTasksReturn
+const useCalendarGoals = (params: UseCalendarGoalsParams): UseCalendarGoalsReturn
 ```
 
 **useInsightData** - 洞察数据处理
@@ -226,7 +226,7 @@ interface UseInsightDataParams {
 
 interface UseInsightDataReturn {
   // 统计数据
-  taskStats: TaskStats
+  goalStats: GoalStats
   completionTrends: TrendData[]
   activityHeatmap: HeatmapData
   monthlyStats: MonthlyStats[]
@@ -262,17 +262,17 @@ const useSortState = (
 ): UseSortStateReturn
 ```
 
-**useTaskCollapseState** - 任务折叠状态
+**useGoalCollapseState** - 目标折叠状态
 ```typescript
-interface UseTaskCollapseStateReturn {
-  collapsedTasks: Set<string>
-  isCollapsed: (taskId: string) => boolean
-  toggleCollapse: (taskId: string) => void
+interface UseGoalCollapseStateReturn {
+  collapsedGoals: Set<string>
+  isCollapsed: (goalId: string) => boolean
+  toggleCollapse: (goalId: string) => void
   collapseAll: () => void
   expandAll: () => void
 }
 
-const useTaskCollapseState = (): UseTaskCollapseStateReturn
+const useGoalCollapseState = (): UseGoalCollapseStateReturn
 ```
 
 ## 关键依赖与配置
@@ -292,7 +292,7 @@ const useTaskCollapseState = (): UseTaskCollapseStateReturn
 ```typescript
 // 缓存配置
 const CACHE_CONFIG = {
-  maxSize: 1000, // 最大缓存任务数
+  maxSize: 1000, // 最大缓存目标数
   ttl: 5 * 60 * 1000, // 缓存生存时间(5分钟)
   enableMetrics: true // 启用性能指标
 }
@@ -327,8 +327,8 @@ interface DragState {
   isDragging: boolean
   activeId: string | null
   overId: string | null
-  dragType: 'task' | 'sort'
-  previewData: Task | null
+  dragType: 'goal' | 'sort'
+  previewData: Goal | null
   dropZone: DropZone | null
 }
 
@@ -362,14 +362,14 @@ interface CacheMetrics {
 interface SortConfig {
   type: SortType
   direction: SortDirection
-  customComparator?: (a: Task, b: Task) => number
+  customComparator?: (a: Goal, b: Goal) => number
   stableSort: boolean
 }
 ```
 
 **洞察数据模型**:
 ```typescript
-interface TaskStats {
+interface GoalStats {
   total: number
   completed: number
   pending: number
@@ -396,7 +396,7 @@ interface HeatmapData {
 **事件传递机制**:
 ```typescript
 // 使用自定义事件进行钩子间通信
-const useTaskEvents = () => {
+const useGoalEvents = () => {
   const emit = (event: string, data: any) => {
     window.dispatchEvent(new CustomEvent(event, { detail: data }))
   }
@@ -421,12 +421,12 @@ const useTaskEvents = () => {
 import { renderHook, act } from '@testing-library/react-hooks'
 
 // 钩子测试示例
-describe('useTaskActions', () => {
-  test('创建任务更新状态', async () => {
-    const { result } = renderHook(() => useTaskActions())
+describe('useGoalActions', () => {
+  test('创建目标更新状态', async () => {
+    const { result } = renderHook(() => useGoalActions())
     
     await act(async () => {
-      await result.current.handleCreateTask({ title: 'Test Task' })
+      await result.current.handleCreateGoal({ title: 'Test Goal' })
     })
     
     expect(result.current.isLoading).toBe(false)
@@ -482,37 +482,37 @@ A:
 
 ## 相关文件清单
 
-### 任务管理钩子 (task/)
+### 目标管理钩子 (goal/)
 
-**useTaskActions.ts** - 任务操作钩子
-- 封装所有任务CRUD操作
+**useGoalActions.ts** - 目标操作钩子
+- 封装所有目标CRUD操作
 - 集成错误处理和加载状态
 - 提供统一的操作接口
 
-**useTaskHierarchy.ts** - 任务层级管理
+**useGoalHierarchy.ts** - 目标层级管理
 - 层级关系计算和维护
 - 展开/折叠状态管理
-- 任务路径和深度计算
+- 目标路径和深度计算
 
 **useOptimizedData.ts** - 数据优化钩子
-- 任务数据缓存和索引
+- 目标数据缓存和索引
 - 性能优化的查询方法
 - 缓存命中率统计
 
-**useTaskCache.ts** - 任务缓存管理
+**useGoalCache.ts** - 目标缓存管理
 - LRU缓存实现
 - 缓存失效和更新策略
 - 内存使用监控
 
-**useTaskState.ts** - 任务状态管理
-- 任务选择状态
+**useGoalState.ts** - 目标状态管理
+- 目标选择状态
 - 批量操作状态
-- 任务过滤状态
+- 目标过滤状态
 
-**useTaskCollapseState.ts** - 任务折叠状态
-- 管理任务层级展开/折叠
+**useGoalCollapseState.ts** - 目标折叠状态
+- 管理目标层级展开/折叠
 - 支持批量操作
-- 与任务层级显示集成
+- 与目标层级显示集成
 
 **useMenuPosition.ts** - 菜单位置计算
 - 上下文菜单位置计算
@@ -533,19 +533,19 @@ A:
 
 ### 数据处理钩子
 
-**useContainerTasks.ts** - 容器任务管理
-- 按容器分组任务数据
+**useContainerGoals.ts** - 容器目标管理
+- 按容器分组目标数据
 - 时间上下文过滤
 - 排序状态应用
 
 **useCalendarData.ts** - 日历数据处理
 - 日历视图数据转换
-- 月度/年度任务聚合
+- 月度/年度目标聚合
 - 导航状态管理
 
-**useCalendarTasks.ts** - 日历任务处理
-- 特定时间范围的任务筛选
-- 日历视图的任务分组
+**useCalendarGoals.ts** - 日历目标处理
+- 特定时间范围的目标筛选
+- 日历视图的目标分组
 - 月度和年度目标提取
 
 **useInsightData.ts** - 洞察数据处理

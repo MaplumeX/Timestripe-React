@@ -38,11 +38,11 @@ export const InsightView: React.FC = () => {
     <div className="insight-view">
       <header className="insight-header">
         <h1>数据洞察</h1>
-        <p>工作空间任务统计与分析</p>
+        <p>工作空间目标统计与分析</p>
       </header>
 
       <main className="insight-content">
-        <h2>任务活动热力图</h2>
+        <h2>目标活动热力图</h2>
         <ActivityHeatmapView data={activityHeatmap} />
         
         <h2>月统计数据分析</h2>

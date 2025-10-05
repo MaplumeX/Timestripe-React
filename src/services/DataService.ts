@@ -1,5 +1,5 @@
 import { dbService } from './IndexedDBService'
-import { Task, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
+import { Goal, PinnedItem, FavoriteItem, Board, ActivityLog, Workspace, WorkspaceStats } from '../types'
 
 class DataService {
   private initialized = false
@@ -10,204 +10,204 @@ class DataService {
     this.initialized = true
   }
 
-  // Task operations
-  async createTask(taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<Task> {
+  // Goal operations
+  async createGoal(goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>): Promise<Goal> {
     await this.init()
     
-    const id = await dbService.addTask(taskData)
-    const task = await dbService.getTask(id) as Task
+    const id = await dbService.addGoal(goalData)
+    const goal = await dbService.getGoal(id) as Goal
     
     // 记录活动日志
     await this.logActivity({
-      type: 'task_created',
-      entityType: task.parentId ? 'subtask' : 'task',
-      entityId: task.id,
-      title: task.title,
-      description: task.description,
-      workspaceId: task.workspaceId,  // 添加工作空间ID
+      type: 'goal_created',
+      entityType: goal.parentId ? 'subgoal' : 'goal',
+      entityId: goal.id,
+      title: goal.title,
+      description: goal.description,
+      workspaceId: goal.workspaceId,  // 添加工作空间ID
       metadata: {
-        parentTaskId: task.parentId
+        parentGoalId: goal.parentId
       }
     })
     
-    return task
+    return goal
   }
 
-  async getTasks(): Promise<Task[]> {
+  async getGoals(): Promise<Goal[]> {
     await this.init()
-    return await dbService.getAllTasks()
+    return await dbService.getAllGoals()
   }
 
-  async getTaskById(id: string): Promise<Task | null> {
+  async getGoalById(id: string): Promise<Goal | null> {
     await this.init()
-    return await dbService.getTask(id)
+    return await dbService.getGoal(id)
   }
 
-  async updateTask(id: string, updates: Partial<Task>): Promise<void> {
+  async updateGoal(id: string, updates: Partial<Goal>): Promise<void> {
     await this.init()
     
-    // 获取更新前的任务状态
-    const oldTask = await dbService.getTask(id)
+    // 获取更新前的目标状态
+    const oldGoal = await dbService.getGoal(id)
     
-    await dbService.updateTask(id, updates)
+    await dbService.updateGoal(id, updates)
     
-    // 获取更新后的任务状态
-    const updatedTask = await dbService.getTask(id)
+    // 获取更新后的目标状态
+    const updatedGoal = await dbService.getGoal(id)
     
-    if (oldTask && updatedTask) {
+    if (oldGoal && updatedGoal) {
       let shouldLogActivity = false
-      let activityType: ActivityLog['type'] = 'task_updated'
+      let activityType: ActivityLog['type'] = 'goal_updated'
       
       // 检查是否有重要字段需要记录活动
       const importantFields = ['title', 'description', 'completed']
       const hasImportantChanges = importantFields.some(field => 
-        updates[field as keyof Task] !== undefined && 
-        updates[field as keyof Task] !== oldTask[field as keyof Task]
+        updates[field as keyof Goal] !== undefined && 
+        updates[field as keyof Goal] !== oldGoal[field as keyof Goal]
       )
       
       if (hasImportantChanges) {
         shouldLogActivity = true
         
         // 如果是完成状态变化，使用对应的类型
-        if (updates.completed !== undefined && oldTask.completed !== updates.completed) {
-          activityType = updates.completed ? 'task_completed' : 'task_updated'
+        if (updates.completed !== undefined && oldGoal.completed !== updates.completed) {
+          activityType = updates.completed ? 'goal_completed' : 'goal_updated'
         }
       }
       
       if (shouldLogActivity) {
         await this.logActivity({
           type: activityType,
-          entityType: updatedTask.parentId ? 'subtask' : 'task',
-          entityId: updatedTask.id,
-          title: updatedTask.title,
-          description: updatedTask.description,
-          workspaceId: updatedTask.workspaceId,  // 添加工作空间ID
+          entityType: updatedGoal.parentId ? 'subgoal' : 'goal',
+          entityId: updatedGoal.id,
+          title: updatedGoal.title,
+          description: updatedGoal.description,
+          workspaceId: updatedGoal.workspaceId,  // 添加工作空间ID
           metadata: {
-            parentTaskId: updatedTask.parentId
+            parentGoalId: updatedGoal.parentId
           }
         })
       }
     }
   }
 
-  async deleteTask(id: string): Promise<void> {
+  async deleteGoal(id: string): Promise<void> {
     await this.init()
     
-    // �除前获取任务信息用于记录
-    const task = await dbService.getTask(id)
+    // �除前获取目标信息用于记录
+    const goal = await dbService.getGoal(id)
     
-    await dbService.deleteTask(id)
+    await dbService.deleteGoal(id)
     
     // 记录删除活动
-    if (task) {
+    if (goal) {
       await this.logActivity({
-        type: 'task_deleted',
-        entityType: task.parentId ? 'subtask' : 'task',
-        entityId: task.id,
-        title: task.title,
-        description: task.description,
-        workspaceId: task.workspaceId,  // 添加工作空间ID
+        type: 'goal_deleted',
+        entityType: goal.parentId ? 'subgoal' : 'goal',
+        entityId: goal.id,
+        title: goal.title,
+        description: goal.description,
+        workspaceId: goal.workspaceId,  // 添加工作空间ID
         metadata: {
-          parentTaskId: task.parentId
+          parentGoalId: goal.parentId
         }
       })
     }
   }
 
   // 层级管理方法
-  async createSubTask(parentId: string, taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level'>): Promise<Task> {
+  async createSubGoal(parentId: string, goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level'>): Promise<Goal> {
     await this.init()
     
-    // 获取父任务以确定子任务的层级和排序
-    const parentTask = await dbService.getTask(parentId)
-    if (!parentTask) {
-      throw new Error('Parent task not found')
+    // 获取父目标以确定子目标的层级和排序
+    const parentGoal = await dbService.getGoal(parentId)
+    if (!parentGoal) {
+      throw new Error('Parent goal not found')
     }
 
-    const subTaskData = {
-      ...taskData,
+    const subGoalData = {
+      ...goalData,
       parentId,
-      level: parentTask.level + 1,
+      level: parentGoal.level + 1,
       childrenIds: [],
-      horizon: parentTask.horizon, // 子任务继承父任务的时间地平线
-      // 继承父任务的时间字段
-      plannedYear: parentTask.plannedYear,
-      plannedMonth: parentTask.plannedMonth,
-      plannedWeek: parentTask.plannedWeek,
-      plannedDay: parentTask.plannedDay
+      horizon: parentGoal.horizon, // 子目标继承父目标的时间地平线
+      // 继承父目标的时间字段
+      plannedYear: parentGoal.plannedYear,
+      plannedMonth: parentGoal.plannedMonth,
+      plannedWeek: parentGoal.plannedWeek,
+      plannedDay: parentGoal.plannedDay
     }
 
-    const id = await dbService.addTask(subTaskData)
-    const subTask = await dbService.getTask(id) as Task
+    const id = await dbService.addGoal(subGoalData)
+    const subGoal = await dbService.getGoal(id) as Goal
     
-    // 记录子任务创建活动日志
+    // 记录子目标创建活动日志
     await this.logActivity({
-      type: 'task_created',
-      entityType: 'subtask',
-      entityId: subTask.id,
-      title: subTask.title,
-      description: subTask.description,
-      workspaceId: subTask.workspaceId,  // 添加工作空间ID
+      type: 'goal_created',
+      entityType: 'subgoal',
+      entityId: subGoal.id,
+      title: subGoal.title,
+      description: subGoal.description,
+      workspaceId: subGoal.workspaceId,  // 添加工作空间ID
       metadata: {
-        parentTaskId: parentId
+        parentGoalId: parentId
       }
     })
     
-    return subTask
+    return subGoal
   }
 
-  async getChildTasks(parentId: string): Promise<Task[]> {
+  async getChildGoals(parentId: string): Promise<Goal[]> {
     await this.init()
-    return await dbService.getChildTasks(parentId)
+    return await dbService.getChildGoals(parentId)
   }
 
-  async getRootTasks(): Promise<Task[]> {
+  async getRootGoals(): Promise<Goal[]> {
     await this.init()
-    return await dbService.getRootTasks()
+    return await dbService.getRootGoals()
   }
 
-  // 获取任务及其所有子任务（递归）
-  async getTaskWithChildren(taskId: string): Promise<Task[]> {
+  // 获取目标及其所有子目标（递归）
+  async getGoalWithChildren(goalId: string): Promise<Goal[]> {
     await this.init()
-    const result: Task[] = []
+    const result: Goal[] = []
     
-    const task = await dbService.getTask(taskId)
-    if (!task) return result
+    const goal = await dbService.getGoal(goalId)
+    if (!goal) return result
     
-    result.push(task)
+    result.push(goal)
     
-    // 递归获取子任务
-    const children = await dbService.getChildTasks(taskId)
+    // 递归获取子目标
+    const children = await dbService.getChildGoals(goalId)
     for (const child of children) {
-      const childWithSubtasks = await this.getTaskWithChildren(child.id)
-      result.push(...childWithSubtasks)
+      const childWithSubgoals = await this.getGoalWithChildren(child.id)
+      result.push(...childWithSubgoals)
     }
     
     return result
   }
 
-  // 移动任务层级
-  async moveTaskToParent(taskId: string, newParentId?: string): Promise<void> {
+  // 移动目标层级
+  async moveGoalToParent(goalId: string, newParentId?: string): Promise<void> {
     await this.init()
     
-    const task = await dbService.getTask(taskId)
-    if (!task) {
-      throw new Error('Task not found')
+    const goal = await dbService.getGoal(goalId)
+    if (!goal) {
+      throw new Error('Goal not found')
     }
 
     let newLevel = 0
 
     if (newParentId) {
-      const newParent = await dbService.getTask(newParentId)
+      const newParent = await dbService.getGoal(newParentId)
       if (!newParent) {
-        throw new Error('New parent task not found')
+        throw new Error('New parent goal not found')
       }
       
       newLevel = newParent.level + 1
     }
 
-    // 更新任务的父任务关系
-    await dbService.updateTask(taskId, {
+    // 更新目标的父目标关系
+    await dbService.updateGoal(goalId, {
       parentId: newParentId,
       level: newLevel
     })
@@ -317,37 +317,37 @@ class DataService {
   }
 
   // Utility methods
-  async getTasksForDate(_date: Date): Promise<Task[]> {
+  async getGoalsForDate(_date: Date): Promise<Goal[]> {
     // 由于移除了dueDate，返回空数组
-    // 将来可以根据其他标准（如创建日期）来筛选任务
+    // 将来可以根据其他标准（如创建日期）来筛选目标
     return []
   }
 
   // 时间段管理方法
   /**
-   * 获取指定时间段内的任务
+   * 获取指定时间段内的目标
    */
-  async getTasksInTimeSegment(timeSegmentKey: string): Promise<Task[]> {
+  async getGoalsInTimeSegment(timeSegmentKey: string): Promise<Goal[]> {
     await this.init()
-    return await dbService.getTasksInTimeSegment(timeSegmentKey)
+    return await dbService.getGoalsInTimeSegment(timeSegmentKey)
   }
 
 
   /**
-   * 将任务移动到新的时间段
+   * 将目标移动到新的时间段
    */
-  async moveTaskToTimeSegment(taskId: string, newTimeSegmentKey: string): Promise<void> {
+  async moveGoalToTimeSegment(goalId: string, newTimeSegmentKey: string): Promise<void> {
     await this.init()
     
-    const task = await dbService.getTask(taskId)
-    if (!task) {
-      throw new Error('Task not found')
+    const goal = await dbService.getGoal(goalId)
+    if (!goal) {
+      throw new Error('Goal not found')
     }
 
     // 解析新时间段的时间信息
     const [horizon, timeValue] = newTimeSegmentKey.split(':')
     
-    let updateData: Partial<Task> = { horizon: horizon as Task['horizon'] }
+    let updateData: Partial<Goal> = { horizon: horizon as Goal['horizon'] }
     
     switch (horizon) {
       case 'days':
@@ -386,7 +386,7 @@ class DataService {
       }
     }
 
-    await dbService.updateTask(taskId, updateData)
+    await dbService.updateGoal(goalId, updateData)
   }
 
   // Workspace operations
@@ -425,38 +425,38 @@ class DataService {
       throw new Error('Cannot delete the only workspace. At least one workspace must exist.')
     }
     
-    // 删除工作空间前需要处理关联的任务
-    const tasks = await this.getTasksByWorkspace(id)
-    if (tasks.length > 0) {
-      throw new Error('Cannot delete workspace with tasks. Please move or delete tasks first.')
+    // 删除工作空间前需要处理关联的目标
+    const goals = await this.getGoalsByWorkspace(id)
+    if (goals.length > 0) {
+      throw new Error('Cannot delete workspace with goals. Please move or delete goals first.')
     }
     
     await dbService.deleteWorkspace(id)
   }
 
-  async getTasksByWorkspace(workspaceId: string): Promise<Task[]> {
+  async getGoalsByWorkspace(workspaceId: string): Promise<Goal[]> {
     await this.init()
-    return await dbService.getTasksByWorkspace(workspaceId)
+    return await dbService.getGoalsByWorkspace(workspaceId)
   }
 
   async getWorkspaceStats(workspaceId: string): Promise<WorkspaceStats> {
     await this.init()
-    const tasks = await this.getTasksByWorkspace(workspaceId)
+    const goals = await this.getGoalsByWorkspace(workspaceId)
     
-    const totalTasks = tasks.length
-    const completedTasks = tasks.filter(task => task.completed).length
-    const activeTasks = totalTasks - completedTasks
+    const totalGoals = goals.length
+    const completedGoals = goals.filter(goal => goal.completed).length
+    const activeGoals = totalGoals - completedGoals
     
     // 找到最近的活动时间
-    const lastActivity = tasks.reduce((latest, task) => {
-      return task.updatedAt > latest ? task.updatedAt : latest
+    const lastActivity = goals.reduce((latest, goal) => {
+      return goal.updatedAt > latest ? goal.updatedAt : latest
     }, new Date(0))
     
     return {
       id: workspaceId,
-      totalTasks,
-      completedTasks,
-      activeTasks,
+      totalGoals,
+      completedGoals,
+      activeGoals,
       lastActivity: lastActivity.getTime() === 0 ? new Date() : lastActivity
     }
   }

@@ -3,45 +3,45 @@ import { PrimaryIconBar } from './components/layout/PrimaryIconBar'
 import { SecondarySidebar } from './components/layout/SecondarySidebar'
 import { MainContent } from './components/layout/MainContent'
 import { RightAmbientBar } from './components/layout/RightAmbientBar'
-import { TaskEditModal } from './components/common/TaskEditModal'
+import { GoalEditModal } from './components/common/GoalEditModal'
 import { DataProvider, useData } from './contexts/DataContext'
 import { SettingsProvider, useSettings } from './contexts/SettingsContext'
 import { NotificationProvider } from './contexts/NotificationContext'
-import { ActiveModule, ActiveView, Task } from './types'
+import { ActiveModule, ActiveView, Goal } from './types'
 import './App.css'
 
 function AppWithData() {
   const [activeModule, setActiveModule] = useState<ActiveModule>('horizons')
   const [activeView, setActiveView] = useState<ActiveView>('dashboard')
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
-  const [showTaskEditModal, setShowTaskEditModal] = useState(false)
+  const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null)
+  const [showGoalEditModal, setShowGoalEditModal] = useState(false)
   const { currentTheme } = useSettings()
-  const { tasks } = useData()
+  const { goals } = useData()
 
-  // 根据selectedTaskId从最新的tasks数组中获取任务数据，确保状态同步
-  const selectedTask = selectedTaskId ? tasks.find(t => t.id === selectedTaskId) || null : null
+  // 根据selectedGoalId从最新的goals数组中获取目标数据，确保状态同步
+  const selectedGoal = selectedGoalId ? goals.find(t => t.id === selectedGoalId) || null : null
 
-  // 处理从收藏任务打开任务编辑模态框
-  const handleOpenTaskFromPinned = useCallback((task: Task) => {
-    setSelectedTaskId(task.id)
-    setShowTaskEditModal(true)
+  // 处理从收藏目标打开目标编辑模态框
+  const handleOpenGoalFromPinned = useCallback((goal: Goal) => {
+    setSelectedGoalId(goal.id)
+    setShowGoalEditModal(true)
   }, [])
 
-  // 处理TaskEditModal关闭
-  const handleCloseTaskEditModal = useCallback(() => {
-    setShowTaskEditModal(false)
-    setSelectedTaskId(null)
+  // 处理GoalEditModal关闭
+  const handleCloseGoalEditModal = useCallback(() => {
+    setShowGoalEditModal(false)
+    setSelectedGoalId(null)
   }, [])
 
-  // 处理任务更新 - 现在不需要手动更新状态，因为DataContext会自动更新
-  const handleTaskUpdated = useCallback((updates: Partial<Task>) => {
-    // selectedTask现在直接从DataContext.tasks获取，会自动反映最新状态
-    // 不需要手动更新selectedTask状态
+  // 处理目标更新 - 现在不需要手动更新状态，因为DataContext会自动更新
+  const handleGoalUpdated = useCallback((updates: Partial<Goal>) => {
+    // selectedGoal现在直接从DataContext.goals获取，会自动反映最新状态
+    // 不需要手动更新selectedGoal状态
   }, [])
 
-  // 处理任务删除
-  const handleTaskDeleted = useCallback(() => {
-    handleCloseTaskEditModal()
+  // 处理目标删除
+  const handleGoalDeleted = useCallback(() => {
+    handleCloseGoalEditModal()
   }, [])
 
   // 应用主题到根元素
@@ -69,7 +69,7 @@ function AppWithData() {
           activeView={activeView}
           onViewChange={setActiveView}
           onModuleChange={setActiveModule}
-          onOpenTaskEdit={handleOpenTaskFromPinned}
+          onOpenGoalEdit={handleOpenGoalFromPinned}
         />
       )}
       <MainContent 
@@ -78,14 +78,14 @@ function AppWithData() {
       />
       <RightAmbientBar />
 
-      {/* TaskEditModal */}
-      {selectedTask && (
-        <TaskEditModal
-          isOpen={showTaskEditModal}
-          task={selectedTask}
-          onClose={handleCloseTaskEditModal}
-          onTaskUpdated={handleTaskUpdated}
-          onTaskDeleted={handleTaskDeleted}
+      {/* GoalEditModal */}
+      {selectedGoal && (
+        <GoalEditModal
+          isOpen={showGoalEditModal}
+          goal={selectedGoal}
+          onClose={handleCloseGoalEditModal}
+          onGoalUpdated={handleGoalUpdated}
+          onGoalDeleted={handleGoalDeleted}
         />
       )}
     </div>

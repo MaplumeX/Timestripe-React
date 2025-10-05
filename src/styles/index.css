@@ -496,9 +496,9 @@ body {
   }
 }
 
-/* ==================== Pinned Tasks Styles ==================== */
+/* ==================== Pinned Goals Styles ==================== */
 
-/* Secondary Sidebar - Pinned Tasks Section */
+/* Secondary Sidebar - Pinned Goals Section */
 .sidebar-section .count {
   font-size: 12px;
   color: var(--text-secondary);
@@ -553,7 +553,7 @@ body {
   border-left: 1px solid var(--border-primary);
 }
 
-.sidebar-item.pinned-task {
+.sidebar-item.pinned-goal {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -567,13 +567,13 @@ body {
   border-left: 3px solid transparent;
 }
 
-.sidebar-item.pinned-task:hover {
+.sidebar-item.pinned-goal:hover {
   background-color: var(--bg-hover);
   border-left-color: var(--primary-color);
   transform: translateX(2px);
 }
 
-.sidebar-item.pinned-task .task-title {
+.sidebar-item.pinned-goal .goal-title {
   font-weight: 500;
   color: var(--text-primary);
   margin-bottom: 3px;
@@ -585,7 +585,7 @@ body {
   line-height: 1.3;
 }
 
-.sidebar-item.pinned-task .task-horizon {
+.sidebar-item.pinned-goal .goal-horizon {
   font-size: 10px;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -595,7 +595,7 @@ body {
 }
 
 /* 添加收藏指示器 */
-.sidebar-item.pinned-task::after {
+.sidebar-item.pinned-goal::after {
   content: '';
   position: absolute;
   top: 8px;
@@ -608,24 +608,24 @@ body {
   transition: opacity 0.15s ease;
 }
 
-.sidebar-item.pinned-task:hover::after {
+.sidebar-item.pinned-goal:hover::after {
   opacity: 1;
 }
 
 /* 键盘导航支持 */
-.sidebar-item.pinned-task:focus {
+.sidebar-item.pinned-goal:focus {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
   background-color: var(--bg-hover);
 }
 
-.sidebar-item.pinned-task:focus-visible {
+.sidebar-item.pinned-goal:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
 
 /* 确保键盘导航时的视觉反馈 */
-.sidebar-item.pinned-task:focus:not(:focus-visible) {
+.sidebar-item.pinned-goal:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -647,7 +647,7 @@ body {
   margin-top: 4px;
 }
 
-/* TaskEditModal - Pin Button Active State */
+/* GoalEditModal - Pin Button Active State */
 .header-icon.active {
   background-color: var(--bg-hover);
   color: var(--primary-color);
@@ -700,14 +700,14 @@ body {
   line-height: 1.5;
 }
 
-.pinned-tasks-list {
+.pinned-goals-list {
   display: flex;
   flex-direction: column;
   gap: 1px;
   padding: 8px 0;
 }
 
-.pinned-task-item {
+.pinned-goal-item {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -717,12 +717,12 @@ body {
   transition: background-color 0.2s ease;
 }
 
-.pinned-task-item:hover {
+.pinned-goal-item:hover {
   background-color: var(--bg-hover);
 }
 
-/* 可点击的任务标题样式 */
-.clickable-task-title {
+/* 可点击的目标标题样式 */
+.clickable-goal-title {
   cursor: pointer;
   transition: all 0.2s ease;
   border-radius: 6px;
@@ -730,12 +730,12 @@ body {
   margin: -4px -8px;
 }
 
-.clickable-task-title:hover {
+.clickable-goal-title:hover {
   background-color: var(--bg-hover);
   transform: translateX(2px);
 }
 
-.clickable-task-title:active {
+.clickable-goal-title:active {
   transform: translateX(1px);
   background-color: var(--bg-secondary);
 }
@@ -767,14 +767,14 @@ body {
   pointer-events: none;
 }
 
-.task-info {
+.goal-info {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   flex: 1;
 }
 
-.task-color-indicator {
+.goal-color-indicator {
   width: 4px;
   height: 40px;
   border-radius: 2px;
@@ -782,31 +782,31 @@ body {
   margin-top: 2px;
 }
 
-.task-content {
+.goal-content {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.task-title {
+.goal-title {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.task-status {
+.goal-status {
   font-size: 14px;
   font-weight: 600;
   width: 16px;
   text-align: center;
 }
 
-.task-status.completed {
+.goal-status.completed {
   color: var(--success-color);
 }
 
-.task-status.pending {
+.goal-status.pending {
   color: var(--text-tertiary);
 }
 
@@ -817,21 +817,21 @@ body {
   line-height: 1.3;
 }
 
-.task-description {
+.goal-description {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.4;
   margin-left: 24px;
 }
 
-.task-meta {
+.goal-meta {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-left: 24px;
 }
 
-.task-meta .task-horizon {
+.goal-meta .goal-horizon {
   font-size: 11px;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -841,12 +841,12 @@ body {
   border-radius: 3px;
 }
 
-.task-meta .task-date {
+.goal-meta .goal-date {
   font-size: 12px;
   color: var(--text-secondary);
 }
 
-.task-actions {
+.goal-actions {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -888,45 +888,45 @@ body {
   padding: 12px 20px;
 }
 
-.tasks-count {
+.goals-count {
   font-size: 12px;
   color: var(--text-secondary);
 }
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
-  .pinned-tasks-modal {
+  .pinned-goals-modal {
     width: 95vw;
     max-height: 85vh;
   }
   
-  .pinned-task-item {
+  .pinned-goal-item {
     padding: 12px 16px;
   }
   
-  .task-content {
+  .goal-content {
     gap: 4px;
   }
   
-  .task-meta {
+  .goal-meta {
     flex-wrap: wrap;
     gap: 8px;
   }
   
-/* Mobile Responsive - 收藏任务优化 */
+/* Mobile Responsive - 收藏目标优化 */
 @media (max-width: 768px) {
-  .sidebar-item.pinned-task {
+  .sidebar-item.pinned-goal {
     padding: 12px 10px;
     margin-bottom: 3px;
     border-radius: 8px;
   }
   
-  .sidebar-item.pinned-task .task-title {
+  .sidebar-item.pinned-goal .goal-title {
     font-size: 14px;
     max-width: none; /* 移动端显示完整标题 */
   }
   
-  .sidebar-item.pinned-task .task-horizon {
+  .sidebar-item.pinned-goal .goal-horizon {
     font-size: 9px;
     padding: 1px 4px;
     background-color: var(--bg-secondary);
@@ -935,12 +935,12 @@ body {
   }
   
   /* 增加触控友好的点击区域 */
-  .sidebar-item.pinned-task {
+  .sidebar-item.pinned-goal {
     min-height: 48px; /* 符合移动端最小触控规范 */
   }
   
   /* 移动端悬停效果调整 */
-  .sidebar-item.pinned-task:active {
+  .sidebar-item.pinned-goal:active {
     transform: scale(0.98);
     background-color: var(--bg-hover);
   }

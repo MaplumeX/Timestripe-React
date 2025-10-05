@@ -1,10 +1,10 @@
 import { useCallback } from 'react'
-import { Task } from '../types'
-import { SortType, SortDirection } from '../utils/taskSorting'
+import { Goal } from '../types'
+import { SortType, SortDirection } from '../utils/goalSorting'
 
 interface UseCalendarSortHandlingProps {
-  containerTasks: Record<string, Task[]>
-  updateTask: (id: string, updates: Partial<Task>) => Promise<void>
+  containerGoals: Record<string, Goal[]>
+  updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
   refreshData: () => Promise<void>
   // Calendar的排序更新函数
   updateSort: (containerId: string, sortType: SortType, direction: SortDirection) => void
@@ -32,8 +32,8 @@ interface UseCalendarSortHandlingReturn {
  * - 与Horizons Hook接口保持一致
  */
 export const useCalendarSortHandling = ({
-  containerTasks,
-  updateTask,
+  containerGoals,
+  updateGoal,
   refreshData,
   updateSort,
   viewName = 'Calendar'
@@ -50,15 +50,15 @@ export const useCalendarSortHandling = ({
     
     // 特殊处理自定义排序：先为当前顺序设置customOrder，保持视觉顺序不变
     if (sortType === 'custom') {
-      const currentTasks = containerTasks[containerId] || []
+      const currentGoals = containerGoals[containerId] || []
       
-      if (currentTasks.length > 0) {
+      if (currentGoals.length > 0) {
         console.log(`🎯 ${viewName}: 切换到自定义排序模式 - 容器: ${containerId}`)
         
         try {
-          // 为当前显示顺序的任务批量设置customOrder
-          const updatePromises = currentTasks.map((task: Task, index: number) => 
-            updateTask(task.id, {
+          // 为当前显示顺序的目标批量设置customOrder
+          const updatePromises = currentGoals.map((goal: Goal, index: number) => 
+            updateGoal(goal.id, {
               customOrder: (index + 1) * 100,  // 100, 200, 300...
               updatedAt: new Date()
             })
@@ -81,7 +81,7 @@ export const useCalendarSortHandling = ({
     
     // 非自定义排序的处理
     console.log(`🔄 ${viewName}: 切换到${sortType}排序模式 - 容器: ${containerId}，方向: ${direction}`)
-  }, [containerTasks, updateTask, refreshData, updateSort, viewName])
+  }, [containerGoals, updateGoal, refreshData, updateSort, viewName])
 
   return {
     handleSortChange

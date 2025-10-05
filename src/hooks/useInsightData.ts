@@ -12,8 +12,8 @@ export interface InsightData {
 
 export const useInsightData = () => {
   const { 
-    tasks, 
-    loading: tasksLoading,
+    goals, 
+    loading: goalsLoading,
     activeWorkspaceId
   } = useData()
   
@@ -22,24 +22,24 @@ export const useInsightData = () => {
 
   // 生成月统计数据 - 缓存优化
   const monthlyStats = useMemo(() => {
-    if (!activeWorkspaceId || tasks.length === 0) return []
+    if (!activeWorkspaceId || goals.length === 0) return []
     
-    return insightService.generateMonthlyStats(tasks, activeWorkspaceId)
-  }, [tasks, activeWorkspaceId])
+    return insightService.generateMonthlyStats(goals, activeWorkspaceId)
+  }, [goals, activeWorkspaceId])
 
   // 生成年统计数据 - 缓存优化
   const yearlyStats = useMemo(() => {
-    if (!activeWorkspaceId || tasks.length === 0) return []
+    if (!activeWorkspaceId || goals.length === 0) return []
     
-    return insightService.generateYearlyStats(tasks, activeWorkspaceId)
-  }, [tasks, activeWorkspaceId])
+    return insightService.generateYearlyStats(goals, activeWorkspaceId)
+  }, [goals, activeWorkspaceId])
 
-  // 生成任务活动热力图 - 缓存优化
+  // 生成目标活动热力图 - 缓存优化
   const activityHeatmap = useMemo(() => {
-    if (!activeWorkspaceId || tasks.length === 0) return null
+    if (!activeWorkspaceId || goals.length === 0) return null
     
-    return insightService.generateActivityHeatmap(tasks, activeWorkspaceId)
-  }, [tasks, activeWorkspaceId])
+    return insightService.generateActivityHeatmap(goals, activeWorkspaceId)
+  }, [goals, activeWorkspaceId])
 
   // 手动刷新数据 - 节流优化
   const refreshData = useCallback(async () => {
@@ -49,8 +49,8 @@ export const useInsightData = () => {
 
   // 计算汇总的加载状态
   const totalLoading = useMemo(() => {
-    return tasksLoading || loading
-  }, [tasksLoading, loading])
+    return goalsLoading || loading
+  }, [goalsLoading, loading])
 
   return {
     monthlyStats,
@@ -65,13 +65,13 @@ export const useInsightData = () => {
 // 实时更新Hook，用于监听数据变化并自动刷新统计
 export const useRealTimeInsights = () => {
   const insightData = useInsightData()
-  const { tasks, activeWorkspaceId } = useData()
+  const { goals, activeWorkspaceId } = useData()
   
-  // 监听任务和工作空间变化，自动刷新数据
+  // 监听目标和工作空间变化，自动刷新数据
   useEffect(() => {
-    // 当任务数据或工作空间发生变化时，统计数据会通过useMemo自动重新计算
+    // 当目标数据或工作空间发生变化时，统计数据会通过useMemo自动重新计算
     // 这里可以添加额外的实时更新逻辑，比如WebSocket监听
-  }, [tasks, activeWorkspaceId])
+  }, [goals, activeWorkspaceId])
 
   return insightData
 }

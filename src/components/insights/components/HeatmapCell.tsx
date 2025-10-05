@@ -40,7 +40,7 @@ export const HeatmapCell: React.FC<HeatmapCellProps> = ({
         backgroundColor: cellColor,
         border: `1px solid ${themeColors.border}`
       }}
-      title={`${formatDate(data.date)}: ${data.taskCount} 个任务`}
+      title={`${formatDate(data.date)}: ${data.goalCount} 个目标`}
     />
   )
 }

@@ -13,10 +13,10 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { ViewNavigation } from '../common/ViewNavigation'
 import { WeekColumn } from './WeekColumn'
 import { MonthColumn } from './MonthColumn'
-import { TaskDragOverlay } from '../common/TaskDragOverlay'
-import { getWeekStart, getWeekNumber } from '../../utils/taskTimeUtils'
+import { GoalDragOverlay } from '../common/GoalDragOverlay'
+import { getWeekStart, getWeekNumber } from '../../utils/goalTimeUtils'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
-import { useContainerTasks } from '../../hooks/useContainerTasks'
+import { useContainerGoals } from '../../hooks/useContainerGoals'
 import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
 import { 
   addDaysWithBoundary, 
@@ -26,7 +26,7 @@ import {
 } from '../../utils/timeNavigationUtils'
 
 export const WeeksView: React.FC = () => {
-  const { weekTasks, monthTasks, updateTask, refreshData } = useData()
+  const { weekGoals, monthGoals, updateGoal, refreshData } = useData()
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
@@ -116,11 +116,11 @@ export const WeeksView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器任务
-  const containerTasks = useContainerTasks({
-    taskSources: {
-      baseTasks: weekTasks,
-      contextTasks: monthTasks
+  // 使用Hook管理容器目标
+  const containerGoals = useContainerGoals({
+    goalSources: {
+      baseGoals: weekGoals,
+      contextGoals: monthGoals
     },
     timeSlices,
     contextColumn: monthContextColumn,
@@ -144,15 +144,15 @@ export const WeeksView: React.FC = () => {
 
   // 使用拖拽处理Hook
   const {
-    previewContainerTasks,
-    activeTask,
+    previewContainerGoals,
+    activeGoal,
     dropAnimation,
     handleDragStart,
     handleDragOver,
     handleDragEnd
   } = useViewDragHandling({
-    containerTasks,
-    updateTask,
+    containerGoals,
+    updateGoal,
     refreshData,
     timeSlices,
     contextColumn: monthContextColumn,
@@ -163,8 +163,8 @@ export const WeeksView: React.FC = () => {
 
   // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
-    previewContainerTasks,
-    updateTask,
+    previewContainerGoals,
+    updateGoal,
     refreshData,
     updateSort: (columnType, sortType, direction) => updateViewSort('weeksView', columnType, sortType, direction),
     getContainerIdForColumn,
@@ -199,7 +199,7 @@ export const WeeksView: React.FC = () => {
                 referenceDate={timeSlice.date}
                 title={timeSlice.label}
                 containerId={timeSlice.containerId}
-                tasks={previewContainerTasks[timeSlice.containerId]}
+                goals={previewContainerGoals[timeSlice.containerId]}
                 sortType={viewSortStates.weeksView[`week${index}` as keyof typeof viewSortStates.weeksView].type}
                 sortDirection={viewSortStates.weeksView[`week${index}` as keyof typeof viewSortStates.weeksView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`week${index}`, sortType, direction)}
@@ -214,7 +214,7 @@ export const WeeksView: React.FC = () => {
             title={monthContextColumn.label}
             className="month-context-in-weeks"
             containerId={monthContextColumn.containerId}
-            tasks={previewContainerTasks[monthContextColumn.containerId]}
+            goals={previewContainerGoals[monthContextColumn.containerId]}
             sortType={viewSortStates.weeksView.monthContext.type}
             sortDirection={viewSortStates.weeksView.monthContext.direction}
             onSortChange={(sortType, direction) => handleSortChange('monthContext', sortType, direction)}
@@ -232,8 +232,8 @@ export const WeeksView: React.FC = () => {
         />
       </div>
       
-      <TaskDragOverlay 
-        activeTask={activeTask}
+      <GoalDragOverlay 
+        activeGoal={activeGoal}
         dropAnimation={dropAnimation}
       />
     </DndContext>

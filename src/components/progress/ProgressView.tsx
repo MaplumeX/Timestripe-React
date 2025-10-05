@@ -3,16 +3,16 @@ import { useData } from '../../contexts/DataContext'
 import { ActivityTimeline } from './ActivityTimeline'
 import { FilterMenu } from './FilterMenu'
 import { DateRangeMenu } from './DateRangeMenu'
-import { TaskEditModal } from '../common/TaskEditModal'
-import { ActivityLog, Task } from '../../types'
+import { GoalEditModal } from '../common/GoalEditModal'
+import { ActivityLog, Goal } from '../../types'
 import { DateFilter, getDateRange } from '../../utils/dateFilters'
 import './ProgressView.css'
 
 export const ProgressView: React.FC = () => {
-  const { loading, error, getActivityLogsByWorkspace, getTaskById, updateTask, deleteTask, activeWorkspaceId } = useData()
+  const { loading, error, getActivityLogsByWorkspace, getGoalById, updateGoal, deleteGoal, activeWorkspaceId } = useData()
   const [activities, setActivities] = useState<ActivityLog[]>([])
   const [filteredActivities, setFilteredActivities] = useState<ActivityLog[]>([])
-  const [typeFilter, setTypeFilter] = useState<Array<'all' | 'task_created' | 'task_completed' | 'task_deleted' | 'task_updated'>>(['all'])
+  const [typeFilter, setTypeFilter] = useState<Array<'all' | 'goal_created' | 'goal_completed' | 'goal_deleted' | 'goal_updated'>>(['all'])
   const [dateFilter, setDateFilter] = useState<DateFilter>({
     type: 'thisWeek',
     label: '本周',
@@ -20,8 +20,8 @@ export const ProgressView: React.FC = () => {
     startDate: getDateRange('thisWeek').start,
     endDate: getDateRange('thisWeek').end
   })
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false)
+  const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null)
+  const [isGoalModalOpen, setIsGoalModalOpen] = useState(false)
 
   useEffect(() => {
     const loadActivities = async () => {
@@ -76,42 +76,42 @@ export const ProgressView: React.FC = () => {
     setDateFilter(newFilter)
   }
 
-  const handleTaskClick = async (taskId: string) => {
+  const handleGoalClick = async (goalId: string) => {
     try {
-      const task = await getTaskById(taskId)
-      if (task) {
-        setSelectedTask(task)
-        setIsTaskModalOpen(true)
+      const goal = await getGoalById(goalId)
+      if (goal) {
+        setSelectedGoal(goal)
+        setIsGoalModalOpen(true)
       }
     } catch (error) {
-      console.error('Failed to load task:', error)
+      console.error('Failed to load goal:', error)
     }
   }
 
-  const handleTaskUpdated = async (updates: Partial<Task>) => {
-    if (!selectedTask) return
+  const handleGoalUpdated = async (updates: Partial<Goal>) => {
+    if (!selectedGoal) return
     try {
-      await updateTask(selectedTask.id, updates)
-      setIsTaskModalOpen(false)
-      setSelectedTask(null)
+      await updateGoal(selectedGoal.id, updates)
+      setIsGoalModalOpen(false)
+      setSelectedGoal(null)
     } catch (error) {
-      console.error('Failed to update task:', error)
+      console.error('Failed to update goal:', error)
     }
   }
 
-  const handleTaskDeleted = async (taskId: string) => {
+  const handleGoalDeleted = async (goalId: string) => {
     try {
-      await deleteTask(taskId)
-      setIsTaskModalOpen(false)
-      setSelectedTask(null)
+      await deleteGoal(goalId)
+      setIsGoalModalOpen(false)
+      setSelectedGoal(null)
     } catch (error) {
-      console.error('Failed to delete task:', error)
+      console.error('Failed to delete goal:', error)
     }
   }
 
-  const handleTaskModalClose = () => {
-    setIsTaskModalOpen(false)
-    setSelectedTask(null)
+  const handleGoalModalClose = () => {
+    setIsGoalModalOpen(false)
+    setSelectedGoal(null)
   }
 
   if (loading) {
@@ -158,15 +158,15 @@ export const ProgressView: React.FC = () => {
         </span>
       </div>
       
-      <ActivityTimeline activities={filteredActivities} onTaskClick={handleTaskClick} />
+      <ActivityTimeline activities={filteredActivities} onGoalClick={handleGoalClick} />
       
-      {/* 任务编辑模态框 */}
-      <TaskEditModal
-        isOpen={isTaskModalOpen}
-        onClose={handleTaskModalClose}
-        task={selectedTask}
-        onTaskUpdated={handleTaskUpdated}
-        onTaskDeleted={handleTaskDeleted}
+      {/* 目标编辑模态框 */}
+      <GoalEditModal
+        isOpen={isGoalModalOpen}
+        onClose={handleGoalModalClose}
+        goal={selectedGoal}
+        onGoalUpdated={handleGoalUpdated}
+        onGoalDeleted={handleGoalDeleted}
       />
     </div>
   )
