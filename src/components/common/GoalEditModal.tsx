@@ -15,11 +15,7 @@ import {
   MoreIcon,
   ExpandIcon,
   CollapseIcon,
-  BackIcon,
-  AdjustIcon,
-  AttachIcon,
-  EmbedIcon,
-  MoveIcon
+  BackIcon
 } from '../icons'
 
 interface GoalEditModalProps {
@@ -571,7 +567,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
           <div className="footer-left">
             <div className="icon-toolbar">
               <div className="more-menu-container">
-                <button 
+                <button
                   className="toolbar-icon"
                   onClick={() => setShowMoreMenu(!showMoreMenu)}
                   title="More Options"
@@ -583,7 +579,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
                     <button className="menu-item" onClick={handleDelete}>
                       <DeleteIcon /> Delete
                     </button>
-                    <button 
+                    <button
                       ref={colorPickerButtonRef}
                       className="menu-item"
                       onMouseEnter={() => setShowColorPicker(true)}
@@ -595,7 +591,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
                     <button className="menu-item" onClick={handleAddSubGoal}>
                       <AddIcon /> Add SubGoal
                     </button>
-                    
+
                     <GoalColorPicker
                       isVisible={showColorPicker}
                       isMenuOpen={showMoreMenu}
@@ -608,24 +604,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
                   </div>
                 )}
               </div>
-              <button className="toolbar-icon" title="Adjust Horizon">
-                <AdjustIcon size="small" />
-              </button>
-              <button className="toolbar-icon" title="Attach File">
-                <AttachIcon size="small" />
-              </button>
-              <button className="toolbar-icon" title="Embed Content">
-                <EmbedIcon size="small" />
-              </button>
-              <button className="toolbar-icon" title="Move to...">
-                <MoveIcon size="small" />
-              </button>
             </div>
-          </div>
-          <div className="footer-right">
-            <button className="share-button" onClick={handleShare}>
-              Share
-            </button>
           </div>
         </div>
       </div>
