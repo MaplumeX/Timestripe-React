@@ -481,6 +481,9 @@
   box-shadow: var(--shadow-sm);
   position: relative;
   /* 移除z-index，避免遮挡下拉菜单 */
+  /* 宽度稳定性：防止内部内容撑破导致整体宽度变化 */
+  width: 100%;
+  min-width: 0;
 }
 
 .calendar-header {
@@ -522,12 +525,16 @@
   background-color: var(--bg-primary);
   display: flex;
   flex-direction: column;
+  /* 防止子内容最小宽度约束导致父容器扩张 */
+  min-width: 0;
 }
 
 .calendar-week {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 0px;
+  /* 允许列在容器内收缩 */
+  min-width: 0;
 }
 
 /* Day Cell特定样式 */
@@ -542,6 +549,8 @@
   border-right: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   overflow: hidden;
+  /* 关键：允许内部flex子项收缩 */
+  min-width: 0;
 }
 
 .day-cell:nth-child(7) {
@@ -576,6 +585,8 @@
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
+  /* 防止内部内容撑宽 */
+  min-width: 0;
 }
 
 .day-goals .goal-item {
@@ -600,6 +611,9 @@
   padding: 2px 4px;
   border-radius: 3px;
   font-size: 10px;
+  /* 覆盖App.css中的flex-shrink:0，允许在Grid中收缩 */
+  flex-shrink: 1 !important;
+  min-width: 0;
 }
 
 .day-goals .goal-title.completed {
@@ -619,6 +633,8 @@
   border-left: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   grid-column: 8;
+  /* 关键：允许内部flex子项收缩 */
+  min-width: 0;
 }
 
 /* 已在统一time-header部分定义，无需重复定义 */
@@ -1062,6 +1078,9 @@
   z-index: auto;
   /* Grid项目的过渡优化 */
   transition: transform 0.2s ease, opacity 0.2s ease;
+  /* 防止单个目标项撑宽列 */
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* Grid拖拽中的状态 */
@@ -1122,6 +1141,33 @@
   /* 确保拖拽手柄在Grid中可见 */
   opacity: 0.6;
   transition: opacity 0.2s ease;
+}
+
+/* Grid中GoalItem的内部收缩与省略控制 */
+.calendar-grid .goal-item,
+.calendar-grid .goal-content,
+.calendar-grid .goal-title-row,
+.calendar-grid .goal-actions,
+.calendar-grid .child-goals,
+.calendar-grid .subgoals-list,
+.calendar-grid .subgoal-item,
+.calendar-grid .subgoal-title-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.calendar-grid .goal-title,
+.calendar-grid .subgoal-title {
+  /* 在Calendar Grid中允许换行显示标题 */
+  white-space: normal;
+  overflow-wrap: anywhere; /* 处理超长无空格文本 */
+  word-break: break-word;  /* 兼容性后备 */
+  min-width: 0;
+}
+
+/* 多行标题时，行内元素顶部对齐，避免垂直居中造成视觉挤压 */
+.calendar-grid .day-goals .goal-item {
+  align-items: flex-start;
 }
 
 .sortable-goal-item.in-calendar-grid:hover .drag-handle,
