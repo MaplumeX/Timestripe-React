@@ -13,6 +13,8 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
   const [customStartDate, setCustomStartDate] = useState<Date | null>(null)
   const [customEndDate, setCustomEndDate] = useState<Date | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({})
 
   // 点击外部关闭菜单
   useEffect(() => {
@@ -28,6 +30,37 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
   }, [])
 
   const filterOptions = getDateFilterOptions()
+
+  // 计算下拉在视窗中的固定定位，避免被侧边栏/父容器裁剪
+  useEffect(() => {
+    const updateDropdownPosition = () => {
+      if (!isOpen || !triggerRef.current) return
+      const rect = triggerRef.current.getBoundingClientRect()
+      const top = rect.bottom + 2
+      // 优先与触发器左对齐；若空间不足则贴右侧
+      const preferredLeft = rect.left
+      const minWidth = 160
+      const maxLeft = Math.max(0, Math.min(preferredLeft, window.innerWidth - minWidth - 8))
+      setDropdownStyle({
+        position: 'fixed',
+        top,
+        left: maxLeft,
+        right: 'auto',
+        zIndex: 1500,
+        minWidth
+      })
+    }
+
+    updateDropdownPosition()
+    if (!isOpen) return
+    const scrollContainer = menuRef.current?.closest('.progress-view') as HTMLElement | null
+    scrollContainer?.addEventListener('scroll', updateDropdownPosition)
+    window.addEventListener('resize', updateDropdownPosition)
+    return () => {
+      scrollContainer?.removeEventListener('scroll', updateDropdownPosition)
+      window.removeEventListener('resize', updateDropdownPosition)
+    }
+  }, [isOpen])
 
   // 处理筛选器选择
   const handleFilterSelect = (filterType: DateFilterType) => {
@@ -98,6 +131,7 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
   return (
     <div className="date-range-menu" ref={menuRef}>
       <button 
+        ref={triggerRef}
         className="date-range-trigger"
         onClick={() => setIsOpen(!isOpen)}
       >
@@ -107,7 +141,7 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
       </button>
       
       {isOpen && (
-        <div className="date-range-dropdown">
+        <div className="date-range-dropdown" style={dropdownStyle}>
           {!showCustomPicker ? (
             <>
               {filterOptions.map((option) => (

@@ -5,6 +5,14 @@
   flex-direction: column;
   padding: 12px;
   background-color: transparent;
+  /* 让整个视图成为滚动容器，并隐藏滚动条 */
+  overflow-y: auto;
+  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;    /* Firefox */
+}
+
+.progress-view::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Opera */
 }
 
 .progress-header {
@@ -182,8 +190,7 @@
 
 /* Activity Timeline Styles - Minimalist Design */
 .activity-timeline {
-  flex: 1;
-  overflow-y: auto;
+  /* 让内容随视图整体滚动，不单独滚动 */
   padding-left: 0;
   margin-left: 0;
 }
@@ -263,6 +270,13 @@
   max-height: 300px;
   overflow-y: auto;
   z-index: 1000;
+  /* 隐藏滚动条（仍可滚动） */
+  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;    /* Firefox */
+}
+
+.date-range-dropdown::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Opera */
 }
 
 .date-range-item {
