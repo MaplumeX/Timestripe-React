@@ -103,11 +103,15 @@ export const useViewDragHandling = ({
     
     // 处理Calendar视图的容器ID格式 - 新增支持
     if (viewType === 'calendar') {
-      // Calendar 独立视图的容器识别
+      // Calendar 独立视图的容器识别（新前缀）
       if (containerId.startsWith('calendar-year-')) return 'year'
       if (containerId.startsWith('calendar-month-')) return 'monthGoals'
       if (containerId.startsWith('calendar-day-')) return 'calendarDay'
       if (containerId.startsWith('calendar-week-')) return 'calendarWeek'
+
+      // 兼容旧前缀：网格容器仍使用 day-/week-
+      if (containerId.startsWith('day-')) return 'calendarDay'
+      if (containerId.startsWith('week-')) return 'calendarWeek'
       
       return null
     }
@@ -332,28 +336,24 @@ export const useViewDragHandling = ({
             viewType 
           })
           
-          if (columnIndex !== null) {
-            if (viewType === 'calendar') {
-              // Calendar视图：直接使用容器ID调用updateColumnSort
-              console.log('📊 Calendar: 调用updateColumnSort', { 
-                containerId: previewActiveContainer, 
-                sortType: 'custom', 
-                direction: 'asc' 
-              })
-              
-              if (updateColumnSort) {
-                updateColumnSort(previewActiveContainer, 'custom', 'asc')
-              }
-            } else {
-              // 其他视图：使用原有逻辑
-              const columnName = getColumnName(columnIndex, previewActiveContainer)
-              console.log('📊 其他视图: 调用排序更新', { columnName, viewType })
-              
-              if (updateViewSort && viewType !== 'dashboard') {
-                updateViewSort(`${viewType}View`, columnName, 'custom', 'asc')
-              } else if (updateColumnSort) {
-                updateColumnSort(columnName, 'custom', 'asc')
-              }
+          if (viewType === 'calendar') {
+            // Calendar视图：无条件按实际容器ID切换为custom，兼容 day-/week- 与 calendar- 前缀
+            console.log('📊 Calendar: 调用updateColumnSort', {
+              containerId: previewActiveContainer,
+              sortType: 'custom',
+              direction: 'asc'
+            })
+            if (updateColumnSort) {
+              updateColumnSort(previewActiveContainer, 'custom', 'asc')
+            }
+          } else if (columnIndex !== null) {
+            // 其他视图：使用原有逻辑
+            const columnName = getColumnName(columnIndex, previewActiveContainer)
+            console.log('📊 其他视图: 调用排序更新', { columnName, viewType })
+            if (updateViewSort && viewType !== 'dashboard') {
+              updateViewSort(`${viewType}View`, columnName, 'custom', 'asc')
+            } else if (updateColumnSort) {
+              updateColumnSort(columnName, 'custom', 'asc')
             }
           }
         }
@@ -391,28 +391,24 @@ export const useViewDragHandling = ({
             viewType 
           })
           
-          if (columnIndex !== null) {
-            if (viewType === 'calendar') {
-              // Calendar视图：直接使用容器ID调用updateColumnSort
-              console.log('📊 Calendar: 列内排序调用updateColumnSort', { 
-                containerId: originalActiveContainer, 
-                sortType: 'custom', 
-                direction: 'asc' 
-              })
-              
-              if (updateColumnSort) {
-                updateColumnSort(originalActiveContainer, 'custom', 'asc')
-              }
-            } else {
-              // 其他视图：使用原有逻辑
-              const columnName = getColumnName(columnIndex, originalActiveContainer)
-              console.log('📊 其他视图: 列内排序调用', { columnName, viewType })
-              
-              if (updateViewSort && viewType !== 'dashboard') {
-                updateViewSort(`${viewType}View`, columnName, 'custom', 'asc')
-              } else if (updateColumnSort) {
-                updateColumnSort(columnName, 'custom', 'asc')
-              }
+          if (viewType === 'calendar') {
+            // Calendar视图：无条件按实际容器ID切换为custom，兼容 day-/week- 与 calendar- 前缀
+            console.log('📊 Calendar: 列内排序调用updateColumnSort', {
+              containerId: originalActiveContainer,
+              sortType: 'custom',
+              direction: 'asc'
+            })
+            if (updateColumnSort) {
+              updateColumnSort(originalActiveContainer, 'custom', 'asc')
+            }
+          } else if (columnIndex !== null) {
+            // 其他视图：使用原有逻辑
+            const columnName = getColumnName(columnIndex, originalActiveContainer)
+            console.log('📊 其他视图: 列内排序调用', { columnName, viewType })
+            if (updateViewSort && viewType !== 'dashboard') {
+              updateViewSort(`${viewType}View`, columnName, 'custom', 'asc')
+            } else if (updateColumnSort) {
+              updateColumnSort(columnName, 'custom', 'asc')
             }
           }
         }
