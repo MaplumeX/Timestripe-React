@@ -22,22 +22,19 @@ export const useInsightData = () => {
 
   // 生成月统计数据 - 缓存优化
   const monthlyStats = useMemo(() => {
-    if (!activeWorkspaceId || goals.length === 0) return []
-    
+    if (goals.length === 0) return []
     return insightService.generateMonthlyStats(goals, activeWorkspaceId)
   }, [goals, activeWorkspaceId])
 
   // 生成年统计数据 - 缓存优化
   const yearlyStats = useMemo(() => {
-    if (!activeWorkspaceId || goals.length === 0) return []
-    
+    if (goals.length === 0) return []
     return insightService.generateYearlyStats(goals, activeWorkspaceId)
   }, [goals, activeWorkspaceId])
 
   // 生成目标活动热力图 - 缓存优化
   const activityHeatmap = useMemo(() => {
-    if (!activeWorkspaceId || goals.length === 0) return null
-    
+    if (goals.length === 0) return null
     return insightService.generateActivityHeatmap(goals, activeWorkspaceId)
   }, [goals, activeWorkspaceId])
 

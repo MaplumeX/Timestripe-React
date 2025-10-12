@@ -25,7 +25,7 @@ export const ProgressView: React.FC = () => {
 
   useEffect(() => {
     const loadActivities = async () => {
-      if (!activeWorkspaceId) return  // 确保有活跃工作空间
+      if (activeWorkspaceId === undefined || activeWorkspaceId === null) return  // 确保有活跃工作空间
       
       try {
         // 根据日期筛选器获取当前工作空间的活动记录
