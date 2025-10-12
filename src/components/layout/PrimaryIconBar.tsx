@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
 import { ActiveModule } from '../../types'
-import { HorizonsIcon, CalendarIcon, ProgressIcon, WorkspaceIcon, InsightIcon, SettingsIcon, MoreIcon } from '../icons'
-import { useSync } from '../../contexts/SyncContext'
-import { useSettings } from '../../contexts/SettingsContext'
+import { HorizonsIcon, CalendarIcon, ProgressIcon, WorkspaceIcon, InsightIcon, SettingsIcon } from '../icons'
 import { SettingsModal } from '../common/SettingsModal'
 
 interface PrimaryIconBarProps {
@@ -15,8 +13,6 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
   onModuleChange 
 }) => {
   const [showSettings, setShowSettings] = useState(false)
-  const { status, syncNow } = useSync()
-  const { syncEnabled } = useSettings()
   
   const modules = [
     { id: 'horizons' as const, icon: HorizonsIcon, label: 'Horizons' },
@@ -47,14 +43,6 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
       </div>
       
       <div className="bottom-actions">
-        <button
-          className="icon-button"
-          onClick={syncNow}
-          title={syncEnabled ? (status === 'syncing' ? '同步中…' : '手动同步') : '同步未启用'}
-          disabled={!syncEnabled || status === 'syncing'}
-        >
-          <MoreIcon color={status === 'error' ? '#ef4444' : status === 'syncing' ? '#3b82f6' : '#6b7280'} />
-        </button>
         <button
           className="icon-button settings-btn"
           onClick={() => setShowSettings(true)}
