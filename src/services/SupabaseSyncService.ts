@@ -44,7 +44,7 @@ const toCamelGoal = (row: any): Goal => ({
   createdAt: row.created_at ? new Date(row.created_at) : new Date(),
   updatedAt: row.updated_at ? new Date(row.updated_at) : new Date(),
   backgroundColor: row.background_color ?? undefined,
-  workspaceId: row.workspace_id,
+  workspaceId: typeof row.workspace_id === 'number' ? row.workspace_id : Number(row.workspace_id),
   plannedYear: row.planned_year,
   plannedMonth: row.planned_month ?? undefined,
   plannedWeek: row.planned_week ?? undefined,
@@ -58,7 +58,7 @@ const toCamelGoal = (row: any): Goal => ({
 })
 
 const toCamelWorkspace = (row: any): Workspace => ({
-  id: row.id,
+  id: typeof row.id === 'number' ? row.id : Number(row.id),
   name: row.name,
   description: row.description ?? undefined,
   color: row.color ?? undefined,
@@ -75,7 +75,7 @@ const toSnakeCaseActivity = (a: any, userId: string) => ({
   title: a.title,
   description: a.description ?? null,
   timestamp: a.timestamp ? new Date(a.timestamp).toISOString() : new Date().toISOString(),
-  workspace_id: String(a.workspaceId),
+  workspace_id: typeof a.workspaceId === 'number' ? a.workspaceId : Number(a.workspaceId),
   metadata: a.metadata ? JSON.parse(JSON.stringify(a.metadata)) : null
 })
 
@@ -87,7 +87,7 @@ const toCamelActivity = (row: any): any => ({
   title: row.title,
   description: row.description ?? undefined,
   timestamp: row.timestamp ? new Date(row.timestamp) : new Date(),
-  workspaceId: String(row.workspace_id),
+  workspaceId: typeof row.workspace_id === 'number' ? row.workspace_id : Number(row.workspace_id),
   metadata: row.metadata ?? undefined
 })
 
@@ -95,30 +95,6 @@ export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error'
 
 export class SupabaseSyncService {
   private aborter: AbortController | null = null
-
-  private isUuidLike(id: string): boolean {
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
-  }
-
-  // 将本地工作空间ID迁移为 UUID，确保与服务端 schema 对齐（允许本地 'default' → uuid）
-  private async ensureWorkspaceIdsUuid(): Promise<void> {
-    await dbService.init()
-    const workspaces = await dbService.getAllWorkspaces()
-    for (const ws of workspaces) {
-      if (!this.isUuidLike(ws.id)) {
-        const newId = crypto.randomUUID()
-        await dbService.renameWorkspaceId(ws.id, newId)
-        try {
-          const active = localStorage.getItem('activeWorkspaceId')
-          if (active === ws.id) localStorage.setItem('activeWorkspaceId', newId)
-        } catch {}
-        const newWs = await dbService.getWorkspace(newId)
-        if (newWs) { try { await syncOutboxService.enqueueUpsert('workspace', newWs) } catch {} }
-        const goals = await dbService.getGoalsByWorkspace(newId)
-        for (const g of goals) { try { await syncOutboxService.enqueueUpsert('goal', g) } catch {} }
-      }
-    }
-  }
   private async bootstrapIfNeeded(client: any, userId: string): Promise<void> {
     const done = await syncStateService.isBootstrapDone()
     if (done) return
@@ -147,8 +123,6 @@ export class SupabaseSyncService {
     if (!user?.id) return
 
     await dbService.init()
-    // 规范本地工作空间ID为 UUID（将 'default' 等非 UUID 迁移为 UUID）
-    await this.ensureWorkspaceIdsUuid()
     // 首次全量推送（如需要）
     await this.bootstrapIfNeeded(client, user.id)
 
@@ -188,7 +162,10 @@ export class SupabaseSyncService {
     }
     if (item.entity === 'workspace') {
       if (item.op === 'delete') {
-        await client.from('workspaces').delete().eq('id', item.entityId)
+        await client
+          .from('workspaces')
+          .delete()
+          .eq('id', typeof item.entityId === 'number' ? item.entityId : Number(item.entityId))
         return
       }
       const row = toSnakeCaseWorkspace(item.payload as Workspace, userId)
@@ -254,7 +231,8 @@ export class SupabaseSyncService {
         }
       } else if (change.entity === 'workspace') {
         if (change.op === 'delete') {
-          await dbService.deleteWorkspace(change.entity_id)
+          const wsId = typeof change.entity_id === 'number' ? change.entity_id : Number(change.entity_id)
+          await dbService.deleteWorkspace(wsId)
         } else if (change.op === 'upsert') {
           const snapshot = change.data
           if (snapshot) {

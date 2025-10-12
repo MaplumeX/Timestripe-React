@@ -281,7 +281,7 @@ class DataService {
     return await dbService.getActivityLogs(limit, offset)
   }
 
-  async getActivityLogsByWorkspace(workspaceId: string, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
+  async getActivityLogsByWorkspace(workspaceId: number, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
     await this.init()
     return await dbService.getActivityLogsByWorkspace(workspaceId, limit, offset)
   }
@@ -380,7 +380,7 @@ class DataService {
       description: workspaceData?.description || '系统默认工作空间',
       color: workspaceData?.color
     }
-    const id = await dbService.addWorkspaceWithId('default', payload as Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>)
+    const id = await dbService.addWorkspaceWithId(0, payload as Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>)
     const ws = await dbService.getWorkspace(id) as Workspace
     try { await syncOutboxService.enqueueUpsert('workspace', ws) } catch {}
     return ws
@@ -398,12 +398,12 @@ class DataService {
     return await dbService.getAllWorkspaces()
   }
 
-  async getWorkspaceById(id: string): Promise<Workspace | null> {
+  async getWorkspaceById(id: number): Promise<Workspace | null> {
     await this.init()
     return await dbService.getWorkspace(id)
   }
 
-  async updateWorkspace(id: string, updates: Partial<Workspace>): Promise<void> {
+  async updateWorkspace(id: number, updates: Partial<Workspace>): Promise<void> {
     await this.init()
     const updateData = {
       ...updates,
@@ -414,7 +414,7 @@ class DataService {
     if (ws) { try { await syncOutboxService.enqueueUpsert('workspace', ws) } catch {} }
   }
 
-  async deleteWorkspace(id: string): Promise<void> {
+  async deleteWorkspace(id: number): Promise<void> {
     await this.init()
     
     // 检查是否只有一个工作空间，如果是则不允许删除
@@ -433,12 +433,12 @@ class DataService {
     try { await syncOutboxService.enqueueDelete('workspace', id) } catch {}
   }
 
-  async getGoalsByWorkspace(workspaceId: string): Promise<Goal[]> {
+  async getGoalsByWorkspace(workspaceId: number): Promise<Goal[]> {
     await this.init()
     return await dbService.getGoalsByWorkspace(workspaceId)
   }
 
-  async getWorkspaceStats(workspaceId: string): Promise<WorkspaceStats> {
+  async getWorkspaceStats(workspaceId: number): Promise<WorkspaceStats> {
     await this.init()
     const goals = await this.getGoalsByWorkspace(workspaceId)
     

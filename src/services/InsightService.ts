@@ -45,7 +45,7 @@ class InsightService {
   /**
    * 生成年统计数据（最近2年）
    */
-  generateYearlyStats(goals: Goal[], workspaceId: string): YearlyStats[] {
+  generateYearlyStats(goals: Goal[], workspaceId: number): YearlyStats[] {
     const workspaceGoals = goals.filter(goal => goal.workspaceId === workspaceId)
     const result: YearlyStats[] = []
     const now = new Date()
@@ -85,7 +85,7 @@ class InsightService {
   /**
    * 生成目标活动热力图（最近365天）
    */
-  generateActivityHeatmap(goals: Goal[], workspaceId: string): ActivityHeatmap {
+  generateActivityHeatmap(goals: Goal[], workspaceId: number): ActivityHeatmap {
     const workspaceGoals = goals.filter(goal => goal.workspaceId === workspaceId)
     const now = new Date()
     
@@ -134,7 +134,7 @@ class InsightService {
   /**
    * 生成月统计数据（最近4个月）
    */
-  generateMonthlyStats(goals: Goal[], workspaceId: string): MonthlyStats[] {
+  generateMonthlyStats(goals: Goal[], workspaceId: number): MonthlyStats[] {
     const workspaceGoals = goals.filter(goal => goal.workspaceId === workspaceId)
     const result: MonthlyStats[] = []
     const now = new Date()

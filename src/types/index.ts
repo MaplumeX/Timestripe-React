@@ -15,7 +15,7 @@ export interface BaseGoal {
   createdAt: Date
   updatedAt: Date
   backgroundColor?: string  // 目标背景颜色
-  workspaceId: string        // 工作空间ID
+  workspaceId: number        // 工作空间ID（整型）
   // 递增时间字段设计
   plannedYear: number         // 必选：所有目标都有年份
   plannedMonth?: number       // 可选：月级及以下精度目标才有 (1-12)
@@ -79,7 +79,7 @@ export interface ActivityLog {
   title: string
   description?: string
   timestamp: Date
-  workspaceId: string  // 添加工作空间ID字段
+  workspaceId: number  // 添加工作空间ID字段（整型）
   metadata?: {
     parentGoalId?: string
     timeSpent?: number
@@ -87,7 +87,7 @@ export interface ActivityLog {
 }
 
 export interface Workspace {
-  id: string
+  id: number
   name: string
   description?: string
   color?: string
@@ -96,7 +96,7 @@ export interface Workspace {
 }
 
 export interface WorkspaceStats {
-  id: string
+  id: number
   totalGoals: number
   completedGoals: number
   activeGoals: number

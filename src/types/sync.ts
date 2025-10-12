@@ -5,7 +5,7 @@ export type OutboxOp = 'upsert' | 'delete'
 export interface SyncOutboxItem {
   id: string
   entity: SyncEntity
-  entityId: string
+  entityId: string | number
   op: OutboxOp
   payload?: any
   updatedAt: Date
@@ -18,4 +18,3 @@ export interface SyncStateItem {
   serverVersion?: number
   lastPulledAt?: Date
 }
-

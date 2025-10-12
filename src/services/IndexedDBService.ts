@@ -37,7 +37,7 @@ class IndexedDBService {
           activityLogsStore.createIndex('workspaceId', 'workspaceId')
         }
 
-        // 创建 workspaces 存储
+        // 创建 workspaces 存储（id: number）
         if (!db.objectStoreNames.contains('workspaces')) {
           const workspacesStore = db.createObjectStore('workspaces', { keyPath: 'id' })
           workspacesStore.createIndex('createdAt', 'createdAt')
@@ -77,7 +77,7 @@ class IndexedDBService {
     })
   }
 
-  private async get(storeName: string, id: string): Promise<any> {
+  private async get(storeName: string, id: any): Promise<any> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'))
@@ -152,7 +152,7 @@ class IndexedDBService {
     })
   }
 
-  private async delete(storeName: string, id: string): Promise<void> {
+  private async delete(storeName: string, id: any): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'))
@@ -383,7 +383,7 @@ class IndexedDBService {
     return await this.getByIndex('activityLogs', 'type', type, limit)
   }
 
-  async getActivityLogsByWorkspace(workspaceId: string, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
+  async getActivityLogsByWorkspace(workspaceId: number, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
     return await this.getByIndex('activityLogs', 'workspaceId', workspaceId, limit, offset)
   }
 
@@ -466,7 +466,7 @@ class IndexedDBService {
   }
 
   // Workspace operations
-  async addWorkspaceWithId(id: string, workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
+  async addWorkspaceWithId(id: number, workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
     const now = new Date()
     const workspace: Workspace = {
       id,
@@ -478,8 +478,11 @@ class IndexedDBService {
     return id
   }
 
-  async addWorkspace(workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
-    const id = crypto.randomUUID()
+  async addWorkspace(workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
+    // 本地自增：取现有最大 id + 1（0 预留为默认工作空间）
+    const all = await this.getAll('workspaces')
+    const maxId = all.reduce((acc: number, w: Workspace) => (typeof w.id === 'number' && w.id > acc ? w.id : acc), 0)
+    const id = maxId + 1
     const now = new Date()
     const workspace: Workspace = {
       id,
@@ -491,7 +494,7 @@ class IndexedDBService {
     return id
   }
 
-  async getWorkspace(id: string): Promise<Workspace | null> {
+  async getWorkspace(id: number): Promise<Workspace | null> {
     return await this.get('workspaces', id)
   }
 
@@ -499,7 +502,7 @@ class IndexedDBService {
     return await this.getAll('workspaces')
   }
 
-  async updateWorkspace(id: string, updates: Partial<Workspace>): Promise<void> {
+  async updateWorkspace(id: number, updates: Partial<Workspace>): Promise<void> {
     const workspace = await this.getWorkspace(id)
     if (!workspace) {
       throw new Error('Workspace not found')
@@ -514,16 +517,16 @@ class IndexedDBService {
     await this.update('workspaces', id, updatedWorkspace)
   }
 
-  async deleteWorkspace(id: string): Promise<void> {
+  async deleteWorkspace(id: number): Promise<void> {
     await this.delete('workspaces', id)
   }
 
-  async getGoalsByWorkspace(workspaceId: string): Promise<Goal[]> {
+  async getGoalsByWorkspace(workspaceId: number): Promise<Goal[]> {
     return await this.getByIndex('goals', 'workspaceId', workspaceId)
   }
 
   // Migration helper: rename workspace id and rewire related goals
-  async renameWorkspaceId(oldId: string, newId: string): Promise<void> {
+  async renameWorkspaceId(oldId: number, newId: number): Promise<void> {
     const ws = await this.getWorkspace(oldId)
     if (!ws) return
     const newWs: Workspace = { ...ws, id: newId, updatedAt: new Date() }

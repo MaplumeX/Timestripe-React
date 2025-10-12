@@ -10,7 +10,7 @@ class SyncOutboxService {
     this.initialized = true
   }
 
-  async enqueue(entity: SyncEntity, entityId: string, op: OutboxOp, payload?: any): Promise<void> {
+  async enqueue(entity: SyncEntity, entityId: string | number, op: OutboxOp, payload?: any): Promise<void> {
     await this.init()
     const item: SyncOutboxItem = {
       id: crypto.randomUUID(),
@@ -24,11 +24,11 @@ class SyncOutboxService {
     await dbService.addOutboxItem(item)
   }
 
-  async enqueueUpsert(entity: SyncEntity, payload: any & { id: string }): Promise<void> {
+  async enqueueUpsert(entity: SyncEntity, payload: any & { id: string | number }): Promise<void> {
     await this.enqueue(entity, payload.id, 'upsert', payload)
   }
 
-  async enqueueDelete(entity: SyncEntity, entityId: string): Promise<void> {
+  async enqueueDelete(entity: SyncEntity, entityId: string | number): Promise<void> {
     await this.enqueue(entity, entityId, 'delete')
   }
 

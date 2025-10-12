@@ -9,8 +9,8 @@ interface WorkspaceCardProps {
   isActive: boolean
   totalWorkspaces: number  // 添加总工作空间数量
   onEdit: (workspace: Workspace) => void
-  onDelete: (workspaceId: string) => void
-  onSwitch: (workspaceId: string) => void
+  onDelete: (workspaceId: number) => void
+  onSwitch: (workspaceId: number) => void
 }
 
 const WorkspaceCard: React.FC<WorkspaceCardProps> = ({ 
@@ -166,7 +166,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ workspace, onSave, onCanc
 
 export const WorkspaceView: React.FC = () => {
   const { workspaces, activeWorkspaceId, createWorkspace, updateWorkspace, deleteWorkspace, switchWorkspace, getWorkspaceStats } = useData()
-  const [workspaceStats, setWorkspaceStats] = useState<Record<string, WorkspaceStats>>({})
+  const [workspaceStats, setWorkspaceStats] = useState<Record<number, WorkspaceStats>>({})
   const [showForm, setShowForm] = useState(false)
   const [editingWorkspace, setEditingWorkspace] = useState<Workspace | undefined>()
   const [loading, setLoading] = useState(false)
@@ -176,7 +176,7 @@ export const WorkspaceView: React.FC = () => {
   }, [workspaces])
 
   const loadWorkspaceStats = async () => {
-    const stats: Record<string, WorkspaceStats> = {}
+    const stats: Record<number, WorkspaceStats> = {}
     for (const workspace of workspaces) {
       try {
         stats[workspace.id] = await getWorkspaceStats(workspace.id)
@@ -215,7 +215,7 @@ export const WorkspaceView: React.FC = () => {
     }
   }
 
-  const handleDeleteWorkspace = async (workspaceId: string) => {
+  const handleDeleteWorkspace = async (workspaceId: number) => {
     if (!confirm('确定要删除这个工作空间吗？此操作无法撤销。')) {
       return
     }
@@ -232,7 +232,7 @@ export const WorkspaceView: React.FC = () => {
     }
   }
 
-  const handleSwitchWorkspace = async (workspaceId: string) => {
+  const handleSwitchWorkspace = async (workspaceId: number) => {
     if (workspaceId === activeWorkspaceId) return
 
     try {

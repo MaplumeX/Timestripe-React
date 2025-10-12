@@ -23,7 +23,7 @@
 - UI/上下文：`SyncContext`（新，`status/syncNow/lastSyncedAt`）
 
 服务端（Supabase Postgres）：
-- 业务表：`workspaces`、`goals`（workspaces.id 为 UUID；goals.workspace_id 为 UUID 外键）
+- 业务表：`workspaces`（id 整型；默认空间 id=0，其余自增）、`goals`（`workspace_id` 整型外键）
 - 事件表：`activity_logs`（追加式，服务器聚合，客户端按时间戳增量同步）
 - 变更表：`sync_changes`（bigserial `server_version`、`entity/op/data` 快照）
 - 触发器：在 `goals/workspaces` 的 INSERT/UPDATE/DELETE 上产出 `sync_changes` 行
@@ -48,14 +48,14 @@
 ## 4. 数据库结构与触发器
 - 见 `docs/supabase-schema.sql`（可在 Supabase SQL Editor 执行）
 - 表：
-  - `workspaces(id uuid, user_id, name, description, color, created_at, updated_at)`
-  - `goals(id uuid, user_id, workspace_id uuid, title, description, completed, background_color, planned_year, planned_month, planned_week, planned_day, parent_id, level, horizon, is_pinned, custom_order, created_at, updated_at)`
-  - `sync_changes(id bigserial, server_version bigserial, user_id, entity, entity_id uuid, op, data, updated_at)`
+  - `workspaces(id integer, user_id, name, description, color, created_at, updated_at)`
+  - `goals(id uuid, user_id, workspace_id integer, title, description, completed, background_color, planned_year, planned_month, planned_week, planned_day, parent_id, level, horizon, is_pinned, custom_order, created_at, updated_at)`
+  - `sync_changes(id bigserial, server_version bigserial, user_id, entity, entity_id text, op, data, updated_at)`
 - 索引：`sync_changes(user_id, server_version)`、`goals(user_id, updated_at)`、`goals(workspace_id)`
 - 触发器：`AFTER INSERT/UPDATE/DELETE ON goals/workspaces` → 写入 `sync_changes`（包含行快照 `data jsonb`）；`entity_id` 使用 text 类型同时兼容 workspace/goal
 
 ID 策略
-- Workspace ID：UUID（服务端生成）；客户端本地允许非 UUID（如 'default'），同步前迁移为 UUID。
+- Workspace ID：整型；默认空间固定 id=0；其余工作空间自增（客户端离线时本地取当前最大 id + 1，与服务端一致）。
 - Goal ID：UUID（客户端生成）。
 - 重命名：仅更新 name，不更改 id。
 - RLS：对三表启用，策略 `USING (user_id = auth.uid())`，INSERT/UPDATE 同理

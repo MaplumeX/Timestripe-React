@@ -19,4 +19,3 @@ export const getSupabaseClient = async (): Promise<SupabaseLike | null> => {
   })()
   return clientPromise
 }
-

@@ -13,7 +13,7 @@ interface DataContextType {
   pinnedItems: PinnedItem[]
   favoriteItems: FavoriteItem[]
   workspaces: Workspace[]
-  activeWorkspaceId: string
+  activeWorkspaceId: number
   loading: boolean
   error: string | null
   refreshData: () => Promise<void>
@@ -38,13 +38,13 @@ interface DataContextType {
   unfavoriteItem: (id: string) => Promise<void>
   // Activity Log methods
   getActivityLogs: (limit?: number, offset?: number) => Promise<ActivityLog[]>
-  getActivityLogsByWorkspace: (workspaceId: string, limit?: number, offset?: number) => Promise<ActivityLog[]>
+  getActivityLogsByWorkspace: (workspaceId: number, limit?: number, offset?: number) => Promise<ActivityLog[]>
   // Workspace methods
   createWorkspace: (workspace: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Workspace>
-  updateWorkspace: (id: string, updates: Partial<Workspace>) => Promise<void>
-  deleteWorkspace: (id: string) => Promise<void>
-  switchWorkspace: (workspaceId: string) => Promise<void>
-  getWorkspaceStats: (workspaceId: string) => Promise<WorkspaceStats>
+  updateWorkspace: (id: number, updates: Partial<Workspace>) => Promise<void>
+  deleteWorkspace: (id: number) => Promise<void>
+  switchWorkspace: (workspaceId: number) => Promise<void>
+  getWorkspaceStats: (workspaceId: number) => Promise<WorkspaceStats>
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined)
@@ -70,10 +70,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [pinnedItems, setPinnedItems] = useState<PinnedItem[]>([])
   const [favoriteItems, setFavoriteItems] = useState<FavoriteItem[]>([])
   const [workspaces, setWorkspaces] = useState<Workspace[]>([])
-  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>(() => {
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState<number>(() => {
     // 从 localStorage 恢复上次选择的工作空间
     const saved = localStorage.getItem('activeWorkspaceId')
-    return saved || 'default'
+    const parsed = saved !== null ? Number(saved) : NaN
+    return Number.isFinite(parsed) ? parsed : 0
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -94,16 +95,16 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         const newWorkspace = await dataService.createDefaultWorkspace()
         workspacesData = [newWorkspace]
         setActiveWorkspaceId(newWorkspace.id)
-        localStorage.setItem('activeWorkspaceId', newWorkspace.id)
+        localStorage.setItem('activeWorkspaceId', String(newWorkspace.id))
       }
 
       // 验证 activeWorkspaceId 有效性
       let currentActiveWorkspaceId = activeWorkspaceId
       if (!workspacesData.find(w => w.id === activeWorkspaceId)) {
         // 如果当前活跃工作空间不存在，切换到第一个可用工作空间
-        currentActiveWorkspaceId = (workspacesData.find(w => w.id === 'default')?.id) || workspacesData[0].id
+        currentActiveWorkspaceId = workspacesData[0].id
         setActiveWorkspaceId(currentActiveWorkspaceId)
-        localStorage.setItem('activeWorkspaceId', currentActiveWorkspaceId)
+        localStorage.setItem('activeWorkspaceId', String(currentActiveWorkspaceId))
       }
 
       const [
@@ -379,7 +380,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const getActivityLogsByWorkspace = async (workspaceId: string, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> => {
+  const getActivityLogsByWorkspace = async (workspaceId: number, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> => {
     try {
       return await dataService.getActivityLogsByWorkspace(workspaceId, limit, offset)
     } catch (err) {
@@ -557,7 +558,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const updateWorkspace = async (id: string, updates: Partial<Workspace>): Promise<void> => {
+  const updateWorkspace = async (id: number, updates: Partial<Workspace>): Promise<void> => {
     try {
       await dataService.updateWorkspace(id, updates)
       setWorkspaces(prev => prev.map(w => w.id === id ? { ...w, ...updates } : w))
@@ -567,7 +568,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const deleteWorkspace = async (id: string): Promise<void> => {
+  const deleteWorkspace = async (id: number): Promise<void> => {
     try {
       await dataService.deleteWorkspace(id)
       
@@ -580,7 +581,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         const newActiveWorkspace = updatedWorkspaces[0]
         setActiveWorkspaceId(newActiveWorkspace.id)
         // 更新 localStorage
-        localStorage.setItem('activeWorkspaceId', newActiveWorkspace.id)
+        localStorage.setItem('activeWorkspaceId', String(newActiveWorkspace.id))
         // 只刷新目标数据，不需要重新初始化工作空间
         const goalsData = await dataService.getGoalsByWorkspace(newActiveWorkspace.id)
         setGoals(goalsData)
@@ -595,7 +596,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const switchWorkspace = async (workspaceId: string): Promise<void> => {
+  const switchWorkspace = async (workspaceId: number): Promise<void> => {
     try {
       // 先清空旧数据,避免短暂显示错误数据
       setGoals([])
@@ -606,7 +607,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
       // 更新工作空间ID并保存
       setActiveWorkspaceId(workspaceId)
-      localStorage.setItem('activeWorkspaceId', workspaceId)
+      localStorage.setItem('activeWorkspaceId', String(workspaceId))
 
       // 直接加载新工作空间数据,避免通过refreshData导致的竞态问题
       setLoading(true)
@@ -625,7 +626,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  const getWorkspaceStats = async (workspaceId: string): Promise<WorkspaceStats> => {
+  const getWorkspaceStats = async (workspaceId: number): Promise<WorkspaceStats> => {
     try {
       return await dataService.getWorkspaceStats(workspaceId)
     } catch (err) {
