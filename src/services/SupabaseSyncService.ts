@@ -290,7 +290,7 @@ export class SupabaseSyncService {
     await syncStateService.setActivityPullCursor(maxTs)
   }
 
-  startBackgroundSync(_intervalMs: number = 30000): void {
+  startBackgroundSync(intervalMs: number = 10000): void {
     if (this.aborter) return
     this.aborter = new AbortController()
     const signal = this.aborter.signal
@@ -298,8 +298,11 @@ export class SupabaseSyncService {
       while (!signal.aborted) {
         try {
           await this.syncOnce()
+          // 通知应用层：同步已完成
+          try { window.dispatchEvent(new CustomEvent('timestripe:sync-updated')) } catch {}
         } catch {}
-        await new Promise(r => setTimeout(r, 30000))
+        const delay = Number.isFinite(intervalMs) && intervalMs > 0 ? intervalMs : 10000
+        await new Promise(r => setTimeout(r, delay))
       }
     }
     loop()

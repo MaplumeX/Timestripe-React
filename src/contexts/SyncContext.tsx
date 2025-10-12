@@ -42,7 +42,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await supabaseSyncService.syncOnce()
       setLastSyncedAt(new Date())
       setStatus('idle')
-      showSuccess('同步完成')
       try { window.dispatchEvent(new CustomEvent('timestripe:sync-updated')) } catch {}
       // 成功后刷新统计
       try {
@@ -85,6 +84,32 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
       syncNow()
     }
   }, [syncEnabled, user, syncNow])
+
+  // 监听全局同步完成事件，更新最近同步时间（适配后台定时同步）
+  useEffect(() => {
+    const onSynced = () => {
+      setLastSyncedAt(new Date())
+      if (status === 'syncing') setStatus('idle')
+    }
+    window.addEventListener('timestripe:sync-updated', onSynced as any)
+    return () => window.removeEventListener('timestripe:sync-updated', onSynced as any)
+  }, [status])
+
+  // 后台定时同步：根据设置与登录状态启停
+  useEffect(() => {
+    if (!syncEnabled || !user) {
+      supabaseSyncService.stopBackgroundSync()
+      return
+    }
+    const envInterval = Number((import.meta as any).env?.VITE_SYNC_INTERVAL)
+    const intervalMs = Number.isFinite(envInterval) && envInterval > 0 ? envInterval : 10000
+    // 确保单实例运行
+    supabaseSyncService.stopBackgroundSync()
+    supabaseSyncService.startBackgroundSync(intervalMs)
+    return () => {
+      supabaseSyncService.stopBackgroundSync()
+    }
+  }, [syncEnabled, user])
 
   // Realtime：订阅 sync_changes 推送（可选）
   useEffect(() => {
