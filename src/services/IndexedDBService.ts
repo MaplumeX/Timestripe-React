@@ -444,6 +444,18 @@ class IndexedDBService {
   }
 
   // Workspace operations
+  async addWorkspaceWithId(id: string, workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
+    const now = new Date()
+    const workspace: Workspace = {
+      id,
+      ...workspaceData,
+      createdAt: now,
+      updatedAt: now
+    }
+    await this.add('workspaces', workspace)
+    return id
+  }
+
   async addWorkspace(workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
     const id = crypto.randomUUID()
     const now = new Date()

@@ -363,6 +363,19 @@ class DataService {
   }
 
   // Workspace operations
+  /**
+   * 创建固定ID为 'default' 的默认工作空间（若ID占用将抛错）
+   */
+  async createDefaultWorkspace(workspaceData?: Partial<Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>>): Promise<Workspace> {
+    await this.init()
+    const payload = {
+      name: workspaceData?.name || '默认工作空间',
+      description: workspaceData?.description || '系统默认工作空间',
+      color: workspaceData?.color
+    }
+    const id = await dbService.addWorkspaceWithId('default', payload as Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>)
+    return await dbService.getWorkspace(id) as Workspace
+  }
   async createWorkspace(workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<Workspace> {
     await this.init()
     

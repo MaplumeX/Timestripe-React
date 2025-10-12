@@ -91,10 +91,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
       // 确保至少有一个工作空间
       if (workspacesData.length === 0) {
-        const newWorkspace = await dataService.createWorkspace({
-          name: '默认工作空间',
-          description: '系统默认工作空间'
-        })
+        const newWorkspace = await dataService.createDefaultWorkspace()
         workspacesData = [newWorkspace]
         setActiveWorkspaceId(newWorkspace.id)
         localStorage.setItem('activeWorkspaceId', newWorkspace.id)
@@ -104,7 +101,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       let currentActiveWorkspaceId = activeWorkspaceId
       if (!workspacesData.find(w => w.id === activeWorkspaceId)) {
         // 如果当前活跃工作空间不存在，切换到第一个可用工作空间
-        currentActiveWorkspaceId = workspacesData[0].id
+        currentActiveWorkspaceId = (workspacesData.find(w => w.id === 'default')?.id) || workspacesData[0].id
         setActiveWorkspaceId(currentActiveWorkspaceId)
         localStorage.setItem('activeWorkspaceId', currentActiveWorkspaceId)
       }
