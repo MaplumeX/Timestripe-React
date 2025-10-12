@@ -3,7 +3,7 @@ import { Goal, ActivityLog, Workspace } from '../types'
 class IndexedDBService {
   private db: IDBDatabase | null = null
   private readonly dbName = 'TimestripeDB'
-  private readonly version = 1  // 重置为版本1，开发阶段无需向后兼容
+  private readonly version = 2  // 升级以创建同步相关存储
 
   async init(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -41,6 +41,20 @@ class IndexedDBService {
         if (!db.objectStoreNames.contains('workspaces')) {
           const workspacesStore = db.createObjectStore('workspaces', { keyPath: 'id' })
           workspacesStore.createIndex('createdAt', 'createdAt')
+        }
+
+        // 创建 sync_outbox 存储
+        if (!db.objectStoreNames.contains('sync_outbox')) {
+          const outboxStore = db.createObjectStore('sync_outbox', { keyPath: 'id' })
+          outboxStore.createIndex('updatedAt', 'updatedAt')
+          outboxStore.createIndex('entity', 'entity')
+          outboxStore.createIndex('op', 'op')
+          outboxStore.createIndex('entityId', 'entityId')
+        }
+
+        // 创建 sync_state 存储
+        if (!db.objectStoreNames.contains('sync_state')) {
+          db.createObjectStore('sync_state', { keyPath: 'key' })
         }
       }
     })
@@ -353,6 +367,14 @@ class IndexedDBService {
     await this.add('activityLogs', activity)
   }
 
+  async upsertActivityLog(activity: ActivityLog): Promise<void> {
+    await this.update('activityLogs', activity.id, activity)
+  }
+
+  async getActivityLog(id: string): Promise<ActivityLog | null> {
+    return await this.get('activityLogs', id)
+  }
+
   async getActivityLogs(limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
     return await this.getAll('activityLogs', limit, offset)
   }
@@ -498,6 +520,101 @@ class IndexedDBService {
 
   async getGoalsByWorkspace(workspaceId: string): Promise<Goal[]> {
     return await this.getByIndex('goals', 'workspaceId', workspaceId)
+  }
+
+  // Migration helper: rename workspace id and rewire related goals
+  async renameWorkspaceId(oldId: string, newId: string): Promise<void> {
+    const ws = await this.getWorkspace(oldId)
+    if (!ws) return
+    const newWs: Workspace = { ...ws, id: newId, updatedAt: new Date() }
+    // Reinsert workspace with new id
+    await this.add('workspaces', newWs)
+    await this.delete('workspaces', oldId)
+    // Update goals referencing old workspace id
+    const goals = await this.getGoalsByWorkspace(oldId)
+    for (const g of goals) {
+      await this.update('goals', g.id, { ...g, workspaceId: newId, updatedAt: new Date() })
+    }
+  }
+
+  // Upsert raw goal (insert or replace by id)
+  async upsertGoalRaw(goal: Goal): Promise<void> {
+    await this.update('goals', goal.id, goal)
+  }
+
+  // Upsert raw workspace (insert or replace by id)
+  async upsertWorkspaceRaw(workspace: Workspace): Promise<void> {
+    await this.update('workspaces', workspace.id, workspace)
+  }
+
+  // ========== Sync Outbox ==========
+  async addOutboxItem(item: any): Promise<void> {
+    await this.add('sync_outbox', item)
+  }
+
+  async getOutboxBatch(limit: number = 100): Promise<any[]> {
+    return await this.getAll('sync_outbox', limit)
+  }
+
+  async deleteOutboxItems(ids: string[]): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject(new Error('Database not initialized'))
+        return
+      }
+      const tx = this.db.transaction('sync_outbox', 'readwrite')
+      const store = tx.objectStore('sync_outbox')
+      ids.forEach(id => store.delete(id))
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
+    })
+  }
+
+  async updateOutboxItem(item: any): Promise<void> {
+    await this.update('sync_outbox', item.id, item)
+  }
+
+  async getOutboxStats(): Promise<{ pending: number; lastError?: string }> {
+    return new Promise((resolve, reject) => {
+      if (!this.db) {
+        reject(new Error('Database not initialized'))
+        return
+      }
+      const tx = this.db.transaction('sync_outbox', 'readonly')
+      const store = tx.objectStore('sync_outbox')
+      const request = store.openCursor()
+      let pending = 0
+      let lastError: string | undefined
+      let lastErrorTime = 0
+      request.onsuccess = () => {
+        const cursor = request.result
+        if (cursor) {
+          pending++
+          const value: any = cursor.value
+          if (value?.lastError) {
+            const t = new Date(value.updatedAt).getTime()
+            if (t >= lastErrorTime) {
+              lastErrorTime = t
+              lastError = value.lastError
+            }
+          }
+          cursor.continue()
+        } else {
+          resolve({ pending, lastError })
+        }
+      }
+      request.onerror = () => reject(request.error)
+    })
+  }
+
+  // ========== Sync State ==========
+  async getSyncState(key: string): Promise<any | null> {
+    return await this.get('sync_state', key)
+  }
+
+  async setSyncState(item: any): Promise<void> {
+    await this.update('sync_state', item.key, item)
   }
 
 }

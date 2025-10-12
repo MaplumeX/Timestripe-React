@@ -140,6 +140,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     refreshData()
   }, [])
 
+  // 监听同步完成事件，刷新数据
+  useEffect(() => {
+    const handler = () => { refreshData() }
+    window.addEventListener('timestripe:sync-updated', handler as any)
+    return () => window.removeEventListener('timestripe:sync-updated', handler as any)
+  }, [])
+
   // 计算收藏目标列表
   const pinnedGoals = useMemo(() => {
     return goals.filter(goal => goal.isPinned === true)

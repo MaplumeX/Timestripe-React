@@ -7,6 +7,8 @@ import { GoalEditModal } from './components/common/GoalEditModal'
 import { DataProvider, useData } from './contexts/DataContext'
 import { SettingsProvider, useSettings } from './contexts/SettingsContext'
 import { NotificationProvider } from './contexts/NotificationContext'
+import { SyncProvider } from './contexts/SyncContext'
+import { AuthProvider } from './contexts/AuthContext'
 import { ActiveModule, ActiveView, Goal } from './types'
 import './App.css'
 
@@ -104,7 +106,11 @@ function App() {
   return (
     <NotificationProvider>
       <SettingsProvider>
-        <AppContent />
+        <AuthProvider>
+          <SyncProvider>
+            <AppContent />
+          </SyncProvider>
+        </AuthProvider>
       </SettingsProvider>
     </NotificationProvider>
   )

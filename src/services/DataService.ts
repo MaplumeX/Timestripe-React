@@ -1,4 +1,5 @@
 import { dbService } from './IndexedDBService'
+import { syncOutboxService } from './SyncOutboxService'
 import { Goal, PinnedItem, FavoriteItem, ActivityLog, Workspace, WorkspaceStats } from '../types'
 
 class DataService {
@@ -30,6 +31,7 @@ class DataService {
       }
     })
     
+    try { await syncOutboxService.enqueueUpsert('goal', goal) } catch {}
     return goal
   }
 
@@ -87,6 +89,7 @@ class DataService {
           }
         })
       }
+      try { await syncOutboxService.enqueueUpsert('goal', updatedGoal) } catch {}
     }
   }
 
@@ -112,6 +115,7 @@ class DataService {
         }
       })
     }
+    try { await syncOutboxService.enqueueDelete('goal', id) } catch {}
   }
 
   // 层级管理方法
@@ -153,6 +157,7 @@ class DataService {
       }
     })
     
+    try { await syncOutboxService.enqueueUpsert('goal', subGoal) } catch {}
     return subGoal
   }
 
@@ -211,6 +216,8 @@ class DataService {
       parentId: newParentId,
       level: newLevel
     })
+    const updated = await dbService.getGoal(goalId)
+    if (updated) { try { await syncOutboxService.enqueueUpsert('goal', updated) } catch {} }
   }
 
   // Curation operations
@@ -263,7 +270,7 @@ class DataService {
     await this.init()
     const activity: ActivityLog = {
       ...activityData,
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       timestamp: new Date()
     }
     await dbService.addActivityLog(activity)
@@ -374,13 +381,16 @@ class DataService {
       color: workspaceData?.color
     }
     const id = await dbService.addWorkspaceWithId('default', payload as Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>)
-    return await dbService.getWorkspace(id) as Workspace
+    const ws = await dbService.getWorkspace(id) as Workspace
+    try { await syncOutboxService.enqueueUpsert('workspace', ws) } catch {}
+    return ws
   }
   async createWorkspace(workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<Workspace> {
     await this.init()
-    
     const id = await dbService.addWorkspace(workspaceData)
-    return await dbService.getWorkspace(id) as Workspace
+    const ws = await dbService.getWorkspace(id) as Workspace
+    try { await syncOutboxService.enqueueUpsert('workspace', ws) } catch {}
+    return ws
   }
 
   async getWorkspaces(): Promise<Workspace[]> {
@@ -400,6 +410,8 @@ class DataService {
       updatedAt: new Date()
     }
     await dbService.updateWorkspace(id, updateData)
+    const ws = await dbService.getWorkspace(id)
+    if (ws) { try { await syncOutboxService.enqueueUpsert('workspace', ws) } catch {} }
   }
 
   async deleteWorkspace(id: string): Promise<void> {
@@ -418,6 +430,7 @@ class DataService {
     }
     
     await dbService.deleteWorkspace(id)
+    try { await syncOutboxService.enqueueDelete('workspace', id) } catch {}
   }
 
   async getGoalsByWorkspace(workspaceId: string): Promise<Goal[]> {

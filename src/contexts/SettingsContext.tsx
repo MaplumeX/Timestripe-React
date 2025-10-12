@@ -91,6 +91,10 @@ interface SettingsContextType {
   setContainerSortStates: (states: ContainerSortStates | ((prev: ContainerSortStates) => ContainerSortStates)) => void
   updateContainerSort: (containerId: string, sortType: SortType, direction: SortDirection) => void
   getContainerSort: (containerId: string, defaultSort?: { type: SortType; direction: SortDirection }) => { type: SortType; direction: SortDirection }
+
+  // 云同步设置
+  syncEnabled: boolean
+  setSyncEnabled: (enabled: boolean) => void
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined)
@@ -162,6 +166,13 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
   })
   
   const [containerSortStates, setContainerSortStatesState] = useState<ContainerSortStates>({})
+  const [syncEnabledState, setSyncEnabledState] = useState<boolean>(() => {
+    const saved = localStorage.getItem('syncEnabled')
+    if (saved === 'true') return true
+    if (saved === 'false') return false
+    const envDefault = (import.meta as any).env?.VITE_SYNC_ENABLED
+    return envDefault ? String(envDefault) === 'true' : false
+  })
 
   // 系统主题检测
   const getSystemTheme = (): 'light' | 'dark' => {
@@ -300,6 +311,11 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     setContainerSortStatesState(newStates)
     localStorage.setItem('containerSortStates', JSON.stringify(newStates))
   }
+
+  const setSyncEnabled = (enabled: boolean) => {
+    setSyncEnabledState(enabled)
+    localStorage.setItem('syncEnabled', String(enabled))
+  }
   
   // 更新单个容器的排序状态
   const updateContainerSort = (containerId: string, sortType: SortType, direction: SortDirection) => {
@@ -332,6 +348,9 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     setContainerSortStates,
     updateContainerSort,
     getContainerSort
+    ,
+    syncEnabled: syncEnabledState,
+    setSyncEnabled
   }
 
   return (
