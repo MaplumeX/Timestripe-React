@@ -42,7 +42,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await supabaseSyncService.syncOnce()
       setLastSyncedAt(new Date())
       setStatus('idle')
-      try { window.dispatchEvent(new CustomEvent('timestripe:sync-updated')) } catch {}
       // 成功后刷新统计
       try {
         const stats = await syncOutboxService.getStats()

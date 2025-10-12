@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react'
+import React, { createContext, useContext, useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { Goal, DayGoal, WeekGoal, MonthGoal, YearGoal, PinnedItem, FavoriteItem, ActivityLog, Workspace, WorkspaceStats } from '../types'
 import { dataService } from '../services/DataService'
 import { createGoalTimeFields } from '../utils/goalTimeUtils'
@@ -16,7 +16,7 @@ interface DataContextType {
   activeWorkspaceId: number
   loading: boolean
   error: string | null
-  refreshData: () => Promise<void>
+  refreshData: (options?: { silent?: boolean }) => Promise<void>
   createGoal: (goal: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<Goal>
   createDayGoal: (goal: Omit<DayGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<DayGoal>
   createWeekGoal: (goal: Omit<WeekGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<WeekGoal>
@@ -82,9 +82,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   // 🔒 防止React.StrictMode导致的双重初始化
   const initRef = useRef(false)
 
-  const refreshData = async () => {
+  const refreshData = async (options?: { silent?: boolean }) => {
+    const silent = options?.silent === true
     try {
-      setLoading(true)
+      if (!silent) setLoading(true)
       setError(null)
 
       // 加载工作空间信息
@@ -128,9 +129,108 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load data')
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
   }
+
+  // 增量应用来自同步的变更，避免全量刷新引发的广泛重渲染
+  const applyIncrementalChanges = useCallback(async (detail: {
+    goals?: { upserted?: string[]; deleted?: string[] }
+    workspaces?: { upserted?: number[]; deleted?: number[] }
+    activities?: { pulled?: number }
+  }) => {
+    try {
+      // Goals: upsert
+      const upsertGoalIds = detail?.goals?.upserted || []
+      if (upsertGoalIds.length > 0) {
+        const updatedGoals = (await Promise.all(upsertGoalIds.map(id => dataService.getGoalById(id))))
+          .filter(Boolean) as Goal[]
+        if (updatedGoals.length > 0) {
+          setGoals(prev => {
+            const map = new Map(prev.map(g => [g.id, g]))
+            for (const g of updatedGoals) map.set(g.id, g)
+            return Array.from(map.values())
+          })
+          // 按 horizon 更新派生列表
+          setDayGoals(prev => {
+            const ids = new Set(updatedGoals.filter(g => g.horizon === 'days').map(g => g.id))
+            const cleaned = prev.filter(g => !ids.has(g.id))
+            const toAdd = updatedGoals.filter(g => g.horizon === 'days') as DayGoal[]
+            return [...cleaned, ...toAdd]
+          })
+          setWeekGoals(prev => {
+            const ids = new Set(updatedGoals.filter(g => g.horizon === 'weeks').map(g => g.id))
+            const cleaned = prev.filter(g => !ids.has(g.id))
+            const toAdd = updatedGoals.filter(g => g.horizon === 'weeks') as WeekGoal[]
+            return [...cleaned, ...toAdd]
+          })
+          setMonthGoals(prev => {
+            const ids = new Set(updatedGoals.filter(g => g.horizon === 'months').map(g => g.id))
+            const cleaned = prev.filter(g => !ids.has(g.id))
+            const toAdd = updatedGoals.filter(g => g.horizon === 'months') as MonthGoal[]
+            return [...cleaned, ...toAdd]
+          })
+          setYearGoals(prev => {
+            const ids = new Set(updatedGoals.filter(g => g.horizon === 'years').map(g => g.id))
+            const cleaned = prev.filter(g => !ids.has(g.id))
+            const toAdd = updatedGoals.filter(g => g.horizon === 'years') as YearGoal[]
+            return [...cleaned, ...toAdd]
+          })
+        }
+      }
+
+      // Goals: delete
+      const deletedGoalIds = new Set(detail?.goals?.deleted || [])
+      if (deletedGoalIds.size > 0) {
+        setGoals(prev => prev.filter(g => !deletedGoalIds.has(g.id)))
+        setDayGoals(prev => prev.filter(g => !deletedGoalIds.has(g.id)))
+        setWeekGoals(prev => prev.filter(g => !deletedGoalIds.has(g.id)))
+        setMonthGoals(prev => prev.filter(g => !deletedGoalIds.has(g.id)))
+        setYearGoals(prev => prev.filter(g => !deletedGoalIds.has(g.id)))
+      }
+
+      // Workspaces: upsert
+      const upsertWsIds = detail?.workspaces?.upserted || []
+      if (upsertWsIds.length > 0) {
+        const updated = (await Promise.all(upsertWsIds.map(id => dataService.getWorkspaceById(id))))
+          .filter(Boolean) as Workspace[]
+        if (updated.length > 0) {
+          setWorkspaces(prev => {
+            const map = new Map(prev.map(w => [w.id, w]))
+            for (const w of updated) map.set(w.id, w)
+            return Array.from(map.values())
+          })
+        }
+      }
+
+      // Workspaces: delete
+      const deletedWsIds = new Set(detail?.workspaces?.deleted || [])
+      if (deletedWsIds.size > 0) {
+        setWorkspaces(prev => prev.filter(w => !deletedWsIds.has(w.id)))
+        // 若当前工作空间被删除，切换到第一个可用项
+        if (deletedWsIds.has(activeWorkspaceId)) {
+          // 注意：切换逻辑简化，沿用 deleteWorkspace 的处理策略
+          setTimeout(async () => {
+            const all = await dataService.getWorkspaces()
+            if (all.length > 0) {
+              const newActive = all[0]
+              setActiveWorkspaceId(newActive.id)
+              localStorage.setItem('activeWorkspaceId', String(newActive.id))
+              const goalsData = await dataService.getGoalsByWorkspace(newActive.id)
+              setGoals(goalsData)
+              setDayGoals(goalsData.filter(goal => goal.horizon === 'days') as DayGoal[])
+              setWeekGoals(goalsData.filter(goal => goal.horizon === 'weeks') as WeekGoal[])
+              setMonthGoals(goalsData.filter(goal => goal.horizon === 'months') as MonthGoal[])
+              setYearGoals(goalsData.filter(goal => goal.horizon === 'years') as YearGoal[])
+            }
+          }, 0)
+        }
+      }
+    } catch (e) {
+      // 发生异常时退回到静默全量刷新以保证一致性
+      await refreshData({ silent: true })
+    }
+  }, [activeWorkspaceId])
 
   useEffect(() => {
     // ✅ 防止React.StrictMode双重渲染导致的重复初始化
@@ -141,9 +241,17 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     refreshData()
   }, [])
 
-  // 监听同步完成事件，刷新数据
+  // 监听同步完成事件，优先增量刷新；若无详情则静默全量刷新
   useEffect(() => {
-    const handler = () => { refreshData() }
+    const handler = (e: Event) => {
+      const ce = e as CustomEvent<any>
+      const detail = ce?.detail
+      if (detail && (detail.goals || detail.workspaces)) {
+        applyIncrementalChanges(detail)
+      } else {
+        refreshData({ silent: true })
+      }
+    }
     window.addEventListener('timestripe:sync-updated', handler as any)
     return () => window.removeEventListener('timestripe:sync-updated', handler as any)
   }, [])

@@ -102,6 +102,12 @@ const toCamelActivity = (row: any): any => ({
 
 export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error'
 
+type SyncUpdatedDetail = {
+  goals?: { upserted?: string[]; deleted?: string[] }
+  workspaces?: { upserted?: number[]; deleted?: number[] }
+  activities?: { pulled?: number }
+}
+
 export class SupabaseSyncService {
   private aborter: AbortController | null = null
   private async bootstrapIfNeeded(client: any, userId: string): Promise<void> {
@@ -135,10 +141,39 @@ export class SupabaseSyncService {
     // 首次全量推送（如需要）
     await this.bootstrapIfNeeded(client, user.id)
 
+    // 汇总本次同步更改以便 UI 做增量刷新
+    const summary = {
+      goals: { upserted: new Set<string>(), deleted: new Set<string>() },
+      workspaces: { upserted: new Set<number>(), deleted: new Set<number>() },
+      activities: { pulled: 0 }
+    }
+
     await this.pushBatch(client, user.id)
-    await this.pullSince(client, user.id)
+    await this.pullSince(client, user.id, summary)
     await this.pushActivityLogs(client, user.id)
-    await this.pullActivityLogs(client, user.id)
+    await this.pullActivityLogs(client, user.id, summary)
+
+    // 广播增量变更（降噪：仅当有变更时派发）
+    const changed =
+      summary.goals.upserted.size > 0 ||
+      summary.goals.deleted.size > 0 ||
+      summary.workspaces.upserted.size > 0 ||
+      summary.workspaces.deleted.size > 0 ||
+      summary.activities.pulled > 0
+    if (changed) {
+      const detail: SyncUpdatedDetail = {
+        goals: {
+          upserted: Array.from(summary.goals.upserted),
+          deleted: Array.from(summary.goals.deleted)
+        },
+        workspaces: {
+          upserted: Array.from(summary.workspaces.upserted),
+          deleted: Array.from(summary.workspaces.deleted)
+        },
+        activities: { pulled: summary.activities.pulled }
+      }
+      try { window.dispatchEvent(new CustomEvent('timestripe:sync-updated', { detail })) } catch {}
+    }
   }
 
   async pushBatch(client: any, userId: string): Promise<void> {
@@ -183,7 +218,10 @@ export class SupabaseSyncService {
     }
   }
 
-  async pullSince(client: any, userId: string): Promise<void> {
+  async pullSince(client: any, userId: string, summary?: {
+    goals: { upserted: Set<string>; deleted: Set<string> }
+    workspaces: { upserted: Set<number>; deleted: Set<number> }
+  }): Promise<void> {
     const since = await syncStateService.getServerVersion()
     const { data, error } = await client
       .from('sync_changes')
@@ -212,6 +250,7 @@ export class SupabaseSyncService {
             }
           }
           await dbService.deleteGoal(change.entity_id)
+          summary?.goals.deleted.add(String(change.entity_id))
         } else if (change.op === 'upsert') {
           const snapshot = change.data
           if (snapshot) {
@@ -240,17 +279,20 @@ export class SupabaseSyncService {
                 }
               }
             }
+            summary?.goals.upserted.add(String(next.id))
           }
         }
       } else if (change.entity === 'workspace') {
         if (change.op === 'delete') {
           const wsId = typeof change.entity_id === 'number' ? change.entity_id : Number(change.entity_id)
           await dbService.deleteWorkspace(wsId)
+          summary?.workspaces.deleted.add(wsId)
         } else if (change.op === 'upsert') {
           const snapshot = change.data
           if (snapshot) {
             const workspace = toCamelWorkspace(snapshot)
             await dbService.upsertWorkspaceRaw(workspace)
+            summary?.workspaces.upserted.add(workspace.id)
           }
         }
       }
@@ -270,7 +312,7 @@ export class SupabaseSyncService {
     await syncStateService.setActivityPushCursor(maxTs)
   }
 
-  private async pullActivityLogs(client: any, userId: string): Promise<void> {
+  private async pullActivityLogs(client: any, userId: string, summary?: { activities: { pulled: number } }): Promise<void> {
     const last = await syncStateService.getActivityPullCursor()
     const since = last ? last.toISOString() : new Date(0).toISOString()
     const { data, error } = await client
@@ -288,6 +330,7 @@ export class SupabaseSyncService {
       if (a.timestamp > maxTs) maxTs = a.timestamp
     }
     await syncStateService.setActivityPullCursor(maxTs)
+    if (data?.length) summary && (summary.activities.pulled += data.length)
   }
 
   startBackgroundSync(intervalMs: number = 10000): void {
@@ -298,8 +341,6 @@ export class SupabaseSyncService {
       while (!signal.aborted) {
         try {
           await this.syncOnce()
-          // 通知应用层：同步已完成
-          try { window.dispatchEvent(new CustomEvent('timestripe:sync-updated')) } catch {}
         } catch {}
         const delay = Number.isFinite(intervalMs) && intervalMs > 0 ? intervalMs : 10000
         await new Promise(r => setTimeout(r, delay))
