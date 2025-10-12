@@ -25,6 +25,7 @@ import {
   isDateAtMaxBoundary,
   isTodayDisabled
 } from '../../utils/timeNavigationUtils'
+import { toDateKey } from '../../utils/dateKey'
 
 export const DaysView: React.FC = () => {
   const { dayGoals, weekGoals, updateGoal, refreshData } = useData()
@@ -57,7 +58,7 @@ export const DaysView: React.FC = () => {
       const offset = i - 1  // -1, 0, 1, 2, 3
       const date = new Date(currentDate)
       date.setDate(currentDate.getDate() + offset)
-      const dateStr = date.toISOString().split('T')[0]
+      const dateStr = toDateKey(date)
       ids[`day-${i}`] = `day-${dateStr}`
     }
     

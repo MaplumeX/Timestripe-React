@@ -15,11 +15,11 @@ interface TimeSlice {
 
 // 从容器ID解析日期的辅助函数 - 支持统一的calendar前缀格式
 function parseDateFromContainerId(containerId: string): Date | null {
-  // 解析 calendar-day-YYYY-M-D 格式
+  // 解析 calendar-day-YYYY-M-D 或 YYYY-MM-DD（均为1-12的月份）
   const calendarDayMatch = containerId.match(/^calendar-day-(\d{4})-(\d{1,2})-(\d{1,2})$/)
   if (calendarDayMatch) {
     const [, year, month, day] = calendarDayMatch
-    return new Date(parseInt(year), parseInt(month), parseInt(day))
+    return new Date(parseInt(year), parseInt(month) - 1, parseInt(day))
   }
   
   // 解析 calendar-week-YYYY-WW 格式
@@ -29,11 +29,11 @@ function parseDateFromContainerId(containerId: string): Date | null {
     return new Date(parseInt(year), 0, 1 + (parseInt(weekNumber) - 1) * 7)
   }
   
-  // 兼容旧格式 - day-YYYY-M-D 格式
+  // day-YYYY-M-D 或 YYYY-MM-DD（均解析为本地日期，月份1-12）
   const dayMatch = containerId.match(/^day-(\d{4})-(\d{1,2})-(\d{1,2})$/)
   if (dayMatch) {
     const [, year, month, day] = dayMatch
-    return new Date(parseInt(year), parseInt(month), parseInt(day))
+    return new Date(parseInt(year), parseInt(month) - 1, parseInt(day))
   }
   
   // 兼容旧格式 - week-YYYY-WW 格式

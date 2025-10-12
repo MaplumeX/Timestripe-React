@@ -1,4 +1,5 @@
 import { TIME_NAVIGATION } from '../constants/viewConstants'
+import { toDateKey } from './dateKey'
 
 // 时间导航边界检查工具函数
 export const isDateAtMinBoundary = (date: Date): boolean => {
@@ -102,7 +103,7 @@ export const generateTimeSliceContainerId = (
 ): string => {
   switch (format) {
     case 'date':
-      return `${prefix}-${date.toISOString().split('T')[0]}`
+      return `${prefix}-${toDateKey(date)}`
     
     case 'week':
       // 需要导入getWeekNumber工具函数

@@ -1,4 +1,5 @@
 import { Goal, ActivityLog, Workspace } from '../types'
+import { toDateKey } from '../utils/dateKey'
 
 class IndexedDBService {
   private db: IDBDatabase | null = null
@@ -432,7 +433,7 @@ class IndexedDBService {
           case 'days':
           case 'hours':
             if (!goal.plannedDay) return false
-            const goalDate = goal.plannedDay.toISOString().split('T')[0]
+            const goalDate = toDateKey(goal.plannedDay)
             return goalDate === timeValue && goal.horizon === horizon
           
           case 'weeks': {

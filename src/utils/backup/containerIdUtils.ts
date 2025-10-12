@@ -42,7 +42,10 @@ export class CalendarContainerUtils {
    * 生成日期容器ID
    */
   static getDayId(date: Date): string {
-    return `calendar-day-${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+    const y = date.getFullYear()
+    const m = String(date.getMonth() + 1).padStart(2, '0')
+    const d = String(date.getDate()).padStart(2, '0')
+    return `calendar-day-${y}-${m}-${d}`
   }
   
   /**

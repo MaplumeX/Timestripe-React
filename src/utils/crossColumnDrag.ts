@@ -1,4 +1,5 @@
 import { Goal } from '../types'
+import { toDateKey } from './dateKey'
 
 /**
  * 跨列拖拽工具函数 - 增强版，支持Calendar模块
@@ -30,7 +31,7 @@ export function generateContainerIds(referenceDate: Date) {
   const year = referenceDate.getFullYear()
   const month = referenceDate.getMonth() + 1
   const weekNumber = getWeekNumber(referenceDate)
-  const dateStr = referenceDate.toISOString().split('T')[0]
+  const dateStr = toDateKey(referenceDate)
 
   return {
     day: `${CONTAINER_PREFIXES.day}${dateStr}`,
@@ -66,7 +67,7 @@ export function generateUnifiedCalendarContainerIds(year: number, month: number)
  * 生成Calendar日容器ID
  */
 export function generateCalendarDayContainerId(date: Date): string {
-  return `${CALENDAR_CONTAINER_PREFIXES.calendarDay}${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+  return `${CALENDAR_CONTAINER_PREFIXES.calendarDay}${toDateKey(date)}`
 }
 
 /**

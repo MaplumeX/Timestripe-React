@@ -1,5 +1,6 @@
 import { Goal } from '../types'
 import { getWeekNumber } from './goalTimeUtils'
+import { toDateKey } from './dateKey'
 
 /**
  * 单View跨栏拖拽工具函数
@@ -34,7 +35,7 @@ export function generateDaysViewContainerIds(allDays: Date[]) {
   
   // 为每个日期生成容器ID
   allDays.forEach((date, index) => {
-    const dateStr = date.toISOString().split('T')[0]
+    const dateStr = toDateKey(date)
     containers[`${SINGLE_VIEW_CONTAINER_PREFIXES.day}${dateStr}`] = date
   })
   

@@ -16,7 +16,16 @@ const toSnakeCaseGoal = (g: Goal, userId: string) => ({
   planned_year: g.plannedYear,
   planned_month: g.plannedMonth ?? null,
   planned_week: g.plannedWeek ?? null,
-  planned_day: g.plannedDay ? new Date(g.plannedDay).toISOString().split('T')[0] : null,
+  // 使用本地日期（YYYY-MM-DD）避免 toISOString 导致的时区回退一天
+  planned_day: g.plannedDay
+    ? (() => {
+        const d = new Date(g.plannedDay)
+        const y = d.getFullYear()
+        const m = String(d.getMonth() + 1).padStart(2, '0')
+        const day = String(d.getDate()).padStart(2, '0')
+        return `${y}-${m}-${day}`
+      })()
+    : null,
   parent_id: g.parentId ?? null,
   level: g.level ?? 0,
   horizon: g.horizon,
@@ -208,6 +217,10 @@ export class SupabaseSyncService {
           if (snapshot) {
             const next = toCamelGoal(snapshot)
             const prev = await dbService.getGoal(next.id)
+            // 关键：服务端不存 childrenIds，本地为聚合字段；避免上行覆盖导致子目标“丢失”
+            if (prev?.childrenIds && (!next.childrenIds || next.childrenIds.length === 0)) {
+              next.childrenIds = prev.childrenIds
+            }
             // 若父关系变更，修复旧父 childrenIds
             const prevParentId = prev?.parentId
             const nextParentId = next.parentId

@@ -21,11 +21,6 @@ export const useGoalHierarchy = ({ goal, onGoalUpdated }: UseGoalHierarchyProps)
 
   // 加载子目标
   const loadChildGoals = useCallback(async () => {
-    if (!goal.childrenIds.length) {
-      setChildGoals([])
-      return
-    }
-
     try {
       setLoading(true)
       const children = await getChildGoals(goal.id)
@@ -36,16 +31,11 @@ export const useGoalHierarchy = ({ goal, onGoalUpdated }: UseGoalHierarchyProps)
     } finally {
       setLoading(false)
     }
-  }, [goal.id, goal.childrenIds.length, getChildGoals])
+  }, [goal.id, getChildGoals])
 
   // 初始加载和依赖更新时重新加载
   useEffect(() => {
     const loadData = async () => {
-      if (!goal.childrenIds.length) {
-        setChildGoals([])
-        return
-      }
-
       try {
         setLoading(true)
         const children = await getChildGoals(goal.id)
@@ -107,7 +97,7 @@ export const useGoalHierarchy = ({ goal, onGoalUpdated }: UseGoalHierarchyProps)
     showChildren,
     showAddSubGoalInput,
     loading,
-    hasChildren: goal.childrenIds.length > 0,
+    hasChildren: goal.childrenIds.length > 0 || childGoals.length > 0,
     toggleChildrenVisibility,
     toggleAddSubGoalInput,
     addSubGoal,

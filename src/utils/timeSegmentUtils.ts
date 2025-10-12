@@ -1,4 +1,5 @@
 import { Goal } from '../types'
+import { toDateKey } from './dateKey'
 
 /**
  * 生成目标的时间段唯一标识符
@@ -11,7 +12,7 @@ export function generateTimeSegmentKey(goal: Goal): string {
       if (!goal.plannedDay) {
         throw new Error('Day goal must have plannedDay')
       }
-      return `days:${goal.plannedDay.toISOString().split('T')[0]}`
+      return `days:${toDateKey(goal.plannedDay)}`
     
     case 'weeks':
       if (!goal.plannedWeek) {
@@ -32,7 +33,7 @@ export function generateTimeSegmentKey(goal: Goal): string {
       if (!goal.plannedDay) {
         throw new Error('Hour goal must have plannedDay')
       }
-      return `hours:${goal.plannedDay.toISOString().split('T')[0]}`
+      return `hours:${toDateKey(goal.plannedDay)}`
     
     default:
       throw new Error(`Unsupported horizon: ${goal.horizon}`)
@@ -54,7 +55,7 @@ export function generateTimeSegmentKeyFromDate(
   switch (horizon) {
     case 'days':
     case 'hours':
-      return `${horizon}:${referenceDate.toISOString().split('T')[0]}`
+      return `${horizon}:${toDateKey(referenceDate)}`
     
     case 'weeks': {
       const weekNumber = getWeekNumber(referenceDate)

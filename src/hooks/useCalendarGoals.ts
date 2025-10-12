@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Goal } from '../types'
 import { getWeekNumber, matchesTimeContext } from '../utils/goalTimeUtils'
 import { sortGoalsByField } from '../utils/goalSorting'
+import { toDateKey } from '../utils/dateKey'
 
 interface UseCalendarGoalsProps {
   year: number
@@ -47,7 +48,7 @@ export const useCalendarGoals = ({
     const current = new Date(startDate)
     for (let i = 0; i < 42; i++) {
       const currentDateCopy = new Date(current)
-      const containerId = `day-${currentDateCopy.getFullYear()}-${currentDateCopy.getMonth()}-${currentDateCopy.getDate()}`
+      const containerId = `day-${toDateKey(currentDateCopy)}`
       
       const filteredGoals = dayGoals.filter(goal => 
         !goal.parentId && matchesTimeContext(goal, currentDateCopy, 'day')

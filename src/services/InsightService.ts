@@ -1,4 +1,5 @@
 import { Goal, ActivityLog } from '../types'
+import { toDateKey } from '../utils/dateKey'
 
 export interface WeekStats {
   weekLabel: string    // "W35" 格式
@@ -112,7 +113,7 @@ class InsightService {
         
         const goalDate = new Date(goal.updatedAt)
         if (goalDate >= startDate && goalDate <= now) {
-          const dateKey = goalDate.toISOString().split('T')[0]
+          const dateKey = toDateKey(goalDate)
           dailyGoalCounts.set(dateKey, (dailyGoalCounts.get(dateKey) || 0) + 1)
         }
       })
@@ -180,7 +181,7 @@ class InsightService {
     
     // 生成365天的数据模板
     while (currentDate <= endDate) {
-      const dateString = currentDate.toISOString().split('T')[0]
+      const dateString = toDateKey(currentDate)
       const dayOfWeek = currentDate.getDay() // 0=周日, 6=周六
       
       // 使用基于起始日期的相对周数，确保跨年正确

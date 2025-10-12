@@ -1,4 +1,5 @@
 import { getWeekNumber, isSameDay } from './goalTimeUtils'
+import { toDateKey } from './dateKey'
 
 /**
  * 纯函数工具库 - 日历数据处理
@@ -92,7 +93,7 @@ export const getDateInfo = (
  */
 export const generateContainerId = (date: Date, type: 'day' | 'week'): string => {
   if (type === 'day') {
-    return `day-${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+    return `day-${toDateKey(date)}`
   } else {
     const weekNumber = getWeekNumber(date)
     return `week-${date.getFullYear()}-${weekNumber}`

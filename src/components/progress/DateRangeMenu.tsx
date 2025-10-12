@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { DateFilter, DateFilterType, getDateFilterOptions, getDateRange, formatDateLabel } from '../../utils/dateFilters'
+import { toDateKey } from '../../utils/dateKey'
 
 interface DateRangeMenuProps {
   selectedFilter: DateFilter
@@ -81,7 +82,7 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
   // 格式化日期输入框的值
   const formatDateForInput = (date: Date | null): string => {
     if (!date) return ''
-    return date.toISOString().split('T')[0]
+    return toDateKey(date)
   }
 
   // 处理日期输入变化

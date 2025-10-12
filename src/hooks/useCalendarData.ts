@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Goal } from '../types'
 import { getWeekNumber, isSameDay, matchesTimeContext } from '../utils/goalTimeUtils'
 import { sortGoalsByField } from '../utils/goalSorting'
+import { toDateKey } from '../utils/dateKey'
 
 export interface DayData {
   date: Date
@@ -109,7 +110,7 @@ export const useCalendarData = ({
         }
         
         // 生成容器ID
-        const containerId = `day-${currentDateCopy.getFullYear()}-${currentDateCopy.getMonth()}-${currentDateCopy.getDate()}`
+        const containerId = `day-${toDateKey(currentDateCopy)}`
         
         // 获取当天的目标数据
         let dayGoalsForDate: Goal[] = []
