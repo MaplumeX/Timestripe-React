@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { Goal } from '../../types'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
@@ -353,7 +354,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
   if (!isOpen || !goal) return null
 
   if (isFocusMode) {
-    return (
+    return createPortal(
       <div className="timestripe-focus-mode">
         <div className="focus-mode-content">
           <div className="focus-mode-header">
@@ -382,7 +383,8 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
             />
           </div>
         </div>
-      </div>
+      </div>,
+      document.body
     )
   }
 
@@ -525,7 +527,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
     )
   }
 
-  return (
+  return createPortal(
     <div className="timestripe-modal-overlay">
       <div className="timestripe-modal" ref={modalRef}>
         {/* Header Bar */}
@@ -690,6 +692,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
