@@ -69,7 +69,8 @@
       "WebFetch(domain:www.better-auth.com)",
       "Bash(test:*)",
       "Bash(npm cache clean:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Read(//e/**)"
     ],
     "deny": []
   }

@@ -2897,6 +2897,44 @@
   margin-top: 4px;
 }
 
+/* 添加子目标输入容器 */
+.subgoal-add-container {
+  padding: 12px;
+  background-color: var(--bg-primary);
+  border-radius: 8px;
+  margin-top: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: all 0.15s ease;
+}
+
+.subgoal-add-content {
+  display: flex;
+  align-items: flex-start;
+}
+
+.subgoal-checkbox-placeholder {
+  width: 18px;
+  height: 18px;
+  margin-right: 12px;
+  margin-top: 2px;
+}
+
+.subgoal-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #374151;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 0;
+}
+
+.subgoal-input::placeholder {
+  color: rgba(55, 65, 81, 0.4);
+}
+
 /* 子目标项样式优化 */
 .subgoal-item {
   display: flex;

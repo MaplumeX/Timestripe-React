@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Goal } from '../../types'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
@@ -44,18 +44,23 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
   const [parentPath, setParentPath] = useState<Goal[]>([])
   const [subGoals, setSubGoals] = useState<Goal[]>([])
   const [isPinning, setIsPinning] = useState(false)
+  const [isAddingSubGoal, setIsAddingSubGoal] = useState(false)
+  const [newSubGoalTitle, setNewSubGoalTitle] = useState('')
+  const [expandedSubGoals, setExpandedSubGoals] = useState<Set<string>>(new Set())
 
   const modalRef = useRef<HTMLDivElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
   const descriptionTextareaRef = useRef<HTMLTextAreaElement>(null)
-  const colorPickerButtonRef = useRef<HTMLButtonElement>(null)
-  const { favoriteItem, getGoalById, getChildGoals, updateGoal, toggleGoalPin, goals } = useData()
+  const colorPickerButtonRef = useRef<HTMLButtonElement>(null!)
+  const newSubGoalInputRef = useRef<HTMLInputElement>(null)
+  const { getGoalById, getChildGoals, updateGoal, toggleGoalPin, goals, createSubGoal } = useData()
   const { dateDisplayMode } = useSettings()
   const { showSuccess, showError } = useNotification()
 
   // 🔥 关键修复：直接从最新的 goals 数组中获取目标，确保始终使用最新状态
   const currentGoal = goal ? goals.find(t => t.id === goal.id) || goal : goal
 
+  // 初始化表单数据 - 只在 goal.id 变化时执行
   useEffect(() => {
     if (goal) {
       setTitle(goal.title)
@@ -71,14 +76,30 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
 
       // 获取子目标列表
       loadSubGoals(goal.id)
+
+      // 重置折叠状态为空（所有子目标默认展开）
+      setExpandedSubGoals(new Set())
     }
-  }, [goal, goal?.isPinned])  // 添加 isPinned 到依赖项，确保 pin 状态变化时更新
+  }, [goal?.id])  // 只依赖 goal.id，避免频繁重新加载
+
+  // 切换子目标展开/折叠状态
+  const toggleSubGoalExpanded = useCallback((goalId: string) => {
+    setExpandedSubGoals(prev => {
+      const newSet = new Set(prev)
+      if (newSet.has(goalId)) {
+        newSet.delete(goalId) // 从折叠状态中移除 = 展开
+      } else {
+        newSet.add(goalId) // 添加到折叠状态 = 折叠
+      }
+      return newSet
+    })
+  }, [])
 
   const loadParentPath = async (parentId: string) => {
     try {
       const path: Goal[] = []
       let currentParentId = parentId
-      
+
       while (currentParentId) {
         const parentGoal = await getGoalById(currentParentId)
         if (parentGoal) {
@@ -88,10 +109,11 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
           break
         }
       }
-      
+
       setParentPath(path)
     } catch (error) {
       console.error('Failed to load parent path:', error)
+      showError('加载失败', '无法加载父目标路径，请刷新重试')
       setParentPath([])
     }
   }
@@ -102,6 +124,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
       setSubGoals(children)
     } catch (error) {
       console.error('Failed to load subgoals:', error)
+      showError('加载失败', '无法加载子目标列表，请刷新重试')
       setSubGoals([])
     }
   }
@@ -118,6 +141,20 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
       }, 150)
     }
   }, [isOpen, isFocusMode])
+
+  // 使用 useCallback 缓存 handleSave，避免依赖变化导致的重新渲染
+  const handleSave = useCallback(() => {
+    if (!goal) return
+
+    const updatedGoal: Partial<Goal> = {
+      title: title.trim() || 'Untitled',
+      description: description.trim() || undefined,
+      completed
+    }
+
+    onGoalUpdated(updatedGoal)
+    onClose()
+  }, [goal, title, description, completed, onGoalUpdated, onClose])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -147,39 +184,12 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
       document.removeEventListener('keydown', handleEscape)
       document.body.style.overflow = 'unset'
     }
-  }, [isOpen, isFocusMode, title, description, completed])
-
-  const handleSave = () => {
-    if (!goal) return
-
-    const updatedGoal: Partial<Goal> = {
-      title: title.trim() || 'Untitled',
-      description: description.trim() || undefined,
-      completed
-    }
-
-    onGoalUpdated(updatedGoal)
-    onClose()
-  }
+  }, [isOpen, isFocusMode, handleSave])  // 现在依赖 handleSave，但它是 memoized 的
 
   const handleDelete = () => {
     if (!goal) return
     onGoalDeleted(goal.id)
     onClose()
-  }
-
-  const handleFavorite = async () => {
-    if (!goal) return
-    try {
-      await favoriteItem({
-        type: 'goal',
-        itemId: goal.id,
-        title: goal.title,
-        description: goal.description
-      })
-    } catch (error) {
-      console.error('Failed to favorite goal:', error)
-    }
   }
 
   const handlePin = async () => {
@@ -260,15 +270,61 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
       onGoalUpdated(updatedGoal)
       setShowColorPicker(false)
       setShowMoreMenu(false)
+      showSuccess('颜色已更新', '目标颜色修改成功')
     } catch (error) {
       console.error('Failed to update goal color:', error)
+      showError('更新失败', '无法修改目标颜色，请稍后重试')
     }
   }
 
   const handleAddSubGoal = () => {
-    // TODO: 实现添加子目标功能
-    // 可以显示一个子目标输入框或者导航到子目标创建界面
+    setIsAddingSubGoal(true)
     setShowMoreMenu(false)
+    // 延迟聚焦，确保DOM已更新
+    setTimeout(() => {
+      newSubGoalInputRef.current?.focus()
+    }, 100)
+  }
+
+  const handleCreateSubGoal = async () => {
+    if (!goal || !newSubGoalTitle.trim()) return
+
+    try {
+      const newSubGoal = await createSubGoal(goal.id, {
+        title: newSubGoalTitle.trim(),
+        completed: false,
+        childrenIds: [],
+        horizon: goal.horizon // 继承父目标的时间地平线
+      })
+
+      // 更新本地子目标列表
+      setSubGoals([...subGoals, newSubGoal])
+
+      // 重置输入状态
+      setNewSubGoalTitle('')
+      setIsAddingSubGoal(false)
+
+      // 显示成功通知
+      showSuccess('添加成功', `子目标"${newSubGoal.title}"已创建`)
+    } catch (error) {
+      console.error('Failed to create subgoal:', error)
+      showError('添加失败', '创建子目标失败，请稍后重试')
+    }
+  }
+
+  const handleCancelAddSubGoal = () => {
+    setIsAddingSubGoal(false)
+    setNewSubGoalTitle('')
+  }
+
+  const handleSubGoalKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      handleCreateSubGoal()
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      handleCancelAddSubGoal()
+    }
   }
 
   // 自动扩展textarea高度
@@ -343,7 +399,8 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
     onDelete?: (goalId: string) => void;
   }) => {
     const [childSubGoals, setChildSubGoals] = useState<Goal[]>([])
-    const [expanded, setExpanded] = useState(true)
+    // 使用父组件的折叠状态，默认展开（不在 expandedSubGoals 集合中）
+    const isExpanded = !expandedSubGoals.has(subGoal.id)
     
     // 加载子子目标
     const loadChildSubGoals = async () => {
@@ -352,13 +409,14 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
         setChildSubGoals(children)
       } catch (error) {
         console.error('Failed to load child subgoals:', error)
+        showError('加载失败', '无法加载子目标，请刷新重试')
       }
     }
-    
+
     useEffect(() => {
       loadChildSubGoals()
     }, [subGoal.id])
-    
+
     // 切换子目标完成状态
     const handleSubGoalToggle = async (goalId: string, completed: boolean) => {
       try {
@@ -375,13 +433,14 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
         }
       } catch (error) {
         console.error('Failed to update subgoal:', error)
+        showError('更新失败', '无法更新子目标状态，请稍后重试')
       }
     }
-    
+
     // 删除子目标
     const handleSubGoalDelete = async (goalId: string) => {
       if (!window.confirm('确定要删除这个子目标吗？')) return
-      
+
       try {
         // 从父目标的childrenIds中移除
         if (goalId === subGoal.id) {
@@ -396,8 +455,10 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
           setChildSubGoals(childSubGoals.filter(t => t.id !== goalId))
           onDelete?.(goalId)
         }
+        showSuccess('删除成功', '子目标已删除')
       } catch (error) {
         console.error('Failed to delete subgoal:', error)
+        showError('删除失败', '无法删除子目标，请稍后重试')
       }
     }
     
@@ -407,10 +468,10 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
           {childSubGoals.length > 0 ? (
             <button
               className="subgoal-expand-btn"
-              onClick={() => setExpanded(!expanded)}
-              title={expanded ? "折叠" : "展开"}
+              onClick={() => toggleSubGoalExpanded(subGoal.id)}
+              title={isExpanded ? "折叠" : "展开"}
             >
-              {expanded ? <ExpandIcon /> : <CollapseIcon />}
+              {isExpanded ? <ExpandIcon /> : <CollapseIcon />}
             </button>
           ) : (
             <div className="subgoal-expand-placeholder"></div>
@@ -445,9 +506,9 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
             </button>
           </div>
         </div>
-        
+
         {/* 递归渲染子子目标 */}
-        {expanded && childSubGoals.length > 0 && (
+        {isExpanded && childSubGoals.length > 0 && (
           <div className="subgoal-children">
             {childSubGoals.map(childSubGoal => (
               <SubGoalItem
@@ -546,6 +607,27 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
                     }}
                   />
                 ))}
+              </div>
+            )}
+
+            {/* Add SubGoal Input */}
+            {isAddingSubGoal && (
+              <div className="subgoal-add-container">
+                <div className="subgoal-add-content">
+                  <div className="subgoal-checkbox-container">
+                    <div className="subgoal-checkbox-placeholder"></div>
+                  </div>
+                  <input
+                    ref={newSubGoalInputRef}
+                    type="text"
+                    value={newSubGoalTitle}
+                    onChange={(e) => setNewSubGoalTitle(e.target.value)}
+                    onKeyDown={handleSubGoalKeyDown}
+                    onBlur={handleCancelAddSubGoal}
+                    placeholder="输入子目标标题..."
+                    className="subgoal-input"
+                  />
+                </div>
               </div>
             )}
           </div>
