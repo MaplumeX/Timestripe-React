@@ -7,7 +7,7 @@ import { useNotification } from '../../contexts/NotificationContext'
 import { GoalColorPicker } from '../goal/GoalColorPicker'
 import { generateTimeRangeDisplay } from '../../utils/timeRangeDisplay'
 import {
-  PinIcon,
+  FavoriteIcon,
   FocusIcon,
   CloseIcon,
   DeleteIcon,
@@ -547,7 +547,8 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
               {isPinning ? (
                 <span className="loading-spinner">⟳</span>
               ) : (
-                <PinIcon />
+                // 收藏图标采用星形：未收藏为描边星，已收藏为实心星
+                <FavoriteIcon variant={currentGoal?.isPinned ? 'solid' : 'stroke'} />
               )}
             </button>
             <button
