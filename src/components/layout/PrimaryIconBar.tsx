@@ -35,6 +35,7 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
               title={module.label}
             >
               <IconComponent 
+                size={28}
                 color={activeModule === module.id ? '#000000ff' : '#6b7280'}
               />
             </button>
@@ -48,7 +49,7 @@ export const PrimaryIconBar: React.FC<PrimaryIconBarProps> = ({
           onClick={() => setShowSettings(true)}
           title="设置"
         >
-          <SettingsIcon color="#6b7280" />
+          <SettingsIcon size={28} color="#6b7280" />
         </button>
       </div>
       

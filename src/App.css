@@ -400,7 +400,7 @@
 
 /* Layout Components */
 .primary-icon-bar {
-  width: 48px;
+  width: 68px;
   background-color: var(--bg-tertiary);
   border-right: 1px solid var(--border-primary);
   display: flex;
@@ -447,8 +447,8 @@
 
 /* Icon Styles */
 .icon-button {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border: none;
   background: none;
   border-radius: 6px;
