@@ -408,6 +408,7 @@
   align-items: center;
   padding: 12px 0;
   justify-content: space-between;  /* 将内容分布到顶部和底部 */
+  position: relative;
 }
 
 .primary-icon-bar .main-modules {
@@ -458,6 +459,32 @@
   justify-content: center;
   color: var(--text-secondary);
   transition: background-color 0.2s ease-out;
+}
+
+/* Primary Icon Bar hover行为：悬停时显示抓取光标与名称标签 */
+.primary-icon-bar .icon-button { position: relative; }
+.primary-icon-bar .icon-button:hover { cursor: pointer; }
+.primary-icon-bar .icon-button:hover .icon { cursor: pointer !important; }
+.primary-icon-bar .icon-button .icon-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-secondary);
+  box-shadow: var(--shadow-sm);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.primary-icon-bar .icon-button:hover .icon-label {
+  opacity: 1;
 }
 
 
