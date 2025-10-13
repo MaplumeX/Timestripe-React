@@ -425,7 +425,7 @@
 }
 
 .secondary-sidebar {
-  width: 200px;
+  width: 224px;
   background-color: var(--bg-tertiary);
   border-right: 1px solid var(--border-primary);
   padding: 16px;
