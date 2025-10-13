@@ -514,7 +514,7 @@
   border-radius: 6px;
   cursor: pointer;
   text-align: left;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--text-secondary);
   transition: background-color 0.2s ease-out;
 }
