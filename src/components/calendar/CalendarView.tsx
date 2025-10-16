@@ -14,6 +14,7 @@ import { Goal, SortType, SortDirection } from '../../types'
 import { UnifiedGoalsPanel } from './UnifiedGoalsPanel'
 import { SimplifiedCalendarGrid } from './SimplifiedCalendarGrid'
 import { GoalDragOverlay } from '../common/GoalDragOverlay'
+import { GoalFilterFab } from '../common/GoalFilterFab'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useCalendarContainerGoals } from '../../hooks/useCalendarContainerGoals'
 import './Calendar.css'
@@ -203,6 +204,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         activeGoal={activeGoal}
         dropAnimation={dropAnimation}
       />
+      <GoalFilterFab />
     </DndContext>
   )
 }

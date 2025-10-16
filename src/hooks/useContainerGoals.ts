@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { Goal, SortDirection } from '../types'
 import { matchesTimeContext } from '../utils/goalTimeUtils'
 import { sortGoalsByField, SortType } from '../utils/goalSorting'
+import { useSettings } from '../contexts/SettingsContext'
+import { applyGoalFilters } from '../utils/goalFilters'
 
 interface TimeSlice {
   id: string
@@ -46,16 +48,17 @@ export const useContainerGoals = ({
   timeContext,
   contextType
 }: UseContainerGoalsProps): Record<string, Goal[]> => {
-  
+  const { goalFilters } = useSettings()
   return useMemo(() => {
     const goals: Record<string, Goal[]> = {}
     
     // 处理时间片目标
     timeSlices.forEach((slice, index) => {
       // 过滤匹配时间上下文的目标
-      const filteredGoals = goalSources.baseGoals.filter(goal => 
-        !goal.parentId && matchesTimeContext(goal, slice.date, timeContext)
-      )
+      const filteredGoals = goalSources.baseGoals
+        .filter(goal => !goal.parentId && matchesTimeContext(goal, slice.date, timeContext))
+        // 应用全局筛选（颜色/完成状态）
+        .filter(g => applyGoalFilters([g], goalFilters).length > 0)
       
       // 获取对应列的排序配置
       let sortConfig: SortState
@@ -76,9 +79,10 @@ export const useContainerGoals = ({
     
     // 处理上下文列目标（如果存在）
     if (contextColumn && goalSources.contextGoals && contextType) {
-      const filteredContextGoals = goalSources.contextGoals.filter(goal => 
-        !goal.parentId && matchesTimeContext(goal, contextColumn.date, contextType)
-      )
+      const filteredContextGoals = goalSources.contextGoals
+        .filter(goal => !goal.parentId && matchesTimeContext(goal, contextColumn.date, contextType))
+        // 应用全局筛选
+        .filter(g => applyGoalFilters([g], goalFilters).length > 0)
       
       // 获取上下文列的排序配置
       let contextSortConfig: SortState
@@ -103,7 +107,8 @@ export const useContainerGoals = ({
     sortStates,
     viewType,
     timeContext,
-    contextType
+    contextType,
+    goalFilters
   ])
 }
 

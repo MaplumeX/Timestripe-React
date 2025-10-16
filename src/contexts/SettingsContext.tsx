@@ -1,6 +1,14 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { SortType, SortDirection } from '../utils/goalSorting'
 
+// 目标筛选：完成状态 + 背景颜色（tone/none）
+export type GoalCompletionFilter = 'all' | 'completed' | 'pending'
+export interface GoalFilters {
+  // 颜色筛选：空数组表示不过滤；可选值：tone id（'red' | 'purple' | 'green' | 'orange' | 'yellow' | 'blue'）、'none'（未设置颜色）
+  colors: string[]
+  completion: GoalCompletionFilter
+}
+
 export type DateDisplayMode = 'chinese' | 'english'
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -95,6 +103,10 @@ interface SettingsContextType {
   // 云同步设置
   syncEnabled: boolean
   setSyncEnabled: (enabled: boolean) => void
+
+  // 目标筛选设置（Calendar/Horizons 共用）
+  goalFilters: GoalFilters
+  setGoalFilters: (filters: GoalFilters | ((prev: GoalFilters) => GoalFilters)) => void
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined)
@@ -172,6 +184,22 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     if (saved === 'false') return false
     const envDefault = (import.meta as any).env?.VITE_SYNC_ENABLED
     return envDefault ? String(envDefault) === 'true' : false
+  })
+
+  // 全局目标筛选设置（默认：不过滤）
+  const [goalFiltersState, setGoalFiltersState] = useState<GoalFilters>(() => {
+    try {
+      const saved = localStorage.getItem('goalFilters')
+      if (saved) {
+        const parsed = JSON.parse(saved) as GoalFilters
+        // 迁移：移除已废弃的 'hex' 类别，保持兼容
+        return {
+          colors: Array.isArray(parsed.colors) ? parsed.colors.filter(c => c !== 'hex') : [],
+          completion: parsed.completion === 'completed' || parsed.completion === 'pending' ? parsed.completion : 'all'
+        }
+      }
+    } catch {}
+    return { colors: [], completion: 'all' }
   })
 
   // 系统主题检测
@@ -350,7 +378,18 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
     getContainerSort
     ,
     syncEnabled: syncEnabledState,
-    setSyncEnabled
+    setSyncEnabled,
+    goalFilters: goalFiltersState,
+    setGoalFilters: (filters) => {
+      const nextRaw = typeof filters === 'function' ? (filters as (prev: GoalFilters) => GoalFilters)(goalFiltersState) : filters
+      // 统一在写入前剔除已废弃的 'hex'
+      const next: GoalFilters = {
+        colors: Array.isArray(nextRaw.colors) ? nextRaw.colors.filter(c => c !== 'hex') : [],
+        completion: nextRaw.completion
+      }
+      setGoalFiltersState(next)
+      try { localStorage.setItem('goalFilters', JSON.stringify(next)) } catch {}
+    }
   }
 
   return (

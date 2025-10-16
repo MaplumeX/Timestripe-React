@@ -19,7 +19,7 @@ import { YearColumn } from './YearColumn'
 import { DaysView } from './DaysView'
 import { WeeksView } from './WeeksView'
 import { MonthsView } from './MonthsView'
-import { YearsView } from './YearsView'
+import { YearsView } from './YearsView' 
 import { GoalDragOverlay } from '../common/GoalDragOverlay'
 import { generateContainerIds } from '../../utils/crossColumnDrag'
 import { matchesTimeContext } from '../../utils/goalTimeUtils'
@@ -27,6 +27,8 @@ import { sortGoalsByField } from '../../utils/goalSorting'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
 import { TIME_NAVIGATION } from '../../constants/viewConstants'
+import { applyGoalFilters } from '../../utils/goalFilters'
+import { GoalFilterFab } from '../common/GoalFilterFab'
 import { 
   addDaysWithBoundary, 
   addMonthsWithBoundary, 
@@ -44,7 +46,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   activeView
 }) => {
   const { dayGoals, weekGoals, monthGoals, yearGoals, updateGoal, refreshData } = useData()
-  const { columnSortStates, updateColumnSort } = useSettings()
+  const { columnSortStates, updateColumnSort, goalFilters } = useSettings()
   const [currentDate, setCurrentDate] = useState(() => new Date())
   
   
@@ -102,35 +104,35 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     const goals: Record<string, Goal[]> = {}
     
     // Day列 - 使用dayGoals
-    const dayGoalsFiltered = dayGoals.filter(goal => 
-      !goal.parentId && matchesTimeContext(goal, currentDate, 'day')
-    )
+    const dayGoalsFiltered = dayGoals
+      .filter(goal => !goal.parentId && matchesTimeContext(goal, currentDate, 'day'))
+      .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const sortedDayGoals = sortGoalsByField(dayGoalsFiltered, columnSortStates.day.type, columnSortStates.day.direction)
     goals[containerIds.day] = sortedDayGoals
 
     // Week列 - 使用weekGoals  
-    const weekGoalsFiltered = weekGoals.filter(goal => 
-      !goal.parentId && matchesTimeContext(goal, currentDate, 'week')
-    )
+    const weekGoalsFiltered = weekGoals
+      .filter(goal => !goal.parentId && matchesTimeContext(goal, currentDate, 'week'))
+      .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const sortedWeekGoals = sortGoalsByField(weekGoalsFiltered, columnSortStates.week.type, columnSortStates.week.direction)
     goals[containerIds.week] = sortedWeekGoals
 
     // Month列 - 使用monthGoals
-    const monthGoalsFiltered = monthGoals.filter(goal => 
-      !goal.parentId && matchesTimeContext(goal, currentDate, 'month')
-    )
+    const monthGoalsFiltered = monthGoals
+      .filter(goal => !goal.parentId && matchesTimeContext(goal, currentDate, 'month'))
+      .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const sortedMonthGoals = sortGoalsByField(monthGoalsFiltered, columnSortStates.month.type, columnSortStates.month.direction)
     goals[containerIds.month] = sortedMonthGoals
 
     // Year列 - 使用yearGoals
-    const yearGoalsFiltered = yearGoals.filter(goal => 
-      !goal.parentId && matchesTimeContext(goal, currentDate, 'year')
-    )
+    const yearGoalsFiltered = yearGoals
+      .filter(goal => !goal.parentId && matchesTimeContext(goal, currentDate, 'year'))
+      .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const sortedYearGoals = sortGoalsByField(yearGoalsFiltered, columnSortStates.year.type, columnSortStates.year.direction)
     goals[containerIds.year] = sortedYearGoals
     
     return goals
-  }, [dayGoals, weekGoals, monthGoals, yearGoals, currentDate, containerIds, columnSortStates])
+  }, [dayGoals, weekGoals, monthGoals, yearGoals, currentDate, containerIds, columnSortStates, goalFilters])
 
   // 时间片数据（用于Hook）
   const timeSlices = useMemo(() => [
@@ -274,6 +276,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   return (
     <div className="content-body">
       {activeView === 'dashboard' ? renderDashboardView() : renderSingleView()}
+      <GoalFilterFab />
     </div>
   )
 }

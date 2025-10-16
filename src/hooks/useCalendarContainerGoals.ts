@@ -4,6 +4,8 @@ import { Goal, SortType, SortDirection } from '../types'
 import { sortGoalsByField } from '../utils/goalSorting'
 import { useCalendarGoals } from './useCalendarGoals'
 import { matchesTimeContext } from '../utils/goalTimeUtils'
+import { useSettings } from '../contexts/SettingsContext'
+import { applyGoalFilters } from '../utils/goalFilters'
 
 interface SortState {
   type: SortType
@@ -57,6 +59,7 @@ export const useCalendarContainerGoals = ({
 }: UseCalendarContainerGoalsParams): UseCalendarContainerGoalsReturn => {
   
   const { yearGoals, monthGoals, dayGoals, weekGoals } = useData()
+  const { goalFilters } = useSettings()
   
   // 生成容器IDs - 内联简化的ID生成逻辑
   const containerIds = useMemo(() => ({
@@ -77,9 +80,9 @@ export const useCalendarContainerGoals = ({
     const goals: Record<string, Goal[]> = {}
     
     // 1. 年度目标目标处理
-    const yearGoalsFiltered = yearGoals.filter(goal => 
-      !goal.parentId && matchesTimeContext(goal, new Date(year, 0, 1), 'year')
-    )
+    const yearGoalsFiltered = yearGoals
+      .filter(goal => !goal.parentId && matchesTimeContext(goal, new Date(year, 0, 1), 'year'))
+      .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const yearSortState = sortStates[containerIds.year] || { type: 'createdAt', direction: 'asc' }
     goals[containerIds.year] = sortGoalsByField(
       yearGoalsFiltered, 
@@ -88,9 +91,9 @@ export const useCalendarContainerGoals = ({
     )
     
     // 2. 月度目标目标处理  
-    const monthGoalsFiltered = monthGoals.filter(goal => 
-      !goal.parentId && matchesTimeContext(goal, new Date(year, month, 1), 'month')
-    )
+    const monthGoalsFiltered = monthGoals
+      .filter(goal => !goal.parentId && matchesTimeContext(goal, new Date(year, month, 1), 'month'))
+      .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const monthSortState = sortStates[containerIds.month] || { type: 'createdAt', direction: 'asc' }
     goals[containerIds.month] = sortGoalsByField(
       monthGoalsFiltered, 
@@ -100,7 +103,7 @@ export const useCalendarContainerGoals = ({
     
     // 3. 日历网格目标处理 - 应用排序状态
     Object.keys(calendarGridGoals).forEach(containerId => {
-      const gridGoals = calendarGridGoals[containerId] || []
+      const gridGoals = (calendarGridGoals[containerId] || []).filter(g => applyGoalFilters([g], goalFilters).length > 0)
       const gridSortState = sortStates[containerId] || { type: 'createdAt', direction: 'asc' }
       
       goals[containerId] = sortGoalsByField(
@@ -118,7 +121,8 @@ export const useCalendarContainerGoals = ({
     month, 
     containerIds, 
     sortStates, 
-    calendarGridGoals
+    calendarGridGoals,
+    goalFilters
   ])
   
   return {
