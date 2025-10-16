@@ -1,7 +1,6 @@
 import React from 'react'
 import { useColorPickerPosition } from '../../hooks/goal/useMenuPosition'
-import { useSettings } from '../../contexts/SettingsContext'
-import { TONE_COLORS, getTonePair } from '../../utils/colors'
+import { TONE_COLORS, ToneId } from '../../utils/colors'
 
 interface GoalColorPickerProps {
   isVisible: boolean
@@ -25,7 +24,6 @@ export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
   onMouseEnter,
   onMouseLeave
 }) => {
-  const { currentTheme } = useSettings()
   const { position } = useColorPickerPosition({
     isOpen: isVisible,
     triggerRef,
@@ -74,14 +72,30 @@ export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
 
         {/* 六个 tone 颜色 */}
         {TONE_COLORS.map(({ id, name }) => {
-          const pair = getTonePair(id, currentTheme)
+          const SWATCH_BG: Record<ToneId, string> = {
+            yellow: '#ecce32',
+            blue: '#278dea',
+            red: '#df496d',
+            green: '#92ce14',
+            orange: '#f2713a',
+            purple: '#6f47a3'
+          }
+          const SWATCH_FG: Record<ToneId, string> = {
+            // 亮色用深色字，偏深/饱和的用白字
+            yellow: '#000000',
+            green: '#000000',
+            orange: '#000000',
+            blue: '#ffffff',
+            red: '#ffffff',
+            purple: '#ffffff'
+          }
           const selected = currentColor === id
           return (
             <button
               key={id}
               onClick={() => handleColorClick(id)}
               className={`color-option ${selected ? 'selected' : ''}`}
-              style={{ backgroundColor: pair.bg, color: pair.fg }}
+              style={{ backgroundColor: SWATCH_BG[id], color: SWATCH_FG[id] }}
               title={name}
               type="button"
               aria-label={`选择颜色: ${name}`}
