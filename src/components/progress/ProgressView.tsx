@@ -152,11 +152,7 @@ export const ProgressView: React.FC = () => {
         </div>
       </div>
       
-      <div className="activities-summary">
-        <span className="summary-text">
-          显示 {filteredActivities.length} 条活动记录
-        </span>
-      </div>
+      {/* 移除总数提示 */}
       
       <ActivityTimeline activities={filteredActivities} onGoalClick={handleGoalClick} />
       

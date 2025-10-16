@@ -20,6 +20,8 @@ export { AttachIcon } from './actions/AttachIcon'
 export { EmbedIcon } from './actions/EmbedIcon'
 export { MoveIcon } from './actions/MoveIcon'
 export { FilterIcon } from './actions/FilterIcon'
+export { CheckIcon } from './actions/CheckIcon'
+export { ListIcon } from './actions/ListIcon'
 
 // Indicator Icons
 export { ExpandIcon } from './indicators/ExpandIcon'

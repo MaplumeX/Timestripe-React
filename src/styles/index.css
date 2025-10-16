@@ -343,10 +343,22 @@ body {
   border-radius: 4px;
   font-size: 14px;
   outline: none;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 .date-input-group input:focus {
   border-color: var(--color-info);
+}
+
+/* 夜间主题：适配浏览器日期选择器指示器（WebKit） */
+[data-theme="dark"] .date-input-group input::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(0.9);
+}
+
+/* 通用：占位符色适配主题 */
+.date-input-group input::placeholder {
+  color: var(--text-placeholder);
 }
 
 .custom-date-actions {

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { CalendarIcon, SettingsIcon } from '../icons'
 import { DateFilter, DateFilterType, getDateFilterOptions, getDateRange, formatDateLabel } from '../../utils/dateFilters'
 import { toDateKey } from '../../utils/dateKey'
 
@@ -135,7 +136,7 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
         className="date-range-trigger"
         onClick={() => setIsOpen(!isOpen)}
       >
-        <span className="date-range-icon">📅</span>
+        <span className="date-range-icon"><CalendarIcon size={16} /></span>
         <span className="date-range-label">{selectedFilter.label}</span>
         <span className={`date-range-arrow ${isOpen ? 'open' : ''}`}>▼</span>
       </button>
@@ -150,7 +151,9 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
                   className={`date-range-item ${selectedFilter.type === option.type ? 'active' : ''}`}
                   onClick={() => handleFilterSelect(option.type)}
                 >
-                  <span className="item-icon">{option.icon}</span>
+                  <span className="item-icon">
+                    {option.type === 'custom' ? <SettingsIcon size={14} /> : <CalendarIcon size={14} />}
+                  </span>
                   <span className="item-label">{option.label}</span>
                   {selectedFilter.type === option.type && <span className="item-check">✓</span>}
                 </button>

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { AdjustIcon, AddIcon, DeleteIcon, EditIcon, CheckIcon, ListIcon } from '../icons'
 
 type ActivityType = 'all' | 'goal_created' | 'goal_completed' | 'goal_deleted' | 'goal_updated'
 
@@ -24,12 +25,30 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
   }, [])
 
   const filterOptions = [
-    { value: 'all' as ActivityType, label: '全部活动', icon: '📋' },
-    { value: 'goal_created' as ActivityType, label: '创建目标', icon: '➕' },
-    { value: 'goal_completed' as ActivityType, label: '完成目标', icon: '✅' },
-    { value: 'goal_deleted' as ActivityType, label: '删除目标', icon: '🗑️' },
-    { value: 'goal_updated' as ActivityType, label: '更新目标', icon: '✏️' }
+    { value: 'all' as ActivityType, label: '全部活动' },
+    { value: 'goal_created' as ActivityType, label: '创建目标' },
+    { value: 'goal_completed' as ActivityType, label: '完成目标' },
+    { value: 'goal_deleted' as ActivityType, label: '删除目标' },
+    { value: 'goal_updated' as ActivityType, label: '更新目标' }
   ]
+
+  const renderTypeIcon = (value: ActivityType) => {
+    const size = 14
+    switch (value) {
+      case 'all':
+        return <ListIcon size={size} />
+      case 'goal_created':
+        return <AddIcon size={size} />
+      case 'goal_completed':
+        return <CheckIcon size={size} />
+      case 'goal_deleted':
+        return <DeleteIcon size={size} />
+      case 'goal_updated':
+        return <EditIcon size={size} />
+      default:
+        return null
+    }
+  }
 
   const getSelectedLabel = () => {
     if (selectedTypes.includes('all') || selectedTypes.length === 0) {
@@ -48,7 +67,7 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
         className="filter-menu-trigger"
         onClick={() => setIsOpen(!isOpen)}
       >
-        <span className="filter-icon">📋</span>
+        <span className="filter-icon"><AdjustIcon size={16} /></span>
         <span className="filter-label">{getSelectedLabel()}</span>
         <span className={`filter-arrow ${isOpen ? 'open' : ''}`}>▼</span>
       </button>
@@ -88,7 +107,7 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
                   {selectedTypes.includes(option.value) && '✓'}
                 </span>
               </span>
-              <span className="item-icon">{option.icon}</span>
+              <span className="item-icon">{renderTypeIcon(option.value)}</span>
               <span className="item-label">{option.label}</span>
             </button>
           ))}

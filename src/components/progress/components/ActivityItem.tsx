@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { ActivityLog } from '../../../types'
 import { useData } from '../../../contexts/DataContext'
+import { AddIcon, DeleteIcon, EditIcon, NotesIcon, CheckIcon } from '../../icons'
 
 interface ActivityItemProps {
   activity: ActivityLog
@@ -30,17 +31,18 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onGoalClic
     fetchParentGoalTitle()
   }, [activity.metadata?.parentGoalId, getGoalById])
   const getActivityIcon = (type: ActivityLog['type']) => {
+    const size = 14
     switch (type) {
       case 'goal_created':
-        return '➕'
+        return <AddIcon size={size} />
       case 'goal_completed':
-        return '✅'
+        return <CheckIcon size={size} />
       case 'goal_deleted':
-        return '🗑️'
+        return <DeleteIcon size={size} />
       case 'goal_updated':
-        return '✏️'
+        return <EditIcon size={size} />
       default:
-        return '📝'
+        return <NotesIcon size={size} />
     }
   }
 
@@ -85,7 +87,7 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onGoalClic
       </div>
       
       <div className="activity-content">
-        <div className="activity-icon">
+        <div className="activity-icon" aria-hidden>
           {getActivityIcon(activity.type)}
         </div>
         
@@ -105,7 +107,7 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onGoalClic
                 }
               }}
             >
-              "{activity.title}"
+              {activity.title}
             </span>
           </div>
           
