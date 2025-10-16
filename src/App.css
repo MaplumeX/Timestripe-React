@@ -402,7 +402,7 @@
 .primary-icon-bar {
   width: 68px;
   background-color: var(--bg-tertiary);
-  border-right: 1px solid var(--border-secondary);
+  border-right: 1px solid #292929; /* match column divider base */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -428,7 +428,7 @@
 .secondary-sidebar {
   width: 224px;
   background-color: var(--bg-tertiary);
-  border-right: 1px solid var(--border-secondary);
+  border-right: 1px solid rgba(0, 0, 0, .08);
   padding: 16px;
   overflow-y: auto;
 }
@@ -622,9 +622,25 @@
   max-width: 260px;
   height: 100%;
   background-color: var(--bg-secondary);
-  border-right: 1.5px solid var(--border-light);
+  border-right: 1.5px solid #292929; /* Column divider color override */
   display: flex;
   flex-direction: column;
+}
+
+/* Theme-specific column divider colors */
+[data-theme="light"] .time-column {
+  border-right-color: rgba(0, 0, 0, .06);
+}
+[data-theme="dark"] .time-column {
+  border-right-color: #292929;
+}
+
+/* Match primary icon bar divider with column divider per theme */
+[data-theme="light"] .primary-icon-bar {
+  border-right-color: rgba(0, 0, 0, .06);
+}
+[data-theme="dark"] .primary-icon-bar {
+  border-right-color: #292929;
 }
 
 .column-header {
