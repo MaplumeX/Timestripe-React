@@ -68,7 +68,8 @@ export const IconBase: React.FC<IconBaseProps> = ({
       onClick={handleClick}
       style={{ 
         color,
-        cursor: isClickable ? 'pointer' : 'default',
+        // 让 SVG 光标与父容器一致；仅在 icon 自身可点击时使用 pointer
+        cursor: isClickable ? 'pointer' : 'inherit',
         transition: 'all 0.15s ease'
       }}
       // 统一风格

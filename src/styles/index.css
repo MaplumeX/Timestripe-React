@@ -1076,3 +1076,33 @@ body {
     font-size: 12px;
   }
 }
+
+/* Dark theme: Secondary sidebar text color override */
+[data-theme="dark"] .secondary-sidebar,
+[data-theme="dark"] .secondary-sidebar .sidebar-title,
+[data-theme="dark"] .secondary-sidebar .sidebar-item,
+[data-theme="dark"] .secondary-sidebar .sidebar-item.active,
+[data-theme="dark"] .secondary-sidebar .folder-label,
+[data-theme="dark"] .secondary-sidebar .folder-icon,
+[data-theme="dark"] .secondary-sidebar .count,
+[data-theme="dark"] .secondary-sidebar .pinned-goal .goal-title,
+[data-theme="dark"] .secondary-sidebar .pinned-goal .goal-horizon,
+[data-theme="dark"] .secondary-sidebar .no-items,
+[data-theme="dark"] .secondary-sidebar .more-items {
+  color: #797978;
+}
+
+/* Light theme: Secondary sidebar text color override */
+[data-theme="light"] .secondary-sidebar,
+[data-theme="light"] .secondary-sidebar .sidebar-title,
+[data-theme="light"] .secondary-sidebar .sidebar-item,
+[data-theme="light"] .secondary-sidebar .sidebar-item.active,
+[data-theme="light"] .secondary-sidebar .folder-label,
+[data-theme="light"] .secondary-sidebar .folder-icon,
+[data-theme="light"] .secondary-sidebar .count,
+[data-theme="light"] .secondary-sidebar .pinned-goal .goal-title,
+[data-theme="light"] .secondary-sidebar .pinned-goal .goal-horizon,
+[data-theme="light"] .secondary-sidebar .no-items,
+[data-theme="light"] .secondary-sidebar .more-items {
+  color: #797978;
+}
