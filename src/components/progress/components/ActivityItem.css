@@ -97,13 +97,16 @@
 
 /* Timeline Group Styles - Minimalist Design */
 .timeline-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: 16px;
 }
 
 .timeline-date-header {
-  margin-bottom: 6px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--border-primary);
+  width: 160px;
+  padding-right: 8px;
+  text-align: right;
 }
 
 .timeline-date-header h3 {
@@ -116,6 +119,7 @@
 }
 
 .timeline-activities {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0;

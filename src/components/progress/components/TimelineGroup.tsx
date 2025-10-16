@@ -20,7 +20,6 @@ export const TimelineGroup: React.FC<TimelineGroupProps> = ({
       <div className="timeline-date-header">
         <h3>{formatDate(date)}</h3>
       </div>
-      
       <div className="timeline-activities">
         {activities.map(activity => (
           <ActivityItem 
