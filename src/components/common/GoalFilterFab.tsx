@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useSettings, GoalCompletionFilter } from '../../contexts/SettingsContext'
 import { TONE_COLORS, ToneId } from '../../utils/colors'
+import { FilterIcon } from '../icons'
 
 export const GoalFilterFab: React.FC = () => {
   const { goalFilters, setGoalFilters } = useSettings()
@@ -48,7 +49,7 @@ export const GoalFilterFab: React.FC = () => {
   return (
     <div className="goal-filter-fab-container" ref={menuRef}>
       <button className="goal-filter-fab" onClick={() => setOpen(v => !v)} aria-label="打开筛选" title="筛选">
-        <span className="filter-icon" aria-hidden>🔎</span>
+        <FilterIcon size={20} />
       </button>
       {open && (
         <div className="filter-menu-dropdown goal-filter-dropdown">

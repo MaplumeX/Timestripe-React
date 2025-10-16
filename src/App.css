@@ -2041,14 +2041,27 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid var(--border-secondary);
-  background-color: var(--bg-primary);
+  border: 1px solid #282a2f;     /* 浅色主题：深灰（非纯黑） */
+  background-color: #282a2f;
+  color: #fff;                    /* 图标白色 */
   line-height: 1;
 }
 
+/* 深色主题：整体白色 */
+[data-theme="dark"] .goal-filter-fab {
+  border-color: #fff;
+  background-color: #fff;
+  color: #000;                    /* 图标黑色 */
+}
+
 .goal-filter-fab:hover {
-  background-color: var(--bg-secondary);
-  border-color: var(--border-hover);
+  background-color: #30343a;     /* 浅色主题 hover 稍亮 */
+  border-color: #30343a;
+}
+
+[data-theme="dark"] .goal-filter-fab:hover {
+  background-color: #f2f2f2;
+  border-color: #f2f2f2;
 }
 
 .goal-filter-dropdown {

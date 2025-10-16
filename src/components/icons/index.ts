@@ -19,6 +19,7 @@ export { AdjustIcon } from './actions/AdjustIcon'
 export { AttachIcon } from './actions/AttachIcon'
 export { EmbedIcon } from './actions/EmbedIcon'
 export { MoveIcon } from './actions/MoveIcon'
+export { FilterIcon } from './actions/FilterIcon'
 
 // Indicator Icons
 export { ExpandIcon } from './indicators/ExpandIcon'
