@@ -8,6 +8,8 @@ import { GoalInlineEdit } from './GoalInlineEdit'
 import { GoalEditModal } from '../common/GoalEditModal'
 import { GoalInput } from '../common/GoalInput'
 import { ExpandIcon, CollapseIcon, MoreIcon, NotesIcon } from '../icons'
+import { useSettings } from '../../contexts/SettingsContext'
+import { getTonePair, isHexColor, isToneId } from '../../utils/colors'
 
 /**
  * 从父目标的时间字段推导出子目标的 defaultDate
@@ -45,6 +47,7 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
   const goalItemRef = useRef<HTMLDivElement>(null)
   const [showEditModal, setShowEditModal] = useState(false)
   const [colorPickerTimeout, setColorPickerTimeout] = useState<number | null>(null)
+  const { currentTheme } = useSettings()
 
   // 自定义hooks
   const { state, actions } = useGoalState(goal)
@@ -191,7 +194,21 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
         className={`goal-item ${goal.completed ? 'completed' : ''} ${state.isMenuOpen ? 'menu-open' : ''} ${goal.backgroundColor ? 'has-background' : ''}`}
         style={{ 
           marginLeft: `${level * 20}px`,
-          '--goal-bg-color': goal.backgroundColor || 'transparent',
+          ...(goal.backgroundColor
+            ? (isHexColor(goal.backgroundColor)
+                ? {
+                    '--goal-bg-color': goal.backgroundColor,
+                  }
+                : (isToneId(goal.backgroundColor)
+                    ? (() => {
+                        const pair = getTonePair(goal.backgroundColor, currentTheme)
+                        return {
+                          '--goal-bg-color': pair.bg,
+                          '--goal-fg-color': pair.fg
+                        } as React.CSSProperties
+                      })()
+                    : { '--goal-bg-color': 'transparent' }))
+            : { '--goal-bg-color': 'transparent' }),
           opacity: goal.completed ? 0.7 : 1
         } as React.CSSProperties}
         tabIndex={state.isMenuOpen ? 0 : -1}

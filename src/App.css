@@ -671,6 +671,11 @@
 /* 当目标有背景颜色时，让内联样式生效 */
 .goal-item.has-background {
   background-color: var(--goal-bg-color, transparent) !important;
+  color: var(--goal-fg-color, inherit);
+}
+
+.goal-item.has-background .goal-title {
+  color: inherit;
 }
 
 

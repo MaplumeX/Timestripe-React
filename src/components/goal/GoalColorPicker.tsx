@@ -1,5 +1,7 @@
 import React from 'react'
 import { useColorPickerPosition } from '../../hooks/goal/useMenuPosition'
+import { useSettings } from '../../contexts/SettingsContext'
+import { TONE_COLORS, getTonePair } from '../../utils/colors'
 
 interface GoalColorPickerProps {
   isVisible: boolean
@@ -11,18 +13,8 @@ interface GoalColorPickerProps {
   onMouseLeave: () => void
 }
 
-const AVAILABLE_COLORS = [
-  { value: '#ffffff', name: '默认白色' },
-  { value: '#ffebee', name: '浅红' },
-  { value: '#e8f5e8', name: '浅绿' },
-  { value: '#e3f2fd', name: '浅蓝' },
-  { value: '#fff3e0', name: '浅橙' },
-  { value: '#f3e5f5', name: '浅紫' },
-  { value: '#e0f2f1', name: '浅青' },
-  { value: '#fff8e1', name: '浅黄' },
-  { value: '#fce4ec', name: '浅粉' },
-  { value: '#e8eaf6', name: '浅靛蓝' },
-] as const
+// 使用 7 个颜色：默认 + 6 个 tone 颜色（红/紫/绿/橙/黄/蓝）
+const DEFAULT_OPTION = { id: 'default', name: '默认' } as const
 
 export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
   isVisible,
@@ -33,14 +25,15 @@ export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
   onMouseEnter,
   onMouseLeave
 }) => {
+  const { currentTheme } = useSettings()
   const { position } = useColorPickerPosition({
     isOpen: isVisible,
     triggerRef,
     parentMenuOpen: isMenuOpen
   })
 
-  const handleColorClick = (color: string) => {
-    onColorChange(color)
+  const handleColorClick = (value: string) => {
+    onColorChange(value)
   }
 
   const handleResetColor = () => {
@@ -62,31 +55,41 @@ export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
       onMouseLeave={onMouseLeave}
     >
       <div className="color-picker-title">选择背景颜色</div>
-      
       <div className="color-grid">
-        {AVAILABLE_COLORS.map(({ value, name }) => (
-          <button
-            key={value}
-            onClick={() => handleColorClick(value)}
-            className={`color-option ${currentColor === value ? 'selected' : ''}`}
-            style={{ backgroundColor: value }}
-            title={name}
-            type="button"
-            aria-label={`选择颜色: ${name}`}
-          >
-            {currentColor === value && '✓'}
-          </button>
-        ))}
-      </div>
-      
-      <div className="color-picker-actions">
+        {/* 默认选项 */}
         <button
-          onClick={handleResetColor}
-          className="color-reset-btn"
+          key={DEFAULT_OPTION.id}
+          onClick={() => handleColorClick('')}
+          className={`color-option ${!currentColor ? 'selected' : ''}`}
+          style={{
+            backgroundColor: 'transparent',
+            borderStyle: 'dashed'
+          }}
+          title={DEFAULT_OPTION.name}
           type="button"
+          aria-label={`选择颜色: ${DEFAULT_OPTION.name}`}
         >
-          重置为默认
+          {!currentColor && '✓'}
         </button>
+
+        {/* 六个 tone 颜色 */}
+        {TONE_COLORS.map(({ id, name }) => {
+          const pair = getTonePair(id, currentTheme)
+          const selected = currentColor === id
+          return (
+            <button
+              key={id}
+              onClick={() => handleColorClick(id)}
+              className={`color-option ${selected ? 'selected' : ''}`}
+              style={{ backgroundColor: pair.bg, color: pair.fg }}
+              title={name}
+              type="button"
+              aria-label={`选择颜色: ${name}`}
+            >
+              {selected && '✓'}
+            </button>
+          )
+        })}
       </div>
     </div>
   )
