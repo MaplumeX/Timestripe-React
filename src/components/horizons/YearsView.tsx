@@ -10,7 +10,6 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
-import { ViewNavigation } from '../common/ViewNavigation'
 import { YearColumn } from './YearColumn'
 import { GoalDragOverlay } from '../common/GoalDragOverlay'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
@@ -164,21 +163,17 @@ export const YearsView: React.FC = () => {
                 sortType={viewSortStates.yearsView[`year${index}` as keyof typeof viewSortStates.yearsView].type}
                 sortDirection={viewSortStates.yearsView[`year${index}` as keyof typeof viewSortStates.yearsView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`year${index}`, sortType, direction)}
+                onPrev={index === 4 ? navigation.goToPrev : undefined}
+                onToday={index === 4 ? navigation.goToToday : undefined}
+                onNext={index === 4 ? navigation.goToNext : undefined}
+                prevDisabled={index === 4 ? navigation.isPrevDisabled : undefined}
+                nextDisabled={index === 4 ? navigation.isNextDisabled : undefined}
+                todayDisabled={index === 4 ? navigation.isTodayDisabled : undefined}
                 className={timeSlice.isCurrentYear ? 'current-year' : ''}
               />
             )
           })}
         </div>
-
-        <ViewNavigation
-          onPrev={navigation.goToPrev}
-          onToday={navigation.goToToday}
-          onNext={navigation.goToNext}
-          todayLabel="Today"
-          prevDisabled={navigation.isPrevDisabled}
-          nextDisabled={navigation.isNextDisabled}
-          todayDisabled={navigation.isTodayDisabled}
-        />
       </div>
       
       <GoalDragOverlay 

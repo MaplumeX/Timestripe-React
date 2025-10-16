@@ -1845,7 +1845,7 @@
   border: none;
   padding: 8px;
   margin-top: 12px;
-  justify-content: center;
+  justify-content: flex-end;
   visibility: hidden;
   transition: visibility 0.2s ease-in-out;
 }
@@ -1861,6 +1861,12 @@
   visibility: visible;
 }
 
+/* Single Days view should not widen the 5th column */
+.days-view .day-column-with-navigation {
+  min-width: 260px !important; /* match .time-column default */
+  max-width: 260px !important;
+}
+
 /* Week Column Navigation Styles */
 .week-column-navigation {
   position: relative;
@@ -1870,7 +1876,7 @@
   border: none;
   padding: 8px;
   margin-top: 12px;
-  justify-content: center;
+  justify-content: flex-end;
   visibility: hidden;
   transition: visibility 0.2s ease-in-out;
 }
@@ -1893,7 +1899,7 @@
   border: none;
   padding: 8px;
   margin-top: 12px;
-  justify-content: center;
+  justify-content: flex-end;
   visibility: hidden;
   transition: visibility 0.2s ease-in-out;
 }
@@ -1916,7 +1922,7 @@
   border: none;
   padding: 8px;
   margin-top: 12px;
-  justify-content: center;
+  justify-content: flex-end;
   visibility: hidden;
   transition: visibility 0.2s ease-in-out;
 }
@@ -3550,4 +3556,11 @@
   .workspace-actions {
     opacity: 1; /* Always show on mobile */
   }
+}
+/* Always show navigation in single views */
+.days-view .day-column-navigation,
+.weeks-view .week-column-navigation,
+.months-view .month-column-navigation,
+.years-view .year-column-navigation {
+  visibility: visible;
 }

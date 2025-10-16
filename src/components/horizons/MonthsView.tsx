@@ -10,7 +10,6 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
-import { ViewNavigation } from '../common/ViewNavigation'
 import { MonthColumn } from './MonthColumn'
 import { YearColumn } from './YearColumn'
 import { GoalDragOverlay } from '../common/GoalDragOverlay'
@@ -198,6 +197,12 @@ export const MonthsView: React.FC = () => {
                 sortType={viewSortStates.monthsView[`month${index}` as keyof typeof viewSortStates.monthsView].type}
                 sortDirection={viewSortStates.monthsView[`month${index}` as keyof typeof viewSortStates.monthsView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`month${index}`, sortType, direction)}
+                onPrev={index === 4 ? navigation.goToPrev : undefined}
+                onToday={index === 4 ? navigation.goToToday : undefined}
+                onNext={index === 4 ? navigation.goToNext : undefined}
+                prevDisabled={index === 4 ? navigation.isPrevDisabled : undefined}
+                nextDisabled={index === 4 ? navigation.isNextDisabled : undefined}
+                todayDisabled={index === 4 ? navigation.isTodayDisabled : undefined}
                 className={timeSlice.isCurrentMonth ? 'current-month' : ''}
               />
             )
@@ -215,16 +220,6 @@ export const MonthsView: React.FC = () => {
             onSortChange={(sortType, direction) => handleSortChange('yearContext', sortType, direction)}
           />
         </div>
-
-        <ViewNavigation
-          onPrev={navigation.goToPrev}
-          onToday={navigation.goToToday}
-          onNext={navigation.goToNext}
-          todayLabel="Today"
-          prevDisabled={navigation.isPrevDisabled}
-          nextDisabled={navigation.isNextDisabled}
-          todayDisabled={navigation.isTodayDisabled}
-        />
       </div>
       
       <GoalDragOverlay 

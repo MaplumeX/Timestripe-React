@@ -10,7 +10,6 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
-import { ViewNavigation } from '../common/ViewNavigation'
 import { WeekColumn } from './WeekColumn'
 import { MonthColumn } from './MonthColumn'
 import { GoalDragOverlay } from '../common/GoalDragOverlay'
@@ -203,6 +202,12 @@ export const WeeksView: React.FC = () => {
                 sortType={viewSortStates.weeksView[`week${index}` as keyof typeof viewSortStates.weeksView].type}
                 sortDirection={viewSortStates.weeksView[`week${index}` as keyof typeof viewSortStates.weeksView].direction}
                 onSortChange={(sortType, direction) => handleSortChange(`week${index}`, sortType, direction)}
+                onPrev={index === 4 ? navigation.goToPrev : undefined}
+                onToday={index === 4 ? navigation.goToToday : undefined}
+                onNext={index === 4 ? navigation.goToNext : undefined}
+                prevDisabled={index === 4 ? navigation.isPrevDisabled : undefined}
+                nextDisabled={index === 4 ? navigation.isNextDisabled : undefined}
+                todayDisabled={index === 4 ? navigation.isTodayDisabled : undefined}
                 className={timeSlice.isCurrentWeek ? 'current-week' : ''}
               />
             )
@@ -220,16 +225,6 @@ export const WeeksView: React.FC = () => {
             onSortChange={(sortType, direction) => handleSortChange('monthContext', sortType, direction)}
           />
         </div>
-
-        <ViewNavigation
-          onPrev={navigation.goToPrev}
-          onToday={navigation.goToToday}
-          onNext={navigation.goToNext}
-          todayLabel="Today"
-          prevDisabled={navigation.isPrevDisabled}
-          nextDisabled={navigation.isNextDisabled}
-          todayDisabled={navigation.isTodayDisabled}
-        />
       </div>
       
       <GoalDragOverlay 
