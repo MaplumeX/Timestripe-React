@@ -172,8 +172,8 @@
   border: 2px solid var(--border-primary);
   border-radius: 3px;
   font-size: 10px;
-  color: white;
-  background-color: white;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
   transition: all 0.15s ease;
 }
 

@@ -8,8 +8,8 @@ body {
   font-family: Inter, "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f8f9fa;
-  color: #333;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 #root {
@@ -38,7 +38,7 @@ body {
 .progress-header h2 {
   font-size: 24px;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -49,9 +49,9 @@ body {
 
 .filter-btn {
   padding: 8px 16px;
-  border: 1px solid #e0e0e0;
-  background-color: #fff;
-  color: #666;
+  border: 1px solid var(--border-secondary);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
   border-radius: 20px;
   cursor: pointer;
   font-size: 14px;
@@ -60,14 +60,14 @@ body {
 }
 
 .filter-btn:hover {
-  background-color: #f0f0f0;
-  border-color: #d0d0d0;
+  background-color: var(--bg-hover);
+  border-color: var(--border-hover);
 }
 
 .filter-btn.active {
-  background-color: #007bff;
-  color: #fff;
-  border-color: #007bff;
+  background-color: var(--color-info);
+  color: var(--text-on-color);
+  border-color: var(--color-info);
 }
 
 .activity-timeline {
@@ -87,7 +87,7 @@ body {
 .timeline-date-header h3 {
   font-size: 18px;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -115,7 +115,7 @@ body {
 
 .activity-time {
   font-size: 12px;
-  color: #999;
+  color: var(--text-tertiary);
   font-weight: 500;
   min-width: 45px;
   text-align: right;
@@ -152,17 +152,17 @@ body {
 
 .activity-action {
   font-weight: 500;
-  color: #2c3e50;
+  color: var(--text-primary);
 }
 
 .activity-entity-type {
   font-weight: 400;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .activity-title {
   font-weight: 600;
-  color: #007bff;
+  color: var(--color-info);
 }
 
 .activity-priority {
@@ -172,21 +172,21 @@ body {
 
 .activity-description {
   font-size: 14px;
-  color: #666;
+  color: var(--text-secondary);
   margin-bottom: 4px;
   line-height: 1.4;
 }
 
 .activity-time-spent {
   font-size: 12px;
-  color: #28a745;
+  color: var(--color-success);
   font-weight: 500;
   margin-bottom: 4px;
 }
 
 .activity-parent {
   font-size: 12px;
-  color: #999;
+  color: var(--text-tertiary);
 }
 
 /* Activity styles simplified */
@@ -194,42 +194,42 @@ body {
 .empty-state {
   text-align: center;
   padding: 48px 24px;
-  background-color: #fff;
+  background-color: var(--bg-elevated);
   border-radius: 12px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .empty-message {
   font-size: 16px;
-  color: #999;
+  color: var(--text-tertiary);
   font-weight: 500;
 }
 
 .loading {
   text-align: center;
   padding: 48px 24px;
-  background-color: #fff;
+  background-color: var(--bg-elevated);
   border-radius: 12px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .loading div {
   font-size: 16px;
-  color: #666;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
 .error-state {
   text-align: center;
   padding: 48px 24px;
-  background-color: #fff;
+  background-color: var(--bg-elevated);
   border-radius: 12px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .error-state div {
   font-size: 16px;
-  color: #dc3545;
+  color: var(--color-danger);
   font-weight: 500;
 }
 
@@ -240,7 +240,7 @@ body {
   gap: 24px;
   margin-bottom: 24px;
   padding: 16px;
-  background-color: #fff;
+  background-color: var(--bg-elevated);
   border-radius: 12px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -254,7 +254,7 @@ body {
 .filter-section h4 {
   font-size: 14px;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text-primary);
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -275,9 +275,9 @@ body {
 
 .date-filter-btn {
   padding: 6px 12px;
-  border: 1px solid #e0e0e0;
-  background-color: #fff;
-  color: #666;
+  border: 1px solid var(--border-secondary);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
   border-radius: 16px;
   cursor: pointer;
   font-size: 12px;
@@ -287,21 +287,21 @@ body {
 }
 
 .date-filter-btn:hover {
-  background-color: #f0f0f0;
-  border-color: #d0d0d0;
-  color: #333;
+  background-color: var(--bg-hover);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
 }
 
 .date-filter-btn.active {
-  background-color: #007bff;
-  color: #fff;
-  border-color: #007bff;
+  background-color: var(--color-info);
+  color: var(--text-on-color);
+  border-color: var(--color-info);
 }
 
 /* Custom Date Picker Styles */
 .custom-date-picker {
-  background-color: #f8f9fa;
-  border: 1px solid #e0e0e0;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-secondary);
   border-radius: 8px;
   padding: 16px;
   margin-top: 8px;
@@ -314,7 +314,7 @@ body {
 .custom-date-header h4 {
   font-size: 14px;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -334,19 +334,19 @@ body {
 .date-input-group label {
   font-size: 12px;
   font-weight: 500;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .date-input-group input {
   padding: 8px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-primary);
   border-radius: 4px;
   font-size: 14px;
   outline: none;
 }
 
 .date-input-group input:focus {
-  border-color: #007bff;
+  border-color: var(--color-info);
 }
 
 .custom-date-actions {
@@ -357,9 +357,9 @@ body {
 
 .cancel-btn {
   padding: 8px 16px;
-  border: 1px solid #ddd;
-  background-color: #fff;
-  color: #666;
+  border: 1px solid var(--border-primary);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
@@ -367,15 +367,15 @@ body {
 }
 
 .cancel-btn:hover {
-  background-color: #f0f0f0;
-  border-color: #ccc;
+  background-color: var(--bg-hover);
+  border-color: var(--border-secondary);
 }
 
 .confirm-btn {
   padding: 8px 16px;
-  border: 1px solid #007bff;
-  background-color: #007bff;
-  color: #fff;
+  border: 1px solid var(--color-info);
+  background-color: var(--color-info);
+  color: var(--text-on-color);
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
@@ -383,13 +383,13 @@ body {
 }
 
 .confirm-btn:hover:not(:disabled) {
-  background-color: #0056b3;
-  border-color: #0056b3;
+  background-color: var(--color-info);
+  border-color: var(--color-info);
 }
 
 .confirm-btn:disabled {
-  background-color: #ccc;
-  border-color: #ccc;
+  background-color: var(--bg-secondary);
+  border-color: var(--border-secondary);
   cursor: not-allowed;
 }
 
@@ -398,18 +398,18 @@ body {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background-color: #e3f2fd;
+  background-color: var(--bg-secondary);
   border-radius: 4px;
   font-size: 12px;
 }
 
 .filter-label {
   font-weight: 500;
-  color: #1976d2;
+  color: var(--color-info);
 }
 
 .filter-range {
-  color: #0d47a1;
+  color: var(--color-info);
   font-weight: 600;
 }
 
@@ -569,7 +569,7 @@ body {
 
 .sidebar-item.pinned-goal:hover {
   background-color: var(--bg-hover);
-  border-left-color: var(--primary-color);
+  border-left-color: var(--brand-primary);
   transform: translateX(2px);
 }
 
@@ -602,7 +602,7 @@ body {
   right: 8px;
   width: 6px;
   height: 6px;
-  background-color: var(--primary-color);
+  background-color: var(--brand-primary);
   border-radius: 50%;
   opacity: 0.6;
   transition: opacity 0.15s ease;
@@ -614,13 +614,13 @@ body {
 
 /* 键盘导航支持 */
 .sidebar-item.pinned-goal:focus {
-  outline: 2px solid var(--primary-color);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
   background-color: var(--bg-hover);
 }
 
 .sidebar-item.pinned-goal:focus-visible {
-  outline: 2px solid var(--primary-color);
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
 }
 
@@ -650,7 +650,7 @@ body {
 /* GoalEditModal - Pin Button Active State */
 .header-icon.active {
   background-color: var(--bg-hover);
-  color: var(--primary-color);
+  color: var(--brand-primary);
 }
 
 .header-icon.active:hover {
@@ -873,12 +873,12 @@ body {
 }
 
 .action-button.unpin-button {
-  color: var(--primary-color);
+  color: var(--brand-primary);
 }
 
 .action-button.unpin-button:hover {
-  background-color: var(--primary-color);
-  color: white;
+  background-color: var(--brand-primary);
+  color: var(--text-on-color);
 }
 
 .footer-info {
@@ -964,7 +964,7 @@ body {
 .notification {
   background: var(--bg-elevated);
   border: 1px solid var(--border-primary);
-  border-left: 4px solid var(--primary-color);
+  border-left: 4px solid var(--brand-primary);
   border-radius: 8px;
   padding: 16px;
   box-shadow: var(--shadow-lg);

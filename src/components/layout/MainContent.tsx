@@ -30,7 +30,7 @@ export const MainContent: React.FC<MainContentProps> = ({
       default:
         return (
           <div className="content-body">
-            <div style={{ padding: '24px', textAlign: 'center', color: '#6c757d' }}>
+            <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-secondary)' }}>
               <h2>Unknown Module</h2>
             </div>
           </div>

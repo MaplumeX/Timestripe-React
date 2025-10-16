@@ -29,6 +29,9 @@
   --color-danger: #dc3545;       /* 危险 - 红色 */
   --color-info: #007bff;         /* 信息 - 蓝色 */
   
+  /* === 语义前景色（在彩色背景上使用） === */
+  --text-on-color: #ffffff;      /* 彩色按钮/徽标上的前景文本 */
+  
   /* === 边框和分割 === */
   --border-primary: #e9ecef;      /* 主边框 */
   --border-secondary: #dee2e6;    /* 次要边框 */
@@ -77,6 +80,9 @@
   --color-warning: #fbbf24;      /* 警告 - 亮黄色 */
   --color-danger: #f87171;       /* 危险 - 亮红色 */
   --color-info: #60a5fa;         /* 信息 - 亮蓝色 */
+  
+  /* === 语义前景色（在彩色背景上使用） === */
+  --text-on-color: #ffffff;      /* 彩色按钮/徽标上的前景文本 */
   
   /* === 边框和分割 === */
   --border-primary: #404040;      /* 主边框 */

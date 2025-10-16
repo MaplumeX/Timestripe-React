@@ -967,9 +967,9 @@
 }
 
 .tab-btn.active {
-  background-color: #e3f2fd;
-  color: #1976d2;
-  border-bottom: 2px solid #1976d2;
+  background-color: var(--bg-secondary);
+  color: var(--color-info);
+  border-bottom: 2px solid var(--color-info);
 }
 
 .curation-body {
@@ -1241,8 +1241,8 @@
   padding: 40px;
   text-align: center;
   color: var(--color-danger);
-  background-color: #f8d7da;
-  border: 1px solid #f5c6cb;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--color-danger);
   border-radius: 8px;
   margin: 16px;
 }
@@ -1814,7 +1814,7 @@
 }
 
 .menu-item.delete:hover {
-  background-color: #f8d7da;
+  background-color: var(--bg-secondary);
 }
 
 
@@ -1930,7 +1930,7 @@
   background: rgba(0,0,0,0.03);
   border-radius: 0;
   font-size: 16px;
-  color: #555;
+  color: var(--text-secondary);
   cursor: pointer;
   padding: 10px 14px;
 }
@@ -1986,7 +1986,7 @@
   top: 100%;
   right: 0;
   margin-top: 8px;
-  background-color: #fff;
+  background-color: var(--bg-primary);
   border: 1px solid var(--border-secondary);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -2015,8 +2015,8 @@
 }
 
 .filter-menu-item.active {
-  background-color: #e3f2fd;
-  color: #1976d2;
+  background-color: var(--bg-secondary);
+  color: var(--color-info);
 }
 
 .item-icon {
@@ -2031,7 +2031,7 @@
 }
 
 .item-check {
-  color: #1976d2;
+  color: var(--color-info);
   font-weight: 600;
 }
 
@@ -2062,7 +2062,7 @@
 
 .nav-btn:hover:not(:disabled) {
   background: rgba(0,0,0,0.08);
-  color: #000;
+  color: var(--text-primary);
 }
 
 .nav-btn:disabled {
@@ -2105,17 +2105,17 @@
 }
 
 .scrollable-columns::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--bg-secondary);
   border-radius: 4px;
 }
 
 .scrollable-columns::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: var(--border-secondary);
   border-radius: 4px;
 }
 
 .scrollable-columns::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
+  background: var(--border-hover);
 }
 
 /* Timestripe-Style Goal Edit Modal */
@@ -2192,7 +2192,7 @@
 .date-stamp {
   font-size: 16px;
   font-weight: 600;
-  color: #ff8c00;
+  color: var(--brand-primary);
   font-family: inherit;
   max-width: 300px;
   overflow: hidden;
@@ -2202,7 +2202,7 @@
 
 /* 面包屑样式 */
 .breadcrumb-path {
-  color: #6b7280;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -2220,7 +2220,7 @@
 }
 
 .breadcrumb-item:hover {
-  color: #374151;
+  color: var(--text-primary);
   background-color: var(--overlay-light);
   border-radius: 4px;
 }
@@ -2232,11 +2232,11 @@
 }
 
 .breadcrumb-current {
-  color: #ff8c00;
+  color: var(--brand-primary);
   font-weight: 600;
   padding: 2px 3px;
   border-radius: 4px;
-  background-color: rgba(255, 140, 0, 0.1);
+  background-color: var(--brand-light);
 }
 
 .header-right {
@@ -2263,7 +2263,7 @@
 
 .header-icon:hover {
   background: var(--overlay-light);
-  color: #4b5563;
+  color: var(--text-secondary);
   transform: scale(1.05);
 }
 
@@ -2308,7 +2308,7 @@
   width: 28px;
   height: 28px;
   cursor: pointer;
-  accent-color: #ff8c00;
+  accent-color: var(--brand-primary);
   transform: scale(1.1);
 }
 
@@ -2323,7 +2323,7 @@
   font-size: 42px;
   font-weight: 700;
   line-height: 1.1;
-  color: #1f2937;
+  color: var(--text-primary);
   background: transparent;
   font-family: inherit;
   padding: 0;
@@ -2358,7 +2358,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-primary);
 }
 
 .note-textarea {
@@ -2367,7 +2367,7 @@
   outline: none;
   font-size: 16px;
   line-height: 1.6;
-  color: #374151;
+  color: var(--text-primary);
   background: transparent;
   font-family: inherit;
   resize: none;
@@ -2430,7 +2430,7 @@
 
 .toolbar-icon:hover {
   background: var(--overlay-light);
-  color: #4b5563;
+  color: var(--text-secondary);
 }
 
 .more-menu {
@@ -2454,7 +2454,7 @@
   cursor: pointer;
   padding: 8px 16px;
   text-align: left;
-  color: #374151;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   transition: background 0.15s ease;
@@ -2495,7 +2495,7 @@
 }
 
 .share-button:hover {
-  background: #6b7280;
+  background: var(--text-secondary);
   transform: translateY(-1px);
 }
 
@@ -2543,7 +2543,7 @@
   cursor: pointer;
   padding: 8px 12px;
   border-radius: 6px;
-  color: #6b7280;
+  color: var(--text-secondary);
   font-size: 18px;
   font-weight: 600;
   transition: all 0.15s ease;
@@ -2551,7 +2551,7 @@
 
 .focus-mode-exit:hover {
   background: var(--overlay-light);
-  color: #374151;
+  color: var(--text-primary);
 }
 
 .focus-mode-goal {
@@ -2568,7 +2568,7 @@
   font-size: 36px;
   font-weight: 700;
   line-height: 1.2;
-  color: #1f2937;
+  color: var(--text-primary);
   background: transparent;
   font-family: inherit;
   padding: 0;
@@ -2590,7 +2590,7 @@
   outline: none;
   font-size: 18px;
   line-height: 1.6;
-  color: #374151;
+  color: var(--text-primary);
   background: transparent;
   font-family: inherit;
   resize: none;
@@ -2711,7 +2711,7 @@
 }
 
 .menu-item[title="Add Subgoal"]:hover {
-  background-color: #d4edda;
+  background-color: var(--bg-secondary);
 }
 
 /* 子目标样式 */
@@ -2751,7 +2751,7 @@
   width: 18px;
   height: 18px;
   cursor: pointer;
-  accent-color: #ff8c00;
+  accent-color: var(--brand-primary);
 }
 
 .subgoal-title-container {
@@ -2761,7 +2761,7 @@
 .subgoal-title {
   font-size: 16px;
   line-height: 1.4;
-  color: #374151;
+  color: var(--text-primary);
   transition: all 0.15s ease;
 }
 
@@ -2796,7 +2796,7 @@
 
 .subgoal-delete-btn:hover {
   background-color: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  color: var(--color-danger);
 }
 
 /* 添加子目标输入框样式 */
@@ -2814,7 +2814,7 @@
   outline: none;
   font-size: 16px;
   line-height: 1.5;
-  color: #374151;
+  color: var(--text-primary);
   background: transparent;
   font-family: inherit;
   padding: 0;
@@ -2843,22 +2843,22 @@
 }
 
 .add-subgoal-btn {
-  background-color: #ff8c00;
+  background-color: var(--brand-primary);
   color: var(--bg-primary);
 }
 
 .add-subgoal-btn:hover:not(:disabled) {
-  background-color: #e67e00;
+  background-color: var(--brand-hover);
 }
 
 .add-subgoal-btn:disabled {
-  background-color: #d1d5db;
+  background-color: var(--border-secondary);
   cursor: not-allowed;
 }
 
 .cancel-subgoal-btn {
   background-color: transparent;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .cancel-subgoal-btn:hover {
@@ -2909,7 +2909,7 @@
 
 .subgoal-add-child-btn:hover {
   background-color: rgba(40, 167, 69, 0.1);
-  color: #1e7e34;
+  color: var(--color-success);
 }
 
 .subgoal-expand-placeholder {
@@ -2952,7 +2952,7 @@
   outline: none;
   font-size: 16px;
   line-height: 1.4;
-  color: #374151;
+  color: var(--text-primary);
   background: transparent;
   font-family: inherit;
   padding: 0;
@@ -3097,13 +3097,13 @@
 }
 
 .workspace-card:hover {
-  border-color: #ff8c00;
+  border-color: var(--brand-primary);
   box-shadow: 0 4px 12px rgba(255, 140, 0, 0.1);
 }
 
 .workspace-card.active {
-  border-color: #ff8c00;
-  background: linear-gradient(135deg, #fff7ed 0%, var(--bg-primary) 100%);
+  border-color: var(--brand-primary);
+  background: linear-gradient(135deg, var(--brand-light) 0%, var(--bg-primary) 100%);
 }
 
 .workspace-card-header {
@@ -3199,7 +3199,7 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  background: #ff8c00;
+  background: var(--brand-primary);
   color: var(--bg-primary);
   font-size: 11px;
   font-weight: 600;
