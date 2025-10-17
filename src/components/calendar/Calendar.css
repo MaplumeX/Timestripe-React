@@ -1014,17 +1014,17 @@
  * 10. 废弃样式清理 (保留兼容性)
  * ======================================== */
 
-/* 废弃的侧边栏样式 - 保留以防回滚 */
-.calendar-sidebar {
+/* 废弃的侧边栏样式 - 保留以防回滚（作用域到 calendar-view） */
+.calendar-view .calendar-sidebar {
   display: none;
 }
 
-.calendar-main {
+.calendar-view .calendar-main {
   display: none;
 }
 
-/* 兼容旧goal-item样式 */
-.goal-item {
+/* 兼容旧goal-item样式（作用域到 calendar-view，避免全局覆盖） */
+.calendar-view .goal-item {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -1032,28 +1032,28 @@
   border-bottom: 1px solid var(--border-light);
 }
 
-.goal-item:last-child {
+.calendar-view .goal-item:last-child {
   border-bottom: none;
 }
 
-.goal-checkbox {
+.calendar-view .goal-checkbox {
   margin-top: 2px;
   cursor: pointer;
 }
 
-.goal-title {
+.calendar-view .goal-title {
   flex: 1;
   font-size: 14px;
   line-height: 1.4;
   color: var(--text-primary);
 }
 
-.goal-title.completed {
+.calendar-view .goal-title.completed {
   text-decoration: line-through;
   color: var(--text-secondary);
 }
 
-.goal-description {
+.calendar-view .goal-description {
   font-size: 12px;
   color: var(--text-secondary);
   margin-top: 4px;

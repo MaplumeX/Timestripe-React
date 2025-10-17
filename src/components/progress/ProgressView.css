@@ -257,6 +257,142 @@
   transform: rotate(180deg);
 }
 
+/* Custom Date Picker Styles (migrated from global index.css) */
+.custom-date-picker {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.custom-date-header {
+  margin-bottom: 16px;
+}
+
+.custom-date-header h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.custom-date-content {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.date-input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-input-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.date-input-group input {
+  padding: 8px 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.date-input-group input:focus {
+  border-color: var(--color-info);
+}
+
+/* 夜间主题：适配浏览器日期选择器指示器（WebKit） */
+[data-theme="dark"] .date-input-group input::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(0.9);
+}
+
+/* 通用：占位符色适配主题 */
+.date-input-group input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.custom-date-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.progress-view .cancel-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border-primary);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.progress-view .cancel-btn:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-secondary);
+}
+
+.progress-view .confirm-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--color-info);
+  background-color: var(--color-info);
+  color: var(--text-on-color);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.progress-view .confirm-btn:hover:not(:disabled) {
+  background-color: var(--color-info);
+  border-color: var(--color-info);
+}
+
+.progress-view .confirm-btn:disabled {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-secondary);
+  cursor: not-allowed;
+}
+
+.current-filter-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--bg-secondary);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.current-filter-info .filter-label {
+  font-weight: 500;
+  color: var(--color-info);
+}
+
+.current-filter-info .filter-range {
+  color: var(--color-info);
+  font-weight: 600;
+}
+
+.date-range-arrow {
+  font-size: 10px;
+  transition: transform 0.15s ease;
+}
+
+.date-range-arrow.open {
+  transform: rotate(180deg);
+}
+
 .date-range-dropdown {
   position: absolute;
   top: 100%;
@@ -336,6 +472,11 @@
   
   .date-range-dropdown {
     min-width: 140px;
+  }
+  
+  .custom-date-content {
+    flex-direction: column;
+    gap: 12px;
   }
   
   }
