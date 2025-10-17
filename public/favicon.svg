@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Diagonal Stripes Icon</title>
+  <desc id="desc">黑底，白色对角条纹，抽象“时间条带”</desc>
+  <rect x="0" y="0" width="512" height="512" rx="96" fill="#000"/>
+  <!-- 对角条纹组 -->
+  <g transform="rotate(-20 256 256)">
+    <rect x="100" y="220" width="312" height="26" rx="13" fill="#fff"/>
+    <rect x="120" y="258" width="272" height="24" rx="12" fill="#fff" opacity="0.95"/>
+    <rect x="140" y="294" width="232" height="22" rx="11" fill="#fff" opacity="0.9"/>
+  </g>
+  
+</svg>
