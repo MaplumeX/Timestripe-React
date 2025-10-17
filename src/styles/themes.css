@@ -52,6 +52,14 @@
   --overlay-light: rgba(0, 0, 0, 0.05);
   --overlay-medium: rgba(0, 0, 0, 0.5);
   --overlay-dark: rgba(0, 0, 0, 0.8);
+
+  /* === 变量别名与兼容映射（供旧代码使用） === */
+  --success-color: var(--color-success);
+  --warning-color: var(--color-warning);
+  --error-color: var(--color-danger);
+  --info-color: var(--color-info);
+  --accent-color: var(--brand-primary);
+  --border-interactive: var(--border-focus);
 }
 
 /* 深色主题 */
@@ -106,6 +114,14 @@
   --overlay-light: rgba(255, 255, 255, 0.05);
   --overlay-medium: rgba(0, 0, 0, 0.7);
   --overlay-dark: rgba(0, 0, 0, 0.9);
+
+  /* === 变量别名与兼容映射（供旧代码使用） === */
+  --success-color: var(--color-success);
+  --warning-color: var(--color-warning);
+  --error-color: var(--color-danger);
+  --info-color: var(--color-info);
+  --accent-color: var(--brand-primary);
+  --border-interactive: var(--border-focus);
 }
 
 /* 主题切换过渡效果 */
