@@ -545,7 +545,7 @@
   transition: background-color 0.2s ease;
   display: flex;
   flex-direction: column;
-  min-height: 80px;
+  min-height: 140px;
   border-right: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   overflow: hidden;
