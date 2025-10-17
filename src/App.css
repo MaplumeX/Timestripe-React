@@ -226,7 +226,7 @@
   cursor: pointer;
 }
 
-.option-label {
+.setting-option .option-label {
   font-size: 14px;
   color: var(--text-primary);
   cursor: pointer;
@@ -302,7 +302,7 @@
   position: relative;
 }
 
-.add-goal-btn {
+.hour-content .add-goal-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -314,7 +314,7 @@
   font-size: 12px;
 }
 
-.add-goal-btn:hover {
+.hour-content .add-goal-btn:hover {
   color: var(--text-secondary);
   border-color: var(--border-hover);
   background-color: var(--bg-hover);
@@ -1004,21 +1004,7 @@
   height: 100%;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--text-secondary);
-}
-
-.empty-state p {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-}
-
-.empty-hint {
-  font-size: 14px;
-  color: var(--text-muted);
-}
+/* empty-state moved to src/styles/index.css */
 
 .curation-item {
   background-color: var(--bg-primary);
@@ -1134,14 +1120,14 @@
   min-height: 60px;
 }
 
-.form-actions {
+.create-board-form .form-actions {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
 }
 
-.cancel-btn,
-.create-btn {
+.create-board-form .cancel-btn,
+.create-board-form .create-btn {
   padding: 6px 12px;
   border-radius: 4px;
   font-size: 14px;
@@ -1149,25 +1135,25 @@
   border: none;
 }
 
-.cancel-btn {
+.create-board-form .cancel-btn {
   background-color: var(--bg-secondary);
   color: var(--text-secondary);
 }
 
-.cancel-btn:hover {
+.create-board-form .cancel-btn:hover {
   background-color: var(--border-primary);
 }
 
-.create-btn {
+.create-board-form .create-btn {
   background-color: var(--color-info);
   color: var(--bg-primary);
 }
 
-.create-btn:hover:not(:disabled) {
+.create-board-form .create-btn:hover:not(:disabled) {
   background-color: var(--color-info);
 }
 
-.create-btn:disabled {
+.create-board-form .create-btn:disabled {
   background-color: var(--text-secondary);
   cursor: not-allowed;
 }
@@ -1491,25 +1477,25 @@
   border: 1px solid var(--border-primary);
 }
 
-.form-group {
+.goal-advanced-options .form-group {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.form-group label {
+.goal-advanced-options .form-group label {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
 }
 
-.form-row {
+.goal-advanced-options .form-row {
   display: flex;
   gap: 12px;
 }
 
-.form-row .form-group {
+.goal-advanced-options .form-row .form-group {
   flex: 1;
 }
 
@@ -1817,7 +1803,7 @@
   min-width: 160px;
 }
 
-.menu-item {
+.goal-menu-dropdown .menu-item {
   width: 100%;
   padding: 8px 12px;
   border: none;
@@ -1828,15 +1814,15 @@
   color: var(--text-secondary);
 }
 
-.menu-item:hover {
+.goal-menu-dropdown .menu-item:hover {
   background-color: var(--bg-secondary);
 }
 
-.menu-item.delete {
+.goal-menu-dropdown .menu-item.delete {
   color: var(--color-danger);
 }
 
-.menu-item.delete:hover {
+.goal-menu-dropdown .menu-item.delete:hover {
   background-color: var(--bg-secondary);
 }
 
@@ -1967,7 +1953,7 @@
   visibility: visible;
 }
 
-.nav-btn {
+.year-column-navigation .nav-btn {
   border: none;
   background: rgba(0,0,0,0.03);
   border-radius: 0;
@@ -2174,15 +2160,9 @@
 }
 
 /* 更新头部布局 */
-.progress-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  padding: 0 8px;
-}
+/* progress-header base styles are defined in ProgressView.css */
 
-.nav-btn {
+.progress-header .nav-btn {
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
@@ -2191,26 +2171,26 @@
   height: 40px;
 }
 
-.nav-btn:hover:not(:disabled) {
+.progress-header .nav-btn:hover:not(:disabled) {
   background: rgba(0,0,0,0.08);
   color: var(--text-primary);
 }
 
-.nav-btn:disabled {
+.progress-header .nav-btn:disabled {
   background: transparent;
   color: var(--border-secondary);
   cursor: not-allowed;
 }
 
-.prev-btn {
+.progress-header .prev-btn {
   border-radius: 8px 0 0 8px;
 }
 
-.next-btn {
+.progress-header .next-btn {
   border-radius: 0 8px 8px 0;
 }
 
-.today-btn {
+.progress-header .today-btn {
   background: rgba(0,0,0,0.03);
   font-weight: 500;
   min-width: 60px;
@@ -2218,7 +2198,7 @@
   border-radius: 0;
 }
 
-.nav-btn.animating {
+.progress-header .nav-btn.animating {
   pointer-events: none;
 }
 
@@ -2315,7 +2295,7 @@
   background: var(--bg-primary);
 }
 
-.header-left {
+.timestripe-header .header-left {
   display: flex;
   align-items: center;
 }
@@ -2376,7 +2356,7 @@
   gap: 8px;
 }
 
-.header-icon {
+.header-right .header-icon {
   background: transparent;
   border: none;
   cursor: pointer;
@@ -2392,7 +2372,7 @@
   height: 32px;
 }
 
-.header-icon:hover {
+.header-right .header-icon:hover {
   background: var(--overlay-light);
   color: var(--text-secondary);
   transform: scale(1.05);
@@ -2542,7 +2522,7 @@
   position: relative;
 }
 
-.toolbar-icon {
+.icon-toolbar .toolbar-icon {
   background: transparent;
   border: none;
   cursor: pointer;
@@ -2558,7 +2538,7 @@
   height: 32px;
 }
 
-.toolbar-icon:hover {
+.icon-toolbar .toolbar-icon:hover {
   background: var(--overlay-light);
   color: var(--text-secondary);
 }
@@ -2577,7 +2557,7 @@
   margin-bottom: 8px;
 }
 
-.menu-item {
+.more-menu .menu-item {
   width: 100%;
   background: transparent;
   border: none;
@@ -2593,17 +2573,17 @@
   justify-content: space-between;
 }
 
-.menu-item-text {
+.more-menu .menu-item-text {
   flex: 1;
 }
 
-.menu-item-arrow {
+.more-menu .menu-item-arrow {
   color: var(--text-tertiary);
   font-size: 12px;
   margin-left: 8px;
 }
 
-.menu-item:hover {
+.more-menu .menu-item:hover {
   background: var(--overlay-light);
 }
 
@@ -2856,7 +2836,7 @@
   margin-bottom: 16px;
 }
 
-.subgoal-item {
+.subgoals-list .subgoal-item {
   display: flex;
   align-items: flex-start;
   padding: 12px;
@@ -2867,7 +2847,7 @@
   transition: all 0.15s ease;
 }
 
-.subgoal-item:hover {
+.subgoals-list .subgoal-item:hover {
   border-color: var(--overlay-light);
   box-shadow: 0 2px 8px var(--overlay-light);
 }

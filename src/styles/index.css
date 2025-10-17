@@ -20,7 +20,23 @@ body {
 
 /* Progress-specific styles moved to component CSS (ProgressView.css, ActivityItem.css) to avoid duplication */
 
-/* empty-state/loading/error-state kept in App.css to reduce duplication */
+/* Centralized feedback states to avoid duplication across modules */
+/* Base Empty State */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-state p {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+
+.empty-hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
 
 /* Progress filter/date-range styles moved to ProgressView.css */
 

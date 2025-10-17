@@ -11,13 +11,7 @@
   flex: 1;
 }
 
-.column-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 8px 16px;
-  background-color: var(--bg-primary);
-}
+/* Column header base styles are defined globally; avoid redefining here to prevent conflicts */
 
 /* 三点菜单触发按钮 - 紧凑样式（默认）*/
 .column-sort-menu .sort-menu-trigger {

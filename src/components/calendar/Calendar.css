@@ -331,7 +331,7 @@
   /* 移除固定z-index，让子元素的z-index生效 */
 }
 
-.header-actions {
+.calendar-view .header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -390,19 +390,7 @@
   /* 移除z-index，避免创建stacking context */
 }
 
-.empty-state {
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--text-secondary);
-}
-
-.empty-state p {
-  margin: 8px 0;
-}
-
-.empty-hint {
-  font-size: 12px;
-}
+/* empty-state moved to src/styles/index.css; calendar-specific overrides can scope via .calendar-view .empty-state if needed */
 
 /* 拖放区域样式 - 确保空容器也有拖放区域 */
 .goals-content > div[data-rfd-droppable-context-id],

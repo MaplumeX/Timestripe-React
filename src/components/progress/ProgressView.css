@@ -37,7 +37,7 @@
   margin: 0;
 }
 
-.header-actions {
+.progress-view .header-actions {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -58,12 +58,12 @@
 }
 
 /* Filter Menu Styles - Minimalist Design */
-.filter-menu {
+.progress-view .filter-menu {
   position: relative;
   display: inline-block;
 }
 
-.filter-menu-trigger {
+.progress-view .filter-menu-trigger {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -78,30 +78,30 @@
   min-width: 140px;
 }
 
-.filter-menu-trigger:hover {
+.progress-view .filter-menu-trigger:hover {
   border-color: var(--border-hover);
   background-color: var(--bg-hover);
 }
 
-.filter-icon {
+.progress-view .filter-icon {
   font-size: 14px;
 }
 
-.filter-label {
+.progress-view .filter-label {
   flex: 1;
   font-weight: 400;
 }
 
-.filter-arrow {
+.progress-view .filter-arrow {
   font-size: 10px;
   transition: transform 0.15s ease;
 }
 
-.filter-arrow.open {
+.progress-view .filter-arrow.open {
   transform: rotate(180deg);
 }
 
-.filter-menu-dropdown {
+.progress-view .filter-menu-dropdown {
   position: absolute;
   top: 100%;
   right: 0;
@@ -115,7 +115,7 @@
   overflow: hidden;
 }
 
-.filter-menu-item {
+.progress-view .filter-menu-item {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -132,23 +132,23 @@
   margin: 1px 0;
 }
 
-.filter-menu-item:hover {
+.progress-view .filter-menu-item:hover {
   background-color: var(--bg-hover);
 }
 
-.filter-menu-item.active {
+.progress-view .filter-menu-item.active {
   background-color: var(--bg-hover);
   color: var(--color-info);
   font-weight: 500;
 }
 
-.item-icon {
+.progress-view .item-icon {
   font-size: 14px;
   width: 16px;
   text-align: center;
 }
 
-.item-label {
+.progress-view .item-label {
   flex: 1;
   font-weight: 400;
 }
@@ -195,7 +195,7 @@
   margin-left: 0;
 }
 
-.empty-state {
+.progress-view .empty-state {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -443,7 +443,7 @@
     align-items: flex-start;
   }
   
-  .header-actions {
+  .progress-view .header-actions {
     width: 100%;
     justify-content: flex-end;
   }
