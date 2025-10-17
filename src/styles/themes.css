@@ -41,6 +41,16 @@
   --border-focus: #3B82F6;       /* 聚焦边框 */
   --border-hover: #adb5bd;       /* hover边框 */
   
+  /* === 组件定制变量 === */
+  /* 列分隔线颜色（随主题） */
+  --column-divider: rgba(0, 0, 0, 0.06);
+  /* FAB（筛选悬浮按钮）配色（浅色主题为深色圆形按钮）*/
+  --fab-bg: #282a2f;
+  --fab-border: #282a2f;
+  --fab-fg: #ffffff;
+  --fab-hover-bg: #30343a;
+  --fab-hover-border: #30343a;
+  
   /* === 阴影层级 === */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -102,6 +112,15 @@
   --border-light: #333333;       /* 轻边框 */
   --border-focus: #60a5fa;       /* 聚焦边框 */
   --border-hover: #666666;       /* hover边框 */
+  
+  /* === 组件定制变量（深色主题） === */
+  --column-divider: #292929;
+  /* 深色主题下FAB为浅色按钮 */
+  --fab-bg: #ffffff;
+  --fab-border: #ffffff;
+  --fab-fg: #000000;
+  --fab-hover-bg: #f2f2f2;
+  --fab-hover-border: #f2f2f2;
   
   /* === 阴影层级（深色主题下更深） === */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);

@@ -402,7 +402,7 @@
 .primary-icon-bar {
   width: 68px;
   background-color: var(--bg-tertiary);
-  border-right: 1px solid #292929; /* match column divider base */
+  border-right: 1px solid var(--column-divider); /* theme-driven divider */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -464,7 +464,7 @@
 /* Primary Icon Bar hover行为：悬停时显示抓取光标与名称标签 */
 .primary-icon-bar .icon-button { position: relative; }
 .primary-icon-bar .icon-button:hover { cursor: pointer; }
-.primary-icon-bar .icon-button:hover .icon { cursor: pointer !important; }
+.primary-icon-bar .icon-button:hover .icon { cursor: pointer; }
 .primary-icon-bar .icon-button .icon-label {
   position: absolute;
   left: 50%;
@@ -622,26 +622,11 @@
   max-width: 260px;
   height: 100%;
   background-color: var(--bg-secondary);
-  border-right: 1.5px solid #292929; /* Column divider color override */
+  border-right: 1.5px solid var(--column-divider);
   display: flex;
   flex-direction: column;
 }
-
-/* Theme-specific column divider colors */
-[data-theme="light"] .time-column {
-  border-right-color: rgba(0, 0, 0, .06);
-}
-[data-theme="dark"] .time-column {
-  border-right-color: #292929;
-}
-
-/* Match primary icon bar divider with column divider per theme */
-[data-theme="light"] .primary-icon-bar {
-  border-right-color: rgba(0, 0, 0, .06);
-}
-[data-theme="dark"] .primary-icon-bar {
-  border-right-color: #292929;
-}
+/* Divider colors now driven by --column-divider per theme */
 
 .column-header {
   padding: 8px 16px;
@@ -2065,28 +2050,21 @@
   justify-content: center;
   padding: 0;
   cursor: pointer;
-  border: 1px solid #282a2f;     /* 浅色主题：深灰（非纯黑） */
-  background-color: #282a2f;
-  color: #fff;                    /* 图标白色 */
+  border: 1px solid var(--fab-border);
+  background-color: var(--fab-bg);
+  color: var(--fab-fg);
   line-height: 1;
 }
 
 /* 深色主题：整体白色 */
-[data-theme="dark"] .goal-filter-fab {
-  border-color: #fff;
-  background-color: #fff;
-  color: #000;                    /* 图标黑色 */
-}
+/* 深浅主题色已通过变量 --fab-* 提供 */
 
 .goal-filter-fab:hover {
-  background-color: #30343a;     /* 浅色主题 hover 稍亮 */
-  border-color: #30343a;
+  background-color: var(--fab-hover-bg);
+  border-color: var(--fab-hover-border);
 }
 
-[data-theme="dark"] .goal-filter-fab:hover {
-  background-color: #f2f2f2;
-  border-color: #f2f2f2;
-}
+/* 深浅主题 hover 色通过变量提供 */
 
 .goal-filter-dropdown {
   right: 0;
@@ -2775,7 +2753,7 @@
 }
 
 .drag-handle:hover {
-  opacity: 1 !important;
+  opacity: 1;
   color: var(--text-secondary);
   /* cursor: grab; */
 }
@@ -2786,23 +2764,28 @@
 
 .sortable-goal-item.dragging .drag-handle {
   cursor: grabbing;
-  opacity: 1 !important;
+  opacity: 1;
   color: var(--text-primary);
 }
 
 /* 拖拽预览容器样式 */
 .drag-preview-container .goal-item:not(.has-background) {
-  background-color: var(--bg-hover) !important;
+  background-color: var(--bg-hover);
 }
 
 /* 确保拖拽预览中的子目标也有hover背景色 */
 .drag-preview-container .child-goals .goal-item:not(.has-background) {
-  background-color: var(--bg-hover) !important;
+  background-color: var(--bg-hover);
 }
 
 /* 拖拽预览中保持拖拽句柄的可见性 */
 .drag-preview-container .drag-handle {
-  opacity: 0.6 !important;
+  opacity: 0.6;
+}
+
+/* Ensure hover state wins over parent hover-set opacity */
+.goal-item:hover .drag-handle:hover {
+  opacity: 1;
 }
 
 .hierarchy-toggle:hover {
@@ -3587,7 +3570,7 @@
 [data-theme="dark"] .secondary-sidebar .pinned-goal .goal-horizon,
 [data-theme="dark"] .secondary-sidebar .no-items,
 [data-theme="dark"] .secondary-sidebar .more-items {
-  color: #797978;
+  color: var(--text-secondary);
 }
 
 /* Light theme: Secondary sidebar text color override */
@@ -3602,5 +3585,5 @@
 [data-theme="light"] .secondary-sidebar .pinned-goal .goal-horizon,
 [data-theme="light"] .secondary-sidebar .no-items,
 [data-theme="light"] .secondary-sidebar .more-items {
-  color: #797978;
+  color: var(--text-secondary);
 }

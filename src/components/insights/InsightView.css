@@ -371,9 +371,9 @@
   transition: all 0.2s ease;
 }
 
-.heatmap-cell:hover {
+.activity-heatmap-view .heatmap-cell:hover {
   transform: scale(1.1);
-  border-color: var(--text-secondary) !important;
+  border-color: var(--text-secondary);
 }
 
 .heatmap-cell-empty {

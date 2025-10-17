@@ -600,7 +600,7 @@
   border-radius: 3px;
   font-size: 10px;
   /* 覆盖App.css中的flex-shrink:0，允许在Grid中收缩 */
-  flex-shrink: 1 !important;
+  flex-shrink: 1;
   min-width: 0;
 }
 
@@ -669,9 +669,9 @@
 
 .hover-show-input:hover,
 .hover-show-input:focus-within {
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .day-cell:hover .hover-show-input,
@@ -716,7 +716,7 @@
 
 .time-container .sortable-goal-item.dragging .drag-handle {
   cursor: grabbing;
-  opacity: 1 !important;
+  opacity: 1;
   color: var(--text-primary);
 }
 
