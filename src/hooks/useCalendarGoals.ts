@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Goal } from '../types'
 import { getWeekNumber, matchesTimeContext } from '../utils/goalTimeUtils'
 import { sortGoalsByField } from '../utils/goalSorting'
-import { toDateKey } from '../utils/dateKey'
+import { generateCalendarDayContainerId, generateCalendarWeekContainerId } from '../utils/crossColumnDrag'
 
 interface UseCalendarGoalsProps {
   year: number
@@ -48,7 +48,7 @@ export const useCalendarGoals = ({
     const current = new Date(startDate)
     for (let i = 0; i < 42; i++) {
       const currentDateCopy = new Date(current)
-      const containerId = `day-${toDateKey(currentDateCopy)}`
+      const containerId = generateCalendarDayContainerId(currentDateCopy)
       
       const filteredGoals = dayGoals.filter(goal => 
         !goal.parentId && matchesTimeContext(goal, currentDateCopy, 'day')
@@ -90,7 +90,7 @@ export const useCalendarGoals = ({
     }
     
     weekNumbers.forEach(weekNumber => {
-      const weekContainerId = `week-${year}-${weekNumber}`
+      const weekContainerId = generateCalendarWeekContainerId(year, weekNumber)
       
       const filteredGoals = weekGoals.filter(goal => 
         !goal.parentId && 

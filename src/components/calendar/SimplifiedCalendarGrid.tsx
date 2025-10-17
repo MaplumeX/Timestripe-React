@@ -42,6 +42,11 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
 }) => {
   const today = useMemo(() => new Date(), [])
 
+  // 读取排序状态：仅使用统一的 calendar-* 容器ID
+  const getSortStateFor = (containerId: string): { type: SortType; direction: SortDirection } => {
+    return sortStates[containerId] || { type: 'createdAt', direction: 'asc' }
+  }
+
   // 使用useCalendarData获取布局信息，但不处理目标数据
   const { weeks, monthNames, weekdayHeaders } = useCalendarData({
     year,
@@ -68,7 +73,7 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
             {/* 7个日容器 */}
             {weekData.days.map((dayData: any) => {
               const dayGoals = containerGoals[dayData.containerId] || []
-              const daySortState = sortStates[dayData.containerId] || { type: 'createdAt', direction: 'asc' }
+              const daySortState = getSortStateFor(dayData.containerId)
               
               return (
                 <TimeContainer
@@ -94,7 +99,7 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
             {/* 1个周容器 */}
             {(() => {
               const weekGoals = containerGoals[weekData.weekContainerId] || []
-              const weekSortState = sortStates[weekData.weekContainerId] || { type: 'createdAt', direction: 'asc' }
+              const weekSortState = getSortStateFor(weekData.weekContainerId)
               
               return (
                 <TimeContainer

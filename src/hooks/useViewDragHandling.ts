@@ -101,18 +101,12 @@ export const useViewDragHandling = ({
       return null
     }
     
-    // 处理Calendar视图的容器ID格式 - 新增支持
+    // 处理Calendar视图的容器ID格式（仅采用统一的 calendar-* 前缀）
     if (viewType === 'calendar') {
-      // Calendar 独立视图的容器识别（新前缀）
       if (containerId.startsWith('calendar-year-')) return 'year'
       if (containerId.startsWith('calendar-month-')) return 'monthGoals'
       if (containerId.startsWith('calendar-day-')) return 'calendarDay'
       if (containerId.startsWith('calendar-week-')) return 'calendarWeek'
-
-      // 兼容旧前缀：网格容器仍使用 day-/week-
-      if (containerId.startsWith('day-')) return 'calendarDay'
-      if (containerId.startsWith('week-')) return 'calendarWeek'
-      
       return null
     }
     
@@ -337,7 +331,7 @@ export const useViewDragHandling = ({
           })
           
           if (viewType === 'calendar') {
-            // Calendar视图：无条件按实际容器ID切换为custom，兼容 day-/week- 与 calendar- 前缀
+            // Calendar视图：按实际容器ID切换为 custom
             console.log('📊 Calendar: 调用updateColumnSort', {
               containerId: previewActiveContainer,
               sortType: 'custom',
@@ -392,7 +386,7 @@ export const useViewDragHandling = ({
           })
           
           if (viewType === 'calendar') {
-            // Calendar视图：无条件按实际容器ID切换为custom，兼容 day-/week- 与 calendar- 前缀
+            // Calendar视图：按实际容器ID切换为 custom
             console.log('📊 Calendar: 列内排序调用updateColumnSort', {
               containerId: originalActiveContainer,
               sortType: 'custom',

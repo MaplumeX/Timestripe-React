@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Goal } from '../types'
 import { getWeekNumber, isSameDay, matchesTimeContext } from '../utils/goalTimeUtils'
 import { sortGoalsByField } from '../utils/goalSorting'
-import { toDateKey } from '../utils/dateKey'
+import { generateCalendarDayContainerId, generateCalendarWeekContainerId } from '../utils/crossColumnDrag'
 
 export interface DayData {
   date: Date
@@ -73,7 +73,7 @@ export const useCalendarData = ({
     for (let week = 0; week < 6; week++) {
       const weekStartDate = new Date(current)
       const weekNumber = getWeekNumber(current)
-      const weekContainerId = `week-${weekStartDate.getFullYear()}-${weekNumber}`
+      const weekContainerId = generateCalendarWeekContainerId(weekStartDate.getFullYear(), weekNumber)
       
       // 获取当周的目标数据
       let weekGoalsForWeek: Goal[] = []
@@ -110,7 +110,7 @@ export const useCalendarData = ({
         }
         
         // 生成容器ID
-        const containerId = `day-${toDateKey(currentDateCopy)}`
+        const containerId = generateCalendarDayContainerId(currentDateCopy)
         
         // 获取当天的目标数据
         let dayGoalsForDate: Goal[] = []
