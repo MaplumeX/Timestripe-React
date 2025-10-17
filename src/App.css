@@ -2328,7 +2328,7 @@
   max-width: 300px;
   overflow: hidden;
   text-overflow: ellipsis;
-  var(--bg-primary)-space: nowrap;
+  white-space: nowrap;
 }
 
 /* 面包屑样式 */

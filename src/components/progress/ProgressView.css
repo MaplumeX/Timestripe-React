@@ -384,14 +384,6 @@
   font-weight: 600;
 }
 
-.date-range-arrow {
-  font-size: 10px;
-  transition: transform 0.15s ease;
-}
-
-.date-range-arrow.open {
-  transform: rotate(180deg);
-}
 
 .date-range-dropdown {
   position: absolute;

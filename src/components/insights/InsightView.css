@@ -432,7 +432,7 @@
   text-align: center;
 }
 
-.loading-spinner {
+.insight-view .loading-spinner {
   font-size: 16px;
   color: var(--text-secondary);
 }
