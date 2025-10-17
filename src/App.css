@@ -736,6 +736,8 @@
   cursor: pointer;
 }
 
+/* 保留原生控件外观，避免品牌色填充定制视觉 */
+
 .goal-content {
   flex: 1;
 }
@@ -2437,7 +2439,6 @@
   width: 28px;
   height: 28px;
   cursor: pointer;
-  accent-color: var(--brand-primary);
   transform: scale(1.1);
 }
 
@@ -2880,7 +2881,6 @@
   width: 18px;
   height: 18px;
   cursor: pointer;
-  accent-color: var(--brand-primary);
 }
 
 .subgoal-title-container {

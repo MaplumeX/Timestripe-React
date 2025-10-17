@@ -2,6 +2,8 @@
 
 /* 浅色主题（默认） */
 :root {
+  /* 让原生控件在浅色主题正确渲染 */
+  color-scheme: light;
   /* === 背景层级 === */
   --bg-primary: #ffffff;          /* 主背景 - 白色 */
   --bg-secondary: #f8f9fa;        /* 次要背景 - 浅灰 */
@@ -54,6 +56,8 @@
 
 /* 深色主题 */
 [data-theme="dark"] {
+  /* 让原生控件在深色主题正确渲染，避免白底 */
+  color-scheme: dark;
   /* === 背景层级 === */
   --bg-primary: #202021;          /* 主背景 - 最亮灰 */
   --bg-secondary: #2d2d2d;        /* 次要背景 - 较浅深灰 */
