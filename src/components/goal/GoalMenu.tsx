@@ -65,11 +65,11 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
   }, [onColorChange, onClose])
 
   return (
-    <div className="goal-menu">
+    <div className="c-goal-menu">
       <button 
         ref={menuButtonRef}
         onClick={onToggle}
-        className="goal-menu-btn"
+        className="c-goal-menu__trigger"
         title="More options"
         type="button"
         aria-expanded={isOpen}
@@ -80,7 +80,7 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
       
       {isOpen && (
         <div 
-          className="goal-menu-dropdown"
+          className="c-goal-menu__dropdown"
           style={{
             position: 'fixed',
             top: `${position.top}px`,
@@ -91,7 +91,7 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
         >
           <button 
             onClick={handleEdit}
-            className="menu-item"
+            className="c-goal-menu__item"
             type="button"
             role="menuitem"
           >
@@ -100,7 +100,7 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
           
           <button
             onClick={handleAddSubGoal}
-            className="menu-item"
+            className="c-goal-menu__item"
             type="button"
             role="menuitem"
           >
@@ -111,14 +111,14 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
             ref={colorPickerButtonRef}
             onMouseEnter={onShowColorPicker}
             onMouseLeave={onHideColorPicker}
-            className="menu-item"
+            className="c-goal-menu__item"
             type="button"
             role="menuitem"
             aria-haspopup="menu"
             aria-expanded={showColorPicker}
           >
-            <span className="menu-item-text"><ColorIcon /> Color</span>
-            <span className="menu-item-arrow"><CollapseIcon /></span>
+            <span className="c-goal-menu__item-text"><ColorIcon /> Color</span>
+            <span className="c-goal-menu__item-arrow"><CollapseIcon /></span>
           </button>
           
           <GoalColorPicker
@@ -133,7 +133,7 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
           
           <button 
             onClick={handleDelete}
-            className="menu-item delete"
+            className="c-goal-menu__item c-goal-menu__item--delete"
             type="button"
             role="menuitem"
           >

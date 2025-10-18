@@ -189,8 +189,8 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
       ? 'time-goals day-goals' 
       : 'time-goals week-goals'
     const inputContainerClassName = timeType === 'day' 
-      ? 'time-goal-input-container day-goal-input-container' 
-      : 'time-goal-input-container week-goal-input-container'
+      ? 'c-goal-input__container c-goal-input__container--day' 
+      : 'c-goal-input__container c-goal-input__container--week'
     
     return (
       <div className={goalsClassName}>
@@ -223,7 +223,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
             onGoalCreated={() => {
               // Goal will be automatically refreshed via data context
             }}
-            className="hover-show-input goal-input--compact"
+            className="hover-show-input c-goal-input--compact"
           />
         </div>
       </div>

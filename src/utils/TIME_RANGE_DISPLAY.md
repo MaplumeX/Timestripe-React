@@ -121,9 +121,9 @@ const renderBreadcrumb = () => {
 // 在目标列表中显示时间范围
 function GoalListItem({ goal }) {
   return (
-    <div className="goal-item">
-      <span className="goal-title">{goal.title}</span>
-      <span className="goal-time-range">
+    <div className="c-goal">
+      <span className="c-goal__title">{goal.title}</span>
+      <span className="c-goal__time-range">
         {generateShortTimeRangeDisplay(goal)}
       </span>
     </div>
@@ -139,9 +139,9 @@ function GoalCard({ goal }) {
   const timeTheme = getTimeRangeTheme(goal)
   
   return (
-    <div className={`goal-card goal-card--${timeTheme}`}>
+    <div className={`c-goal-card c-goal-card--${timeTheme}`}>
       <h3>{goal.title}</h3>
-      <div className="goal-meta">
+      <div className="c-goal-card__meta">
         <span className="time-range">
           {generateTimeRangeDisplay(goal)}
         </span>
@@ -155,9 +155,9 @@ function GoalCard({ goal }) {
 
 ```css
 /* 不同时间精度的颜色主题 */
-.goal-card--day { border-left: 4px solid #10b981; }
-.goal-card--week { border-left: 4px solid #3b82f6; }
-.goal-card--month { border-left: 4px solid #8b5cf6; }
+.c-goal-card--day { border-left: 4px solid #10b981; }
+.c-goal-card--week { border-left: 4px solid #3b82f6; }
+.c-goal-card--month { border-left: 4px solid #8b5cf6; }
 .goal-card--year { border-left: 4px solid #f59e0b; }
 
 /* 面包屑当前项突出显示 */

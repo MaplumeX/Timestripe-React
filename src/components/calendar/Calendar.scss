@@ -212,7 +212,7 @@
   margin-left: auto; 
 }
 
-.time-goal-input-container {
+.c-goal-input__container {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -364,8 +364,8 @@
   visibility: visible;
 }
 
-.yearly-goals-panel .goal-item,
-.monthly-goals-panel .goal-item {
+.yearly-goals-panel .c-goal,
+.monthly-goals-panel .c-goal {
   margin: 4px 0;
   border-radius: 8px;
   transition: all 0.2s ease;
@@ -373,8 +373,8 @@
   
 }
 
-.yearly-goals-panel .goal-item:hover,
-.monthly-goals-panel .goal-item:hover {
+.yearly-goals-panel .c-goal:hover,
+.monthly-goals-panel .c-goal:hover {
   background-color: var(--bg-secondary);
 }
 
@@ -509,7 +509,7 @@
   min-width: 0;
 }
 
-.day-goals .goal-item {
+.day-goals .c-goal {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -518,12 +518,12 @@
   line-height: 1.2;
 }
 
-.day-goals .goal-checkbox input {
+.day-goals .c-goal__checkbox input {
   width: 12px;
   height: 12px;
 }
 
-.day-goals .goal-title {
+.day-goals .c-goal__title {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -536,7 +536,7 @@
   min-width: 0;
 }
 
-.day-goals .goal-title.completed {
+.day-goals .c-goal__title.completed {
   text-decoration: line-through;
   opacity: 0.6;
 }
@@ -616,18 +616,18 @@
   }
 }
 
-.time-container .time-goals .goal-item {
+.time-container .time-goals .c-goal {
   animation: goal-fade-in 0.2s ease-out;
   margin-bottom: 1px;
   padding: 4px 1px;
   font-size: 12px;
 }
 
-.time-container .sortable-goal-item {
+.time-container .c-sortable-goal {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.time-container .sortable-goal-item.dragging .drag-handle {
+.time-container .c-sortable-goal.c-sortable-goal--dragging .c-goal__drag-handle {
   cursor: grabbing;
   opacity: 1;
   color: var(--text-primary);
@@ -705,45 +705,45 @@
   }
 }
 
-.day-goals .goal-input--compact .goal-input-trigger {
+.day-goals .c-goal-input--compact .c-goal-input__trigger {
   padding: 2px;
   border-radius: 3px;
 }
 
-.day-goals .goal-input--compact .add-checkbox {
+.day-goals .c-goal-input--compact .c-goal-input__checkbox-add {
   width: 12px;
   height: 12px;
 }
 
-.day-goals .goal-input--compact .placeholder-text {
+.day-goals .c-goal-input--compact .c-goal-input__placeholder {
   font-size: 10px;
   line-height: 1.1;
   height: 12px;
 }
 
-.day-goals .goal-input--compact .goal-title-input {
+.day-goals .c-goal-input--compact .c-goal-input__title {
   font-size: 10px;
   line-height: 1.1;
   height: 12px;
 }
 
-.week-goals .goal-input--compact .goal-input-trigger {
+.week-goals .c-goal-input--compact .c-goal-input__trigger {
   padding: 1px 3px;
   border-radius: 2px;
 }
 
-.week-goals .goal-input--compact .add-checkbox {
+.week-goals .c-goal-input--compact .c-goal-input__checkbox-add {
   width: 8px;
   height: 8px;
 }
 
-.week-goals .goal-input--compact .placeholder-text {
+.week-goals .c-goal-input--compact .c-goal-input__placeholder {
   font-size: 8px;
   line-height: 1;
   height: 10px;
 }
 
-.week-goals .goal-input--compact .goal-title-input {
+.week-goals .c-goal-input--compact .c-goal-input__title {
   font-size: 8px;
   line-height: 1;
   height: 10px;
@@ -753,7 +753,7 @@
   margin: 1px 0;
 }
 
-.compact-goal-item .goal-item {
+.compact-goal-item .c-goal {
   padding: 2px 4px;
   font-size: 10px;
   line-height: 1.2;
@@ -761,18 +761,18 @@
   min-height: 16px;
 }
 
-.compact-goal-item .goal-content {
+.compact-goal-item .c-goal__content {
   padding: 1px 2px;
   flex: 1;
   overflow: hidden;
 }
 
-.compact-goal-item .goal-title-row {
+.compact-goal-item .c-goal__title-row {
   gap: 2px;
   align-items: center;
 }
 
-.compact-goal-item .goal-title {
+.compact-goal-item .c-goal__title {
   font-size: 9px;
   line-height: 1.1;
   overflow: hidden;
@@ -781,28 +781,28 @@
   flex: 1;
 }
 
-.compact-goal-item .goal-checkbox input {
+.compact-goal-item .c-goal__checkbox input {
   width: 10px;
   height: 10px;
   flex-shrink: 0;
 }
 
-.compact-goal-item .drag-handle {
+.compact-goal-item .c-goal__drag-handle {
   display: none;
 }
 
-.compact-goal-item .goal-hierarchy-controls {
+.compact-goal-item .c-goal__hierarchy {
   width: 12px;
   flex-shrink: 0;
 }
 
-.compact-goal-item .goal-actions {
+.compact-goal-item .c-goal__actions {
   opacity: 0;
   transition: opacity 0.2s ease;
   flex-shrink: 0;
 }
 
-.compact-goal-item:hover .goal-actions {
+.compact-goal-item:hover .c-goal__actions {
   opacity: 1;
 }
 
@@ -810,7 +810,7 @@
   margin: 1px 0;
 }
 
-.week-goals .compact-goal-item .goal-item {
+.week-goals .compact-goal-item .c-goal {
   padding: 1px 3px;
   font-size: 8px;
   line-height: 1.1;
@@ -818,7 +818,7 @@
   min-height: 12px;
 }
 
-.week-goals .compact-goal-item .goal-title {
+.week-goals .compact-goal-item .c-goal__title {
   font-size: 8px;
   line-height: 1;
   overflow: hidden;
@@ -826,12 +826,12 @@
   white-space: nowrap;
 }
 
-.week-goals .compact-goal-item .goal-checkbox input {
+.week-goals .compact-goal-item .c-goal__checkbox input {
   width: 8px;
   height: 8px;
 }
 
-.week-goals .compact-goal-item .drag-handle {
+.week-goals .compact-goal-item .c-goal__drag-handle {
   display: none;
 }
 
@@ -899,7 +899,7 @@
   display: none;
 }
 
-.calendar-view .goal-item {
+.calendar-view .c-goal {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -907,28 +907,28 @@
   border-bottom: 1px solid var(--border-light);
 }
 
-.calendar-view .goal-item:last-child {
+.calendar-view .c-goal:last-child {
   border-bottom: none;
 }
 
-.calendar-view .goal-checkbox {
+.calendar-view .c-goal__checkbox {
   margin-top: 2px;
   cursor: pointer;
 }
 
-.calendar-view .goal-title {
+.calendar-view .c-goal__title {
   flex: 1;
   font-size: 14px;
   line-height: 1.4;
   color: var(--text-primary);
 }
 
-.calendar-view .goal-title.completed {
+.calendar-view .c-goal__title.completed {
   text-decoration: line-through;
   color: var(--text-secondary);
 }
 
-.calendar-view .goal-description {
+.calendar-view .c-goal__description {
   font-size: 12px;
   color: var(--text-secondary);
   margin-top: 4px;
@@ -940,7 +940,7 @@
   
 }
 
-.sortable-goal-item.in-calendar-grid {
+.c-sortable-goal.c-sortable-goal--in-grid {
   
   position: relative;
   
@@ -952,7 +952,7 @@
   min-width: 0;
 }
 
-.sortable-goal-item.in-calendar-grid.dragging {
+.c-sortable-goal.c-sortable-goal--in-grid.c-sortable-goal--dragging {
   
   visibility: hidden;
   
@@ -961,7 +961,7 @@
   transform: none !important;
 }
 
-.sortable-goal-item.in-calendar-grid[data-dnd-sortable-over] {
+.c-sortable-goal.c-sortable-goal--in-grid[data-dnd-sortable-over] {
   
   background-color: var(--bg-hover, rgba(0, 123, 255, 0.05));
   
@@ -1000,26 +1000,26 @@
   transition: all 0.2s ease;
 }
 
-.sortable-goal-item.in-calendar-grid .drag-handle {
+.c-sortable-goal.c-sortable-goal--in-grid .c-goal__drag-handle {
   
   opacity: 0.6;
   transition: opacity 0.2s ease;
 }
 
-.calendar-grid .goal-item,
-.calendar-grid .goal-content,
-.calendar-grid .goal-title-row,
-.calendar-grid .goal-actions,
-.calendar-grid .child-goals,
-.calendar-grid .subgoals-list,
-.calendar-grid .subgoal-item,
-.calendar-grid .subgoal-title-container {
+.calendar-grid .c-goal,
+.calendar-grid .c-goal__content,
+.calendar-grid .c-goal__title-row,
+.calendar-grid .c-goal__actions,
+.calendar-grid .c-goal__children,
+.calendar-grid .c-subgoal-list,
+.calendar-grid .c-subgoal,
+.calendar-grid .c-subgoal__title-container {
   min-width: 0;
   max-width: 100%;
 }
 
-.calendar-grid .goal-title,
-.calendar-grid .subgoal-title {
+.calendar-grid .c-goal__title,
+.calendar-grid .c-subgoal__title {
   
   white-space: normal;
   overflow-wrap: anywhere; 
@@ -1027,26 +1027,26 @@
   min-width: 0;
 }
 
-.calendar-grid .day-goals .goal-item {
+.calendar-grid .day-goals .c-goal {
   align-items: flex-start;
 }
 
-.sortable-goal-item.in-calendar-grid:hover .drag-handle,
-.sortable-goal-item.in-calendar-grid .drag-handle:focus {
+.c-sortable-goal.c-sortable-goal--in-grid:hover .c-goal__drag-handle,
+.c-sortable-goal.c-sortable-goal--in-grid .c-goal__drag-handle:focus {
   opacity: 1;
 }
 
-.calendar-grid:has(.sortable-goal-item.in-calendar-grid.dragging) {
+.calendar-grid:has(.c-sortable-goal.c-sortable-goal--in-grid.c-sortable-goal--dragging) {
   cursor: grabbing;
 }
 
 @supports (display: grid) {
-  .sortable-goal-item.in-calendar-grid {
+  .c-sortable-goal.c-sortable-goal--in-grid {
     
     contain: layout style;
   }
 
-  .sortable-goal-item.in-calendar-grid.dragging {
+  .c-sortable-goal.c-sortable-goal--in-grid.c-sortable-goal--dragging {
     
     contain: none;
   }
