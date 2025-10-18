@@ -10,7 +10,7 @@ import { NotificationProvider } from './contexts/NotificationContext'
 import { SyncProvider } from './contexts/SyncContext'
 import { AuthProvider } from './contexts/AuthContext'
 import { ActiveModule, ActiveView, Goal } from './types'
-import './App.css'
+import './App.scss'
 
 function AppWithData() {
   const [activeModule, setActiveModule] = useState<ActiveModule>('horizons')

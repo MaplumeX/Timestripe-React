@@ -1,6 +1,3 @@
-/* ===== 导入主题系统 ===== */
-@import './styles/themes.css';
-
 /* ===== 图标系统样式 ===== */
 
 /* 图标CSS变量定义 */
@@ -989,7 +986,7 @@
   height: 100%;
 }
 
-/* empty-state moved to src/styles/index.css */
+/* empty-state moved to src/styles/index.scss */
 
 .curation-item {
   background-color: var(--bg-primary);

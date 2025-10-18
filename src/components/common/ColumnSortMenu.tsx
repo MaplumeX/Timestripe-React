@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { SortType, SortDirection, getSortTypeDisplayName } from '../../utils/goalSorting'
 import { getSortPreviewText } from '../../utils/sortPreviewTexts'
-import './ColumnSortMenu.css'
+import './ColumnSortMenu.scss'
 
 interface ColumnSortMenuProps {
   currentSort: SortType

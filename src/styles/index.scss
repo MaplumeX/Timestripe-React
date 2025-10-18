@@ -1,3 +1,5 @@
+@use './themes.scss';
+
 * {
   margin: 0;
   padding: 0;
@@ -213,7 +215,7 @@ body {
   margin: 0;
 }
 
-/* empty state styles centralized in App.css */
+/* empty state styles centralized in App.scss */
 
 .pinned-goals-list {
   display: flex;
@@ -574,4 +576,4 @@ body {
   }
 }
 
-/* Secondary sidebar theme overrides centralized in App.css */
+/* Secondary sidebar theme overrides centralized in App.scss */

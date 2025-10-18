@@ -50,8 +50,8 @@
 ## 入口与启动
 
 ### 样式加载顺序
-1. `src/styles/index.css` - 全局基础样式
-2. `src/styles/themes.css` - 主题系统定义
+1. `src/styles/index.scss` - 全局基础样式（Sass）
+2. `src/styles/themes.scss` - 主题系统定义（Sass）
 3. 组件级CSS模块 - 特定功能样式
 
 ### 主题初始化
@@ -96,12 +96,12 @@ interface ThemeSystem {
 
 ### 1. 分层样式策略
 ```
-全局样式 (index.css)
+全局样式 (index.scss)
 ├── 重置样式 (CSS Reset)
 ├── 基础排版 (Typography)
 └── 布局容器 (Layout Containers)
 
-主题系统 (themes.css)
+主题系统 (themes.scss)
 ├── 颜色变量定义
 ├── 阴影层级定义
 └── 主题切换动画
@@ -142,7 +142,7 @@ interface ThemeSystem {
 ## 常见问题 (FAQ)
 
 ### Q: 如何添加新的主题色？
-A: 在 `themes.css` 中添加CSS变量定义，并在两个主题中都提供对应的颜色值。
+A: 在 `themes.scss` 中添加CSS变量定义，并在两个主题中都提供对应的颜色值。
 
 ### Q: 组件如何获取动态主题色？
 A: 使用 `themeUtils.getThemeColor()` 函数动态获取CSS变量值。
@@ -154,8 +154,8 @@ A: 使用CSS变量而非硬编码颜色值，避免使用固定的颜色常量�
 
 ```
 src/styles/
-├── index.css          # 全局样式与Progress模块样式
-├── themes.css         # 主题系统定义
+├── index.scss         # 全局样式
+├── themes.scss        # 主题系统定义
 └── CLAUDE.md         # 本文档
 
 相关工具:

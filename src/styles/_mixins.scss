@@ -1,0 +1,41 @@
+@use './_variables' as v;
+
+// 隐藏滚动条但保持可滚动
+@mixin hide-scrollbar {
+  -ms-overflow-style: none; // IE/Edge
+  scrollbar-width: none; // Firefox
+  &::-webkit-scrollbar {
+    display: none; // Chrome/Safari/Opera
+  }
+}
+
+// 统一下拉面板容器样式（阴影、圆角、边框）
+@mixin dropdown-surface {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  border-radius: v.$radius-8;
+  box-shadow: var(--shadow-lg);
+}
+
+// 焦点可见环（对齐主题变量）
+@mixin focus-ring($offset: -2px) {
+  outline: 2px solid var(--border-focus);
+  outline-offset: $offset;
+}
+
+// 按钮基础重置
+@mixin button-reset {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+// 单行省略
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+

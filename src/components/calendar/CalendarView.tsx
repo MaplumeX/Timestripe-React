@@ -17,7 +17,7 @@ import { GoalDragOverlay } from '../common/GoalDragOverlay'
 import { GoalFilterFab } from '../common/GoalFilterFab'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useCalendarContainerGoals } from '../../hooks/useCalendarContainerGoals'
-import './Calendar.css'
+import './Calendar.scss'
 
 interface CalendarViewProps {
   selectedDate?: Date
