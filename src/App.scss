@@ -637,15 +637,9 @@
 }
 
 .time-column .goal-item {
-  display: flex;
-  align-items: center;
-  padding: 6px 1px;
+  @include m.list-item(6px, 1px, 8px);
   margin-bottom: 2px;
-  background-color: var(--bg-primary);
-  border-radius: 8px;
-  border: 1px solid transparent;
   cursor: pointer;
-  box-sizing: border-box;
 }
 
 .time-column .goal-item:not(:hover):not(.menu-open) {
@@ -966,9 +960,7 @@
 }
 
 .curation-item {
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: 8px;
+  @include m.card-surface(8px);
   padding: 16px;
   margin-bottom: 12px;
 }
@@ -1118,9 +1110,7 @@
 }
 
 .board-item {
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: 8px;
+  @include m.card-surface(8px);
   padding: 16px;
   margin-bottom: 12px;
 }
@@ -2710,14 +2700,8 @@
 
 /* Drag overlay 预览：保证与原项外观一致（避免因全局作用域收敛导致退化） */
 .drag-preview-container .goal-item {
-  display: flex;
-  align-items: center;
-  padding: 6px 1px;
+  @include m.list-item(6px, 1px, 8px);
   margin-bottom: 2px;
-  background-color: var(--bg-primary);
-  border-radius: 8px;
-  border: 1px solid transparent;
-  box-sizing: border-box;
 }
 
 .hierarchy-toggle:hover {

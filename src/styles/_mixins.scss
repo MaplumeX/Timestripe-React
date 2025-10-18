@@ -41,3 +41,43 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 卡片/面板表面：背景 + 边框 + 圆角 + 阴影 */
+@mixin card-surface($radius: v.$radius-12) {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: $radius;
+  box-shadow: var(--shadow-sm);
+}
+
+/* 列表项基线：用于行型卡片（如 goal-item） */
+@mixin list-item(
+  $py: 6px,
+  $px: 1px,
+  $radius: v.$radius-8,
+  $bg: var(--bg-primary)
+) {
+  display: flex;
+  align-items: center;
+  padding: $py $px;
+  background-color: $bg;
+  border-radius: $radius;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+/* 悬浮显隐：基础与可见两种状态（组合使用） */
+@mixin hover-reveal-base {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  transform: translateY(2px);
+}
+
+@mixin hover-reveal-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: translateY(0);
+}

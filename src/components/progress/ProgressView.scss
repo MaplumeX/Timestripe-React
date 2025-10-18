@@ -129,7 +129,7 @@
 .progress-view .date-range-item:hover { background-color: var(--bg-hover); }
 .progress-view .date-range-item.active { background-color: var(--bg-hover); color: var(--color-info); }
 
-@media (max-width: 768px) {
+@media (max-width: #{v.$bp-md}) {
   .progress-view { padding: 12px; }
   .progress-header { flex-direction: column; gap: 12px; align-items: flex-start; }
   .progress-view .header-actions { width: 100%; justify-content: flex-end; }

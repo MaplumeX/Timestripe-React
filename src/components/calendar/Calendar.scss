@@ -261,16 +261,13 @@
 
 .yearly-goals-panel,
 .monthly-goals-panel {
-  background: var(--bg-primary);
-  border-radius: 12px;
-  padding: 12px;
-  box-shadow: var(--shadow-sm);
+  @include m.card-surface(12px);
   display: flex;
   flex-direction: column;
   min-height: 80px;
   position: relative;
-  
-  overflow: visible; 
+  overflow: visible;
+  padding: 12px;
 }
 
 .panel-header {
@@ -402,15 +399,12 @@
 }
 
 .calendar-grid {
+  @include m.card-surface(12px);
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--bg-primary);
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
   position: relative;
-  
+  padding: 16px;
   width: 100%;
   min-width: 0;
 }
@@ -582,26 +576,18 @@
 }
 
 .calendar-view .hover-show-input {
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.2s ease;
+  @include m.hover-reveal-base;
   width: 100%;
-  visibility: hidden;
-  transform: translateY(2px);
 }
 
 .calendar-view .yearly-goals-panel:hover .hover-show-input,
 .calendar-view .monthly-goals-panel:hover .hover-show-input {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+  @include m.hover-reveal-visible;
 }
 
 .calendar-view .hover-show-input:hover,
 .calendar-view .hover-show-input:focus-within {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+  @include m.hover-reveal-visible;
 }
 
 .calendar-view .day-cell:hover .hover-show-input,
@@ -647,7 +633,7 @@
   color: var(--text-primary);
 }
 
-@media (max-width: 1200px) {
+@media (max-width: #{v.$bp-xl}) {
   .calendar-view {
     padding: 16px;
     gap: 16px;
@@ -659,7 +645,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: #{v.$bp-md}) {
   .calendar-view {
     padding: 12px;
     gap: 12px;

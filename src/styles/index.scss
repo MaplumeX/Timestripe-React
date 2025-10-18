@@ -1,6 +1,7 @@
 /* 全局基础样式入口：主题变量与页面基线 */
 @use './themes.scss';
 @use './_mixins' as m;
+@use './_variables' as v;
 
 /* Reset 基线 */
 * {
@@ -382,7 +383,7 @@ body {
   color: var(--text-secondary);
 }
 
-@media (max-width: 768px) {
+@media (max-width: #{v.$bp-md}) {
   .pinned-goals-modal {
     width: 95vw;
     max-height: 85vh;
@@ -474,7 +475,7 @@ body {
 }
 
 .notification--info {
-  border-left-color: var(--info-color);
+  border-left-color: var(--color-info);
 }
 
 .notification__icon {
@@ -520,7 +521,7 @@ body {
   color: var(--text-secondary);
 }
 
-@media (max-width: 768px) {
+@media (max-width: #{v.$bp-md}) {
   .notification-manager {
     left: 16px;
     right: 16px;
