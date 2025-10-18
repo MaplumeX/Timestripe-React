@@ -221,23 +221,23 @@
   margin-top: 2px;
 }
 
-.time-container:hover .hover-show-input {
+.calendar-view .time-container:hover .hover-show-input {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 
-.time-container:hover .hover-show-input,
-.hover-show-input:hover,
-.hover-show-input:focus-within {
+.calendar-view .time-container:hover .hover-show-input,
+.calendar-view .hover-show-input:hover,
+.calendar-view .hover-show-input:focus-within {
   transform: translateY(0);
 }
 
-.time-container .hover-show-input {
+.calendar-view .time-container .hover-show-input {
   font-size: 10px;
 }
 
-.time-container .hover-show-input input {
+.calendar-view .time-container .hover-show-input input {
   font-size: 10px;
   padding: 3px 6px;
   min-height: 20px;
@@ -290,7 +290,7 @@
   
 }
 
-.nav-btn {
+.calendar-view .nav-btn {
   background: none;
   border: none;
   font-size: 18px;
@@ -301,12 +301,12 @@
   transition: all 0.2s ease;
 }
 
-.nav-btn:hover {
+.calendar-view .nav-btn:hover {
   background-color: var(--bg-hover);
   color: var(--text-primary);
 }
 
-.nav-btn:disabled {
+.calendar-view .nav-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -388,13 +388,13 @@
   padding: 4px 0;
 }
 
-.yearly-goals-panel .hover-show-input,
-.monthly-goals-panel .hover-show-input {
+.calendar-view .yearly-goals-panel .hover-show-input,
+.calendar-view .monthly-goals-panel .hover-show-input {
   font-size: 14px;
 }
 
-.yearly-goals-panel .hover-show-input input,
-.monthly-goals-panel .hover-show-input input {
+.calendar-view .yearly-goals-panel .hover-show-input input,
+.calendar-view .monthly-goals-panel .hover-show-input input {
   font-size: 14px;
   padding: 8px 12px;
   min-height: 32px;
@@ -581,7 +581,7 @@
   width: 100%;
 }
 
-.hover-show-input {
+.calendar-view .hover-show-input {
   opacity: 0;
   pointer-events: none;
   transition: all 0.2s ease;
@@ -590,30 +590,30 @@
   transform: translateY(2px);
 }
 
-.yearly-goals-panel:hover .hover-show-input,
-.monthly-goals-panel:hover .hover-show-input {
+.calendar-view .yearly-goals-panel:hover .hover-show-input,
+.calendar-view .monthly-goals-panel:hover .hover-show-input {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 
-.hover-show-input:hover,
-.hover-show-input:focus-within {
+.calendar-view .hover-show-input:hover,
+.calendar-view .hover-show-input:focus-within {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 
-.day-cell:hover .hover-show-input,
-.yearly-goals-panel:hover .hover-show-input,
-.monthly-goals-panel:hover .hover-show-input,
-.week-indicator:hover .hover-show-input,
-.hover-show-input:hover,
-.hover-show-input:focus-within {
+.calendar-view .day-cell:hover .hover-show-input,
+.calendar-view .yearly-goals-panel:hover .hover-show-input,
+.calendar-view .monthly-goals-panel:hover .hover-show-input,
+.calendar-view .week-indicator:hover .hover-show-input,
+.calendar-view .hover-show-input:hover,
+.calendar-view .hover-show-input:focus-within {
   transform: translateY(0);
 }
 
-.hover-show-input input:focus {
+.calendar-view .hover-show-input input:focus {
   outline: 2px solid var(--color-info);
   outline-offset: -2px;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
@@ -708,11 +708,11 @@
     font-size: 8px;
   }
 
-  .time-container .hover-show-input {
+  .calendar-view .time-container .hover-show-input {
     font-size: 9px;
   }
 
-  .time-container .hover-show-input input {
+  .calendar-view .time-container .hover-show-input input {
     font-size: 9px;
     padding: 2px 4px;
     min-height: 18px;
@@ -886,7 +886,7 @@
   --show-goal-count: inline-block;
 }
 
-.more-goals-indicator {
+.calendar-view .more-goals-indicator {
   font-size: 9px;
   color: var(--text-secondary);
   text-align: center;
@@ -894,7 +894,7 @@
   font-style: italic;
 }
 
-.day-goals .more-goals-indicator {
+.calendar-view .day-goals .more-goals-indicator {
   font-size: 8px;
   color: var(--text-secondary);
   text-align: center;

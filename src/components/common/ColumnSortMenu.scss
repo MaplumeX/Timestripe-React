@@ -135,6 +135,13 @@
   visibility: visible;
 }
 
+/* 自身作用域内的可见性控制：减少对外部容器的耦合 */
+.column-sort-menu:hover .sort-menu-trigger,
+.column-sort-menu:focus-within .sort-menu-trigger {
+  opacity: 1;
+  visibility: visible;
+}
+
 .column-sort-menu .sort-option:focus,
 .column-sort-menu .direction-btn:focus {
   outline: 2px solid var(--border-focus);
@@ -150,4 +157,3 @@
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-

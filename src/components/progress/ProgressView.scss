@@ -68,44 +68,44 @@
   .item-label { flex: 1; font-weight: 400; }
 }
 
-.item-checkbox { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-right: 2px; }
-.checkbox-icon {
+.progress-view .item-checkbox { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-right: 2px; }
+.progress-view .checkbox-icon {
   display: flex; align-items: center; justify-content: center; width: 14px; height: 14px;
   border: 2px solid var(--border-primary); border-radius: 3px; font-size: 10px; color: var(--text-primary);
   background-color: var(--bg-primary); transition: all 0.15s ease;
 }
-.checkbox-icon.checked { background-color: var(--color-info); border-color: var(--color-info); }
-.filter-menu-item:hover .checkbox-icon:not(.checked) { border-color: var(--color-info); background-color: var(--bg-hover); }
+.progress-view .checkbox-icon.checked { background-color: var(--color-info); border-color: var(--color-info); }
+.progress-view .filter-menu-item:hover .checkbox-icon:not(.checked) { border-color: var(--color-info); background-color: var(--bg-hover); }
 
-.activity-timeline { padding-left: 0; margin-left: 0; }
+.progress-view .activity-timeline { padding-left: 0; margin-left: 0; }
 
 .progress-view .empty-state { display: flex; align-items: center; justify-content: center; height: 80px; color: var(--text-tertiary); font-size: 12px; text-align: center; }
-.empty-message { padding: 8px; background-color: transparent; border: none; font-size: 11px; color: var(--text-tertiary); }
+.progress-view .empty-message { padding: 8px; background-color: transparent; border: none; font-size: 11px; color: var(--text-tertiary); }
 
-.date-range-menu { position: relative; display: inline-block; }
-.date-range-trigger {
+.progress-view .date-range-menu { position: relative; display: inline-block; }
+.progress-view .date-range-trigger {
   display: flex; align-items: center; gap: 6px; padding: 6px 10px;
   border: 1px solid var(--border-primary); border-radius: 4px; background-color: var(--bg-primary);
   cursor: pointer; font-size: 12px; color: var(--text-secondary); transition: all 0.15s ease; min-width: 120px;
   &:focus { @include m.focus-ring(0); }
 }
-.date-range-trigger:hover { border-color: var(--border-hover); background-color: var(--bg-hover); }
-.date-range-icon { font-size: 14px; }
-.date-range-label { flex: 1; font-weight: 400; }
-.date-range-arrow { font-size: 10px; transition: transform 0.15s ease; }
-.date-range-arrow.open { transform: rotate(180deg); }
+.progress-view .date-range-trigger:hover { border-color: var(--border-hover); background-color: var(--bg-hover); }
+.progress-view .date-range-icon { font-size: 14px; }
+.progress-view .date-range-label { flex: 1; font-weight: 400; }
+.progress-view .date-range-arrow { font-size: 10px; transition: transform 0.15s ease; }
+.progress-view .date-range-arrow.open { transform: rotate(180deg); }
 
-.custom-date-picker { background-color: var(--bg-secondary); border: 1px solid var(--border-secondary); border-radius: 8px; padding: 16px; margin-top: 8px; }
-.custom-date-header { margin-bottom: 16px; }
-.custom-date-header h4 { font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 0; }
-.custom-date-content { display: flex; gap: 16px; margin-bottom: 16px; }
-.date-input-group { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.date-input-group label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
-.date-input-group input { padding: 8px 12px; border: 1px solid var(--border-primary); border-radius: 4px; font-size: 14px; outline: none; background-color: var(--bg-primary); color: var(--text-primary); }
-.date-input-group input:focus { border-color: var(--color-info); }
-[data-theme='dark'] .date-input-group input::-webkit-calendar-picker-indicator { filter: invert(1) brightness(0.9); }
-.date-input-group input::placeholder { color: var(--text-placeholder); }
-.custom-date-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.progress-view .custom-date-picker { background-color: var(--bg-secondary); border: 1px solid var(--border-secondary); border-radius: 8px; padding: 16px; margin-top: 8px; }
+.progress-view .custom-date-header { margin-bottom: 16px; }
+.progress-view .custom-date-header h4 { font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 0; }
+.progress-view .custom-date-content { display: flex; gap: 16px; margin-bottom: 16px; }
+.progress-view .date-input-group { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.progress-view .date-input-group label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.progress-view .date-input-group input { padding: 8px 12px; border: 1px solid var(--border-primary); border-radius: 4px; font-size: 14px; outline: none; background-color: var(--bg-primary); color: var(--text-primary); }
+.progress-view .date-input-group input:focus { border-color: var(--color-info); }
+[data-theme='dark'] .progress-view .date-input-group input::-webkit-calendar-picker-indicator { filter: invert(1) brightness(0.9); }
+.progress-view .date-input-group input::placeholder { color: var(--text-placeholder); }
+.progress-view .custom-date-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .progress-view .cancel-btn {
   padding: 8px 16px; border: 1px solid var(--border-primary); background-color: var(--bg-primary);
@@ -120,23 +120,22 @@
   &:disabled { background-color: var(--bg-secondary); border-color: var(--border-secondary); cursor: not-allowed; }
 }
 
-.current-filter-info { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background-color: var(--bg-secondary); border-radius: 4px; font-size: 12px; }
-.current-filter-info .filter-label { font-weight: 500; color: var(--color-info); }
-.current-filter-info .filter-range { color: var(--color-info); font-weight: 600; }
+.progress-view .current-filter-info { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background-color: var(--bg-secondary); border-radius: 4px; font-size: 12px; }
+.progress-view .current-filter-info .filter-label { font-weight: 500; color: var(--color-info); }
+.progress-view .current-filter-info .filter-range { color: var(--color-info); font-weight: 600; }
 
-.date-range-dropdown { position: absolute; top: 100%; right: 0; margin-top: 2px; @include m.dropdown-surface; min-width: 160px; max-height: 300px; overflow-y: auto; z-index: 1000; @include m.hide-scrollbar; }
-.date-range-item { display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 10px; border: none; background: none; text-align: left; cursor: pointer; font-size: 12px; color: var(--text-secondary); transition: background-color 0.15s ease; &:focus { @include m.focus-ring(-2px); } }
-.date-range-item:hover { background-color: var(--bg-hover); }
-.date-range-item.active { background-color: var(--bg-hover); color: var(--color-info); }
+.progress-view .date-range-dropdown { position: absolute; top: 100%; right: 0; margin-top: 2px; @include m.dropdown-surface; min-width: 160px; max-height: 300px; overflow-y: auto; z-index: 1000; @include m.hide-scrollbar; }
+.progress-view .date-range-item { display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 10px; border: none; background: none; text-align: left; cursor: pointer; font-size: 12px; color: var(--text-secondary); transition: background-color 0.15s ease; &:focus { @include m.focus-ring(-2px); } }
+.progress-view .date-range-item:hover { background-color: var(--bg-hover); }
+.progress-view .date-range-item.active { background-color: var(--bg-hover); color: var(--color-info); }
 
 @media (max-width: 768px) {
   .progress-view { padding: 12px; }
   .progress-header { flex-direction: column; gap: 12px; align-items: flex-start; }
   .progress-view .header-actions { width: 100%; justify-content: flex-end; }
-  .filter-menu-trigger { min-width: 100px; font-size: 11px; }
-  .filter-menu-dropdown { min-width: 140px; }
-  .date-range-trigger { min-width: 100px; font-size: 11px; }
-  .date-range-dropdown { min-width: 140px; }
-  .custom-date-content { flex-direction: column; gap: 12px; }
+  .progress-view .filter-menu-trigger { min-width: 100px; font-size: 11px; }
+  .progress-view .filter-menu-dropdown { min-width: 140px; }
+  .progress-view .date-range-trigger { min-width: 100px; font-size: 11px; }
+  .progress-view .date-range-dropdown { min-width: 140px; }
+  .progress-view .custom-date-content { flex-direction: column; gap: 12px; }
 }
-
