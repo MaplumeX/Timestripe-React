@@ -1,5 +1,7 @@
+/* 应用级样式：图标、按钮、模态与表单 */
 @use './styles/_mixins' as m;
 
+/* 图标系统变量（运行时） */
 :root {
   
   --icon-color-primary: var(--brand-primary);
@@ -12,6 +14,7 @@
   --icon-size-large: 24px;
 }
 
+/* 图标基线与可点击态 */
 .icon {
   display: inline-block;
   vertical-align: middle;
@@ -29,6 +32,7 @@
   }
 }
 
+/* 标题栏图标 */
 .header-icon {
   display: flex;
   align-items: center;
@@ -49,6 +53,7 @@
   }
 }
 
+/* 工具栏图标 */
 .toolbar-icon {
   display: flex;
   align-items: center;
@@ -69,6 +74,7 @@
   }
 }
 
+/* 菜单项容器 */
 .menu-item {
   display: flex;
   align-items: center;

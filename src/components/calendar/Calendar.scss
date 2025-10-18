@@ -1,7 +1,9 @@
 
+/* 日历模块样式：年度/月度面板与日历网格 */
 @use '../../styles/_mixins' as m;
 @use '../../styles/_variables' as v;
 
+/* 主容器与滚动行为 */
 .calendar-view {
   display: flex;
   flex-direction: column;
@@ -19,6 +21,7 @@
   }
 }
 
+/* 顶部：年度目标面板 */
 .calendar-top-section {
   flex: 0 0 auto;
   display: flex;
@@ -47,6 +50,7 @@
   }
 }
 
+/* 中部：月度目标面板 */
 .calendar-middle-section {
   flex: 0 0 auto;
   display: flex;
@@ -75,6 +79,7 @@
   }
 }
 
+/* 底部：日历网格容器 */
 .calendar-bottom-section {
   flex: 0 0 auto;
   min-height: 400px;
@@ -84,6 +89,7 @@
   position: relative;
 }
 
+/* 统一时间容器基类 */
 .time-container {
   display: flex;
   flex-direction: column;
@@ -93,6 +99,7 @@
   transition: background-color 0.2s ease;
 }
 
+/* 日单元格（day） */
 .time-container--day {
   background-color: var(--bg-primary);
   padding: 6px;
@@ -114,6 +121,7 @@
   }
 }
 
+/* 周指示器（week） */
 .time-container--week {
   background-color: var(--bg-secondary);
   display: flex;
@@ -132,6 +140,7 @@
   font-weight: 700;
 }
 
+/* 时间头部：标签与排序 */
 .time-header {
   display: flex;
   flex-direction: row;

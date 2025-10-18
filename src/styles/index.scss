@@ -1,12 +1,15 @@
+/* 全局基础样式入口：主题变量与页面基线 */
 @use './themes.scss';
 @use './_mixins' as m;
 
+/* Reset 基线 */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* 页面排版与默认背景/前景色 */
 body {
   font-family: Inter, 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI',
     Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB',
@@ -17,12 +20,14 @@ body {
   color: var(--text-primary);
 }
 
+/* 应用根容器尺寸与溢出 */
 #root {
   width: 100vw;
   height: 100vh;
   overflow: hidden;
 }
 
+/* 全局空状态 */
 .empty-state {
   text-align: center;
   padding: 40px 20px;
@@ -48,6 +53,7 @@ body {
   margin-bottom: 4px;
 }
 
+/* 侧边栏：文件夹项 */
 .sidebar-item.folder-item {
   display: flex;
   align-items: center;
@@ -89,6 +95,7 @@ body {
   border-left: 1px solid var(--border-primary);
 }
 
+/* 侧边栏：收藏目标 */
 .sidebar-item.pinned-goal {
   display: flex;
   flex-direction: column;

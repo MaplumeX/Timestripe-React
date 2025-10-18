@@ -1,5 +1,9 @@
+/* 通用混入（Mixins）
+ * 目标：统一常见样式模式（滚动条隐藏、下拉表面、焦点环、按钮重置、省略）
+ */
 @use './_variables' as v;
 
+/* 隐藏滚动条但保持可滚动 */
 @mixin hide-scrollbar {
   -ms-overflow-style: none; // IE/Edge
   scrollbar-width: none; // Firefox
@@ -8,6 +12,7 @@
   }
 }
 
+/* 下拉/浮层表面：背景、边框、圆角与阴影 */
 @mixin dropdown-surface {
   background: var(--bg-elevated);
   border: 1px solid var(--border-primary);
@@ -15,11 +20,13 @@
   box-shadow: var(--shadow-lg);
 }
 
+/* 焦点环：保证键盘可访问性 */
 @mixin focus-ring($offset: -2px) {
   outline: 2px solid var(--border-focus);
   outline-offset: $offset;
 }
 
+/* 按钮重置：去除默认样式，保留语义 */
 @mixin button-reset {
   border: none;
   background: none;
@@ -28,6 +35,7 @@
   cursor: pointer;
 }
 
+/* 文本单行省略 */
 @mixin text-ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;

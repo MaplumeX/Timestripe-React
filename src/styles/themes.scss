@@ -1,4 +1,5 @@
 
+/* 主题：浅色（默认） */
 :root {
   
   color-scheme: light;
@@ -60,6 +61,7 @@
   --border-interactive: var(--border-focus);
 }
 
+/* 主题：深色 */
 [data-theme='dark'] {
   
   color-scheme: dark;
@@ -121,11 +123,13 @@
   --border-interactive: var(--border-focus);
 }
 
+/* 主题切换过渡（颜色、边框、阴影） */
 * {
   transition: background-color 0.2s ease, color 0.2s ease,
     border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* 主题切换闪烁保护：临时禁用过渡 */
 [data-theme-transitioning] * {
   transition: none !important;
 }

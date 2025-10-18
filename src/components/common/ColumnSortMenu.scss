@@ -1,3 +1,4 @@
+/* 列头排序菜单：触发器、下拉与方向控制 */
 @use '../../styles/_mixins' as m;
 @use '../../styles/_variables' as v;
 
@@ -159,6 +160,7 @@
   }
 }
 
+/* 兼容外层标题布局（交叉选择器） */
 .column-header .column-title {
   display: flex;
   flex-direction: column;
@@ -176,6 +178,7 @@
   @include m.focus-ring();
 }
 
+/* 下拉显隐动画 */
 @keyframes slideDown {
   from {
     opacity: 0;

@@ -1,6 +1,8 @@
+/* 进度视图样式：头部、过滤器与日期范围 */
 @use '../../styles/_mixins' as m;
 @use '../../styles/_variables' as v;
 
+/* 视图容器与滚动行为 */
 .progress-view {
   height: 100%;
   display: flex;
