@@ -1,22 +1,17 @@
 @use './styles/_mixins' as m;
 
-/* ===== 图标系统样式 ===== */
-
-/* 图标CSS变量定义 */
 :root {
-  /* 图标颜色变量（使用主题系统变量） */
+  
   --icon-color-primary: var(--brand-primary);
   --icon-color-secondary: var(--text-secondary);
   --icon-color-hover: var(--brand-hover);
   --icon-color-muted: var(--text-tertiary);
 
-  /* 图标尺寸变量 */
   --icon-size-small: 16px;
   --icon-size-medium: 20px;
   --icon-size-large: 24px;
 }
 
-/* 基础图标样式 */
 .icon {
   display: inline-block;
   vertical-align: middle;
@@ -34,7 +29,6 @@
   }
 }
 
-/* 特定图标容器样式 */
 .header-icon {
   display: flex;
   align-items: center;
@@ -55,7 +49,6 @@
   }
 }
 
-/* 工具栏图标样式 */
 .toolbar-icon {
   display: flex;
   align-items: center;
@@ -76,7 +69,6 @@
   }
 }
 
-/* 菜单项图标样式 */
 .menu-item {
   display: flex;
   align-items: center;
@@ -98,8 +90,6 @@
   opacity: 0.6;
 }
 
-/* ===== 图标系统样式结束 ===== */
-
 .app {
   display: flex;
   width: 100vw;
@@ -107,12 +97,10 @@
   background-color: var(--bg-primary);
 }
 
-/* 没有secondary-sidebar时的布局调整 */
 .app.no-secondary-sidebar .main-content {
-  /* 无需特殊处理，flex: 1会自动填充可用空间 */
+  
 }
 
-/* Modal Styles */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -186,7 +174,6 @@
   gap: 12px;
 }
 
-/* Settings Modal Styles */
 .settings-modal {
   min-width: 400px;
 }
@@ -261,14 +248,12 @@
   }
 }
 
-/* Settings Button Styles */
 .settings-btn {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* Hours Grid Styles */
 .hours-grid {
   display: flex;
   flex-direction: column;
@@ -397,16 +382,15 @@
   font-size: 16px;
 }
 
-/* Layout Components */
 .primary-icon-bar {
   width: 68px;
   background-color: var(--bg-tertiary);
-  border-right: 1px solid var(--column-divider); /* theme-driven divider */
+  border-right: 1px solid var(--column-divider); 
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 12px 0;
-  justify-content: space-between; /* 将内容分布到顶部和底部 */
+  justify-content: space-between; 
   position: relative;
 }
 
@@ -445,7 +429,6 @@
   border-left: 1px solid var(--border-primary);
 }
 
-/* Icon Styles */
 .icon-button {
   width: 40px;
   height: 40px;
@@ -460,7 +443,6 @@
   transition: background-color 0.2s ease-out;
 }
 
-/* Primary Icon Bar hover行为：悬停时显示抓取光标与名称标签 */
 .primary-icon-bar .icon-button {
   position: relative;
 }
@@ -492,7 +474,6 @@
   opacity: 1;
 }
 
-/* Sidebar Styles */
 .sidebar-section {
   margin-bottom: 24px;
 }
@@ -530,7 +511,6 @@
   }
 }
 
-/* Folder item styles */
 .sidebar-item.folder-item {
   display: flex;
   align-items: center;
@@ -566,7 +546,6 @@
   margin-top: 4px;
 }
 
-/* Content Styles */
 .content-header {
   padding: 16px 24px;
   border-bottom: 1px solid var(--border-primary);
@@ -585,7 +564,6 @@
   overflow: auto;
 }
 
-/* Horizons Dashboard Styles */
 .horizons-dashboard {
   height: 100%;
   display: flex;
@@ -618,7 +596,6 @@
   padding-bottom: 16px;
 }
 
-/* Time Column Styles */
 .time-column {
   min-width: 260px;
   max-width: 260px;
@@ -628,7 +605,6 @@
   display: flex;
   flex-direction: column;
 }
-/* Divider colors now driven by --column-divider per theme */
 
 .column-header {
   padding: 8px 16px;
@@ -654,7 +630,6 @@
   background-color: var(--bg-primary);
 }
 
-/* Goal Item Styles */
 .goal-item {
   display: flex;
   align-items: center;
@@ -671,7 +646,6 @@
   transition: background-color 0.2s ease-out;
 }
 
-/* 当目标有背景颜色时，让内联样式生效 */
 .goal-item.has-background {
   background-color: var(--goal-bg-color, transparent) !important;
   color: var(--goal-fg-color, inherit);
@@ -722,8 +696,6 @@
   cursor: pointer;
 }
 
-/* 保留原生控件外观，避免品牌色填充定制视觉 */
-
 .goal-content {
   flex: 1;
 }
@@ -739,7 +711,7 @@
   color: var(--text-primary);
   margin-bottom: 0;
   line-height: 1.2;
-  min-height: 16.8px; /* 14px * 1.2 line-height */
+  min-height: 16.8px; 
   flex-shrink: 0;
 }
 
@@ -767,7 +739,6 @@
   margin-left: 8px;
 }
 
-/* Add Goal Button */
 .add-goal-btn {
   width: 100%;
   padding: 8px;
@@ -785,7 +756,6 @@
   background-color: var(--bg-secondary);
 }
 
-/* Coming Soon */
 .coming-soon {
   display: flex;
   align-items: center;
@@ -795,7 +765,6 @@
   font-size: 18px;
 }
 
-/* Days View Styles */
 .days-view {
   height: 100%;
   display: flex;
@@ -815,14 +784,12 @@
   height: 100%;
 }
 
-/* Week column in Days View should match WeeksView width */
 .days-columns .time-column.current-week,
 .days-columns .time-column:last-child {
   min-width: 260px;
   max-width: 260px;
 }
 
-/* Week context column in Days View - no color highlighting */
 .days-columns .time-column.week-context-in-days {
   min-width: 260px;
   max-width: 260px;
@@ -830,10 +797,9 @@
 
 .days-columns .time-column.week-context-in-days .column-header h3,
 .days-columns .time-column.week-context-in-days .column-header .date-range {
-  color: inherit; /* Use default color, not the current-week orange */
+  color: inherit; 
 }
 
-/* Month context column in Weeks View - match MonthsView width */
 .weeks-columns .time-column.month-context-in-weeks {
   min-width: 280px;
   max-width: 280px;
@@ -841,10 +807,9 @@
 
 .weeks-columns .time-column.month-context-in-weeks .column-header h3,
 .weeks-columns .time-column.month-context-in-weeks .column-header .date-range {
-  color: inherit; /* Use default color, no highlighting */
+  color: inherit; 
 }
 
-/* Year context column in Months View - match YearsView width */
 .months-columns .time-column.year-context-in-months {
   min-width: 300px;
   max-width: 300px;
@@ -852,7 +817,7 @@
 
 .months-columns .time-column.year-context-in-months .column-header h3,
 .months-columns .time-column.year-context-in-months .column-header .date-range {
-  color: inherit; /* Use default color, no highlighting */
+  color: inherit; 
 }
 
 .today-column .column-header h3,
@@ -861,7 +826,6 @@
   color: var(--brand-primary);
 }
 
-/* Weeks View Styles */
 .weeks-view {
   height: 100%;
   display: flex;
@@ -891,7 +855,6 @@
   background-color: var(--bg-secondary);
 }
 
-/* Months View Styles */
 .months-view {
   height: 100%;
   display: flex;
@@ -917,7 +880,6 @@
   color: var(--brand-primary);
 }
 
-/* Years View Styles */
 .years-view {
   height: 100%;
   display: flex;
@@ -943,7 +905,6 @@
   color: var(--brand-primary);
 }
 
-/* Curation Panel Styles */
 .curation-panel {
   height: 100%;
   display: flex;
@@ -987,8 +948,6 @@
 .curation-content {
   height: 100%;
 }
-
-/* empty-state moved to src/styles/index.scss */
 
 .curation-item {
   background-color: var(--bg-primary);
@@ -1240,7 +1199,6 @@
   margin: 16px;
 }
 
-/* Enhanced Goal Input Styles */
 .goal-input-compact {
   margin-bottom: 2px;
 }
@@ -1275,7 +1233,6 @@
   margin-right: 12px;
 }
 
-/* Ensure baseline alignment with goal title */
 .goal-input-trigger .placeholder-text {
   margin-bottom: 0;
 }
@@ -1285,8 +1242,8 @@
   font-size: 14px;
   line-height: 1.2;
   margin-bottom: 4px;
-  height: 17px; /* 与input保持一致 */
-  display: inline-block; /* 确保高度计算一致 */
+  height: 17px; 
+  display: inline-block; 
 }
 
 .goal-input-expanded {
@@ -1324,7 +1281,6 @@
   background-color: var(--bg-primary);
 }
 
-/* Goal Input Active State */
 .goal-item.goal-input-active {
   border: 1px solid transparent;
   background-color: var(--bg-primary);
@@ -1339,7 +1295,7 @@
 }
 
 .goal-item.goal-input-active .goal-title-input {
-  /* Reset all input default styles */
+  
   background-color: transparent;
   border: none;
   outline: none;
@@ -1347,25 +1303,22 @@
   margin: 0;
   width: 100%;
 
-  /* Match goal-title exactly */
   font-size: 14px;
   color: var(--text-primary);
   margin-bottom: 4px;
   margin-top: 1px;
 
-  /* Ensure consistent height and line-height */
   line-height: 1.2;
   height: 17px;
   vertical-align: top;
   display: inline-block;
 
-  /* Inherit font properties */
   font-family: inherit;
   font-weight: inherit;
 }
 
 .goal-item.goal-input-active .goal-title-input:focus {
-  /* Remove any focus styles to keep it looking like normal text */
+  
   background-color: transparent;
   border: none;
   outline: none;
@@ -1387,10 +1340,9 @@
   width: 100%;
   margin: 0;
   padding: 0;
-  display: block; /* 改为block布局避免flex影响 */
+  display: block; 
 }
 
-/* Ensure checkbox alignment in input mode */
 .goal-item.goal-input-active .goal-checkbox {
   margin-right: 12px;
   display: flex;
@@ -1634,7 +1586,6 @@
   border: 1px solid var(--border-primary);
 }
 
-/* Enhanced Goal Item Styles */
 .goal-item.editing {
   background-color: var(--bg-secondary);
   border: 2px solid var(--color-info);
@@ -1810,7 +1761,6 @@
   background-color: var(--bg-secondary);
 }
 
-/* View Navigation Styles */
 .view-navigation {
   position: fixed;
   bottom: 20px;
@@ -1823,7 +1773,6 @@
   z-index: 1000;
 }
 
-/* Day Column Navigation Styles */
 .day-column-navigation {
   position: relative;
   display: flex;
@@ -1837,12 +1786,10 @@
   transition: visibility 0.2s ease-in-out;
 }
 
-/* Primary icon bar: dim icons */
 .primary-icon-bar .icon {
   opacity: 0.3;
 }
 
-/* Hover/active: restore icon opacity */
 .primary-icon-bar .icon-button:hover .icon {
   opacity: 1;
 }
@@ -1850,7 +1797,6 @@
   opacity: 1;
 }
 
-/* Day Column with Navigation */
 .day-column-with-navigation {
   background-color: transparent !important;
   min-width: 500px !important;
@@ -1861,13 +1807,11 @@
   visibility: visible;
 }
 
-/* Single Days view should not widen the 5th column */
 .days-view .day-column-with-navigation {
-  min-width: 260px !important; /* match .time-column default */
+  min-width: 260px !important; 
   max-width: 260px !important;
 }
 
-/* Week Column Navigation Styles */
 .week-column-navigation {
   position: relative;
   display: flex;
@@ -1881,7 +1825,6 @@
   transition: visibility 0.2s ease-in-out;
 }
 
-/* Week Column with Navigation */
 .week-column-with-navigation {
   background-color: transparent !important;
 }
@@ -1890,7 +1833,6 @@
   visibility: visible;
 }
 
-/* Month Column Navigation Styles */
 .month-column-navigation {
   position: relative;
   display: flex;
@@ -1904,7 +1846,6 @@
   transition: visibility 0.2s ease-in-out;
 }
 
-/* Month Column with Navigation */
 .month-column-with-navigation {
   background-color: transparent !important;
 }
@@ -1913,7 +1854,6 @@
   visibility: visible;
 }
 
-/* Year Column Navigation Styles */
 .year-column-navigation {
   position: relative;
   display: flex;
@@ -1927,7 +1867,6 @@
   transition: visibility 0.2s ease-in-out;
 }
 
-/* Year Column with Navigation */
 .year-column-with-navigation {
   background-color: transparent !important;
 }
@@ -1946,7 +1885,6 @@
   padding: 10px 14px;
 }
 
-/* 筛选菜单样式 */
 .filter-menu {
   position: relative;
   display: inline-block;
@@ -2030,7 +1968,6 @@
   color: var(--color-info);
 }
 
-/* 通用：右下角筛选悬浮按钮 */
 .goal-filter-fab-container {
   position: fixed;
   right: 20px;
@@ -2054,24 +1991,18 @@
   line-height: 1;
 }
 
-/* 深色主题：整体白色 */
-/* 深浅主题色已通过变量 --fab-* 提供 */
-
 .goal-filter-fab:hover {
   background-color: var(--fab-hover-bg);
   border-color: var(--fab-hover-border);
 }
 
-/* 深浅主题 hover 色通过变量提供 */
-
 .goal-filter-dropdown {
   right: 0;
-  top: auto; /* 覆盖默认的下拉到下方 */
-  bottom: calc(100% + 8px); /* 在触发按钮上方显示，留 8px 间距 */
-  margin-top: 0; /* 清除默认的上边距 */
+  top: auto; 
+  bottom: calc(100% + 8px); 
+  margin-top: 0; 
 }
 
-/* FAB 筛选：仅圆形图标 + 悬浮名称 */
 .goal-filter-row {
   display: flex;
   gap: 8px;
@@ -2111,8 +2042,6 @@
   box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
 }
 
-/* 取消下拉项名称悬浮提示（不显示名称） */
-
 .item-icon {
   font-size: 16px;
   width: 20px;
@@ -2129,15 +2058,11 @@
   font-weight: 600;
 }
 
-/* 头部操作区域样式 */
 .header-actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
-/* 更新头部布局 */
-/* progress-header base styles are defined in ProgressView.css */
 
 .progress-header .nav-btn {
   transition: all 0.2s ease;
@@ -2179,7 +2104,6 @@
   pointer-events: none;
 }
 
-/* Scrollable columns container */
 .scrollable-columns {
   display: flex;
   flex: 1;
@@ -2206,7 +2130,6 @@
   background: var(--border-hover);
 }
 
-/* Timestripe-Style Goal Edit Modal */
 .timestripe-modal-overlay {
   position: fixed;
   top: 0;
@@ -2260,7 +2183,6 @@
   }
 }
 
-/* Header Bar */
 .timestripe-header {
   display: flex;
   justify-content: space-between;
@@ -2286,7 +2208,6 @@
   white-space: nowrap;
 }
 
-/* 面包屑样式 */
 .breadcrumb-path {
   color: var(--text-secondary);
   font-weight: 500;
@@ -2353,7 +2274,6 @@
   transform: scale(1.05);
 }
 
-/* Main Content Area */
 .timestripe-content {
   flex: 1;
   padding: 48px 48px;
@@ -2378,7 +2298,6 @@
   background: rgba(0, 0, 0, 0.15);
 }
 
-/* Goal Main Section */
 .goal-main {
   display: flex;
   align-items: flex-start;
@@ -2421,10 +2340,9 @@
 }
 
 .goal-title-large:focus {
-  /* 保持完全透明，无背景色 */
+  
 }
 
-/* Note Input Section */
 .note-input-section {
   margin-top: 24px;
   padding: 0;
@@ -2433,7 +2351,6 @@
   border-radius: 0;
 }
 
-/* Subgoals Header */
 .subgoals-header {
   margin-bottom: 12px;
 }
@@ -2472,7 +2389,6 @@
   color: rgba(55, 65, 81, 0.5);
 }
 
-/* Footer Toolbar */
 .timestripe-footer {
   display: flex;
   justify-content: space-between;
@@ -2583,7 +2499,6 @@
   transform: translateY(-1px);
 }
 
-/* Focus Mode */
 .timestripe-focus-mode {
   position: fixed;
   top: 0;
@@ -2664,7 +2579,7 @@
 }
 
 .focus-mode-title:focus {
-  /* 保持完全透明，无背景色 */
+  
 }
 
 .focus-mode-description {
@@ -2687,7 +2602,6 @@
   color: rgba(55, 65, 81, 0.4);
 }
 
-/* 目标层级管理样式 - 简化版本 */
 .goal-item-container {
   display: flex;
   flex-direction: column;
@@ -2724,25 +2638,22 @@
   flex-shrink: 0;
 }
 
-/* 拖拽句柄样式 */
 .drag-handle {
-  /* cursor: grab; */
+  
   opacity: 0;
-  width: 8px; /* 明确设置宽度 */
-  margin-right: 4px; /* 给⋮⋮字符一个小的右边距 */
+  width: 8px; 
+  margin-right: 4px; 
   flex-shrink: 0;
-  text-align: center; /* 居中⋮⋮字符 */
+  text-align: center; 
 }
 
-/* 拖拽句柄占位空间 - 为GoalInput提供与GoalItem一致的布局 */
 .drag-handle-spacer {
-  width: 8px; /* 匹配drag-handle宽度 */
-  margin-right: 4px; /* 匹配drag-handle右边距 */
+  width: 8px; 
+  margin-right: 4px; 
   flex-shrink: 0;
-  /* 不显示任何内容，只是占位空间 */
+  
 }
 
-/* 目标项被hover时显示拖拽句柄 */
 .goal-item:hover .drag-handle {
   opacity: 0.6;
 }
@@ -2750,7 +2661,7 @@
 .drag-handle:hover {
   opacity: 1;
   color: var(--text-secondary);
-  /* cursor: grab; */
+  
 }
 
 .drag-handle:active {
@@ -2763,22 +2674,18 @@
   color: var(--text-primary);
 }
 
-/* 拖拽预览容器样式 */
 .drag-preview-container .goal-item:not(.has-background) {
   background-color: var(--bg-hover);
 }
 
-/* 确保拖拽预览中的子目标也有hover背景色 */
 .drag-preview-container .child-goals .goal-item:not(.has-background) {
   background-color: var(--bg-hover);
 }
 
-/* 拖拽预览中保持拖拽句柄的可见性 */
 .drag-preview-container .drag-handle {
   opacity: 0.6;
 }
 
-/* Ensure hover state wins over parent hover-set opacity */
 .goal-item:hover .drag-handle:hover {
   opacity: 1;
 }
@@ -2793,7 +2700,6 @@
   flex-direction: column;
 }
 
-/* 创建子目标按钮样式 */
 .menu-item[title='Add Subgoal'] {
   color: var(--color-success);
 }
@@ -2802,7 +2708,6 @@
   background-color: var(--bg-secondary);
 }
 
-/* 子目标样式 */
 .subgoals-section {
   margin-top: 24px;
   padding-top: 0px;
@@ -2886,7 +2791,6 @@
   color: var(--color-danger);
 }
 
-/* 添加子目标输入框样式 */
 .add-subgoal-container {
   padding: 16px;
   background-color: rgba(0, 0, 0, 0.02);
@@ -2952,7 +2856,6 @@
   background-color: var(--overlay-light);
 }
 
-/* 递归子目标样式 */
 .subgoal-nested-container {
   margin-bottom: 4px;
 }
@@ -3011,7 +2914,6 @@
   margin-top: 4px;
 }
 
-/* 添加子目标输入容器 */
 .subgoal-add-container {
   padding: 12px;
   background-color: var(--bg-primary);
@@ -3049,7 +2951,6 @@
   color: rgba(55, 65, 81, 0.4);
 }
 
-/* 子目标项样式优化 */
 .subgoal-item {
   display: flex;
   align-items: flex-start;
@@ -3065,7 +2966,6 @@
   box-shadow: 0 2px 8px var(--overlay-light);
 }
 
-/* 颜色选择器样式 */
 .color-picker-dropdown {
   position: fixed;
   background-color: var(--bg-primary);
@@ -3140,7 +3040,6 @@
   color: var(--text-secondary);
 }
 
-/* Workspace View Styles */
 .workspace-view {
   height: 100%;
   display: flex;
@@ -3352,7 +3251,6 @@
   border: 1px solid var(--border-secondary);
 }
 
-/* 主题切换组件样式 */
 .theme-toggle {
   position: relative;
   display: inline-block;
@@ -3501,7 +3399,6 @@
   color: var(--text-secondary);
 }
 
-/* Workspace Card Animations */
 @keyframes workspaceCardEnter {
   from {
     opacity: 0;
@@ -3517,7 +3414,6 @@
   animation: workspaceCardEnter 0.3s ease-out;
 }
 
-/* Form Animation */
 @keyframes formSlideIn {
   from {
     opacity: 0;
@@ -3533,7 +3429,6 @@
   animation: formSlideIn 0.2s ease-out;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
   .workspace-grid {
     grid-template-columns: 1fr;
@@ -3546,10 +3441,10 @@
   }
 
   .workspace-actions {
-    opacity: 1; /* Always show on mobile */
+    opacity: 1; 
   }
 }
-/* Always show navigation in single views */
+
 .days-view .day-column-navigation,
 .weeks-view .week-column-navigation,
 .months-view .month-column-navigation,
@@ -3557,7 +3452,6 @@
   visibility: visible;
 }
 
-/* Dark theme: Secondary sidebar text color override */
 [data-theme='dark'] .secondary-sidebar,
 [data-theme='dark'] .secondary-sidebar .sidebar-title,
 [data-theme='dark'] .secondary-sidebar .sidebar-item,
@@ -3572,7 +3466,6 @@
   color: var(--text-secondary);
 }
 
-/* Light theme: Secondary sidebar text color override */
 [data-theme='light'] .secondary-sidebar,
 [data-theme='light'] .secondary-sidebar .sidebar-title,
 [data-theme='light'] .secondary-sidebar .sidebar-item,

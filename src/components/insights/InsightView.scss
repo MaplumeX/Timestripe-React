@@ -1,7 +1,6 @@
 @use '../../styles/_variables' as v;
 @use '../../styles/_mixins' as m;
 
-/* ===== CSS变量定义 ===== */
 :root {
   --insight-breakpoint-tablet: 768px;
   --insight-breakpoint-desktop: 1024px;
@@ -13,19 +12,17 @@
   --insight-padding-desktop: 20px;
 }
 
-/* ===== 主容器样式 ===== */
 .insight-view {
   padding: 24px;
   background-color: var(--bg-secondary);
-  height: 100vh; /* 设置固定高度 */
-  overflow-y: auto; /* 启用垂直滚动 */
-  overflow-x: hidden; /* 隐藏水平滚动条 */
-  /* 优化滚动体验 */
-  -webkit-overflow-scrolling: touch; /* iOS平滑滚动 */
-  scrollbar-width: thin; /* Firefox细滚动条 */
-  scrollbar-color: var(--text-muted) transparent; /* Firefox滚动条颜色 */
+  height: 100vh; 
+  overflow-y: auto; 
+  overflow-x: hidden; 
+  
+  -webkit-overflow-scrolling: touch; 
+  scrollbar-width: thin; 
+  scrollbar-color: var(--text-muted) transparent; 
 
-  /* Webkit浏览器滚动条样式优化 */
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -59,11 +56,10 @@
   }
 }
 
-/* ===== 主内容区域 ===== */
 .insight-content {
   max-width: 1200px;
   margin: 0 auto 32px auto;
-  /* 确保滚动到底部时有足够间距 */
+  
   padding-bottom: 40px;
 }
 
@@ -78,7 +74,6 @@
   margin-top: 48px;
 }
 
-/* ===== 统计组件公共样式 ===== */
 .monthly-stats-view,
 .yearly-stats-view {
   width: 100%;
@@ -113,7 +108,6 @@
   text-align: center;
 }
 
-/* 月度完成数样式 */
 .month-completed-count {
   margin-top: 4px;
   font-size: 12px;
@@ -123,17 +117,15 @@
   text-align: center;
 }
 
-/* 月度完成率样式 */
 .month-completion-rate {
   margin-top: 2px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-primary); /* 使用主题主文本色，与已完成目标颜色一致 */
+  color: var(--text-primary); 
   font-family: inherit;
   text-align: center;
 }
 
-/* 年度完成数样式 */
 .year-completed-count {
   margin-top: 4px;
   font-size: 12px;
@@ -143,12 +135,11 @@
   text-align: center;
 }
 
-/* 年度完成率样式 */
 .year-completion-rate {
   margin-top: 2px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-primary); /* 使用主题主文本色，与已完成目标颜色一致 */
+  color: var(--text-primary); 
   font-family: inherit;
   text-align: center;
 }
@@ -161,10 +152,9 @@
   font-size: 14px;
 }
 
-/* ===== 月统计特定样式 ===== */
 .monthly-stats-grid {
   grid-template-columns: repeat(4, 1fr);
-  gap: 0; /* 移除间距让图表紧密连接 */
+  gap: 0; 
   background: var(--bg-primary);
   border-radius: 16px;
   padding: var(--insight-padding-desktop);
@@ -172,22 +162,20 @@
   border: 1px solid var(--border-primary);
 }
 
-/* 重写月统计图表样式，移除独立背景 */
 .month-stats-chart {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: transparent; /* 移除独立背景 */
+  background: transparent; 
   border-radius: 0;
-  padding: 12px 8px; /* 减小内边距 */
+  padding: 12px 8px; 
   box-shadow: none;
   position: relative;
 }
 
-/* ===== 年统计特定样式 ===== */
 .yearly-stats-grid {
   grid-template-columns: repeat(2, 1fr);
-  gap: 0; /* 移除间距让图表紧密连接 */
+  gap: 0; 
   background: var(--bg-primary);
   border-radius: 16px;
   padding: var(--insight-padding-desktop);
@@ -195,29 +183,27 @@
   border: 1px solid var(--border-primary);
 }
 
-/* 重写年统计图表样式，移除独立背景 */
 .year-stats-chart {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: transparent; /* 移除独立背景 */
+  background: transparent; 
   border-radius: 0;
-  padding: 12px 8px; /* 减小内边距 */
+  padding: 12px 8px; 
   box-shadow: none;
   position: relative;
 }
 
-/* ===== 响应式布局 ===== */
 @media (max-width: 1024px) {
   .monthly-stats-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 0; /* 保持无间距 */
+    gap: 0; 
     padding: var(--insight-padding-tablet);
   }
 
   .yearly-stats-grid {
-    grid-template-columns: 1fr; /* 平板改为单列 */
-    gap: 0; /* 保持无间距 */
+    grid-template-columns: 1fr; 
+    gap: 0; 
     padding: var(--insight-padding-tablet);
   }
 }
@@ -225,13 +211,13 @@
 @media (max-width: 768px) {
   .monthly-stats-grid {
     grid-template-columns: 1fr;
-    gap: 0; /* 保持无间距 */
+    gap: 0; 
     padding: var(--insight-padding-tablet);
   }
 
   .yearly-stats-grid {
     grid-template-columns: 1fr;
-    gap: 0; /* 保持无间距 */
+    gap: 0; 
     padding: var(--insight-padding-tablet);
   }
 
@@ -240,7 +226,6 @@
     padding: var(--insight-padding-tablet);
   }
 
-  /* 移动端优化完成数和完成率显示 */
   .month-completed-count,
   .month-completion-rate,
   .year-completed-count,
@@ -251,11 +236,11 @@
 
 @media (max-width: 480px) {
   .insight-view {
-    padding: 12px; /* 小屏设备进一步减少外边距 */
+    padding: 12px; 
   }
 
   .insight-content {
-    padding-bottom: 24px; /* 小屏设备最小底部间距 */
+    padding-bottom: 24px; 
   }
 
   .monthly-stats-grid,
@@ -268,7 +253,6 @@
     padding: var(--insight-padding-mobile);
   }
 
-  /* 小屏设备进一步优化文字大小 */
   .month-completed-count,
   .month-completion-rate,
   .year-completed-count,
@@ -278,7 +262,6 @@
   }
 }
 
-/* ===== 热力图组件样式 ===== */
 .activity-heatmap-view {
   width: 100%;
   max-width: 850px;
@@ -419,7 +402,6 @@
   color: var(--text-tertiary);
 }
 
-/* ===== 加载和错误状态 ===== */
 .insight-loading,
 .insight-error {
   display: flex;
@@ -439,7 +421,6 @@
   gap: 16px;
 }
 
-/* ===== 响应式设计 ===== */
 @media (max-width: 768px) {
   .insight-view {
     padding: 16px;
@@ -450,10 +431,9 @@
   }
 
   .insight-content {
-    padding-bottom: 32px; /* 移动端减少底部间距 */
+    padding-bottom: 32px; 
   }
 
-  /* 热力图响应式适配 */
   .activity-heatmap-view {
     padding: var(--insight-padding-tablet);
   }

@@ -1,27 +1,7 @@
-/* ========================================
- * Calendar Module - 统一样式系统
- * ========================================
- * 
- * 架构设计：
- * - 三层布局：年度目标 + 月度目标 + 日历网格
- * - 统一时间容器：支持day/week双模式
- * - 响应式设计：桌面端 + 平板 + 移动端
- * - 交互完整：拖拽 + 排序 + hover效果
- * 
- * 文件整合自：
- * - CalendarView.css (主样式)
- * - CalendarView.compact.css (紧凑模式)
- * - TimeContainer.unified.css (统一容器)
- */
-
-/* ========================================
- * 1. 基础配置和变量
- * ======================================== */
 
 @use '../../styles/_mixins' as m;
 @use '../../styles/_variables' as v;
 
-/* 主容器 - 三层布局系统 */
 .calendar-view {
   display: flex;
   flex-direction: column;
@@ -31,29 +11,23 @@
   overflow-x: hidden;
   padding: 16px;
   gap: 12px;
-  /* 隐藏滚动条但保持滚动功能 */
+  
   @include m.hide-scrollbar;
 
   &.dragging {
-    /* 可以添加全局拖拽状态样式 */
+    
   }
 }
 
-/* ========================================
- * 2. 三层布局系统
- * ======================================== */
-
-/* Top Section - 年度目标 */
 .calendar-top-section {
   flex: 0 0 auto;
   display: flex;
   justify-content: flex-start;
   transition: all 0.2s ease;
-  /* 移除z-index避免创建新的stacking context */
+  
   position: relative;
 }
 
-/* 拖拽悬停效果 */
 .calendar-top-section {
   &.drag-over {
     background-color: var(--bg-primary);
@@ -73,13 +47,12 @@
   }
 }
 
-/* Middle Section - 月度目标 */
 .calendar-middle-section {
   flex: 0 0 auto;
   display: flex;
   justify-content: flex-start;
   transition: all 0.2s ease;
-  /* 移除z-index避免创建新的stacking context */
+  
   position: relative;
 }
 
@@ -102,21 +75,15 @@
   }
 }
 
-/* Bottom Section - 日历网格 */
 .calendar-bottom-section {
   flex: 0 0 auto;
   min-height: 400px;
   display: flex;
   flex-direction: column;
-  /* 移除z-index避免创建新的stacking context */
+  
   position: relative;
 }
 
-/* ========================================
- * 3. 统一时间容器系统
- * ======================================== */
-
-/* 基础容器样式 */
 .time-container {
   display: flex;
   flex-direction: column;
@@ -126,7 +93,6 @@
   transition: background-color 0.2s ease;
 }
 
-/* Day容器样式 */
 .time-container--day {
   background-color: var(--bg-primary);
   padding: 6px;
@@ -148,7 +114,6 @@
   }
 }
 
-/* Week容器样式 */
 .time-container--week {
   background-color: var(--bg-secondary);
   display: flex;
@@ -167,7 +132,6 @@
   font-weight: 700;
 }
 
-/* 统一头部样式 */
 .time-header {
   display: flex;
   flex-direction: row;
@@ -193,7 +157,6 @@
   color: var(--text-primary);
 }
 
-/* 目标容器 */
 .time-goals {
   flex: 1;
   display: flex;
@@ -201,10 +164,6 @@
   overflow: hidden;
 }
 
-/* 排序菜单样式 - 移除与ColumnSortMenu.css的冲突 */
-/* 排序菜单的显示逻辑现在完全由ColumnSortMenu.css控制 */
-
-/* Day和Week排序按钮尺寸和位置 */
 .time-container--day .time-sort .sort-menu-trigger {
   min-width: 16px;
   height: 16px;
@@ -217,7 +176,6 @@
   padding: 3px;
 }
 
-/* 特别针对day-header和week-info的布局优化 */
 .day-header {
   display: flex;
   justify-content: space-between;
@@ -228,7 +186,7 @@
 }
 
 .day-header .time-sort {
-  margin-left: auto; /* 确保排序菜单靠右 */
+  margin-left: auto; 
 }
 
 .week-info {
@@ -242,10 +200,9 @@
 }
 
 .week-info .time-sort {
-  margin-left: auto; /* 确保排序菜单靠右 */
+  margin-left: auto; 
 }
 
-/* Hover显示输入框 */
 .time-goal-input-container {
   display: flex;
   align-items: center;
@@ -278,12 +235,10 @@
   border-radius: 4px;
 }
 
-/* 最后一行去掉底边框 */
 .calendar-week:last-child .time-container {
   border-bottom: none;
 }
 
-/* 拖拽状态样式 */
 .time-container[data-dnd-sortable-active] {
   opacity: 0.3;
   transform: scale(0.95);
@@ -295,10 +250,6 @@
   box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
 }
 
-/* ========================================
- * 4. 目标面板样式
- * ======================================== */
-
 .yearly-goals-panel,
 .monthly-goals-panel {
   background: var(--bg-primary);
@@ -309,8 +260,8 @@
   flex-direction: column;
   min-height: 80px;
   position: relative;
-  /* 降低z-index，避免遮挡下拉菜单 */
-  overflow: visible; /* 确保排序菜单不被裁剪 */
+  
+  overflow: visible; 
 }
 
 .panel-header {
@@ -319,7 +270,7 @@
   justify-content: space-between;
   margin-bottom: 12px;
   position: relative;
-  /* 移除固定z-index，让子元素的z-index生效 */
+  
 }
 
 .calendar-view .header-actions {
@@ -327,7 +278,7 @@
   align-items: center;
   gap: 8px;
   position: relative;
-  /* 移除z-index，让排序菜单的fixed定位生效 */
+  
 }
 
 .nav-btn {
@@ -376,14 +327,11 @@
 
 .goals-content {
   flex: 1;
-  overflow: visible; /* 确保排序菜单不被裁剪 */
+  overflow: visible; 
   position: relative;
-  /* 移除z-index，避免创建stacking context */
+  
 }
 
-/* empty-state moved to src/styles/index.css; calendar-specific overrides can scope via .calendar-view .empty-state if needed */
-
-/* 拖放区域样式 - 确保空容器也有拖放区域 */
 .goals-content > div[data-rfd-droppable-context-id],
 .time-goals > div[data-rfd-droppable-context-id] {
   min-height: 40px;
@@ -397,7 +345,6 @@
   border-radius: 4px;
 }
 
-/* 拖拽悬停状态 */
 .goals-content
   > div[data-rfd-droppable-context-id][data-rfd-droppable-id*='over'],
 .time-goals
@@ -406,20 +353,18 @@
   border-color: var(--border-interactive);
 }
 
-/* 目标面板排序菜单 - 使用统一样式，仅保留必要的显示控制 */
 .goals-panel-sort .sort-menu-trigger {
   opacity: 1;
   visibility: visible;
 }
 
-/* 目标面板目标项 */
 .yearly-goals-panel .goal-item,
 .monthly-goals-panel .goal-item {
   margin: 4px 0;
   border-radius: 8px;
   transition: all 0.2s ease;
   position: relative;
-  /* 移除z-index，避免干扰下拉菜单 */
+  
 }
 
 .yearly-goals-panel .goal-item:hover,
@@ -427,7 +372,6 @@
   background-color: var(--bg-secondary);
 }
 
-/* 目标面板输入框 */
 .yearly-goal-input-container,
 .monthly-goal-input-container {
   min-height: 36px;
@@ -448,10 +392,6 @@
   border-radius: 6px;
 }
 
-/* ========================================
- * 5. 日历网格样式
- * ======================================== */
-
 .calendar-grid {
   display: flex;
   flex-direction: column;
@@ -461,8 +401,7 @@
   padding: 16px;
   box-shadow: var(--shadow-sm);
   position: relative;
-  /* 移除z-index，避免遮挡下拉菜单 */
-  /* 宽度稳定性：防止内部内容撑破导致整体宽度变化 */
+  
   width: 100%;
   min-width: 0;
 }
@@ -506,7 +445,7 @@
   background-color: var(--bg-primary);
   display: flex;
   flex-direction: column;
-  /* 防止子内容最小宽度约束导致父容器扩张 */
+  
   min-width: 0;
 }
 
@@ -514,11 +453,10 @@
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 0px;
-  /* 允许列在容器内收缩 */
+  
   min-width: 0;
 }
 
-/* Day Cell特定样式 */
 .day-cell {
   background-color: var(--bg-primary);
   padding: 6px;
@@ -530,7 +468,7 @@
   border-right: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   overflow: hidden;
-  /* 关键：允许内部flex子项收缩 */
+  
   min-width: 0;
 }
 
@@ -552,8 +490,6 @@
   font-weight: 700;
 }
 
-/* 已在统一time-header部分定义，无需重复定义 */
-
 .day-number {
   font-size: 14px;
   font-weight: 600;
@@ -566,7 +502,7 @@
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
-  /* 防止内部内容撑宽 */
+  
   min-width: 0;
 }
 
@@ -592,7 +528,7 @@
   padding: 2px 4px;
   border-radius: 3px;
   font-size: 10px;
-  /* 覆盖App.css中的flex-shrink:0，允许在Grid中收缩 */
+  
   flex-shrink: 1;
   min-width: 0;
 }
@@ -602,7 +538,6 @@
   opacity: 0.6;
 }
 
-/* Week Indicator特定样式 */
 .week-indicator {
   background-color: var(--bg-secondary);
   display: flex;
@@ -614,11 +549,9 @@
   border-left: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   grid-column: 8;
-  /* 关键：允许内部flex子项收缩 */
+  
   min-width: 0;
 }
-
-/* 已在统一time-header部分定义，无需重复定义 */
 
 .week-label {
   font-size: 11px;
@@ -639,11 +572,6 @@
   width: 100%;
 }
 
-/* ========================================
- * 6. 交互和动画系统
- * ======================================== */
-
-/* Hover输入框系统 */
 .hover-show-input {
   opacity: 0;
   pointer-events: none;
@@ -676,14 +604,12 @@
   transform: translateY(0);
 }
 
-/* 输入框焦点样式 */
 .hover-show-input input:focus {
   outline: 2px solid var(--color-info);
   outline-offset: -2px;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-/* 目标项动画 */
 @keyframes goal-fade-in {
   from {
     opacity: 0;
@@ -702,7 +628,6 @@
   font-size: 12px;
 }
 
-/* 拖拽相关动画 */
 .time-container .sortable-goal-item {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
@@ -712,10 +637,6 @@
   opacity: 1;
   color: var(--text-primary);
 }
-
-/* ========================================
- * 7. 响应式设计
- * ======================================== */
 
 @media (max-width: 1200px) {
   .calendar-view {
@@ -789,11 +710,6 @@
   }
 }
 
-/* ========================================
- * 8. 紧凑模式覆盖样式
- * ======================================== */
-
-/* Day cell compact input */
 .day-goals .goal-input--compact .goal-input-trigger {
   padding: 2px;
   border-radius: 3px;
@@ -816,7 +732,6 @@
   height: 12px;
 }
 
-/* Week indicator compact input */
 .week-goals .goal-input--compact .goal-input-trigger {
   padding: 1px 3px;
   border-radius: 2px;
@@ -839,7 +754,6 @@
   height: 10px;
 }
 
-/* 紧凑目标项样式 */
 .compact-goal-item {
   margin: 1px 0;
 }
@@ -897,7 +811,6 @@
   opacity: 1;
 }
 
-/* 周目标紧凑样式 */
 .week-goals .compact-goal-item {
   margin: 1px 0;
 }
@@ -927,11 +840,6 @@
   display: none;
 }
 
-/* ========================================
- * 9. 辅助功能和兼容性
- * ======================================== */
-
-/* 高对比度模式支持 */
 @media (prefers-contrast: high) {
   .time-container {
     border-width: 2px;
@@ -946,7 +854,6 @@
   }
 }
 
-/* 焦点管理 */
 .time-container:focus-within {
   outline: 2px solid var(--brand-primary);
   outline-offset: -2px;
@@ -957,7 +864,6 @@
   outline-offset: -2px;
 }
 
-/* 目标数量指示器 */
 .time-header::after {
   content: attr(data-goal-count);
   display: var(--show-goal-count, none);
@@ -971,7 +877,6 @@
   --show-goal-count: inline-block;
 }
 
-/* 更多目标指示器 */
 .more-goals-indicator {
   font-size: 9px;
   color: var(--text-secondary);
@@ -991,11 +896,6 @@
   margin-top: 2px;
 }
 
-/* ========================================
- * 10. 废弃样式清理 (保留兼容性)
- * ======================================== */
-
-/* 废弃的侧边栏样式 - 保留以防回滚（作用域到 calendar-view） */
 .calendar-view .calendar-sidebar {
   display: none;
 }
@@ -1004,7 +904,6 @@
   display: none;
 }
 
-/* 兼容旧goal-item样式（作用域到 calendar-view，避免全局覆盖） */
 .calendar-view .goal-item {
   display: flex;
   align-items: flex-start;
@@ -1041,75 +940,64 @@
   line-height: 1.3;
 }
 
-/* ========================================
- * 11. Grid拖拽优化样式
- * ======================================== */
-
-/* Calendar Grid 拖拽特殊处理 */
 .calendar-week {
   position: relative;
-  /* 确保Grid容器为拖拽提供正确的定位上下文 */
+  
 }
 
-/* Grid中的可排序项目 */
 .sortable-goal-item.in-calendar-grid {
-  /* 在Grid中保持相对定位 */
+  
   position: relative;
-  /* 确保拖拽时的层级正确 */
+  
   z-index: auto;
-  /* Grid项目的过渡优化 */
+  
   transition: transform 0.2s ease, opacity 0.2s ease;
-  /* 防止单个目标项撑宽列 */
+  
   max-width: 100%;
   min-width: 0;
 }
 
-/* Grid拖拽中的状态 */
 .sortable-goal-item.in-calendar-grid.dragging {
-  /* 使用visibility隐藏而非opacity，避免布局影响 */
+  
   visibility: hidden;
-  /* 保持Grid位置占用 */
+  
   position: relative;
-  /* 取消transform以避免Grid计算错误 */
+  
   transform: none !important;
 }
 
-/* Grid拖拽悬停状态 */
 .sortable-goal-item.in-calendar-grid[data-dnd-sortable-over] {
-  /* 悬停时的视觉反馈 */
+  
   background-color: var(--bg-hover, rgba(0, 123, 255, 0.05));
-  /* 边框提示 */
+  
   border: 1px dashed var(--brand-primary, #007bff);
   border-radius: 4px;
-  /* 轻微的阴影效果 */
+  
   box-shadow: 0 1px 3px rgba(0, 123, 255, 0.1);
 }
 
-/* Calendar Grid容器拖拽状态优化 */
 .calendar-body[data-dnd-droppable-active] {
-  /* 拖拽激活时的整体容器状态 */
+  
   background-color: var(--bg-secondary);
-  /* 轻微的边框提示 */
+  
   border-color: var(--brand-primary);
 }
 
-/* 日单元格拖拽优化 */
 .day-cell.time-container[data-dnd-droppable-over] {
-  /* 目标单元格高亮 */
+  
   background-color: var(--bg-hover, rgba(0, 123, 255, 0.08));
-  /* 边框强调 */
+  
   border-color: var(--brand-primary, #007bff);
-  /* 轻微放大效果 */
+  
   transform: scale(1.01);
-  /* 增强阴影 */
+  
   box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
-  /* 过渡动画 */
+  
   transition: all 0.2s ease;
 }
 
-/* 周指示器拖拽优化 */
 .week-indicator.time-container[data-dnd-droppable-over] {
-  /* 周容器目标高亮 */
+  
   background-color: var(--bg-hover, rgba(0, 123, 255, 0.08));
   border-color: var(--brand-primary, #007bff);
   box-shadow: 0 1px 4px rgba(0, 123, 255, 0.2);
@@ -1117,14 +1005,12 @@
   transition: all 0.2s ease;
 }
 
-/* 目标项在Grid中的拖拽手柄优化 */
 .sortable-goal-item.in-calendar-grid .drag-handle {
-  /* 确保拖拽手柄在Grid中可见 */
+  
   opacity: 0.6;
   transition: opacity 0.2s ease;
 }
 
-/* Grid中GoalItem的内部收缩与省略控制 */
 .calendar-grid .goal-item,
 .calendar-grid .goal-content,
 .calendar-grid .goal-title-row,
@@ -1139,14 +1025,13 @@
 
 .calendar-grid .goal-title,
 .calendar-grid .subgoal-title {
-  /* 在Calendar Grid中允许换行显示标题 */
+  
   white-space: normal;
-  overflow-wrap: anywhere; /* 处理超长无空格文本 */
-  word-break: break-word; /* 兼容性后备 */
+  overflow-wrap: anywhere; 
+  word-break: break-word; 
   min-width: 0;
 }
 
-/* 多行标题时，行内元素顶部对齐，避免垂直居中造成视觉挤压 */
 .calendar-grid .day-goals .goal-item {
   align-items: flex-start;
 }
@@ -1156,20 +1041,18 @@
   opacity: 1;
 }
 
-/* Grid拖拽时的全局光标 */
 .calendar-grid:has(.sortable-goal-item.in-calendar-grid.dragging) {
   cursor: grabbing;
 }
 
-/* Grid拖拽预览的位置修正 */
 @supports (display: grid) {
   .sortable-goal-item.in-calendar-grid {
-    /* 现代浏览器中使用更精确的Grid支持 */
+    
     contain: layout style;
   }
 
   .sortable-goal-item.in-calendar-grid.dragging {
-    /* 在支持contain的浏览器中优化性能 */
+    
     contain: none;
   }
 }

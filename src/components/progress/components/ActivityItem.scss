@@ -1,7 +1,6 @@
 @use '../../../styles/_mixins' as m;
 @use '../../../styles/_variables' as v;
 
-/* Activity Item Styles - Minimalist Design */
 .activity-item {
   display: flex;
   align-items: flex-start;
@@ -83,7 +82,6 @@
   }
 }
 
-/* Timeline Group Styles - Minimalist Design */
 .timeline-group {
   display: flex;
   align-items: flex-start;
@@ -110,7 +108,6 @@
   gap: 0;
 }
 
-/* Activity Timeline Specific Styles - Minimalist Design */
 .activity-timeline {
   padding: 12px 12px 12px 0;
   background-color: transparent;
@@ -118,7 +115,6 @@
   margin-left: 0;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
   .activity-item {
     gap: 6px;

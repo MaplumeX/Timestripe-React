@@ -1,12 +1,10 @@
 @use '../../styles/_mixins' as m;
 @use '../../styles/_variables' as v;
 
-/* 列头排序菜单样式 - 紧凑版三点菜单（默认样式）*/
 .column-sort-menu {
   position: relative;
   display: inline-block;
 
-  /* 三点菜单触发按钮 - 紧凑样式（默认）*/
   .sort-menu-trigger {
     display: flex;
     align-items: center;
@@ -54,7 +52,6 @@
     color: var(--text-tertiary);
   }
 
-  /* 下拉菜单容器 - 紧凑样式（默认）*/
   .sort-dropdown {
     @include m.dropdown-surface;
     min-width: 160px;
@@ -162,21 +159,18 @@
   }
 }
 
-/* 列头标题和排序菜单的布局（外层上下文选择器保留） */
 .column-header .column-title {
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
-/* 时间容器hover时显示排序按钮（交叉选择器保留） */
 .time-container:hover .column-sort-menu .sort-menu-trigger,
 .time-column:hover .column-sort-menu .sort-menu-trigger {
   opacity: 1;
   visibility: visible;
 }
 
-/* 焦点可见性增强（保证键盘无障碍） */
 .column-sort-menu .sort-option:focus,
 .column-sort-menu .direction-btn:focus {
   @include m.focus-ring();

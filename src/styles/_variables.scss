@@ -1,6 +1,4 @@
-// Sass 层变量（非运行时），用于尺寸/间距/断点等不可主题化常量
 
-// 间距体系（以 4px 为基准）
 $spacing-2: 2px;
 $spacing-4: 4px;
 $spacing-6: 6px;
@@ -12,7 +10,6 @@ $spacing-20: 20px;
 $spacing-24: 24px;
 $spacing-32: 32px;
 
-// 圆角体系
 $radius-2: 2px;
 $radius-4: 4px;
 $radius-6: 6px;
@@ -20,7 +17,6 @@ $radius-8: 8px;
 $radius-12: 12px;
 $radius-16: 16px;
 
-// 断点（与现有媒体查询保持一致）
 $bp-sm: 480px;
 $bp-md: 768px;
 $bp-lg: 1024px;
