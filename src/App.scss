@@ -1,3 +1,5 @@
+@use './styles/_mixins' as m;
+
 /* ===== 图标系统样式 ===== */
 
 /* 图标CSS变量定义 */
@@ -15,76 +17,30 @@
 }
 
 /* 基础图标样式 */
-.icon {
-  display: inline-block;
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-
+.icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 .icon-clickable {
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.icon-clickable:hover {
-  color: var(--icon-color-hover) !important;
-  transform: scale(1.05);
-}
-
-.icon-clickable:active {
-  transform: scale(0.95);
+  cursor: pointer; transition: all 0.15s ease;
+  &:hover { color: var(--icon-color-hover) !important; transform: scale(1.05); }
+  &:active { transform: scale(0.95); }
 }
 
 
 /* 特定图标容器样式 */
 .header-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  padding: 6px;
-  border-radius: 4px;
-  cursor: pointer;
-  color: var(--icon-color-secondary);
-  transition: all 0.15s ease;
-}
-
-.header-icon:hover {
-  background-color: var(--brand-light);
-  color: var(--icon-color-primary);
+  display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 6px; border-radius: 4px; cursor: pointer; color: var(--icon-color-secondary); transition: all 0.15s ease;
+  &:hover { background-color: var(--brand-light); color: var(--icon-color-primary); }
+  &:focus { @include m.focus-ring(0); }
 }
 
 /* 工具栏图标样式 */
 .toolbar-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  padding: 4px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  color: var(--icon-color-secondary);
-  transition: all 0.15s ease;
-}
-
-.toolbar-icon:hover {
-  background-color: var(--brand-light);
-  color: var(--icon-color-primary);
+  display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; color: var(--icon-color-secondary); transition: all 0.15s ease;
+  &:hover { background-color: var(--brand-light); color: var(--icon-color-primary); }
+  &:focus { @include m.focus-ring(0); }
 }
 
 /* 菜单项图标样式 */
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--icon-color-secondary);
-}
-
-.menu-item:hover {
-  color: var(--icon-color-primary);
-}
+.menu-item { display: flex; align-items: center; gap: 8px; color: var(--icon-color-secondary); &:hover { color: var(--icon-color-primary); } }
 
 .menu-item-text {
   display: flex;
@@ -163,6 +119,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 4px;
+  &:focus { @include m.focus-ring(0); }
 }
 
 .close-btn:hover {
@@ -229,33 +186,8 @@
   cursor: pointer;
 }
 
-.btn {
-  padding: 8px 16px;
-  border: 1px solid var(--border-secondary);
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-.btn:hover {
-  background-color: var(--bg-hover);
-  border-color: var(--border-hover);
-}
-
-.btn-primary {
-  background-color: var(--color-info);
-  border-color: var(--color-info);
-  color: var(--bg-primary);
-}
-
-.btn-primary:hover {
-  background-color: var(--color-info);
-  border-color: var(--color-info);
-}
+.btn { padding: 8px 16px; border: 1px solid var(--border-secondary); border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s ease; background: var(--bg-primary); color: var(--text-primary); &:hover { background-color: var(--bg-hover); border-color: var(--border-hover); } &:focus { @include m.focus-ring(0); } }
+.btn-primary { background-color: var(--color-info); border-color: var(--color-info); color: var(--bg-primary); &:hover { background-color: var(--color-info); border-color: var(--color-info); } }
 
 /* Settings Button Styles */
 .settings-btn {
@@ -516,14 +448,7 @@
   transition: background-color 0.2s ease-out;
 }
 
-.sidebar-item:hover {
-  background-color: var(--bg-selected);
-}
-
-.sidebar-item.active {
-  background-color: var(--bg-selected);
-  color: var(--text-primary);
-}
+.sidebar-item { &:hover { background-color: var(--bg-selected); } &.active { background-color: var(--bg-selected); color: var(--text-primary); } }
 
 /* Folder item styles */
 .sidebar-item.folder-item {

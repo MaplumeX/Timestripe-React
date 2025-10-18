@@ -1,156 +1,64 @@
+@use '../../styles/_mixins' as m;
+@use '../../styles/_variables' as v;
+
 /* Progress View Styles - Minimalist Design */
 .progress-view {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 12px;
+  padding: v.$spacing-12;
   background-color: transparent;
   /* 让整个视图成为滚动容器，并隐藏滚动条 */
   overflow-y: auto;
-  -ms-overflow-style: none; /* IE/Edge */
-  scrollbar-width: none;    /* Firefox */
-}
+  @include m.hide-scrollbar;
 
-.progress-view::-webkit-scrollbar {
-  display: none; /* Chrome/Safari/Opera */
-}
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: v.$spacing-12;
+    padding-bottom: v.$spacing-4;
+    border-bottom: 1px solid var(--border-primary);
 
-.progress-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--border-primary);
-}
+    h2 { font-size: 18px; font-weight: 500; color: var(--text-primary); margin: 0; }
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
+    .header-actions { display: flex; gap: v.$spacing-8; align-items: center; }
+  }
 
-.progress-header h2 {
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--text-primary);
-  margin: 0;
-}
+  .header-left { display: flex; align-items: center; gap: v.$spacing-4; }
 
-.progress-view .header-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
+  .activities-summary { margin-bottom: v.$spacing-8; padding: 4px 8px; background-color: transparent; border: none; }
+  .summary-text { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
 
+  /* Filter Menu Styles - Minimalist Design */
+  .filter-menu { position: relative; display: inline-block; }
+  .filter-menu-trigger {
+    display: flex; align-items: center; gap: v.$spacing-6;
+    padding: 6px 10px;
+    border: 1px solid var(--border-primary);
+    border-radius: 4px; background-color: var(--bg-primary);
+    cursor: pointer; font-size: 12px; color: var(--text-secondary);
+    transition: all 0.15s ease; min-width: 140px;
+    &:hover { border-color: var(--border-hover); background-color: var(--bg-hover); }
+    &:focus { @include m.focus-ring(0); }
+  }
+  .filter-icon { font-size: 14px; }
+  .filter-label { flex: 1; font-weight: 400; }
+  .filter-arrow { font-size: 10px; transition: transform 0.15s ease; &.open { transform: rotate(180deg); } }
 
-.activities-summary {
-  margin-bottom: 8px;
-  padding: 4px 8px;
-  background-color: transparent;
-  border: none;
-}
+  .filter-menu-dropdown { position: absolute; top: 100%; right: 0; margin-top: 2px; @include m.dropdown-surface; min-width: 160px; z-index: 1000; overflow: hidden; }
 
-.summary-text {
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-weight: 400;
-}
+  .filter-menu-item {
+    display: flex; align-items: center; gap: v.$spacing-6; width: 100%; padding: 8px 10px;
+    @include m.button-reset; text-align: left; cursor: pointer; font-size: 12px; color: var(--text-secondary);
+    transition: background-color 0.15s ease; border-radius: 4px; margin: 1px 0;
+    &:hover { background-color: var(--bg-hover); }
+    &:focus { @include m.focus-ring(-2px); }
+    &.active { background-color: var(--bg-hover); color: var(--color-info); font-weight: 500; }
+  }
 
-/* Filter Menu Styles - Minimalist Design */
-.progress-view .filter-menu {
-  position: relative;
-  display: inline-block;
-}
-
-.progress-view .filter-menu-trigger {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--border-primary);
-  border-radius: 4px;
-  background-color: var(--bg-primary);
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--text-secondary);
-  transition: all 0.15s ease;
-  min-width: 140px;
-}
-
-.progress-view .filter-menu-trigger:hover {
-  border-color: var(--border-hover);
-  background-color: var(--bg-hover);
-}
-
-.progress-view .filter-icon {
-  font-size: 14px;
-}
-
-.progress-view .filter-label {
-  flex: 1;
-  font-weight: 400;
-}
-
-.progress-view .filter-arrow {
-  font-size: 10px;
-  transition: transform 0.15s ease;
-}
-
-.progress-view .filter-arrow.open {
-  transform: rotate(180deg);
-}
-
-.progress-view .filter-menu-dropdown {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 2px;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  min-width: 160px;
-  z-index: 1000;
-  overflow: hidden;
-}
-
-.progress-view .filter-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 8px 10px;
-  border: none;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--text-secondary);
-  transition: background-color 0.15s ease;
-  border-radius: 4px;
-  margin: 1px 0;
-}
-
-.progress-view .filter-menu-item:hover {
-  background-color: var(--bg-hover);
-}
-
-.progress-view .filter-menu-item.active {
-  background-color: var(--bg-hover);
-  color: var(--color-info);
-  font-weight: 500;
-}
-
-.progress-view .item-icon {
-  font-size: 14px;
-  width: 16px;
-  text-align: center;
-}
-
-.progress-view .item-label {
-  flex: 1;
-  font-weight: 400;
+  .item-icon { font-size: 14px; width: 16px; text-align: center; }
+  .item-label { flex: 1; font-weight: 400; }
 }
 
 /* Checkbox Styles */
@@ -219,20 +127,21 @@
   display: inline-block;
 }
 
-.date-range-trigger {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--border-primary);
-  border-radius: 4px;
-  background-color: var(--bg-primary);
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--text-secondary);
-  transition: all 0.15s ease;
-  min-width: 120px;
-}
+  .date-range-trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-primary);
+    border-radius: 4px;
+    background-color: var(--bg-primary);
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+    min-width: 120px;
+    &:focus { @include m.focus-ring(0); }
+  }
 
 .date-range-trigger:hover {
   border-color: var(--border-hover);
@@ -335,11 +244,7 @@
   cursor: pointer;
   font-size: 14px;
   transition: all 0.2s ease;
-}
-
-.progress-view .cancel-btn:hover {
-  background-color: var(--bg-hover);
-  border-color: var(--border-secondary);
+  &:hover { background-color: var(--bg-hover); border-color: var(--border-secondary); }
 }
 
 .progress-view .confirm-btn {
@@ -351,17 +256,8 @@
   cursor: pointer;
   font-size: 14px;
   transition: all 0.2s ease;
-}
-
-.progress-view .confirm-btn:hover:not(:disabled) {
-  background-color: var(--color-info);
-  border-color: var(--color-info);
-}
-
-.progress-view .confirm-btn:disabled {
-  background-color: var(--bg-secondary);
-  border-color: var(--border-secondary);
-  cursor: not-allowed;
+  &:hover:not(:disabled) { background-color: var(--color-info); border-color: var(--color-info); }
+  &:disabled { background-color: var(--bg-secondary); border-color: var(--border-secondary); cursor: not-allowed; }
 }
 
 .current-filter-info {
@@ -390,37 +286,29 @@
   top: 100%;
   right: 0;
   margin-top: 2px;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  @include m.dropdown-surface;
   min-width: 160px;
   max-height: 300px;
   overflow-y: auto;
   z-index: 1000;
-  /* 隐藏滚动条（仍可滚动） */
-  -ms-overflow-style: none; /* IE/Edge */
-  scrollbar-width: none;    /* Firefox */
+  @include m.hide-scrollbar;
 }
 
-.date-range-dropdown::-webkit-scrollbar {
-  display: none; /* Chrome/Safari/Opera */
-}
-
-.date-range-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 8px 10px;
-  border: none;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--text-secondary);
-  transition: background-color 0.15s ease;
-}
+  .date-range-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+    transition: background-color 0.15s ease;
+    &:focus { @include m.focus-ring(-2px); }
+  }
 
 .date-range-item:hover {
   background-color: var(--bg-hover);
@@ -433,42 +321,12 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .progress-view {
-    padding: 12px;
-  }
-  
-  .progress-header {
-    flex-direction: column;
-    gap: 12px;
-    align-items: flex-start;
-  }
-  
-  .progress-view .header-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-  
-  .filter-menu-trigger {
-    min-width: 100px;
-    font-size: 11px;
-  }
-  
-  .filter-menu-dropdown {
-    min-width: 140px;
-  }
-  
-  .date-range-trigger {
-    min-width: 100px;
-    font-size: 11px;
-  }
-  
-  .date-range-dropdown {
-    min-width: 140px;
-  }
-  
-  .custom-date-content {
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  }
+  .progress-view { padding: 12px; }
+  .progress-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .progress-view .header-actions { width: 100%; justify-content: flex-end; }
+  .filter-menu-trigger { min-width: 100px; font-size: 11px; }
+  .filter-menu-dropdown { min-width: 140px; }
+  .date-range-trigger { min-width: 100px; font-size: 11px; }
+  .date-range-dropdown { min-width: 140px; }
+  .custom-date-content { flex-direction: column; gap: 12px; }
+}

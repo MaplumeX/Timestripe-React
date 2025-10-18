@@ -1,214 +1,147 @@
+@use '../../styles/_mixins' as m;
+@use '../../styles/_variables' as v;
+
 /* 列头排序菜单样式 - 紧凑版三点菜单（默认样式）*/
 .column-sort-menu {
   position: relative;
   display: inline-block;
+
+  /* 三点菜单触发按钮 - 紧凑样式（默认）*/
+  .sort-menu-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    border: 1px solid var(--border-primary);
+    border-radius: 3px;
+    background: var(--bg-primary);
+    cursor: pointer;
+    font-size: 10px;
+    color: var(--text-secondary);
+    outline: none;
+    transition: all 0.2s ease;
+    opacity: 0;
+    visibility: hidden;
+    min-width: 16px;
+    height: 16px;
+
+    &:hover {
+      border-color: var(--border-hover);
+      background-color: var(--bg-hover);
+    }
+
+    &:focus {
+      @include m.focus-ring();
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--overlay-light);
+    }
+
+    &:disabled {
+      background-color: var(--bg-secondary);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    &[aria-expanded='true'] {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  .sort-dots {
+    font-size: 14px;
+    line-height: 1;
+    color: var(--text-tertiary);
+  }
+
+  /* 下拉菜单容器 - 紧凑样式（默认）*/
+  .sort-dropdown {
+    @include m.dropdown-surface;
+    min-width: 160px;
+    padding: v.$spacing-6 0;
+    overflow: hidden;
+    animation: slideDown 0.15s ease-out;
+
+    .sort-types-section,
+    .sort-direction-section {
+      padding: v.$spacing-4 0;
+    }
+
+    .sort-types-section + .sort-direction-section {
+      border-top: 1px solid var(--border-light);
+      margin-top: v.$spacing-4;
+    }
+
+    .section-title {
+      padding: 6px 12px 3px;
+      font-size: 10px;
+      color: var(--text-tertiary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sort-option {
+      width: 100%;
+      padding: 6px 12px;
+      @include m.button-reset;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--text-primary);
+
+      &:hover { background-color: var(--bg-hover); }
+      &.active {
+        background-color: var(--bg-selected);
+        color: var(--brand-primary);
+      }
+
+      .option-name { font-size: 13px; font-weight: 500; line-height: 1.3; }
+      .option-preview { font-size: 11px; color: var(--text-tertiary); font-style: italic; display: none; }
+      &.active .option-preview { color: var(--brand-primary); }
+    }
+
+    .direction-controls { display: flex; flex-direction: column; }
+    .direction-btn {
+      width: 100%;
+      padding: 10px 16px;
+      @include m.button-reset;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      &:hover { background-color: var(--bg-hover); }
+      &.active { background-color: var(--bg-selected); color: var(--brand-primary); font-weight: 600; }
+      &:focus { @include m.focus-ring(); }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .sort-dropdown { min-width: 140px; left: 50% !important; transform: translateX(-50%); }
+    .sort-menu-trigger { padding: 2px; min-width: 14px; height: 14px; }
+  }
 }
 
-/* 列头标题和排序菜单的布局 */
-.column-header .column-title {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
+/* 列头标题和排序菜单的布局（外层上下文选择器保留） */
+.column-header .column-title { display: flex; flex-direction: column; flex: 1; }
 
-/* Column header base styles are defined globally; avoid redefining here to prevent conflicts */
-
-/* 三点菜单触发按钮 - 紧凑样式（默认）*/
-.column-sort-menu .sort-menu-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px;
-  border: 1px solid var(--border-primary);
-  border-radius: 3px;
-  background: var(--bg-primary);
-  cursor: pointer;
-  font-size: 10px;
-  color: var(--text-secondary);
-  outline: none;
-  transition: all 0.2s ease;
-  opacity: 0;
-  visibility: hidden;
-  min-width: 16px;
-  height: 16px;
-}
-
-.column-sort-menu .sort-menu-trigger:hover {
-  border-color: var(--border-hover);
-  background-color: var(--bg-hover);
-}
-
-.column-sort-menu .sort-menu-trigger:focus {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px var(--overlay-light);
-}
-
-.column-sort-menu .sort-menu-trigger:disabled {
-  background-color: var(--bg-secondary);
-  color: var(--text-muted);
-  cursor: not-allowed;
-}
-
-.column-sort-menu .sort-dots {
-  font-size: 14px;
-  line-height: 1;
-  color: var(--text-tertiary);
-}
-
-/* 下拉菜单容器 - 紧凑样式（默认）*/
-.column-sort-menu .sort-dropdown {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-primary);
-  border-radius: 8px;
-  box-shadow: var(--shadow-lg);
-  min-width: 160px;
-  padding: 6px 0;
-  overflow: hidden;
-}
-
-/* 菜单分区 */
-.column-sort-menu .sort-types-section,
-.column-sort-menu .sort-direction-section {
-  padding: 4px 0;
-}
-
-.column-sort-menu .sort-types-section + .sort-direction-section {
-  border-top: 1px solid var(--border-light);
-  margin-top: 4px;
-}
-
-/* 分区标题 - 紧凑样式（默认）*/
-.column-sort-menu .section-title {
-  padding: 6px 12px 3px;
-  font-size: 10px;
-  color: var(--text-tertiary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* 排序选项按钮 - 紧凑样式（默认）*/
-.column-sort-menu .sort-option {
-  width: 100%;
-  padding: 6px 12px;
-  border: none;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  color: var(--text-primary); /* 使用主题变量，支持夜间模式 */
-}
-
-.column-sort-menu .sort-option:hover {
-  background-color: var(--bg-hover);
-}
-
-.column-sort-menu .sort-option.active {
-  background-color: var(--bg-selected);
-  color: var(--brand-primary);
-}
-
-.column-sort-menu .option-name {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.column-sort-menu .option-preview {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  font-style: italic;
-  display: none; /* 紧凑模式下隐藏预览文本 */
-}
-
-.column-sort-menu .sort-option.active .option-preview {
-  color: var(--brand-primary);
-}
-
-/* 方向控制按钮 */
-.column-sort-menu .direction-controls {
-  display: flex;
-  flex-direction: column;
-}
-
-.column-sort-menu .direction-btn {
-  width: 100%;
-  padding: 10px 16px;
-  border: none;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-  font-size: 13px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-primary); /* 使用主题变量，支持夜间模式 */
-}
-
-.column-sort-menu .direction-btn:hover {
-  background-color: var(--bg-hover);
-}
-
-.column-sort-menu .direction-btn.active {
-  background-color: var(--bg-selected);
-  color: var(--brand-primary);
-  font-weight: 600;
-}
-
-/* 时间容器hover时显示排序按钮 */
+/* 时间容器hover时显示排序按钮（交叉选择器保留） */
 .time-container:hover .column-sort-menu .sort-menu-trigger,
-.time-column:hover .column-sort-menu .sort-menu-trigger {
-  opacity: 1;
-  visibility: visible;
-}
+.time-column:hover .column-sort-menu .sort-menu-trigger { opacity: 1; visibility: visible; }
 
-/* 排序菜单激活时保持可见 */
-.column-sort-menu .sort-menu-trigger[aria-expanded="true"] {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* 深色主题支持已整合到CSS变量系统中 */
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .column-sort-menu .sort-dropdown {
-    min-width: 140px;
-    left: 50% !important;
-    transform: translateX(-50%);
-  }
-
-  .column-sort-menu .sort-menu-trigger {
-    padding: 2px;
-    min-width: 14px;
-    height: 14px;
-  }
-}
-
-/* 焦点可见性增强 */
+/* 焦点可见性增强（保证键盘无障碍） */
 .column-sort-menu .sort-option:focus,
-.column-sort-menu .direction-btn:focus {
-  outline: 2px solid var(--border-focus);
-  outline-offset: -2px;
-}
-
-/* 动画效果 */
-.column-sort-menu .sort-dropdown {
-  animation: slideDown 0.15s ease-out;
-}
+.column-sort-menu .direction-btn:focus { @include m.focus-ring(); }
 
 @keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }

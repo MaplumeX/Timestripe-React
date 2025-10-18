@@ -18,6 +18,9 @@
  * 1. 基础配置和变量
  * ======================================== */
 
+@use '../../styles/_mixins' as m;
+@use '../../styles/_variables' as v;
+
 /* 主容器 - 三层布局系统 */
 .calendar-view {
   display: flex;
@@ -29,18 +32,11 @@
   padding: 16px;
   gap: 12px;
   /* 隐藏滚动条但保持滚动功能 */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE 10+ */
-}
+  @include m.hide-scrollbar;
 
-/* Webkit浏览器隐藏滚动条 */
-.calendar-view::-webkit-scrollbar {
-  display: none;
-}
-
-/* 拖拽状态下的容器高亮 */
-.calendar-view.dragging {
-  /* 可以添加全局拖拽状态样式 */
+  &.dragging {
+    /* 可以添加全局拖拽状态样式 */
+  }
 }
 
 /* ========================================
@@ -58,22 +54,20 @@
 }
 
 /* 拖拽悬停效果 */
-.calendar-top-section.drag-over {
-  background-color: var(--bg-primary);
-  border: 2px dashed var(--accent-color);
-  border-radius: 8px;
-  padding: 4px;
-}
+.calendar-top-section {
+  &.drag-over {
+    background-color: var(--bg-primary);
+    border: 2px dashed var(--accent-color);
+    border-radius: 8px;
+    padding: 4px;
+  }
 
-.calendar-top-section .yearly-goals-panel {
-  max-width: 600px;
-  width: 100%;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.calendar-top-section .yearly-goals-panel.drag-target {
-  box-shadow: 0 0 0 2px var(--accent-color);
-  transform: scale(1.02);
+  .yearly-goals-panel {
+    max-width: 600px;
+    width: 100%;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    &.drag-target { box-shadow: 0 0 0 2px var(--accent-color); transform: scale(1.02); }
+  }
 }
 
 /* Middle Section - 月度目标 */
@@ -86,22 +80,20 @@
   position: relative;
 }
 
-.calendar-middle-section.drag-over {
-  background-color: var(--bg-primary);
-  border: 2px dashed var(--accent-color);
-  border-radius: 8px;
-  padding: 4px;
-}
+.calendar-middle-section {
+  &.drag-over {
+    background-color: var(--bg-primary);
+    border: 2px dashed var(--accent-color);
+    border-radius: 8px;
+    padding: 4px;
+  }
 
-.calendar-middle-section .monthly-goals-panel {
-  max-width: 600px;
-  width: 100%;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.calendar-middle-section .monthly-goals-panel.drag-target {
-  box-shadow: 0 0 0 2px var(--accent-color);
-  transform: scale(1.02);
+  .monthly-goals-panel {
+    max-width: 600px;
+    width: 100%;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    &.drag-target { box-shadow: 0 0 0 2px var(--accent-color); transform: scale(1.02); }
+  }
 }
 
 /* Bottom Section - 日历网格 */
@@ -137,20 +129,9 @@
   border-right: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   overflow: hidden;
-}
-
-.time-container--day:hover {
-  background-color: var(--bg-secondary);
-}
-
-.time-container--day.other-month {
-  background-color: var(--bg-tertiary);
-  color: var(--text-muted);
-}
-
-.time-container--day.today .time-label {
-  color: var(--brand-primary);
-  font-weight: 700;
+  &:hover { background-color: var(--bg-secondary); }
+  &.other-month { background-color: var(--bg-tertiary); color: var(--text-muted); }
+  &.today .time-label { color: var(--brand-primary); font-weight: 700; }
 }
 
 /* Week容器样式 */
@@ -174,27 +155,9 @@
 
 /* 统一头部样式 */
 .time-header {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  margin-bottom: 8px;
-  min-height: 20px;
-  position: relative;
-  width: 100%;
-  flex-shrink: 0; /* 防止头部被压缩 */
-}
-
-/* 确保时间标签占据左侧空间，排序菜单始终靠右 */
-.time-header .time-label {
-  flex: 0 0 auto; /* 不伸缩，保持原始宽度 */
-}
-
-/* 确保排序菜单始终靠右对齐 */
-.time-header .time-sort {
-  flex: 0 0 auto; /* 不伸缩，保持原始宽度 */
-  margin-left: auto; /* 强制靠右 */
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 2px; margin-bottom: 8px; min-height: 20px; position: relative; width: 100%; flex-shrink: 0;
+  .time-label { flex: 0 0 auto; }
+  .time-sort { flex: 0 0 auto; margin-left: auto; }
 }
 
 .time-label {
