@@ -9,7 +9,7 @@
   --icon-color-secondary: var(--text-secondary);
   --icon-color-hover: var(--brand-hover);
   --icon-color-muted: var(--text-tertiary);
-  
+
   /* 图标尺寸变量 */
   --icon-size-small: 16px;
   --icon-size-medium: 20px;
@@ -17,30 +17,75 @@
 }
 
 /* 基础图标样式 */
-.icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
-.icon-clickable {
-  cursor: pointer; transition: all 0.15s ease;
-  &:hover { color: var(--icon-color-hover) !important; transform: scale(1.05); }
-  &:active { transform: scale(0.95); }
+.icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
-
+.icon-clickable {
+  cursor: pointer;
+  transition: all 0.15s ease;
+  &:hover {
+    color: var(--icon-color-hover) !important;
+    transform: scale(1.05);
+  }
+  &:active {
+    transform: scale(0.95);
+  }
+}
 
 /* 特定图标容器样式 */
 .header-icon {
-  display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 6px; border-radius: 4px; cursor: pointer; color: var(--icon-color-secondary); transition: all 0.15s ease;
-  &:hover { background-color: var(--brand-light); color: var(--icon-color-primary); }
-  &:focus { @include m.focus-ring(0); }
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--icon-color-secondary);
+  transition: all 0.15s ease;
+  &:hover {
+    background-color: var(--brand-light);
+    color: var(--icon-color-primary);
+  }
+  &:focus {
+    @include m.focus-ring(0);
+  }
 }
 
 /* 工具栏图标样式 */
 .toolbar-icon {
-  display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; color: var(--icon-color-secondary); transition: all 0.15s ease;
-  &:hover { background-color: var(--brand-light); color: var(--icon-color-primary); }
-  &:focus { @include m.focus-ring(0); }
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--icon-color-secondary);
+  transition: all 0.15s ease;
+  &:hover {
+    background-color: var(--brand-light);
+    color: var(--icon-color-primary);
+  }
+  &:focus {
+    @include m.focus-ring(0);
+  }
 }
 
 /* 菜单项图标样式 */
-.menu-item { display: flex; align-items: center; gap: 8px; color: var(--icon-color-secondary); &:hover { color: var(--icon-color-primary); } }
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--icon-color-secondary);
+  &:hover {
+    color: var(--icon-color-primary);
+  }
+}
 
 .menu-item-text {
   display: flex;
@@ -119,7 +164,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  &:focus { @include m.focus-ring(0); }
+  &:focus {
+    @include m.focus-ring(0);
+  }
 }
 
 .close-btn:hover {
@@ -175,7 +222,7 @@
   background-color: var(--bg-secondary);
 }
 
-.setting-option input[type="radio"] {
+.setting-option input[type='radio'] {
   margin: 0;
   cursor: pointer;
 }
@@ -186,8 +233,33 @@
   cursor: pointer;
 }
 
-.btn { padding: 8px 16px; border: 1px solid var(--border-secondary); border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s ease; background: var(--bg-primary); color: var(--text-primary); &:hover { background-color: var(--bg-hover); border-color: var(--border-hover); } &:focus { @include m.focus-ring(0); } }
-.btn-primary { background-color: var(--color-info); border-color: var(--color-info); color: var(--bg-primary); &:hover { background-color: var(--color-info); border-color: var(--color-info); } }
+.btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  &:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--border-hover);
+  }
+  &:focus {
+    @include m.focus-ring(0);
+  }
+}
+.btn-primary {
+  background-color: var(--color-info);
+  border-color: var(--color-info);
+  color: var(--bg-primary);
+  &:hover {
+    background-color: var(--color-info);
+    border-color: var(--color-info);
+  }
+}
 
 /* Settings Button Styles */
 .settings-btn {
@@ -248,7 +320,6 @@
   border-color: var(--border-hover);
   background-color: var(--bg-hover);
 }
-
 
 .form-group {
   margin-bottom: 16px;
@@ -317,7 +388,6 @@
   margin-top: 24px;
 }
 
-
 .loading {
   display: flex;
   align-items: center;
@@ -336,7 +406,7 @@
   flex-direction: column;
   align-items: center;
   padding: 12px 0;
-  justify-content: space-between;  /* 将内容分布到顶部和底部 */
+  justify-content: space-between; /* 将内容分布到顶部和底部 */
   position: relative;
 }
 
@@ -357,7 +427,7 @@
 .secondary-sidebar {
   width: 224px;
   background-color: var(--bg-tertiary);
-  border-right: 1px solid rgba(0, 0, 0, .08);
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
   padding: 16px;
   overflow-y: auto;
 }
@@ -391,9 +461,15 @@
 }
 
 /* Primary Icon Bar hover行为：悬停时显示抓取光标与名称标签 */
-.primary-icon-bar .icon-button { position: relative; }
-.primary-icon-bar .icon-button:hover { cursor: pointer; }
-.primary-icon-bar .icon-button:hover .icon { cursor: pointer; }
+.primary-icon-bar .icon-button {
+  position: relative;
+}
+.primary-icon-bar .icon-button:hover {
+  cursor: pointer;
+}
+.primary-icon-bar .icon-button:hover .icon {
+  cursor: pointer;
+}
 .primary-icon-bar .icon-button .icon-label {
   position: absolute;
   left: 50%;
@@ -415,10 +491,6 @@
 .primary-icon-bar .icon-button:hover .icon-label {
   opacity: 1;
 }
-
-
-
-
 
 /* Sidebar Styles */
 .sidebar-section {
@@ -448,7 +520,15 @@
   transition: background-color 0.2s ease-out;
 }
 
-.sidebar-item { &:hover { background-color: var(--bg-selected); } &.active { background-color: var(--bg-selected); color: var(--text-primary); } }
+.sidebar-item {
+  &:hover {
+    background-color: var(--bg-selected);
+  }
+  &.active {
+    background-color: var(--bg-selected);
+    color: var(--text-primary);
+  }
+}
 
 /* Folder item styles */
 .sidebar-item.folder-item {
@@ -601,7 +681,6 @@
   color: inherit;
 }
 
-
 .goal-item:hover:not(.has-background),
 .goal-item.menu-open:not(.has-background) {
   background-color: var(--bg-hover);
@@ -681,14 +760,12 @@
   color: var(--text-secondary);
 }
 
-
 .goal-priority {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   margin-left: 8px;
 }
-
 
 /* Add Goal Button */
 .add-goal-btn {
@@ -922,7 +999,7 @@
 }
 
 .curation-item:hover {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .item-header {
@@ -1074,7 +1151,7 @@
 }
 
 .board-item:hover {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .board-header {
@@ -1217,7 +1294,7 @@
   border: 1px solid var(--border-primary);
   padding: 8px;
   margin-bottom: 4px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .goal-input-form {
@@ -1257,7 +1334,7 @@
 
 .goal-item.goal-input-active:hover {
   background-color: var(--bg-primary);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   border: 1px solid var(--border-primary);
 }
 
@@ -1269,19 +1346,19 @@
   padding: 0;
   margin: 0;
   width: 100%;
-  
+
   /* Match goal-title exactly */
   font-size: 14px;
   color: var(--text-primary);
   margin-bottom: 4px;
   margin-top: 1px;
-  
+
   /* Ensure consistent height and line-height */
   line-height: 1.2;
   height: 17px;
   vertical-align: top;
   display: inline-block;
-  
+
   /* Inherit font properties */
   font-family: inherit;
   font-weight: inherit;
@@ -1705,7 +1782,7 @@
   background-color: var(--bg-primary);
   border: 1px solid var(--border-secondary);
   border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   z-index: 1000;
   min-width: 160px;
 }
@@ -1732,7 +1809,6 @@
 .goal-menu-dropdown .menu-item.delete:hover {
   background-color: var(--bg-secondary);
 }
-
 
 /* View Navigation Styles */
 .view-navigation {
@@ -1862,7 +1938,7 @@
 
 .year-column-navigation .nav-btn {
   border: none;
-  background: rgba(0,0,0,0.03);
+  background: rgba(0, 0, 0, 0.03);
   border-radius: 0;
   font-size: 16px;
   color: var(--text-secondary);
@@ -1963,7 +2039,7 @@
 }
 
 .goal-filter-fab {
-  box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -1990,9 +2066,9 @@
 
 .goal-filter-dropdown {
   right: 0;
-  top: auto;              /* 覆盖默认的下拉到下方 */
+  top: auto; /* 覆盖默认的下拉到下方 */
   bottom: calc(100% + 8px); /* 在触发按钮上方显示，留 8px 间距 */
-  margin-top: 0;          /* 清除默认的上边距 */
+  margin-top: 0; /* 清除默认的上边距 */
 }
 
 /* FAB 筛选：仅圆形图标 + 悬浮名称 */
@@ -2016,7 +2092,8 @@
   position: relative;
   color: var(--text-primary);
   background: var(--bg-primary);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .circle-swatch.none {
@@ -2072,7 +2149,7 @@
 }
 
 .progress-header .nav-btn:hover:not(:disabled) {
-  background: rgba(0,0,0,0.08);
+  background: rgba(0, 0, 0, 0.08);
   color: var(--text-primary);
 }
 
@@ -2091,7 +2168,7 @@
 }
 
 .progress-header .today-btn {
-  background: rgba(0,0,0,0.03);
+  background: rgba(0, 0, 0, 0.03);
   font-weight: 500;
   min-width: 60px;
   font-size: 14px;
@@ -2159,9 +2236,7 @@
 .timestripe-modal {
   background: var(--bg-primary);
   border-radius: 12px;
-  box-shadow: 
-    0 20px 60px rgba(0, 0, 0, 0.15),
-    0 8px 30px var(--overlay-light);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 8px 30px var(--overlay-light);
   width: 100%;
   max-width: 1000px;
   max-height: 90vh;
@@ -2339,7 +2414,6 @@
   padding: 0;
   margin: 0;
   resize: none;
-
 }
 
 .goal-title-large::placeholder {
@@ -2583,7 +2657,6 @@
   font-family: inherit;
   padding: 0;
   margin: 0;
-
 }
 
 .focus-mode-title::placeholder {
@@ -2721,11 +2794,11 @@
 }
 
 /* 创建子目标按钮样式 */
-.menu-item[title="Add Subgoal"] {
+.menu-item[title='Add Subgoal'] {
   color: var(--color-success);
 }
 
-.menu-item[title="Add Subgoal"]:hover {
+.menu-item[title='Add Subgoal']:hover {
   background-color: var(--bg-secondary);
 }
 
@@ -3117,7 +3190,11 @@
 
 .workspace-card.active {
   border-color: var(--brand-primary);
-  background: linear-gradient(135deg, var(--brand-light) 0%, var(--bg-primary) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--brand-light) 0%,
+    var(--bg-primary) 100%
+  );
 }
 
 .workspace-card-header {
@@ -3461,13 +3538,13 @@
   .workspace-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .workspace-header {
     flex-direction: column;
     gap: 16px;
     align-items: stretch;
   }
-  
+
   .workspace-actions {
     opacity: 1; /* Always show on mobile */
   }
@@ -3481,31 +3558,31 @@
 }
 
 /* Dark theme: Secondary sidebar text color override */
-[data-theme="dark"] .secondary-sidebar,
-[data-theme="dark"] .secondary-sidebar .sidebar-title,
-[data-theme="dark"] .secondary-sidebar .sidebar-item,
-[data-theme="dark"] .secondary-sidebar .sidebar-item.active,
-[data-theme="dark"] .secondary-sidebar .folder-label,
-[data-theme="dark"] .secondary-sidebar .folder-icon,
-[data-theme="dark"] .secondary-sidebar .count,
-[data-theme="dark"] .secondary-sidebar .pinned-goal .goal-title,
-[data-theme="dark"] .secondary-sidebar .pinned-goal .goal-horizon,
-[data-theme="dark"] .secondary-sidebar .no-items,
-[data-theme="dark"] .secondary-sidebar .more-items {
+[data-theme='dark'] .secondary-sidebar,
+[data-theme='dark'] .secondary-sidebar .sidebar-title,
+[data-theme='dark'] .secondary-sidebar .sidebar-item,
+[data-theme='dark'] .secondary-sidebar .sidebar-item.active,
+[data-theme='dark'] .secondary-sidebar .folder-label,
+[data-theme='dark'] .secondary-sidebar .folder-icon,
+[data-theme='dark'] .secondary-sidebar .count,
+[data-theme='dark'] .secondary-sidebar .pinned-goal .goal-title,
+[data-theme='dark'] .secondary-sidebar .pinned-goal .goal-horizon,
+[data-theme='dark'] .secondary-sidebar .no-items,
+[data-theme='dark'] .secondary-sidebar .more-items {
   color: var(--text-secondary);
 }
 
 /* Light theme: Secondary sidebar text color override */
-[data-theme="light"] .secondary-sidebar,
-[data-theme="light"] .secondary-sidebar .sidebar-title,
-[data-theme="light"] .secondary-sidebar .sidebar-item,
-[data-theme="light"] .secondary-sidebar .sidebar-item.active,
-[data-theme="light"] .secondary-sidebar .folder-label,
-[data-theme="light"] .secondary-sidebar .folder-icon,
-[data-theme="light"] .secondary-sidebar .count,
-[data-theme="light"] .secondary-sidebar .pinned-goal .goal-title,
-[data-theme="light"] .secondary-sidebar .pinned-goal .goal-horizon,
-[data-theme="light"] .secondary-sidebar .no-items,
-[data-theme="light"] .secondary-sidebar .more-items {
+[data-theme='light'] .secondary-sidebar,
+[data-theme='light'] .secondary-sidebar .sidebar-title,
+[data-theme='light'] .secondary-sidebar .sidebar-item,
+[data-theme='light'] .secondary-sidebar .sidebar-item.active,
+[data-theme='light'] .secondary-sidebar .folder-label,
+[data-theme='light'] .secondary-sidebar .folder-icon,
+[data-theme='light'] .secondary-sidebar .count,
+[data-theme='light'] .secondary-sidebar .pinned-goal .goal-title,
+[data-theme='light'] .secondary-sidebar .pinned-goal .goal-horizon,
+[data-theme='light'] .secondary-sidebar .no-items,
+[data-theme='light'] .secondary-sidebar .more-items {
   color: var(--text-secondary);
 }

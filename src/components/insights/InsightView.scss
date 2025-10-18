@@ -26,21 +26,37 @@
   scrollbar-color: var(--text-muted) transparent; /* Firefox滚动条颜色 */
 
   /* Webkit浏览器滚动条样式优化 */
-  &::-webkit-scrollbar { width: 6px; }
-  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
   &::-webkit-scrollbar-thumb {
     background-color: var(--text-muted);
     border-radius: 3px;
     transition: background-color 0.2s ease;
-    &:hover { background-color: var(--text-secondary); }
+    &:hover {
+      background-color: var(--text-secondary);
+    }
   }
 }
 
 .insight-header {
   margin-bottom: 32px;
   text-align: center;
-  h1 { margin: 0; font-size: 32px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
-  p { margin: 0; font-size: 16px; color: var(--text-secondary); }
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+  p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-secondary);
+  }
 }
 
 /* ===== 主内容区域 ===== */
@@ -198,7 +214,7 @@
     gap: 0; /* 保持无间距 */
     padding: var(--insight-padding-tablet);
   }
-  
+
   .yearly-stats-grid {
     grid-template-columns: 1fr; /* 平板改为单列 */
     gap: 0; /* 保持无间距 */
@@ -212,18 +228,18 @@
     gap: 0; /* 保持无间距 */
     padding: var(--insight-padding-tablet);
   }
-  
+
   .yearly-stats-grid {
     grid-template-columns: 1fr;
     gap: 0; /* 保持无间距 */
     padding: var(--insight-padding-tablet);
   }
-  
+
   .month-stats-chart,
   .year-stats-chart {
     padding: var(--insight-padding-tablet);
   }
-  
+
   /* 移动端优化完成数和完成率显示 */
   .month-completed-count,
   .month-completion-rate,
@@ -237,21 +253,21 @@
   .insight-view {
     padding: 12px; /* 小屏设备进一步减少外边距 */
   }
-  
+
   .insight-content {
     padding-bottom: 24px; /* 小屏设备最小底部间距 */
   }
-  
+
   .monthly-stats-grid,
   .yearly-stats-grid {
     padding: var(--insight-padding-mobile);
   }
-  
+
   .month-stats-chart,
   .year-stats-chart {
     padding: var(--insight-padding-mobile);
   }
-  
+
   /* 小屏设备进一步优化文字大小 */
   .month-completed-count,
   .month-completion-rate,
@@ -280,8 +296,17 @@
 .heatmap-header {
   text-align: center;
   margin-bottom: 24px;
-  h3 { margin: 0 0 8px 0; font-size: 18px; font-weight: 600; color: var(--text-primary); }
-  p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
 }
 
 .heatmap-grid {
@@ -419,30 +444,30 @@
   .insight-view {
     padding: 16px;
   }
-  
+
   .insight-header h1 {
     font-size: 24px;
   }
-  
+
   .insight-content {
     padding-bottom: 32px; /* 移动端减少底部间距 */
   }
-  
+
   /* 热力图响应式适配 */
   .activity-heatmap-view {
     padding: var(--insight-padding-tablet);
   }
-  
+
   .heatmap-grid {
     font-size: 11px;
   }
-  
+
   .heatmap-footer {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .heatmap-stats {
     flex-direction: column;
     gap: 8px;

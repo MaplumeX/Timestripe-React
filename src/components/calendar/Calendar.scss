@@ -66,7 +66,10 @@
     max-width: 600px;
     width: 100%;
     transition: box-shadow 0.2s ease, transform 0.2s ease;
-    &.drag-target { box-shadow: 0 0 0 2px var(--accent-color); transform: scale(1.02); }
+    &.drag-target {
+      box-shadow: 0 0 0 2px var(--accent-color);
+      transform: scale(1.02);
+    }
   }
 }
 
@@ -92,7 +95,10 @@
     max-width: 600px;
     width: 100%;
     transition: box-shadow 0.2s ease, transform 0.2s ease;
-    &.drag-target { box-shadow: 0 0 0 2px var(--accent-color); transform: scale(1.02); }
+    &.drag-target {
+      box-shadow: 0 0 0 2px var(--accent-color);
+      transform: scale(1.02);
+    }
   }
 }
 
@@ -129,9 +135,17 @@
   border-right: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   overflow: hidden;
-  &:hover { background-color: var(--bg-secondary); }
-  &.other-month { background-color: var(--bg-tertiary); color: var(--text-muted); }
-  &.today .time-label { color: var(--brand-primary); font-weight: 700; }
+  &:hover {
+    background-color: var(--bg-secondary);
+  }
+  &.other-month {
+    background-color: var(--bg-tertiary);
+    color: var(--text-muted);
+  }
+  &.today .time-label {
+    color: var(--brand-primary);
+    font-weight: 700;
+  }
 }
 
 /* Week容器样式 */
@@ -155,9 +169,23 @@
 
 /* 统一头部样式 */
 .time-header {
-  display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 2px; margin-bottom: 8px; min-height: 20px; position: relative; width: 100%; flex-shrink: 0;
-  .time-label { flex: 0 0 auto; }
-  .time-sort { flex: 0 0 auto; margin-left: auto; }
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin-bottom: 8px;
+  min-height: 20px;
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+  .time-label {
+    flex: 0 0 auto;
+  }
+  .time-sort {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
 }
 
 .time-label {
@@ -370,8 +398,10 @@
 }
 
 /* 拖拽悬停状态 */
-.goals-content > div[data-rfd-droppable-context-id][data-rfd-droppable-id*="over"],
-.time-goals > div[data-rfd-droppable-context-id][data-rfd-droppable-id*="over"] {
+.goals-content
+  > div[data-rfd-droppable-context-id][data-rfd-droppable-id*='over'],
+.time-goals
+  > div[data-rfd-droppable-context-id][data-rfd-droppable-id*='over'] {
   background-color: var(--bg-elevated);
   border-color: var(--border-interactive);
 }
@@ -692,7 +722,7 @@
     padding: 16px;
     gap: 16px;
   }
-  
+
   .calendar-top-section .yearly-goals-panel,
   .calendar-middle-section .monthly-goals-panel {
     max-width: 500px;
@@ -704,30 +734,30 @@
     padding: 12px;
     gap: 12px;
   }
-  
+
   .calendar-top-section .yearly-goals-panel,
   .calendar-middle-section .monthly-goals-panel {
     max-width: 100%;
   }
-  
+
   .calendar-bottom-section {
     min-height: 400px;
   }
-  
+
   .calendar-weekdays {
     grid-template-columns: repeat(8, 1fr);
   }
-  
+
   .calendar-week {
     grid-template-columns: repeat(8, 1fr);
     min-height: 80px;
   }
-  
+
   .day-cell {
     padding: 4px;
     min-height: 40px;
   }
-  
+
   .calendar-title {
     font-size: 20px;
   }
@@ -736,22 +766,22 @@
     min-height: 60px;
     padding: 4px;
   }
-  
+
   .time-container--week {
     min-height: 60px;
     padding: 6px;
   }
-  
+
   .time-container .time-sort .sort-menu-trigger {
     min-width: 14px;
     height: 14px;
     font-size: 8px;
   }
-  
+
   .time-container .hover-show-input {
     font-size: 9px;
   }
-  
+
   .time-container .hover-show-input input {
     font-size: 9px;
     padding: 2px 4px;
@@ -799,13 +829,13 @@
 
 .week-goals .goal-input--compact .placeholder-text {
   font-size: 8px;
-  line-height: 1.0;
+  line-height: 1;
   height: 10px;
 }
 
 .week-goals .goal-input--compact .goal-title-input {
   font-size: 8px;
-  line-height: 1.0;
+  line-height: 1;
   height: 10px;
 }
 
@@ -882,7 +912,7 @@
 
 .week-goals .compact-goal-item .goal-title {
   font-size: 8px;
-  line-height: 1.0;
+  line-height: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -906,11 +936,11 @@
   .time-container {
     border-width: 2px;
   }
-  
+
   .time-container:hover {
     border-width: 3px;
   }
-  
+
   .time-container .time-label {
     font-weight: 700;
   }
@@ -1112,7 +1142,7 @@
   /* 在Calendar Grid中允许换行显示标题 */
   white-space: normal;
   overflow-wrap: anywhere; /* 处理超长无空格文本 */
-  word-break: break-word;  /* 兼容性后备 */
+  word-break: break-word; /* 兼容性后备 */
   min-width: 0;
 }
 
@@ -1137,7 +1167,7 @@
     /* 现代浏览器中使用更精确的Grid支持 */
     contain: layout style;
   }
-  
+
   .sortable-goal-item.in-calendar-grid.dragging {
     /* 在支持contain的浏览器中优化性能 */
     contain: none;
