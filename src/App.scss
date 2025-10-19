@@ -2614,26 +2614,130 @@
   color: var(--text-primary);
 }
 
+/* ========================================
+   拖拽预览容器样式 - 完整镜像 .time-column 样式
+   目标：确保拖拽预览与原始项保持完全一致的视觉效果
+   ======================================== */
+
+.drag-preview-container .c-goal {
+  @include m.list-item(6px, 1px, 8px);
+  margin-bottom: 2px;
+  cursor: grabbing; /* 拖拽时显示抓取手势 */
+}
+
+/* 背景色：自定义背景 */
+.drag-preview-container .c-goal.c-goal--has-bg {
+  background-color: var(--goal-bg-color, transparent) !important;
+  color: var(--goal-fg-color, inherit);
+}
+
+.drag-preview-container .c-goal.c-goal--has-bg .c-goal__title {
+  color: inherit;
+}
+
+/* 背景色：默认悬停背景 */
 .drag-preview-container .c-goal:not(.c-goal--has-bg) {
   background-color: var(--bg-hover);
 }
 
+/* 子目标背景色 */
 .drag-preview-container .c-goal__children .c-goal:not(.c-goal--has-bg) {
   background-color: var(--bg-hover);
 }
 
+/* 完成状态的删除线 */
+.drag-preview-container .c-goal.c-goal--completed .c-goal__title {
+  text-decoration: line-through;
+}
+
+/* 拖拽手柄：始终可见且半透明 */
 .drag-preview-container .c-goal__drag-handle {
   opacity: 0.6;
 }
 
-.time-column .c-goal:hover .c-goal__drag-handle:hover {
-  opacity: 1;
+/* 复选框样式 */
+.drag-preview-container .c-goal__checkbox {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Drag overlay 预览：保证与原项外观一致（避免因全局作用域收敛导致退化） */
-.drag-preview-container .c-goal {
-  @include m.list-item(6px, 1px, 8px);
-  margin-bottom: 2px;
+.drag-preview-container .c-goal__checkbox input {
+  width: 16px;
+  height: 16px;
+  cursor: grabbing;
+}
+
+/* 标题样式 */
+.drag-preview-container .c-goal__title {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 0;
+  line-height: 1.2;
+  min-height: 16.8px;
+  flex-shrink: 0;
+}
+
+/* 描述指示器 */
+.drag-preview-container .c-goal__desc-indicator {
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+/* 层级控制按钮 */
+.drag-preview-container .c-goal__hierarchy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.drag-preview-container .c-goal__hierarchy-toggle {
+  background: none;
+  border: none;
+  cursor: grabbing;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+
+.drag-preview-container .c-goal__hierarchy-spacer {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* 内容区域 */
+.drag-preview-container .c-goal__content {
+  flex: 1;
+  cursor: grabbing;
+}
+
+.drag-preview-container .c-goal__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 操作按钮：拖拽时隐藏 */
+.drag-preview-container .c-goal__actions {
+  display: none;
+}
+
+.time-column .c-goal:hover .c-goal__drag-handle:hover {
+  opacity: 1;
 }
 
 .c-goal__hierarchy-toggle:hover {
