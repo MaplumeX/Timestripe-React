@@ -1826,7 +1826,10 @@
   visibility: visible;
 }
 
-.year-column-navigation .nav-btn {
+/* ========================================
+   导航按钮通用样式
+   ======================================== */
+.nav-btn {
   border: none;
   background: rgba(0, 0, 0, 0.03);
   border-radius: 0;
@@ -1834,8 +1837,51 @@
   color: var(--text-secondary);
   cursor: pointer;
   padding: 10px 14px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
 }
 
+.nav-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--text-primary);
+}
+
+.nav-btn:disabled {
+  background: transparent;
+  color: var(--border-secondary);
+  cursor: not-allowed;
+}
+
+.prev-btn {
+  border-radius: 8px 0 0 8px;
+}
+
+.next-btn {
+  border-radius: 0 8px 8px 0;
+}
+
+.today-btn {
+  background: rgba(0, 0, 0, 0.03);
+  font-weight: 500;
+  min-width: 60px;
+  font-size: 14px;
+  border-radius: 0;
+}
+
+.nav-btn.animating {
+  pointer-events: none;
+}
+
+/* ========================================
+   特定上下文的导航按钮覆盖样式
+   （如需要特殊样式，可在此添加）
+   ======================================== */
+
+/* 筛选菜单样式 */
 .filter-menu {
   position: relative;
   display: inline-block;
