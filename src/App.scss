@@ -1668,6 +1668,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   z-index: 1400;
   min-width: 160px;
+  width: 180px; /* 固定宽度，避免 shrink-to-fit 与子项 100% 触发过宽 */
 }
 
 .c-goal-menu__dropdown .c-goal-menu__item {
@@ -1679,6 +1680,7 @@
   cursor: pointer;
   font-size: 14px;
   color: var(--text-secondary);
+  white-space: nowrap; /* 防止文本换行造成意外拉宽 */
 }
 
 .c-goal-menu__dropdown .c-goal-menu__item:hover {
