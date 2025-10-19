@@ -1,4 +1,5 @@
 import React, { useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useMenuPosition } from '../../hooks/goal/useMenuPosition'
 import { GoalColorPicker } from './GoalColorPicker'
 import { MoreIcon, DeleteIcon, ColorIcon, AddIcon, CollapseIcon, EditIcon } from '../icons'
@@ -78,14 +79,13 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
         <MoreIcon />
       </button>
       
-      {isOpen && (
-        <div 
+      {isOpen && createPortal(
+        <div
           className="c-goal-menu__dropdown"
           style={{
             position: 'fixed',
             top: `${position.top}px`,
-            left: `${position.left}px`,
-            zIndex: 999
+            left: `${position.left}px`
           }}
           role="menu"
         >
@@ -97,7 +97,7 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
           >
             <EditIcon /> Edit
           </button>
-          
+
           <button
             onClick={handleAddSubGoal}
             className="c-goal-menu__item"
@@ -106,7 +106,7 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
           >
             <AddIcon /> Add SubGoal
           </button>
-          
+
           <button 
             ref={colorPickerButtonRef}
             onMouseEnter={onShowColorPicker}
@@ -120,7 +120,7 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
             <span className="c-goal-menu__item-text"><ColorIcon /> Color</span>
             <span className="c-goal-menu__item-arrow"><CollapseIcon /></span>
           </button>
-          
+
           <GoalColorPicker
             isVisible={showColorPicker}
             isMenuOpen={isOpen}
@@ -130,7 +130,7 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
             onMouseEnter={onShowColorPicker}
             onMouseLeave={onHideColorPicker}
           />
-          
+
           <button 
             onClick={handleDelete}
             className="c-goal-menu__item c-goal-menu__item--delete"
@@ -139,7 +139,8 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
           >
             <DeleteIcon /> Delete
           </button>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )

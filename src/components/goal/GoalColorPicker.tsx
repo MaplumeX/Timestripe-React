@@ -46,8 +46,7 @@ export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
       style={{
         position: 'fixed',
         top: `${position.top}px`,
-        left: `${position.left}px`,
-        zIndex: 1000
+        left: `${position.left}px`
       }}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}

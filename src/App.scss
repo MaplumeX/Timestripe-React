@@ -1666,7 +1666,7 @@
   border: 1px solid var(--border-secondary);
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: 1400;
   min-width: 160px;
 }
 
@@ -2914,7 +2914,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   padding: 12px;
   min-width: 200px;
-  z-index: 1002;
+  z-index: 1500;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
