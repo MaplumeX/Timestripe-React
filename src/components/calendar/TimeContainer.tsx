@@ -130,7 +130,6 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     if (timeType === 'day') {
       baseClasses.push(
         'time-container--day',
-        'day-cell',
         isCurrentMonth ? 'current-month' : 'other-month',
         isToday ? 'today' : '',
         isSelected ? 'selected' : '',
@@ -139,7 +138,6 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     } else {
       baseClasses.push(
         'time-container--week',
-        'week-indicator',
         isCurrentTimePeriod ? 'current-week-indicator' : ''
       )
     }
@@ -158,7 +156,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
               currentSort={sortType}
               currentDirection={sortDirection}
               onSortChange={onSortChange || (() => {})}
-              className="time-sort day-cell-sort"
+              className="time-sort"
             />
           )}
         </div>
@@ -175,7 +173,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
               currentSort={sortType}
               currentDirection={sortDirection}
               onSortChange={onSortChange || (() => {})}
-              className="time-sort week-indicator-sort"
+              className="time-sort"
             />
           )}
         </div>

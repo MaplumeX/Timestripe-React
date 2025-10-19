@@ -104,10 +104,16 @@
   background-color: var(--bg-primary);
   padding: 6px;
   cursor: pointer;
-  min-height: 80px;
+  /* 统一至网格尺寸，避免双轨规则 */
+  min-height: 140px;
   border-right: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   overflow: hidden;
+  /* 来自 .day-cell 的布局/过渡属性 */
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease;
+  min-width: 0;
   &:hover {
     background-color: var(--bg-secondary);
   }
@@ -115,7 +121,9 @@
     background-color: var(--bg-tertiary);
     color: var(--text-muted);
   }
-  &.today .time-label {
+  /* today 状态下同时覆盖 time-label 与 day-number */
+  &.today .time-label,
+  &.today .day-number {
     color: var(--brand-primary);
     font-weight: 700;
   }
@@ -133,6 +141,8 @@
   border-left: 1px solid var(--border-primary);
   border-bottom: 1px solid var(--border-primary);
   grid-column: 8;
+  /* 与 .week-indicator 保持一致的最小宽度控制 */
+  min-width: 0;
 }
 
 .calendar-view .time-container--week.current-week-indicator .time-label {
@@ -330,27 +340,6 @@
   
 }
 
-.calendar-view .goals-content > div[data-rfd-droppable-context-id],
-.calendar-view .time-goals > div[data-rfd-droppable-context-id] {
-  min-height: 40px;
-  transition: background-color 0.2s ease;
-}
-
-.calendar-view .goals-content > div[data-rfd-droppable-context-id]:empty,
-.calendar-view .time-goals > div[data-rfd-droppable-context-id]:empty {
-  min-height: 60px;
-  border: 2px dashed transparent;
-  border-radius: 4px;
-}
-
-.calendar-view .goals-content
-  > div[data-rfd-droppable-context-id][data-rfd-droppable-id*='over'],
-.calendar-view .time-goals
-  > div[data-rfd-droppable-context-id][data-rfd-droppable-id*='over'] {
-  background-color: var(--bg-elevated);
-  border-color: var(--border-interactive);
-}
-
 .calendar-view .goals-panel-sort .sort-menu-trigger {
   opacity: 1;
   visibility: visible;
@@ -429,37 +418,9 @@
   min-width: 0;
 }
 
-.calendar-view .day-cell {
-  background-color: var(--bg-primary);
-  padding: 6px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  min-height: 140px;
-  border-right: 1px solid var(--border-primary);
-  border-bottom: 1px solid var(--border-primary);
-  overflow: hidden;
-  
-  min-width: 0;
-}
-
-.calendar-view .day-cell:nth-child(7) {
+/* 由 .time-container--day 承担 day-cell 的样式职责 */
+.calendar-view .time-container--day:nth-child(7) {
   border-right: none;
-}
-
-.calendar-view .day-cell:hover {
-  background-color: var(--bg-secondary);
-}
-
-.calendar-view .day-cell.other-month {
-  background-color: var(--bg-tertiary);
-  color: var(--text-muted);
-}
-
-.calendar-view .day-cell.today .day-number {
-  color: var(--brand-primary);
-  font-weight: 700;
 }
 
 .calendar-view .day-number {
@@ -480,20 +441,7 @@
 
 /* 移除日视图紧凑化：与 Horizon 尺寸一致（字号/内边距/checkbox 尺寸） */
 
-.calendar-view .week-indicator {
-  background-color: var(--bg-secondary);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  padding: 8px;
-  min-height: 80px;
-  border-left: 1px solid var(--border-primary);
-  border-bottom: 1px solid var(--border-primary);
-  grid-column: 8;
-  
-  min-width: 0;
-}
+/* 由 .time-container--week 承担 week-indicator 的样式职责 */
 
 .calendar-view .week-label {
   font-size: 11px;
@@ -529,10 +477,10 @@
   @include m.hover-reveal-visible;
 }
 
-.calendar-view .day-cell:hover .hover-show-input,
+.calendar-view .time-container--day:hover .hover-show-input,
 .calendar-view .yearly-goals-panel:hover .hover-show-input,
 .calendar-view .monthly-goals-panel:hover .hover-show-input,
-.calendar-view .week-indicator:hover .hover-show-input,
+.calendar-view .time-container--week:hover .hover-show-input,
 .calendar-view .hover-show-input:hover,
 .calendar-view .hover-show-input:focus-within {
   transform: translateY(0);
@@ -599,10 +547,7 @@
     min-height: 80px;
   }
 
-  .day-cell {
-    padding: 4px;
-    min-height: 40px;
-  }
+  /* day-cell 已合并至 .time-container--day */
 
   .calendar-title {
     font-size: 20px;
@@ -740,7 +685,7 @@
   border-color: var(--brand-primary);
 }
 
-.calendar-view .day-cell.time-container[data-dnd-droppable-over] {
+.calendar-view .time-container--day[data-dnd-droppable-over] {
   
   background-color: var(--bg-hover, rgba(0, 123, 255, 0.08));
   
@@ -753,7 +698,7 @@
   transition: all 0.2s ease;
 }
 
-.calendar-view .week-indicator.time-container[data-dnd-droppable-over] {
+.calendar-view .time-container--week[data-dnd-droppable-over] {
   
   background-color: var(--bg-hover, rgba(0, 123, 255, 0.08));
   border-color: var(--brand-primary, #007bff);
