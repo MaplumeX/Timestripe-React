@@ -111,12 +111,14 @@ export const YearColumn: React.FC<YearColumnProps> = memo(({
           <h3>{title || defaultTitle}</h3>
           <span className="date-range">&nbsp;</span>
         </div>
-        <ColumnSortMenu
-          currentSort={currentSortType}
-          currentDirection={currentSortDirection}
-          onSortChange={handleSortChange}
-          className="year-column-sort"
-        />
+        <div className="column-header-actions">
+          <ColumnSortMenu
+            currentSort={currentSortType}
+            currentDirection={currentSortDirection}
+            onSortChange={handleSortChange}
+            className="year-column-sort"
+          />
+        </div>
       </div>
       <div className="column-content">
         <SortableContext 

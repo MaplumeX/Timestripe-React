@@ -553,9 +553,22 @@
 }
 
 .column-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   padding: 8px 16px;
   background-color: var(--bg-primary);
+  gap: 12px;
 }
+
+.column-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-top: 4px; /* 轻微下移与标题对齐 */
+}
+
 .column-header h3 {
   font-size: 24px;
   font-weight: 600;

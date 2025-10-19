@@ -107,12 +107,14 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
           <h3>{formatDay(displayDate, dateDisplayMode)}</h3>
           <span className="date">{formatMonth(displayDate, dateDisplayMode)} {displayDate.getDate()}</span>
         </div>
-        <ColumnSortMenu
-          currentSort={currentSortType}
-          currentDirection={currentSortDirection}
-          onSortChange={handleSortChange}
-          className="day-column-sort"
-        />
+        <div className="column-header-actions">
+          <ColumnSortMenu
+            currentSort={currentSortType}
+            currentDirection={currentSortDirection}
+            onSortChange={handleSortChange}
+            className="day-column-sort"
+          />
+        </div>
       </div>
       <div className="column-content">
         <SortableContext 

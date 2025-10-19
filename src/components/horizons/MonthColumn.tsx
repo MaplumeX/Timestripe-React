@@ -114,12 +114,14 @@ export const MonthColumn: React.FC<MonthColumnProps> = memo(({
             {year}
           </span>
         </div>
-        <ColumnSortMenu
-          currentSort={currentSortType}
-          currentDirection={currentSortDirection}
-          onSortChange={handleSortChange}
-          className="month-column-sort"
-        />
+        <div className="column-header-actions">
+          <ColumnSortMenu
+            currentSort={currentSortType}
+            currentDirection={currentSortDirection}
+            onSortChange={handleSortChange}
+            className="month-column-sort"
+          />
+        </div>
       </div>
       <div className="column-content">
         <SortableContext 

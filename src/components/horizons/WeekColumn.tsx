@@ -116,12 +116,14 @@ export const WeekColumn: React.FC<WeekColumnProps> = memo(({
             {formatMonth(startOfWeek, dateDisplayMode)} {startOfWeek.getDate()} – {formatMonth(endOfWeek, dateDisplayMode)} {endOfWeek.getDate()}
           </span>
         </div>
-        <ColumnSortMenu
-          currentSort={currentSortType}
-          currentDirection={currentSortDirection}
-          onSortChange={handleSortChange}
-          className="week-column-sort"
-        />
+        <div className="column-header-actions">
+          <ColumnSortMenu
+            currentSort={currentSortType}
+            currentDirection={currentSortDirection}
+            onSortChange={handleSortChange}
+            className="week-column-sort"
+          />
+        </div>
       </div>
       <div className="column-content">
         <SortableContext 
