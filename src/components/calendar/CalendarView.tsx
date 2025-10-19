@@ -11,8 +11,8 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { Goal, SortType, SortDirection } from '../../types'
-import { UnifiedGoalsPanel } from './UnifiedGoalsPanel'
-import { SimplifiedCalendarGrid } from './SimplifiedCalendarGrid'
+import { GoalsPanel } from './GoalsPanel'
+import { CalendarGrid } from './CalendarGrid'
 import { GoalDragOverlay } from '../common/GoalDragOverlay'
 import { GoalFilterFab } from '../common/GoalFilterFab'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
@@ -30,7 +30,7 @@ interface CalendarViewProps {
  * 架构简化：
  * - 移除CalendarDataProvider复杂封装
  * - 采用useCalendarContainerGoals统一数据管理
- * - 使用UnifiedGoalsPanel替代两个专用面板组件
+ * - 使用 GoalsPanel 替代两个专用面板组件
  * - 简化状态管理为单一排序状态源
  * - 保持原有的三面板UI布局和交互体验
  * 
@@ -176,19 +176,19 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       onDragEnd={handleDragEnd}
     >
       <div className="calendar-view">
-        {/* 年度目标面板 - 使用统一组件 */}
+        {/* 年度目标面板 */}
         <div className="calendar-top-section">
-          <UnifiedGoalsPanel {...yearPanelProps} />
+          <GoalsPanel {...yearPanelProps} />
         </div>
         
-        {/* 月度目标面板 - 使用统一组件 */}
+        {/* 月度目标面板 */}
         <div className="calendar-middle-section">
-          <UnifiedGoalsPanel {...monthPanelProps} />
+          <GoalsPanel {...monthPanelProps} />
         </div>
         
-        {/* 日历网格 - 使用简化版组件 */}
+        {/* 日历网格 */}
         <div className="calendar-bottom-section">
-          <SimplifiedCalendarGrid 
+          <CalendarGrid 
             year={currentYear}
             month={currentMonth}
             selectedDate={selectedDate}

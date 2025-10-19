@@ -8,7 +8,7 @@ import { SortableGoalItem } from '../common/SortableGoalItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { SortType, SortDirection } from '../../utils/goalSorting'
 
-interface UnifiedGoalsPanelProps {
+interface GoalsPanelProps {
   // 面板类型配置
   timeType: 'year' | 'month'
   
@@ -42,7 +42,7 @@ interface UnifiedGoalsPanelProps {
  * - 标准化的排序和拖拽接口
  * - 与Horizons Column组件接口对齐
  */
-export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
+export const GoalsPanel: React.FC<GoalsPanelProps> = ({
   timeType,
   referenceDate,
   onDateChange,
@@ -127,7 +127,7 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
   })
 
   return (
-    <div className={`unified-goals-panel ${panelConfig.className} ${className}`}>
+    <div className={`goals-panel ${panelConfig.className} ${className}`}>
       <div className="panel-header">
         <button 
           onClick={handlePrevious} 
@@ -192,4 +192,4 @@ export const UnifiedGoalsPanel: React.FC<UnifiedGoalsPanelProps> = ({
   )
 }
 
-UnifiedGoalsPanel.displayName = 'UnifiedGoalsPanel'
+GoalsPanel.displayName = 'GoalsPanel'
