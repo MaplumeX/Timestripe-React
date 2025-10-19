@@ -2383,6 +2383,8 @@
   margin-bottom: 8px;
 }
 
+/* 移除全宽样式，恢复默认下拉菜单行为 */
+
 .c-more-menu .c-more-menu__item {
   width: 100%;
   background: transparent;

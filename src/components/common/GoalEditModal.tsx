@@ -217,13 +217,17 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
 
   
   const renderBreadcrumb = () => {
-    // 如果是子目标，显示可点击的面包屑路径
+    // 如果是子目标，显示为：日期 › 父任务路径
     if (goal?.parentId && parentPath.length > 0) {
       return (
         <div className="c-goal-edit__breadcrumb">
+          <span className="c-goal-edit__breadcrumb-current">
+            {generateTimeRangeDisplay(goal, dateDisplayMode)}
+          </span>
+          <span className="c-goal-edit__breadcrumb-separator"> › </span>
           {parentPath.map((parent, index) => (
             <React.Fragment key={parent.id}>
-              <span 
+              <span
                 className="c-goal-edit__breadcrumb-item"
                 onClick={() => onGoalSwitch?.(parent)}
                 title={`${parent.title} (${generateTimeRangeDisplay(parent, dateDisplayMode)})`}
@@ -235,15 +239,11 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
               )}
             </React.Fragment>
           ))}
-          <span className="c-goal-edit__breadcrumb-separator"> › </span>
-          <span className="c-goal-edit__breadcrumb-current">
-            {generateTimeRangeDisplay(goal, dateDisplayMode)}
-          </span>
         </div>
       )
     }
-    
-    // 根据目标的时间精度显示相应的时间范围
+
+    // 非子目标：仅显示日期
     return generateTimeRangeDisplay(goal!, dateDisplayMode)
   }
 
@@ -645,6 +645,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
               className="c-goal-edit__note-textarea"
             />
           </div>
+          
         </div>
 
         {/* Footer Toolbar */}
