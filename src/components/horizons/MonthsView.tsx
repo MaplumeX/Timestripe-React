@@ -1,3 +1,14 @@
+/**
+ * 组件：MonthsView
+ * 职责：展示“最近 5 个月”的滚动列视图（中心为当前月），并在右侧提供年上下文列。
+ * 设计：
+ * - timeSlices：构造 5 个月列与容器 ID；yearContextColumn 作为上下文列。
+ * - 数据：useContainerGoals 统一按时间上下文聚合容器目标（月为基础，年为上下文）。
+ * - 拖拽：useViewDragHandling 处理跨列拖拽与预览。
+ * - 排序：useHorizonsSortHandling 与 SettingsContext.viewSortStates.monthsView 对齐。
+ * 性能：
+ * - useMemo 缓存容器 ID、时间切片、导航禁用态与容器目标。
+ */
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
@@ -28,6 +39,7 @@ export const MonthsView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
+  // 构建导航与禁用态（按月移动，受边界规则约束）
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -44,6 +56,7 @@ export const MonthsView: React.FC = () => {
     }
   }, [currentDate])
 
+  // 基于当前月生成 5 个月列 + 1 个年上下文列的容器 ID
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
@@ -63,6 +76,7 @@ export const MonthsView: React.FC = () => {
     return ids
   }, [currentDate])
 
+  // 生成 5 个月列的时间切片，标记“本月”列用于高亮
   const timeSlices = useMemo(() => {
     const slices = []
     const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
@@ -92,6 +106,7 @@ export const MonthsView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
+  // 右侧年上下文列（辅助理解月列的年份归属）
   const yearContextColumn = useMemo(() => {
     const year = currentDate.getFullYear()
     
@@ -103,6 +118,7 @@ export const MonthsView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
+  // 统一按时间上下文聚合容器目标：基础（月）+ 上下文（年）
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: monthGoals,
@@ -116,6 +132,7 @@ export const MonthsView: React.FC = () => {
     contextType: 'year'
   })
 
+  // 将列名（month0..month4/yearContext）映射为容器 ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('month', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -145,6 +162,7 @@ export const MonthsView: React.FC = () => {
     updateViewSort
   })
 
+  // 统一排序入口：映射到 monthsView 的每列排序状态
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -154,6 +172,7 @@ export const MonthsView: React.FC = () => {
     viewName: 'MonthsView'
   })
 
+  // DnD 传感器：指针 + 键盘（可访问性）
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {

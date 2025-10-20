@@ -1,3 +1,14 @@
+/**
+ * 组件：WeeksView
+ * 职责：展示“最近 5 周”的滚动列视图（中心为当前周），并在右侧提供月上下文列。
+ * 设计：
+ * - timeSlices：构造 5 个周列（按周起始）与容器 ID；monthContextColumn 作为上下文列。
+ * - 数据：useContainerGoals 统一按时间上下文聚合容器目标（周为基础，月为上下文）。
+ * - 拖拽：useViewDragHandling 处理跨列拖拽与预览。
+ * - 排序：useHorizonsSortHandling 与 SettingsContext.viewSortStates.weeksView 对齐。
+ * 性能：
+ * - useMemo 缓存容器 ID、时间切片、导航禁用态与容器目标。
+ */
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
@@ -29,6 +40,7 @@ export const WeeksView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
+  // 构建导航与禁用态（按周移动，受边界规则约束）
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -45,6 +57,7 @@ export const WeeksView: React.FC = () => {
     }
   }, [currentDate])
 
+  // 基于当前周生成 5 个周列 + 1 个月上下文列的容器 ID
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
@@ -65,6 +78,7 @@ export const WeeksView: React.FC = () => {
     return ids
   }, [currentDate])
 
+  // 生成 5 个周列的时间切片，标记“本周”列用于高亮
   const timeSlices = useMemo(() => {
     const slices = []
     const today = new Date()
@@ -95,6 +109,7 @@ export const WeeksView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
+  // 右侧月上下文列（辅助理解周列的月份归属）
   const monthContextColumn = useMemo(() => {
     const year = currentDate.getFullYear()
     const month = currentDate.getMonth()
@@ -108,6 +123,7 @@ export const WeeksView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
+  // 统一按时间上下文聚合容器目标：基础（周）+ 上下文（月）
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: weekGoals,
@@ -121,6 +137,7 @@ export const WeeksView: React.FC = () => {
     contextType: 'month'
   })
 
+  // 将列名（week0..week4/monthContext）映射为容器 ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('week', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -150,6 +167,7 @@ export const WeeksView: React.FC = () => {
     updateViewSort
   })
 
+  // 统一排序入口：映射到 weeksView 的每列排序状态
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -159,6 +177,7 @@ export const WeeksView: React.FC = () => {
     viewName: 'WeeksView'
   })
 
+  // DnD 传感器：指针 + 键盘（可访问性）
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {

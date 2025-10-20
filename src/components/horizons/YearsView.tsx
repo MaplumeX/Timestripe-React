@@ -1,3 +1,14 @@
+/**
+ * 组件：YearsView
+ * 职责：展示“最近 5 年”的滚动列视图（中心为当前年）。
+ * 设计：
+ * - timeSlices：构造 5 个年列与容器 ID。
+ * - 数据：useContainerGoals 统一按时间上下文聚合容器目标（年）。
+ * - 拖拽：useViewDragHandling 处理跨列拖拽与预览。
+ * - 排序：useHorizonsSortHandling 与 SettingsContext.viewSortStates.yearsView 对齐。
+ * 性能：
+ * - useMemo 缓存容器 ID、时间切片、导航禁用态与容器目标。
+ */
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
@@ -27,6 +38,7 @@ export const YearsView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
+  // 构建导航与禁用态（按年移动，受边界规则约束）
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -43,6 +55,7 @@ export const YearsView: React.FC = () => {
     }
   }, [currentDate])
 
+  // 基于当前年生成 5 个年列的容器 ID
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
@@ -55,6 +68,7 @@ export const YearsView: React.FC = () => {
     return ids
   }, [currentDate])
 
+  // 生成 5 个年列的时间切片，标记“本年”列用于高亮
   const timeSlices = useMemo(() => {
     const slices = []
     const today = new Date()
@@ -78,6 +92,7 @@ export const YearsView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
+  // 统一按时间上下文聚合容器目标：基础（年）
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: yearGoals
@@ -89,6 +104,7 @@ export const YearsView: React.FC = () => {
     timeContext: 'year'
   })
 
+  // 将列名（year0..year4）映射为容器 ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('year', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -114,6 +130,7 @@ export const YearsView: React.FC = () => {
     updateViewSort
   })
 
+  // 统一排序入口：映射到 yearsView 的每列排序状态
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -123,6 +140,7 @@ export const YearsView: React.FC = () => {
     viewName: 'YearsView'
   })
 
+  // DnD 传感器：指针 + 键盘（可访问性）
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {

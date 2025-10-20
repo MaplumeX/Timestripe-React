@@ -1,3 +1,14 @@
+/**
+ * 组件：DaysView
+ * 职责：展示“最近 5 天”的滚动列视图（中心为当前日），并在右侧提供周上下文列。
+ * 设计：
+ * - timeSlices：构造 5 个日列的时间与容器 ID；weekContextColumn 作为上下文列。
+ * - 数据：useContainerGoals 统一按时间上下文聚合容器目标，保持与仪表板一致的规则。
+ * - 拖拽：useViewDragHandling 处理 DnD 生命周期与预览；右侧上下文列参与跨列拖拽。
+ * - 排序：useHorizonsSortHandling 将列排序交互映射到 SettingsContext.viewSortStates.daysView。
+ * 性能：
+ * - useMemo 缓存容器 ID、时间切片、容器目标与导航禁用态。
+ */
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
@@ -31,6 +42,7 @@ export const DaysView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
+  // 构建导航与禁用态（按天移动，受边界规则约束）
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -47,6 +59,7 @@ export const DaysView: React.FC = () => {
     }
   }, [currentDate])
 
+  // 基于当前日生成 5 个日列 + 1 个周上下文列的容器 ID
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
@@ -64,6 +77,7 @@ export const DaysView: React.FC = () => {
     return ids
   }, [currentDate])
 
+  // 生成 5 个日列的时间切片，标记“今天”列用于高亮
   const timeSlices = useMemo(() => {
     const slices = []
     const today = new Date()
@@ -90,6 +104,7 @@ export const DaysView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
+  // 右侧周上下文列（辅助理解日列的周归属）
   const weekContextColumn = useMemo(() => {
     const weekNumber = getWeekNumber(currentDate)
     return {
@@ -100,6 +115,7 @@ export const DaysView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
+  // 统一按时间上下文聚合容器目标：基础（日）+ 上下文（周）
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: dayGoals,
@@ -113,6 +129,7 @@ export const DaysView: React.FC = () => {
     contextType: 'week'
   })
 
+  // 将列名（day0..day4/weekContext）映射为容器 ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('day', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -142,6 +159,7 @@ export const DaysView: React.FC = () => {
     updateViewSort
   })
 
+  // 统一排序入口：映射到 daysView 的每列排序状态
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -151,6 +169,7 @@ export const DaysView: React.FC = () => {
     viewName: 'DaysView'
   })
 
+  // DnD 传感器：指针 + 键盘（可访问性）
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {

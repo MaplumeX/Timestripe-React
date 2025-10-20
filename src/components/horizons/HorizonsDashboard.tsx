@@ -1,3 +1,18 @@
+/**
+ * 组件：HorizonsDashboard
+ * 职责：时间地平线（天/周/月/年）总览仪表板与单视图切换容器。
+ * 架构要点：
+ * - 状态来源：DataContext（目标数据）、SettingsContext（排序/筛选）。
+ * - 拖拽：@dnd-kit 上下文，由 useViewDragHandling 统一处理拖拽生命周期与预览。
+ * - 排序：通过 useHorizonsSortHandling 与 SettingsContext 对接，保证视图/列排序一致性。
+ * - 过滤：applyGoalFilters 结合 matchesTimeContext，先按时间再按用户过滤。
+ * 关键交互：
+ * - 导航（上一/今日/下一）带时间边界限制，避免越界。
+ * - 列内/跨列拖拽，目标更新与 UI 预览解耦。
+ * 性能：
+ * - useMemo 缓存容器 ID、容器目标与时间切片，减少重复计算。
+ * - 精确依赖列表，避免级联渲染。
+ */
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import {
   DndContext,
@@ -38,6 +53,10 @@ import {
   isTodayDisabled
 } from '../../utils/timeNavigationUtils'
 
+/**
+ * HorizonsDashboard 组件入参
+ * @property activeView 当前激活视图：dashboard/days/weeks/months/years
+ */
 interface HorizonsDashboardProps {
   activeView: ActiveView
 }
@@ -50,6 +69,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   const [currentDate, setCurrentDate] = useState(() => new Date())
   
   
+  // 构建各时间粒度的导航行为与禁用态（受边界规则约束）
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -88,11 +108,13 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     }
   }, [currentDate])
 
+  // 基于当前日期生成四列容器 ID（确保 DnD 路由唯一可识别）
   const containerIds = useMemo(() => {
     const ids = generateContainerIds(currentDate)
     return ids
   }, [currentDate])
 
+  // 聚合每列展示用目标：时间匹配 → 用户过滤 → 列排序
   const containerGoals = useMemo(() => {
     const goals: Record<string, Goal[]> = {}
     
@@ -123,6 +145,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     return goals
   }, [dayGoals, weekGoals, monthGoals, yearGoals, currentDate, containerIds, columnSortStates, goalFilters])
 
+  // 给拖拽/排序处理传递的时间切片（用于判定上下文与目标更新）
   const timeSlices = useMemo(() => [
     { id: 'day', containerId: containerIds.day, date: new Date(currentDate), label: '日' },
     { id: 'week', containerId: containerIds.week, date: new Date(currentDate), label: '周' },  
@@ -130,6 +153,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     { id: 'year', containerId: containerIds.year, date: new Date(currentDate), label: '年' }
   ], [containerIds, currentDate])
 
+  // 将列名映射为容器 ID，供排序/拖拽逻辑定位目标列表
   const getContainerIdForColumn = useCallback((columnType: string) => {
     return containerIds[columnType as keyof typeof containerIds]
   }, [containerIds])
@@ -151,6 +175,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     updateColumnSort
   })
 
+  // 统一排序入口，将列交互映射到全局列排序状态
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -160,6 +185,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     viewName: 'Dashboard'
   })
 
+  // DnD 传感器：指针 + 键盘（可访问性）
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -167,6 +193,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     })
   )
 
+  // 仪表板：四列布局 + 拖拽覆盖层
   const renderDashboardView = () => (
     <DndContext
       sensors={sensors}
@@ -242,6 +269,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     </DndContext>
   )
 
+  // 单视图：根据 activeView 渲染对应视图
   const renderSingleView = () => {
     switch (activeView) {
       case 'days':
