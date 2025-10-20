@@ -98,6 +98,7 @@ export const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onGoalClic
             </span>
             <span className="activity-entity-type">
               {getEntityTypeText(activity.entityType)}
+              &nbsp;
             </span>
             <span 
               className={`activity-title ${activity.type !== 'goal_deleted' ? 'clickable' : ''}`}
