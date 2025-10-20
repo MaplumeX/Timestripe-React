@@ -649,6 +649,46 @@
   cursor: pointer;
 }
 
+/* Tone-on-tone: 在有色背景目标上，复选框高亮与勾选颜色继承前景色，确保对比度 */
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input {
+  /* 自定义绘制以适配未勾选与勾选两种状态 */
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid var(--goal-fg-color, currentColor);
+  background: transparent;
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input:hover {
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.06) inset;
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input:focus-visible {
+  outline: 2px solid var(--goal-fg-color, currentColor);
+  outline-offset: 2px;
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input:checked {
+  background: var(--goal-fg-color, currentColor);
+  border-color: var(--goal-fg-color, currentColor);
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--bg-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
 .time-column .c-goal__content {
   flex: 1;
 }
@@ -2726,6 +2766,35 @@
   width: 16px;
   height: 16px;
   cursor: grabbing;
+}
+
+/* 拖拽预览中的 tone-on-tone 复选框 */
+.drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid var(--goal-fg-color, currentColor);
+  background: transparent;
+  position: relative;
+}
+
+.drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input:checked {
+  background: var(--goal-fg-color, currentColor);
+  border-color: var(--goal-fg-color, currentColor);
+}
+
+.drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--bg-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 /* 标题样式 */
