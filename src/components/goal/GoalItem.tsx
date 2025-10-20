@@ -150,7 +150,7 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     const timeout = window.setTimeout(() => {
       actions.hideColorPicker()
       setColorPickerTimeout(null)
-    }, 50)
+    }, 200)
     setColorPickerTimeout(timeout)
   }, [actions])
 
