@@ -29,7 +29,6 @@ export const WeeksView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
-  // 简化的时间导航逻辑
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -46,13 +45,11 @@ export const WeeksView: React.FC = () => {
     }
   }, [currentDate])
 
-  // 生成容器IDs
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
-    // 生成5周的容器ID，当前周在第二列（offset=1）
     for (let i = 0; i < 5; i++) {
-      const offset = (i - 1) * 7  // -7, 0, 7, 14, 21天
+      const offset = (i - 1) * 7
       const date = new Date(currentDate)
       date.setDate(currentDate.getDate() + offset)
       
@@ -61,7 +58,6 @@ export const WeeksView: React.FC = () => {
       ids[`week-${i}`] = `week-${year}-${weekNumber}`
     }
     
-    // Month 上下文列
     const year = currentDate.getFullYear()
     const month = currentDate.getMonth() + 1
     ids.month = `month-${year}-${month}`
@@ -69,7 +65,6 @@ export const WeeksView: React.FC = () => {
     return ids
   }, [currentDate])
 
-  // 生成时间片数据
   const timeSlices = useMemo(() => {
     const slices = []
     const today = new Date()
@@ -78,15 +73,14 @@ export const WeeksView: React.FC = () => {
     const todayWeekNumber = getWeekNumber(todayWeekStart)
 
     for (let i = 0; i < 5; i++) {
-      const offset = (i - 1) * 7  // -7, 0, 7, 14, 21天
+      const offset = (i - 1) * 7
       const date = new Date(currentDate)
       date.setDate(currentDate.getDate() + offset)
 
       const weekStart = getWeekStart(date)
       const year = weekStart.getFullYear()
       const weekNumber = getWeekNumber(weekStart)
-
-      // 判断是否是当前周
+      
       const isCurrentWeek = year === todayYear && weekNumber === todayWeekNumber
 
       slices.push({
@@ -101,7 +95,6 @@ export const WeeksView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
-  // Month 上下文列数据
   const monthContextColumn = useMemo(() => {
     const year = currentDate.getFullYear()
     const month = currentDate.getMonth()
@@ -115,7 +108,6 @@ export const WeeksView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器目标
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: weekGoals,
@@ -129,7 +121,6 @@ export const WeeksView: React.FC = () => {
     contextType: 'month'
   })
 
-  // 获取列对应的容器ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('week', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -141,7 +132,6 @@ export const WeeksView: React.FC = () => {
     return ''
   }, [timeSlices, monthContextColumn])
 
-  // 使用拖拽处理Hook
   const {
     previewContainerGoals,
     activeGoal,
@@ -160,7 +150,6 @@ export const WeeksView: React.FC = () => {
     updateViewSort
   })
 
-  // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -170,7 +159,6 @@ export const WeeksView: React.FC = () => {
     viewName: 'WeeksView'
   })
 
-  // 拖拽传感器配置
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -213,7 +201,6 @@ export const WeeksView: React.FC = () => {
             )
           })}
           
-          {/* Month column as context */}
           <MonthColumn 
             referenceDate={monthContextColumn.date}
             title={monthContextColumn.label}

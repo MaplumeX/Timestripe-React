@@ -31,7 +31,6 @@ export const DaysView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
-  // 简化的时间导航逻辑
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -48,33 +47,29 @@ export const DaysView: React.FC = () => {
     }
   }, [currentDate])
 
-  // 生成容器IDs
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
-    // 生成5天的容器ID，今天在第二列（offset=1）
     for (let i = 0; i < 5; i++) {
-      const offset = i - 1  // -1, 0, 1, 2, 3
+      const offset = i - 1
       const date = new Date(currentDate)
       date.setDate(currentDate.getDate() + offset)
       const dateStr = toDateKey(date)
       ids[`day-${i}`] = `day-${dateStr}`
     }
     
-    // Week 上下文列
     const weekNumber = getWeekNumber(currentDate)
     ids.week = `week-${currentDate.getFullYear()}-${weekNumber}`
     
     return ids
   }, [currentDate])
 
-  // 生成时间片数据
   const timeSlices = useMemo(() => {
     const slices = []
     const today = new Date()
     
     for (let i = 0; i < 5; i++) {
-      const offset = i - 1  // -1, 0, 1, 2, 3
+      const offset = i - 1
       const date = new Date(currentDate)
       date.setDate(currentDate.getDate() + offset)
       const isToday = date.toDateString() === today.toDateString()
@@ -95,7 +90,6 @@ export const DaysView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
-  // Week 上下文列数据
   const weekContextColumn = useMemo(() => {
     const weekNumber = getWeekNumber(currentDate)
     return {
@@ -106,7 +100,6 @@ export const DaysView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器目标
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: dayGoals,
@@ -120,7 +113,6 @@ export const DaysView: React.FC = () => {
     contextType: 'week'
   })
 
-  // 获取列对应的容器ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('day', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -132,7 +124,6 @@ export const DaysView: React.FC = () => {
     return ''
   }, [timeSlices, weekContextColumn])
 
-  // 使用拖拽处理Hook
   const {
     previewContainerGoals,
     activeGoal,
@@ -151,7 +142,6 @@ export const DaysView: React.FC = () => {
     updateViewSort
   })
 
-  // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -161,7 +151,6 @@ export const DaysView: React.FC = () => {
     viewName: 'DaysView'
   })
 
-  // 拖拽传感器配置
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -203,7 +192,6 @@ export const DaysView: React.FC = () => {
             )
           })}
           
-          {/* Week column as context */}
           <WeekColumn 
             referenceDate={weekContextColumn.date} 
             title={weekContextColumn.label}

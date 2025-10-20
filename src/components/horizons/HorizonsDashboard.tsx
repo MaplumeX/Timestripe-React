@@ -56,7 +56,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     const todayDisabled = isTodayDisabled(currentDate, 'day')
 
     return {
-      // Day导航
       day: {
         goToPrev: () => setCurrentDate(prev => addDaysWithBoundary(prev, -1)),
         goToNext: () => setCurrentDate(prev => addDaysWithBoundary(prev, 1)),
@@ -64,7 +63,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         isNextDisabled,
         isTodayDisabled: todayDisabled
       },
-      // Week导航  
       week: {
         goToPrev: () => setCurrentDate(prev => addDaysWithBoundary(prev, -7)),
         goToNext: () => setCurrentDate(prev => addDaysWithBoundary(prev, 7)),
@@ -72,7 +70,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         isNextDisabled,
         isTodayDisabled: isTodayDisabled(currentDate, 'week')
       },
-      // Month导航
       month: {
         goToPrev: () => setCurrentDate(prev => addMonthsWithBoundary(prev, -1)),
         goToNext: () => setCurrentDate(prev => addMonthsWithBoundary(prev, 1)),
@@ -80,7 +77,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         isNextDisabled,
         isTodayDisabled: isTodayDisabled(currentDate, 'month')
       },
-      // Year导航
       year: {
         goToPrev: () => setCurrentDate(prev => addYearsWithBoundary(prev.getFullYear(), -1)),
         goToNext: () => setCurrentDate(prev => addYearsWithBoundary(prev.getFullYear(), 1)),
@@ -88,43 +84,36 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
         isNextDisabled,
         isTodayDisabled: isTodayDisabled(currentDate, 'year')
       },
-      // 通用今天按钮
       goToToday: () => setCurrentDate(new Date())
     }
   }, [currentDate])
 
-  // 生成容器IDs
   const containerIds = useMemo(() => {
     const ids = generateContainerIds(currentDate)
     return ids
   }, [currentDate])
 
-  // Dashboard特殊处理：手动构建容器目标（每列使用不同目标源）
   const containerGoals = useMemo(() => {
     const goals: Record<string, Goal[]> = {}
     
-    // Day列 - 使用dayGoals
     const dayGoalsFiltered = dayGoals
       .filter(goal => !goal.parentId && matchesTimeContext(goal, currentDate, 'day'))
       .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const sortedDayGoals = sortGoalsByField(dayGoalsFiltered, columnSortStates.day.type, columnSortStates.day.direction)
     goals[containerIds.day] = sortedDayGoals
-
-    // Week列 - 使用weekGoals  
+    
     const weekGoalsFiltered = weekGoals
       .filter(goal => !goal.parentId && matchesTimeContext(goal, currentDate, 'week'))
       .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const sortedWeekGoals = sortGoalsByField(weekGoalsFiltered, columnSortStates.week.type, columnSortStates.week.direction)
     goals[containerIds.week] = sortedWeekGoals
-
-    // Month列 - 使用monthGoals
+    
     const monthGoalsFiltered = monthGoals
       .filter(goal => !goal.parentId && matchesTimeContext(goal, currentDate, 'month'))
       .filter(g => applyGoalFilters([g], goalFilters).length > 0)
     const sortedMonthGoals = sortGoalsByField(monthGoalsFiltered, columnSortStates.month.type, columnSortStates.month.direction)
     goals[containerIds.month] = sortedMonthGoals
-
-    // Year列 - 使用yearGoals
+    
     const yearGoalsFiltered = yearGoals
       .filter(goal => !goal.parentId && matchesTimeContext(goal, currentDate, 'year'))
       .filter(g => applyGoalFilters([g], goalFilters).length > 0)
@@ -134,7 +123,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     return goals
   }, [dayGoals, weekGoals, monthGoals, yearGoals, currentDate, containerIds, columnSortStates, goalFilters])
 
-  // 时间片数据（用于Hook）
   const timeSlices = useMemo(() => [
     { id: 'day', containerId: containerIds.day, date: new Date(currentDate), label: '日' },
     { id: 'week', containerId: containerIds.week, date: new Date(currentDate), label: '周' },  
@@ -142,12 +130,10 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     { id: 'year', containerId: containerIds.year, date: new Date(currentDate), label: '年' }
   ], [containerIds, currentDate])
 
-  // 获取列对应的容器ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     return containerIds[columnType as keyof typeof containerIds]
   }, [containerIds])
 
-  // 使用拖拽处理Hook
   const {
     previewContainerGoals,
     activeGoal,
@@ -165,7 +151,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     updateColumnSort
   })
 
-  // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -175,7 +160,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     viewName: 'Dashboard'
   })
 
-  // 拖拽传感器配置
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {

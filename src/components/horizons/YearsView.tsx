@@ -27,7 +27,6 @@ export const YearsView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
-  // 简化的时间导航逻辑
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -44,13 +43,11 @@ export const YearsView: React.FC = () => {
     }
   }, [currentDate])
 
-  // 生成容器IDs
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
-    // 生成5年的容器ID，当前年在第二列（offset=1）
     for (let i = 0; i < 5; i++) {
-      const offset = i - 1  // -1, 0, 1, 2, 3年
+      const offset = i - 1
       const year = currentDate.getFullYear() + offset
       ids[`year-${i}`] = `year-${year}`
     }
@@ -58,13 +55,12 @@ export const YearsView: React.FC = () => {
     return ids
   }, [currentDate])
 
-  // 生成时间片数据
   const timeSlices = useMemo(() => {
     const slices = []
     const today = new Date()
     
     for (let i = 0; i < 5; i++) {
-      const offset = i - 1  // -1, 0, 1, 2, 3年
+      const offset = i - 1
       const year = currentDate.getFullYear() + offset
       const date = new Date(year, 0, 1)
       
@@ -82,7 +78,6 @@ export const YearsView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器目标（YearsView没有上下文列）
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: yearGoals
@@ -94,7 +89,6 @@ export const YearsView: React.FC = () => {
     timeContext: 'year'
   })
 
-  // 获取列对应的容器ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('year', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -103,7 +97,6 @@ export const YearsView: React.FC = () => {
     return ''
   }, [timeSlices])
 
-  // 使用拖拽处理Hook
   const {
     previewContainerGoals,
     activeGoal,
@@ -121,7 +114,6 @@ export const YearsView: React.FC = () => {
     updateViewSort
   })
 
-  // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -131,7 +123,6 @@ export const YearsView: React.FC = () => {
     viewName: 'YearsView'
   })
 
-  // 拖拽传感器配置
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {

@@ -28,7 +28,6 @@ export const MonthsView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
-  // 简化的时间导航逻辑
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -45,13 +44,11 @@ export const MonthsView: React.FC = () => {
     }
   }, [currentDate])
 
-  // 生成容器IDs
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
-    // 生成5个月的容器ID，当前月在第二列（offset=1）
     for (let i = 0; i < 5; i++) {
-      const offset = i - 1  // -1, 0, 1, 2, 3月
+      const offset = i - 1
       const date = new Date(currentDate)
       date.setMonth(currentDate.getMonth() + offset, 1)
       
@@ -60,14 +57,12 @@ export const MonthsView: React.FC = () => {
       ids[`month-${i}`] = `month-${year}-${month}`
     }
     
-    // Year 上下文列
     const year = currentDate.getFullYear()
     ids.year = `year-${year}`
     
     return ids
   }, [currentDate])
 
-  // 生成时间片数据
   const timeSlices = useMemo(() => {
     const slices = []
     const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
@@ -76,14 +71,13 @@ export const MonthsView: React.FC = () => {
     const todayMonth = today.getMonth()
 
     for (let i = 0; i < 5; i++) {
-      const offset = i - 1  // -1, 0, 1, 2, 3月
+      const offset = i - 1
       const date = new Date(currentDate)
       date.setMonth(currentDate.getMonth() + offset, 1)
 
       const year = date.getFullYear()
       const month = date.getMonth()
-
-      // 判断是否是当前月
+      
       const isCurrentMonth = year === todayYear && month === todayMonth
 
       slices.push({
@@ -94,11 +88,10 @@ export const MonthsView: React.FC = () => {
         isCurrentMonth
       })
     }
-
+    
     return slices
   }, [currentDate, containerIds])
 
-  // Year 上下文列数据
   const yearContextColumn = useMemo(() => {
     const year = currentDate.getFullYear()
     
@@ -110,7 +103,6 @@ export const MonthsView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器目标
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: monthGoals,
@@ -124,7 +116,6 @@ export const MonthsView: React.FC = () => {
     contextType: 'year'
   })
 
-  // 获取列对应的容器ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('month', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -136,7 +127,6 @@ export const MonthsView: React.FC = () => {
     return ''
   }, [timeSlices, yearContextColumn])
 
-  // 使用拖拽处理Hook
   const {
     previewContainerGoals,
     activeGoal,
@@ -155,7 +145,6 @@ export const MonthsView: React.FC = () => {
     updateViewSort
   })
 
-  // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -165,7 +154,6 @@ export const MonthsView: React.FC = () => {
     viewName: 'MonthsView'
   })
 
-  // 拖拽传感器配置
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -208,7 +196,6 @@ export const MonthsView: React.FC = () => {
             )
           })}
           
-          {/* Year column as context */}
           <YearColumn 
             referenceDate={yearContextColumn.date}
             title={yearContextColumn.label}

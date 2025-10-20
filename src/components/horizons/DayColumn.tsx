@@ -23,12 +23,10 @@ interface DayColumnProps {
   prevDisabled?: boolean
   nextDisabled?: boolean
   todayDisabled?: boolean
-  // 排序相关props
   sortType?: SortType
   sortDirection?: SortDirection
   onSortChange?: (sortType: SortType, direction: SortDirection) => void
-  // 预排序的目标数据（由父组件传递）
-  goals?: any[]  // 如果传递了goals，优先使用；否则使用内部数据
+  goals?: any[]
 }
 
 export const DayColumn: React.FC<DayColumnProps> = memo(({ 
@@ -44,12 +42,11 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
   sortType: externalSortType,
   sortDirection: externalSortDirection,
   onSortChange: externalOnSortChange,
-  goals: externalGoals  // 接收外部传递的目标数据
+  goals: externalGoals
 }) => {
   const { dayGoals: allDayGoals } = useData()
   const { dateDisplayMode } = useSettings()
   
-  // 使用排序状态管理Hook
   const { currentSortType, currentSortDirection, handleSortChange } = useSortState({
     externalSortType,
     externalSortDirection,
@@ -58,44 +55,34 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
     defaultSortDirection: 'asc'
   })
   
-  // Use referenceDate if provided, otherwise use today
   const displayDate = referenceDate || new Date()
   const normalizedDate = new Date(displayDate)
   normalizedDate.setHours(0, 0, 0, 0)
   
-  // 按当前日期过滤目标（如果有外部goals，优先使用；否则使用内部数据）
   const dayGoals = useMemo(() => {
-    // 如果有外部传递的目标数据，直接使用（已经过滤和排序）
     if (externalGoals) {
       return externalGoals
     }
     
-    // 否则使用内部数据并过滤（后备方案，用于独立使用DayColumn时）
     return allDayGoals.filter(goal => {
-      // 只显示根目标（没有父目标的目标），子目标通过GoalItem递归渲染
       if (goal.parentId) return false
       
-      // 使用新的时间匹配逻辑
       return matchesTimeContext(goal, normalizedDate, 'day')
     })
   }, [allDayGoals, normalizedDate, externalGoals])
   
-  // 仅在没有外部排序控制时才应用排序（保持向后兼容）
   const sortedGoals = useMemo(() => {
-    // 如果有外部传递的目标数据，说明父组件已经处理了排序，直接使用
     if (externalGoals) {
       return dayGoals
     }
-    // 否则使用内部排序（单独使用DayColumn时的后备方案）
+    
     return sortGoalsByField(dayGoals, currentSortType, currentSortDirection)
   }, [dayGoals, currentSortType, currentSortDirection, externalGoals])
-
-  // 目标ID列表（为 SortableContext 缓存）
+  
   const goalIds = useMemo(() => {
     return sortedGoals.map(goal => goal.id)
   }, [sortedGoals])
-
-  // 设置可拖放区域
+  
   const { setNodeRef } = useDroppable({
     id: containerId || 'day-default',
   })
@@ -128,7 +115,6 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
                 <GoalItem 
                   goal={goal} 
                   onGoalUpdated={() => {
-                    // Force refresh of goals for today
                   }}
                   showDate={false}
                 />
@@ -141,7 +127,6 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
           defaultDate={displayDate}
           horizon="days"
           onGoalCreated={() => {
-            // Force refresh of goals for this day
           }}
         />
       </div>
@@ -161,5 +146,4 @@ export const DayColumn: React.FC<DayColumnProps> = memo(({
   )
 })
 
-// 设置组件名称以便调试
 DayColumn.displayName = 'DayColumn'
