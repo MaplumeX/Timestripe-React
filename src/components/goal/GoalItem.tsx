@@ -68,12 +68,17 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     actions.resetEditForm(goal)
   }, [goal.id, goal.title, goal.description, actions.resetEditForm])
 
-  // 处理点击外部关闭菜单
+  // 处理点击外部关闭菜单：忽略在菜单下拉层内部的事件，避免抢先于菜单项 onClick 触发而导致无效点击
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (goalItemRef.current && 
-          !goalItemRef.current.contains(event.target as Node) && 
-          state.isMenuOpen) {
+      if (!state.isMenuOpen) return
+
+      const targetNode = event.target as Node | null
+      const clickedInsideItem = !!(goalItemRef.current && targetNode && goalItemRef.current.contains(targetNode))
+      // 菜单通过 Portal 渲染到 body，需单独判断是否点击在菜单下拉层内部
+      const clickedInsideMenu = targetNode instanceof Element && !!targetNode.closest('.c-goal-menu__dropdown')
+
+      if (!clickedInsideItem && !clickedInsideMenu) {
         actions.closeMenu()
       }
     }
