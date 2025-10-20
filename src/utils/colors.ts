@@ -10,12 +10,12 @@ export interface ToneColorDef {
 }
 
 export const TONE_COLORS: readonly ToneColorDef[] = [
-  { id: 'red', name: '红', lightBg: 'f8dae1', lightFg: '93626e', darkBg: '472931', darkFg: 'e8adbb' },
-  { id: 'purple', name: '紫', lightBg: 'e9def8', lightFg: '533d6f', darkBg: '392d48', darkFg: 'cab5e8' },
-  { id: 'green', name: '绿', lightBg: 'e9f5d0', lightFg: '526924', darkBg: '38441f', darkFg: 'b9cf8b' },
-  { id: 'orange', name: '橙', lightBg: 'fce2d7', lightFg: '764632', darkBg: '4b3126', darkFg: 'eebda8' },
-  { id: 'yellow', name: '黄', lightBg: 'fbf5d6', lightFg: '837941', darkBg: '4a4425', darkFg: 'f7ebad' },
-  { id: 'blue', name: '蓝', lightBg: 'd3e8fa', lightFg: '264c6f', darkBg: '23374a', darkFg: 'a0c8eb' }
+  { id: 'red', name: '红', lightBg: 'f8dae1', lightFg: '591d2b', darkBg: '472931', darkFg: 'f2b6c4' },
+  { id: 'purple', name: '紫', lightBg: 'e9def8', lightFg: '3b2459', darkBg: '392d48', darkFg: 'd4bdf2' },
+  { id: 'green', name: '绿', lightBg: 'e9f5d0', lightFg: '3a5208', darkBg: '38441f', darkFg: 'd3eba1' },
+  { id: 'orange', name: '橙', lightBg: 'fce2d7', lightFg: '602d17', darkBg: '4b3126', darkFg: 'f9c6b0' },
+  { id: 'yellow', name: '黄', lightBg: 'fbf5d6', lightFg: '5e5214', darkBg: '4a4425', darkFg: 'f7ebad' },
+  { id: 'blue', name: '蓝', lightBg: 'd3e8fa', lightFg: '0f385d', darkBg: '23374a', darkFg: 'a0c8eb' }
 ] as const
 
 const TONE_MAP: Record<ToneId, ToneColorDef> = Object.fromEntries(
