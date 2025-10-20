@@ -7,7 +7,8 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  padding: 2px 0;
+  padding: 6px 0;
+  margin-bottom: 4px;
   transition: none;
 
   &:hover {
@@ -15,7 +16,7 @@
   }
 
   .activity-time {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-tertiary);
     font-weight: 400;
     min-width: 35px;
@@ -52,7 +53,7 @@
   }
   .activity-title {
     color: var(--text-primary);
-    font-weight: 500;
+    font-weight: 600;
     @include m.text-ellipsis;
   }
   .activity-title.clickable {
@@ -96,9 +97,8 @@
   text-align: right;
 }
 .timeline-date-header h3 {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-size: 20px;
+  font-weight: 600;
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.3px;
