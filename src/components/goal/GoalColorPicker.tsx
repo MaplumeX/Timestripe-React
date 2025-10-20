@@ -40,6 +40,17 @@ export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
 
   if (!isVisible) return null
 
+  const handlePointerLeave: React.PointerEventHandler<HTMLDivElement> = (e) => {
+    // 如果从面板移向 Color 触发器，不视为离开，保持打开
+    const related = e.relatedTarget as Node | null
+    const movingToTrigger = related instanceof Element && !!related.closest('[data-role="color-trigger"]')
+    if (movingToTrigger) {
+      onMouseEnter()
+      return
+    }
+    onMouseLeave()
+  }
+
   return (
     <div 
       className="color-picker-dropdown"
@@ -48,8 +59,8 @@ export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
         top: `${position.top}px`,
         left: `${position.left}px`
       }}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      onPointerEnter={onMouseEnter}
+      onPointerLeave={handlePointerLeave}
     >
       <div className="color-picker-title">选择背景颜色</div>
       <div className="color-grid">

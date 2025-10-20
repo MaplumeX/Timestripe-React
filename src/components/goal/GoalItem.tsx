@@ -77,8 +77,10 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
       const clickedInsideItem = !!(goalItemRef.current && targetNode && goalItemRef.current.contains(targetNode))
       // 菜单通过 Portal 渲染到 body，需单独判断是否点击在菜单下拉层内部
       const clickedInsideMenu = targetNode instanceof Element && !!targetNode.closest('.c-goal-menu__dropdown')
+      // 颜色选择器同样是 Portal，需要视为内部点击，避免误关
+      const clickedInsideColorPicker = targetNode instanceof Element && !!targetNode.closest('.color-picker-dropdown')
 
-      if (!clickedInsideItem && !clickedInsideMenu) {
+      if (!clickedInsideItem && !clickedInsideMenu && !clickedInsideColorPicker) {
         actions.closeMenu()
       }
     }
@@ -155,7 +157,7 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     const timeout = window.setTimeout(() => {
       actions.hideColorPicker()
       setColorPickerTimeout(null)
-    }, 200)
+    }, 100) // 用户要求：离开延迟 100ms
     setColorPickerTimeout(timeout)
   }, [actions])
 

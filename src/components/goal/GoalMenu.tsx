@@ -65,6 +65,20 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
     onClose()
   }, [onColorChange, onClose])
 
+  // Color 触发器与面板之间的移入/移出守卫：
+  // - 进入触发器或面板即保持打开（取消隐藏定时器由父级处理）
+  // - 从触发器移出到面板时不隐藏（通过 relatedTarget 判定）
+  const handleColorTriggerEnter = useCallback(() => {
+    onShowColorPicker()
+  }, [onShowColorPicker])
+
+  const handleColorTriggerLeave = useCallback((e: React.PointerEvent) => {
+    const related = e.relatedTarget as Node | null
+    const movingToPicker = related instanceof Element && !!related.closest('.color-picker-dropdown')
+    if (movingToPicker) return
+    onHideColorPicker()
+  }, [onHideColorPicker])
+
   return (
     <div className="c-goal-menu">
       <button 
@@ -109,8 +123,10 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
 
           <button 
             ref={colorPickerButtonRef}
-            onMouseEnter={onShowColorPicker}
-            onMouseLeave={onHideColorPicker}
+            data-role="color-trigger"
+            onPointerEnter={handleColorTriggerEnter}
+            onClick={handleColorTriggerEnter}
+            onPointerLeave={handleColorTriggerLeave}
             className="c-goal-menu__item"
             type="button"
             role="menuitem"
