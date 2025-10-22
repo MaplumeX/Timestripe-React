@@ -139,7 +139,7 @@ export function findGoalContainer(goalId: string, containerGoals: Record<string,
 /**
  * 根据目标容器和参考日期更新目标的时间字段 - 增强版
  */
-export function updateGoalTimeFields(goal: Goal, targetContainerId: string, referenceDate: Date): Partial<Goal> {
+export function updateGoalTimeFields(_goal: Goal, targetContainerId: string, referenceDate: Date): Partial<Goal> {
   let targetHorizon = getHorizonFromContainerId(targetContainerId)
   
   // 如果是Calendar容器，映射到标准时间维度

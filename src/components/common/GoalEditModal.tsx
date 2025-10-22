@@ -247,21 +247,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
     return generateTimeRangeDisplay(goal!, dateDisplayMode)
   }
 
-  const handleShare = () => {
-    if (!goal) return
-    const shareData = {
-      title: goal.title,
-      text: `Goal: ${goal.title}${goal.description ? '\n\n' + goal.description : ''}`,
-      url: window.location.href
-    }
-    
-    if (navigator.share) {
-      navigator.share(shareData)
-    } else {
-      navigator.clipboard.writeText(`${shareData.title}\n${shareData.text}`)
-      alert('Goal details copied to clipboard!')
-    }
-  }
+  // 分享功能已移除（如需可在菜单中添加使用）
 
   const handleColorChange = async (color: string) => {
     if (!goal) return

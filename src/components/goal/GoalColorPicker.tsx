@@ -34,10 +34,6 @@ export const GoalColorPicker: React.FC<GoalColorPickerProps> = React.memo(({
     onColorChange(value)
   }
 
-  const handleResetColor = () => {
-    onColorChange('')
-  }
-
   if (!isVisible) return null
 
   const handlePointerLeave: React.PointerEventHandler<HTMLDivElement> = (e) => {

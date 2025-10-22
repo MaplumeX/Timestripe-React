@@ -7,7 +7,7 @@ import { GoalMenu } from './GoalMenu'
 import { GoalInlineEdit } from './GoalInlineEdit'
 import { GoalEditModal } from '../common/GoalEditModal'
 import { GoalInput } from '../common/GoalInput'
-import { ExpandIcon, CollapseIcon, MoreIcon, NotesIcon } from '../icons'
+import { ExpandIcon, CollapseIcon, NotesIcon } from '../icons'
 import { useSettings } from '../../contexts/SettingsContext'
 import { getTonePair, isHexColor, isToneId } from '../../utils/colors'
 

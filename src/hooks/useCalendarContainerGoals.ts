@@ -15,7 +15,6 @@ interface SortState {
 interface UseCalendarContainerGoalsParams {
   year: number
   month: number
-  selectedDate: Date
   // 排序状态 - 简化为单一状态源
   sortStates: Record<string, SortState>
 }
@@ -54,7 +53,6 @@ interface UseCalendarContainerGoalsReturn {
 export const useCalendarContainerGoals = ({
   year,
   month,
-  selectedDate,
   sortStates
 }: UseCalendarContainerGoalsParams): UseCalendarContainerGoalsReturn => {
   

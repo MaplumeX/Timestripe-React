@@ -137,7 +137,7 @@ class IndexedDBService {
     })
   }
 
-  private async update(storeName: string, _id: string, data: any): Promise<void> {
+  private async update(storeName: string, _id: any, data: any): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
         reject(new Error('Database not initialized'))
@@ -384,8 +384,8 @@ class IndexedDBService {
     return await this.getByIndex('activityLogs', 'type', type, limit)
   }
 
-  async getActivityLogsByWorkspace(workspaceId: number, limit: number = 50, offset: number = 0): Promise<ActivityLog[]> {
-    return await this.getByIndex('activityLogs', 'workspaceId', workspaceId, limit, offset)
+  async getActivityLogsByWorkspace(workspaceId: number, limit: number = 50, _offset: number = 0): Promise<ActivityLog[]> {
+    return await this.getByIndex('activityLogs', 'workspaceId', workspaceId, limit)
   }
 
   async getActivityLogsByDateRange(startDate: Date, endDate: Date): Promise<ActivityLog[]> {

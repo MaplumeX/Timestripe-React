@@ -10,7 +10,7 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
-import { Goal, SortType, SortDirection } from '../../types'
+import { SortType, SortDirection } from '../../types'
 import { GoalsPanel } from './GoalsPanel'
 import { CalendarGrid } from './CalendarGrid'
 import { GoalDragOverlay } from '../common/GoalDragOverlay'
@@ -44,7 +44,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   selectedDate: initialSelectedDate,
   onDateChange
 }) => {
-  const { updateGoal, refreshData } = useData()
+  const { updateGoal } = useData()
   const { 
     containerSortStates, 
     updateContainerSort 
@@ -57,7 +57,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const { containerGoals, containerIds } = useCalendarContainerGoals({
     year: currentYear,
     month: currentMonth,
-    selectedDate,
     sortStates: containerSortStates
   })
 
@@ -93,11 +92,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   } = useViewDragHandling({
     containerGoals,
     updateGoal,
-    refreshData,
     timeSlices,
     currentDate: new Date(currentYear, currentMonth, 1),
     viewType: 'calendar',
-    updateColumnSort: (containerId, sortType, direction) => 
+    updateContainerSort: (containerId, sortType, direction) =>
       handleSortChange(containerId, sortType, direction)
   })
 

@@ -109,7 +109,7 @@ export const useGoalSelectors = (goals: Goal[]) => {
 // 防抖hook用于批量更新
 export const useDebouncedUpdates = () => {
   const [pendingUpdates, setPendingUpdates] = useState<Map<string, Partial<Goal>>>(new Map())
-  const [updateTimeout, setUpdateTimeout] = useState<number | null>(null)
+  const [updateTimeout, setUpdateTimeout] = useState<ReturnType<typeof setTimeout> | null>(null)
 
   const queueUpdate = useCallback((goalId: string, updates: Partial<Goal>) => {
     setPendingUpdates(prev => {

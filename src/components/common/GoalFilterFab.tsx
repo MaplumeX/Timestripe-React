@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useSettings, GoalCompletionFilter } from '../../contexts/SettingsContext'
 import { TONE_COLORS, ToneId } from '../../utils/colors'
 import { FilterIcon } from '../icons'
@@ -19,16 +19,7 @@ export const GoalFilterFab: React.FC = () => {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const selectedSummary = useMemo(() => {
-    const comp = goalFilters.completion === 'all'
-      ? '全部'
-      : goalFilters.completion === 'completed'
-        ? '已完成'
-        : '未完成'
-    const colorCount = goalFilters.colors.length
-    if (colorCount === 0) return `${comp} · 颜色不限`
-    return `${comp} · 颜色${colorCount}项`
-  }, [goalFilters])
+  // 筛选摘要如需展示，可在FAB旁添加；此处不使用
 
   const toggleColor = (value: string) => {
     setGoalFilters(prev => {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Workspace, WorkspaceStats } from '../../types'
-import { AddIcon, EditIcon, DeleteIcon, ColorIcon } from '../icons'
+import { AddIcon, EditIcon, DeleteIcon } from '../icons'
 
 interface WorkspaceCardProps {
   workspace: Workspace

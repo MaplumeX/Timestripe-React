@@ -17,7 +17,7 @@ export const useInsightData = () => {
     activeWorkspaceId
   } = useData()
   
-  const [loading, setLoading] = useState(false)
+  const [loading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // 生成月统计数据 - 缓存优化

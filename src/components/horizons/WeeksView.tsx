@@ -159,7 +159,6 @@ export const WeeksView: React.FC = () => {
   } = useViewDragHandling({
     containerGoals,
     updateGoal,
-    refreshData,
     timeSlices,
     contextColumn: monthContextColumn,
     currentDate,
@@ -196,8 +195,6 @@ export const WeeksView: React.FC = () => {
       <div className="weeks-view">
         <div className="scrollable-columns">
           {timeSlices.map((timeSlice, index) => {
-            const columnName = `week${index}` as keyof typeof viewSortStates.weeksView
-            const sortConfig = viewSortStates.weeksView[columnName]
 
             return (
               <WeekColumn

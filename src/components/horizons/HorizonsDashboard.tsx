@@ -13,7 +13,7 @@
  * - useMemo 缓存容器 ID、容器目标与时间切片，减少重复计算。
  * - 精确依赖列表，避免级联渲染。
  */
-import React, { useState, useMemo, useCallback, useEffect } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
   closestCorners,
@@ -26,7 +26,6 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useData } from '../../contexts/DataContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { ActiveView, Goal } from '../../types'
-import { SortType } from '../../utils/goalSorting'
 import { DayColumn } from './DayColumn'
 import { WeekColumn } from './WeekColumn'
 import { MonthColumn } from './MonthColumn'
@@ -41,7 +40,6 @@ import { matchesTimeContext } from '../../utils/goalTimeUtils'
 import { sortGoalsByField } from '../../utils/goalSorting'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
-import { TIME_NAVIGATION } from '../../constants/viewConstants'
 import { applyGoalFilters } from '../../utils/goalFilters'
 import { GoalFilterFab } from '../common/GoalFilterFab'
 import { 
@@ -168,7 +166,6 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
   } = useViewDragHandling({
     containerGoals,
     updateGoal,
-    refreshData,
     timeSlices,
     currentDate,
     viewType: 'dashboard',
@@ -180,7 +177,7 @@ export const HorizonsDashboard: React.FC<HorizonsDashboardProps> = ({
     previewContainerGoals,
     updateGoal,
     refreshData,
-    updateSort: (columnType, sortType, direction) => updateColumnSort(columnType, sortType, direction),
+    updateSort: (columnType, sortType, direction) => updateColumnSort(columnType as keyof typeof columnSortStates, sortType, direction),
     getContainerIdForColumn,
     viewName: 'Dashboard'
   })

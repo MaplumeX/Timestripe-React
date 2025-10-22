@@ -1,4 +1,4 @@
-import { Goal, ActivityLog } from '../types'
+import { Goal } from '../types'
 import { toDateKey } from '../utils/dateKey'
 
 export interface WeekStats {
@@ -125,7 +125,7 @@ class InsightService {
     heatmapTemplate.data.forEach(dayData => {
       const goalCount = dailyGoalCounts.get(dayData.date) || 0
       dayData.goalCount = goalCount
-      dayData.intensity = this.calculateIntensity(goalCount, maxGoals)
+      dayData.intensity = this.calculateIntensity(goalCount)
     })
     
     heatmapTemplate.maxGoals = maxGoals
@@ -208,7 +208,7 @@ class InsightService {
     }
   }
   
-  private calculateIntensity(goalCount: number, maxGoals: number): number {
+  private calculateIntensity(goalCount: number): number {
     if (goalCount === 0) return 0
     if (goalCount <= 2) return 1
     if (goalCount <= 5) return 2

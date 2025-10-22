@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import { ActivityHeatmap } from '../../../services/InsightService'
 import { HeatmapGrid } from './HeatmapGrid'
 import { getHeatmapColor, getThemeColor, THEME_COLORS } from '../../../utils/themeUtils'

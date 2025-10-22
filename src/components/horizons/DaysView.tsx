@@ -28,7 +28,6 @@ import { getWeekNumber } from '../../utils/goalTimeUtils'
 import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useContainerGoals } from '../../hooks/useContainerGoals'
 import { useHorizonsSortHandling } from '../../hooks/useHorizonsSortHandling'
-import { useSortHandling } from '../../hooks/useSortHandling'
 import { 
   addDaysWithBoundary, 
   isDateAtMinBoundary, 
@@ -151,7 +150,6 @@ export const DaysView: React.FC = () => {
   } = useViewDragHandling({
     containerGoals,
     updateGoal,
-    refreshData,
     timeSlices,
     contextColumn: weekContextColumn,
     currentDate,
@@ -188,9 +186,6 @@ export const DaysView: React.FC = () => {
       <div className="days-view">
         <div className="scrollable-columns">
           {timeSlices.map((timeSlice, index) => {
-            const columnName = `day${index}` as keyof typeof viewSortStates.daysView
-            const sortConfig = viewSortStates.daysView[columnName]
-            
             return (
               <DayColumn
                 key={timeSlice.id}
