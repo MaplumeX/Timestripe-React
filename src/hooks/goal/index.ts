@@ -1,4 +1,3 @@
-// Goal Hooks
 export { useGoalActions } from './useGoalActions'
 export { useGoalHierarchy } from './useGoalHierarchy'
 export { useGoalCollapseState, getGlobalCollapseState } from './useGoalCollapseState'

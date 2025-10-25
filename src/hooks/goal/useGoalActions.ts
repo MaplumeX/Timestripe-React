@@ -69,7 +69,6 @@ export const useGoalActions = ({ goal, onGoalUpdated }: UseGoalActionsProps) => 
   const deleteCurrentGoal = useCallback(async () => {
     try {
       await deleteGoal(goal.id)
-      // 清理目标的折叠状态
       clearCollapseState(goal.id)
       onGoalUpdated?.()
     } catch (error) {

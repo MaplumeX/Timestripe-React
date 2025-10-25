@@ -20,8 +20,6 @@ export const GoalInlineEdit: React.FC<GoalInlineEditProps> = React.memo(({
   level = 0
 }) => {
   const titleInputRef = useRef<HTMLInputElement>(null)
-
-  // 自动聚焦到标题输入框
   useEffect(() => {
     if (titleInputRef.current) {
       titleInputRef.current.focus()

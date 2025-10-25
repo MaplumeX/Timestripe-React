@@ -12,7 +12,6 @@ interface GoalMenuProps {
   onAddSubGoal: () => void
   onDelete: () => void
   
-  // 颜色选择器相关
   showColorPicker: boolean
   onShowColorPicker: () => void
   onHideColorPicker: () => void
@@ -43,7 +42,6 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
     menuHeight: 200
   })
 
-  // 处理菜单项点击
   const handleEdit = useCallback(() => {
     onEdit()
     onClose()
@@ -58,16 +56,10 @@ export const GoalMenu: React.FC<GoalMenuProps> = React.memo(({
     onDelete()
     onClose()
   }, [onDelete, onClose])
-
-  // 处理颜色变化
   const handleColorChange = useCallback((color: string) => {
     onColorChange(color)
     onClose()
   }, [onColorChange, onClose])
-
-  // Color 触发器与面板之间的移入/移出守卫：
-  // - 进入触发器或面板即保持打开（取消隐藏定时器由父级处理）
-  // - 从触发器移出到面板时不隐藏（通过 relatedTarget 判定）
   const handleColorTriggerEnter = useCallback(() => {
     onShowColorPicker()
   }, [onShowColorPicker])

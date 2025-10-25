@@ -11,21 +11,13 @@ import { ExpandIcon, CollapseIcon, NotesIcon } from '../icons'
 import { useSettings } from '../../contexts/SettingsContext'
 import { getTonePair, isHexColor, isToneId } from '../../utils/colors'
 
-/**
- * 从父目标的时间字段推导出子目标的 defaultDate
- * 基于父目标的计划时间字段，按精度优先级返回合适的日期
- */
 function getDefaultDateFromGoal(goal: Goal): Date {
-  // 优先使用最精确的时间字段
   if (goal.plannedDay) {
     return new Date(goal.plannedDay)
   }
-  
   if (goal.plannedMonth) {
     return new Date(goal.plannedYear, goal.plannedMonth - 1, 1)
   }
-  
-  // 兜底使用年份
   return new Date(goal.plannedYear, 0, 1)
 }
 
@@ -48,13 +40,9 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
   const [showEditModal, setShowEditModal] = useState(false)
   const [colorPickerTimeout, setColorPickerTimeout] = useState<number | null>(null)
   const { currentTheme } = useSettings()
-
-  // 自定义hooks
   const { state, actions } = useGoalState(goal)
   const goalActions = useGoalActions({ goal, onGoalUpdated })
   const hierarchy = useGoalHierarchy({ goal, onGoalUpdated })
-
-  // 清理定时器
   useEffect(() => {
     return () => {
       if (colorPickerTimeout) {
@@ -62,22 +50,16 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
       }
     }
   }, [colorPickerTimeout])
-
-  // 同步目标变化到状态 - 只在目标ID或关键字段变化时更新
   useEffect(() => {
     actions.resetEditForm(goal)
   }, [goal.id, goal.title, goal.description, actions.resetEditForm])
-
-  // 处理点击外部关闭菜单：忽略在菜单下拉层内部的事件，避免抢先于菜单项 onClick 触发而导致无效点击
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (!state.isMenuOpen) return
 
       const targetNode = event.target as Node | null
       const clickedInsideItem = !!(goalItemRef.current && targetNode && goalItemRef.current.contains(targetNode))
-      // 菜单通过 Portal 渲染到 body，需单独判断是否点击在菜单下拉层内部
       const clickedInsideMenu = targetNode instanceof Element && !!targetNode.closest('.c-goal-menu__dropdown')
-      // 颜色选择器同样是 Portal，需要视为内部点击，避免误关
       const clickedInsideColorPicker = targetNode instanceof Element && !!targetNode.closest('.color-picker-dropdown')
 
       if (!clickedInsideItem && !clickedInsideMenu && !clickedInsideColorPicker) {
@@ -89,7 +71,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [state.isMenuOpen, actions])
 
-  // 目标操作处理
   const handleToggleComplete = useCallback(async () => {
     try {
       actions.setUIState('loading')
@@ -117,8 +98,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     actions.resetEditForm(goal)
     actions.setUIState('idle')
   }, [goal, actions])
-
-  // 菜单操作处理
   const handleEdit = useCallback(() => {
     setShowEditModal(true)
   }, [])
@@ -144,7 +123,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     }
   }, [goalActions, actions])
 
-  // 颜色选择器延迟处理
   const handleColorPickerMouseEnter = useCallback(() => {
     if (colorPickerTimeout) {
       window.clearTimeout(colorPickerTimeout)
@@ -157,11 +135,9 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     const timeout = window.setTimeout(() => {
       actions.hideColorPicker()
       setColorPickerTimeout(null)
-    }, 100) // 用户要求：离开延迟 100ms
+    }, 100)
     setColorPickerTimeout(timeout)
   }, [actions])
-
-  // 模态框处理
   const handleGoalSwitch = useCallback((targetGoal: Goal) => {
     actions.setCurrentEditingGoal(targetGoal)
   }, [actions])
@@ -176,8 +152,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     setShowEditModal(false)
     onGoalUpdated?.()
   }, [goalActions, onGoalUpdated])
-
-  // 渲染内联编辑状态
   if (state.uiState === 'editing') {
     return (
       <GoalInlineEdit
@@ -191,11 +165,8 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
       />
     )
   }
-
-  // 主要目标显示
   return (
     <>
-      {/* 父目标主体 */}
       <div 
         ref={goalItemRef}
         className={`c-goal ${goal.completed ? 'c-goal--completed' : ''} ${state.isMenuOpen ? 'c-goal--menu-open' : ''} ${goal.backgroundColor ? 'c-goal--has-bg' : ''}`}
@@ -220,12 +191,9 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
         } as React.CSSProperties}
         tabIndex={state.isMenuOpen ? 0 : -1}
       >
-        {/* 拖拽句柄区域 */}
         <div className="c-goal__drag-handle" title="Drag to reorder">
           ⋮⋮
         </div>
-
-        {/* 层级控制按钮 */}
         <div className="c-goal__hierarchy">
           {hierarchy.hasChildren ? (
             <button
@@ -242,8 +210,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
             <div className="c-goal__hierarchy-spacer" />
           )}
         </div>
-
-        {/* 复选框 */}
         <div className="c-goal__checkbox" data-no-drag>
           <input
             type="checkbox"
@@ -253,8 +219,7 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
             aria-label={`Mark goal "${goal.title}" as ${goal.completed ? 'incomplete' : 'complete'}`}
           />
         </div>
-      
-        {/* 目标内容 */}
+        
         <div 
           className="c-goal__content"
           data-no-drag
@@ -283,8 +248,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
             )}
           </div>
         </div>
-
-        {/* 目标操作菜单 */}
         <div className="c-goal__actions" data-no-drag>
           <GoalMenu
             isOpen={state.isMenuOpen}
@@ -301,8 +264,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
           />
         </div>
       </div>
-
-      {/* 子目标列表 - 渲染在父目标下方 */}
       {hierarchy.showChildren && hierarchy.childGoals.map((childGoal) => (
         <GoalItem
           key={childGoal.id}
@@ -313,8 +274,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
           onGoalSwitch={onGoalSwitch}
         />
       ))}
-      
-      {/* 添加子目标输入框 */}
       {hierarchy.showAddSubGoalInput && (
         <GoalInput
           onGoalCreated={() => {
@@ -328,8 +287,6 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
           defaultDate={getDefaultDateFromGoal(goal)}
         />
       )}
-      
-      {/* 编辑模态框 */}
       <GoalEditModal
         isOpen={showEditModal}
         onClose={() => {

@@ -16,10 +16,8 @@ export const useGoalHierarchy = ({ goal, onGoalUpdated }: UseGoalHierarchyProps)
   const { getChildGoals, createSubGoal } = useData()
   const { getCollapseState, toggleCollapseState } = useGoalCollapseState()
   
-  // 使用全局折叠状态
   const showChildren = getCollapseState(goal.id)
 
-  // 加载子目标
   const loadChildGoals = useCallback(async () => {
     try {
       setLoading(true)
@@ -33,7 +31,6 @@ export const useGoalHierarchy = ({ goal, onGoalUpdated }: UseGoalHierarchyProps)
     }
   }, [goal.id, getChildGoals])
 
-  // 初始加载和依赖更新时重新加载
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -51,17 +48,14 @@ export const useGoalHierarchy = ({ goal, onGoalUpdated }: UseGoalHierarchyProps)
     loadData()
   }, [goal.id, goal.childrenIds.length, getChildGoals])
 
-  // 切换子目标显示/隐藏 - 使用全局状态管理
   const toggleChildrenVisibility = useCallback(() => {
     toggleCollapseState(goal.id)
   }, [goal.id, toggleCollapseState])
 
-  // 显示/隐藏添加子目标输入框
   const toggleAddSubGoalInput = useCallback(() => {
     setShowAddSubGoalInput(prev => !prev)
   }, [])
 
-  // 添加子目标
   const addSubGoal = useCallback(async (title: string) => {
     if (!title.trim()) return null
 
@@ -74,7 +68,6 @@ export const useGoalHierarchy = ({ goal, onGoalUpdated }: UseGoalHierarchyProps)
         horizon: goal.horizon === 'hours' ? 'days' : goal.horizon
       })
 
-      // 更新本地状态
       setChildGoals(prev => [...prev, newSubGoal])
       setShowAddSubGoalInput(false)
       onGoalUpdated?.()
@@ -86,7 +79,6 @@ export const useGoalHierarchy = ({ goal, onGoalUpdated }: UseGoalHierarchyProps)
     }
   }, [goal.id, goal.horizon, createSubGoal, onGoalUpdated])
 
-  // 子目标更新回调
   const handleChildGoalUpdated = useCallback(() => {
     loadChildGoals()
     onGoalUpdated?.()

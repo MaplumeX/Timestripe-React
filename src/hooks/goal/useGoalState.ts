@@ -1,10 +1,8 @@
 import { useReducer, useMemo } from 'react'
 import { Goal } from '../../types'
 
-// 目标状态类型
 export type GoalUIState = 'idle' | 'editing' | 'loading' | 'error'
 
-// 状态接口
 interface GoalState {
   uiState: GoalUIState
   isMenuOpen: boolean
@@ -15,7 +13,6 @@ interface GoalState {
   error?: string
 }
 
-// 动作类型
 type GoalAction =
   | { type: 'SET_UI_STATE'; payload: GoalUIState }
   | { type: 'TOGGLE_MENU' }
@@ -29,7 +26,6 @@ type GoalAction =
   | { type: 'SET_ERROR'; payload?: string }
   | { type: 'CLEAR_ERROR' }
 
-// Reducer函数
 const goalStateReducer = (state: GoalState, action: GoalAction): GoalState => {
   switch (action.type) {
     case 'SET_UI_STATE':
@@ -39,7 +35,7 @@ const goalStateReducer = (state: GoalState, action: GoalAction): GoalState => {
       return { 
         ...state, 
         isMenuOpen: !state.isMenuOpen,
-        showColorPicker: false // 关闭菜单时也关闭颜色选择器
+        showColorPicker: false
       }
     
     case 'CLOSE_MENU':
@@ -83,7 +79,6 @@ const goalStateReducer = (state: GoalState, action: GoalAction): GoalState => {
   }
 }
 
-// Hook主体
 export const useGoalState = (initialGoal: Goal) => {
   const initialState: GoalState = {
     uiState: 'idle',
@@ -96,7 +91,6 @@ export const useGoalState = (initialGoal: Goal) => {
 
   const [state, dispatch] = useReducer(goalStateReducer, initialState)
 
-  // 封装的动作函数 - 使用useMemo确保引用稳定性
   const actions = useMemo(() => ({
     setUIState: (uiState: GoalUIState) => {
       dispatch({ type: 'SET_UI_STATE', payload: uiState })
@@ -141,7 +135,7 @@ export const useGoalState = (initialGoal: Goal) => {
     clearError: () => {
       dispatch({ type: 'CLEAR_ERROR' })
     }
-  }), []) // 空依赖数组确保actions对象引用稳定
+  }), [])
 
   return {
     state,

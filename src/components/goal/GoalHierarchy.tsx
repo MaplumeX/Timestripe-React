@@ -1,7 +1,6 @@
 import React from 'react'
 import { Goal } from '../../types'
 
-// Forward declaration for GoalItem to avoid circular dependency
 interface GoalItemComponent {
   (props: {
     goal: Goal
@@ -19,16 +18,13 @@ interface GoalHierarchyProps {
   loading: boolean
   onToggleVisibility: () => void
   
-  // 子目标渲染相关
   GoalItemComponent: GoalItemComponent
   onGoalUpdated?: () => void
   showDate?: boolean
   level: number
   onGoalSwitch?: (goal: Goal) => void
   
-  // 添加子目标相关
   showAddSubGoalInput: boolean
-  // onAddSubGoal: (title: string) => Promise<Goal | null> // 暂时注释
   GoalInputComponent: React.ComponentType<{
     onGoalCreated?: () => void
     placeholder?: string
@@ -53,14 +49,12 @@ export const GoalHierarchy: React.FC<GoalHierarchyProps> = React.memo(({
   level,
   onGoalSwitch,
   showAddSubGoalInput,
-  // _onAddSubGoal, // 暂时注释
   GoalInputComponent,
   parentGoalId,
   horizon
 }) => {
   return (
     <>
-      {/* 层级控制按钮 */}
       <div className="c-goal__hierarchy">
         {hasChildren ? (
           <button
@@ -77,8 +71,6 @@ export const GoalHierarchy: React.FC<GoalHierarchyProps> = React.memo(({
           <div className="c-goal__hierarchy-spacer" />
         )}
       </div>
-
-      {/* 子目标列表 */}
       {(showChildren || showAddSubGoalInput) && (
         <div className="c-goal__children">
           {showChildren && childGoals.map((childGoal) => (
@@ -91,8 +83,6 @@ export const GoalHierarchy: React.FC<GoalHierarchyProps> = React.memo(({
               onGoalSwitch={onGoalSwitch}
             />
           ))}
-          
-          {/* 添加子目标输入框 */}
           {showAddSubGoalInput && (
             <GoalInputComponent
               onGoalCreated={() => {
