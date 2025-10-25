@@ -42,17 +42,17 @@ export const GoalInlineEdit: React.FC<GoalInlineEditProps> = React.memo(({
 
   return (
     <div 
-      className="goal-item editing"
+      className="c-goal c-goal--editing"
       style={{ marginLeft: `${level * 20}px` }}
     >
-      <div className="goal-edit-form">
+      <div className="c-goal-edit__form">
         <input
           ref={titleInputRef}
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="goal-edit-input"
+          className="c-goal-edit__input"
           placeholder="Goal title..."
           aria-label="Goal title"
         />
@@ -61,23 +61,23 @@ export const GoalInlineEdit: React.FC<GoalInlineEditProps> = React.memo(({
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="goal-edit-textarea"
+          className="c-goal-edit__textarea"
           placeholder="Description..."
           rows={2}
           aria-label="Goal description"
         />
 
-        <div className="goal-edit-actions">
+        <div className="c-goal-edit__actions">
           <button 
             onClick={onCancel} 
-            className="goal-edit-btn cancel"
+            className="c-goal-edit__btn c-goal-edit__btn--cancel"
             type="button"
           >
             Cancel
           </button>
           <button 
             onClick={onSave} 
-            className="goal-edit-btn save" 
+            className="c-goal-edit__btn c-goal-edit__btn--save" 
             disabled={!canSave}
             type="button"
           >

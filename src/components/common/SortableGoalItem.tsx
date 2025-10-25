@@ -82,7 +82,7 @@ export const SortableGoalItem: React.FC<SortableGoalItemProps> = ({
     
     // 只允许在拖拽句柄上进行拖拽
     const allowedDragSelectors = [
-      '.drag-handle',             // 专用拖拽句柄
+      '.c-goal__drag-handle',             // 专用拖拽句柄
     ]
     
     // 检查是否点击在拖拽句柄上
@@ -124,7 +124,7 @@ export const SortableGoalItem: React.FC<SortableGoalItemProps> = ({
       style={getOptimizedStyle()} 
       {...attributes}
       {...filteredListeners}
-      className={`sortable-goal-item ${isDragging ? 'dragging' : ''} ${isInCalendarGrid ? 'in-calendar-grid' : ''}`}
+      className={`c-sortable-goal ${isDragging ? 'c-sortable-goal--dragging' : ''} ${isInCalendarGrid ? 'c-sortable-goal--in-grid' : ''}`}
     >
       {children}
     </div>

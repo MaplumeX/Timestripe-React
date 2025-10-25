@@ -121,22 +121,22 @@ export const GoalInput: React.FC<GoalInputProps> = ({
   if (!isExpanded) {
     return (
       <div 
-        className={`goal-input-compact ${className}`}
+        className={`c-goal-input c-goal-input--compact ${className}`}
         style={{ marginLeft: `${level * 20}px` }}
       >
         <div 
-          className="goal-input-trigger"
+          className="c-goal-input__trigger"
           onClick={() => setIsExpanded(true)}
         >
           {/* 拖拽句柄占位空间 - 保持与GoalItem布局一致 */}
-          <div className="drag-handle-spacer"></div>
+          <div className="c-goal__drag-spacer"></div>
           
           {/* 层级控制 - 留出箭头位置以确保对齐 */}
-          <div className="goal-hierarchy-controls">
-            <div className="hierarchy-spacer"></div>
+          <div className="c-goal__hierarchy">
+            <div className="c-goal__hierarchy-spacer"></div>
           </div>
-          <div className="add-checkbox"></div>
-          <span className="placeholder-text">{placeholder}</span>
+          <div className="c-goal-input__checkbox-add"></div>
+          <span className="c-goal-input__placeholder">{placeholder}</span>
         </div>
       </div>
     )
@@ -144,23 +144,23 @@ export const GoalInput: React.FC<GoalInputProps> = ({
 
   return (
     <div 
-      className={`goal-item goal-input-active ${className}`}
+      className={`c-goal c-goal--input-active c-goal-input ${className}`}
       style={{ marginLeft: `${level * 20}px` }}
     >
       {/* 拖拽句柄占位空间 - 保持与GoalItem布局一致 */}
-      <div className="drag-handle-spacer"></div>
+      <div className="c-goal__drag-spacer"></div>
       
       {/* 层级控制 - 留出箭头位置以确保对齐 */}
-      <div className="goal-hierarchy-controls">
-        <div className="hierarchy-spacer"></div>
+      <div className="c-goal__hierarchy">
+        <div className="c-goal__hierarchy-spacer"></div>
       </div>
       
-      <div className="goal-checkbox">
-        <div className="add-checkbox"></div>
+      <div className="c-goal__checkbox">
+        <div className="c-goal-input__checkbox-add"></div>
       </div>
       
-      <div className="goal-content">
-        <form onSubmit={handleSubmit} className="goal-input-form">
+      <div className="c-goal__content">
+        <form onSubmit={handleSubmit} className="c-goal-input__form">
           <input
             ref={inputRef}
             type="text"
@@ -169,7 +169,7 @@ export const GoalInput: React.FC<GoalInputProps> = ({
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             placeholder=""
-            className="goal-title-input"
+            className="c-goal-input__title"
             disabled={isLoading}
           />
         </form>

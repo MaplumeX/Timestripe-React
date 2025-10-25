@@ -1,0 +1,30 @@
+
+/* 样式变量（编译期）
+ * 用途：统一间距、圆角与断点；仅在 SCSS 编译期使用，不参与运行时主题。
+ */
+
+/* 间距体系（以 4px 为基准） */
+$spacing-2: 2px;
+$spacing-4: 4px;
+$spacing-6: 6px;
+$spacing-8: 8px;
+$spacing-10: 10px;
+$spacing-12: 12px;
+$spacing-16: 16px;
+$spacing-20: 20px;
+$spacing-24: 24px;
+$spacing-32: 32px;
+
+/* 圆角体系 */
+$radius-2: 2px;
+$radius-4: 4px;
+$radius-6: 6px;
+$radius-8: 8px;
+$radius-12: 12px;
+$radius-16: 16px;
+
+/* 断点（与媒体查询保持一致） */
+$bp-sm: 480px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1200px;

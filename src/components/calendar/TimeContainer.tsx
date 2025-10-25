@@ -130,7 +130,6 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     if (timeType === 'day') {
       baseClasses.push(
         'time-container--day',
-        'day-cell',
         isCurrentMonth ? 'current-month' : 'other-month',
         isToday ? 'today' : '',
         isSelected ? 'selected' : '',
@@ -139,7 +138,6 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     } else {
       baseClasses.push(
         'time-container--week',
-        'week-indicator',
         isCurrentTimePeriod ? 'current-week-indicator' : ''
       )
     }
@@ -158,7 +156,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
               currentSort={sortType}
               currentDirection={sortDirection}
               onSortChange={onSortChange || (() => {})}
-              className="time-sort day-cell-sort"
+              className="time-sort"
             />
           )}
         </div>
@@ -175,7 +173,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
               currentSort={sortType}
               currentDirection={sortDirection}
               onSortChange={onSortChange || (() => {})}
-              className="time-sort week-indicator-sort"
+              className="time-sort"
             />
           )}
         </div>
@@ -189,8 +187,8 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
       ? 'time-goals day-goals' 
       : 'time-goals week-goals'
     const inputContainerClassName = timeType === 'day' 
-      ? 'time-goal-input-container day-goal-input-container' 
-      : 'time-goal-input-container week-goal-input-container'
+      ? 'c-goal-input__container c-goal-input__container--day' 
+      : 'c-goal-input__container c-goal-input__container--week'
     
     return (
       <div className={goalsClassName}>
@@ -223,7 +221,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
             onGoalCreated={() => {
               // Goal will be automatically refreshed via data context
             }}
-            className="hover-show-input goal-input--compact"
+            className="hover-show-input c-goal-input--compact"
           />
         </div>
       </div>

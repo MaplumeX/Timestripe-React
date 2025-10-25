@@ -2,7 +2,8 @@ import { useState, useCallback, useMemo } from 'react'
 import { DragEndEvent, DragStartEvent, DragOverEvent, DropAnimation, defaultDropAnimation } from '@dnd-kit/core'
 import { Goal, SortDirection } from '../types'
 import { findGoalContainer, isValidCrossColumnMove, updateGoalTimeFields } from '../utils/crossColumnDrag'
-import { sortGoalsByField, arrayMove } from '../utils/goalSorting'
+import { arrayMove, SortType } from '../utils/goalSorting'
+import type { ViewSortStates, ColumnSortStates } from '../contexts/SettingsContext'
 
 interface TimeSlice {
   id: string
@@ -49,25 +50,40 @@ function parseDateFromContainerId(containerId: string): Date | null {
 interface UseViewDragHandlingProps {
   containerGoals: Record<string, Goal[]>
   updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
-  refreshData: () => Promise<void>
   timeSlices: TimeSlice[]
   contextColumn?: TimeSlice
   currentDate: Date
   viewType: 'dashboard' | 'days' | 'weeks' | 'months' | 'years' | 'calendar'
-  updateViewSort?: (view: string, column: string, sortType: any, direction: SortDirection) => void
-  updateColumnSort?: (column: string, sortType: any, direction: SortDirection) => void
+  updateViewSort?: (
+    view: keyof ViewSortStates,
+    column: string,
+    sortType: SortType,
+    direction: SortDirection
+  ) => void
+  // 仪表板（固定列）
+  updateColumnSort?: (
+    column: keyof ColumnSortStates,
+    sortType: SortType,
+    direction: SortDirection
+  ) => void
+  // Calendar（动态容器ID）
+  updateContainerSort?: (
+    containerId: string,
+    sortType: SortType,
+    direction: SortDirection
+  ) => void
 }
 
 export const useViewDragHandling = ({
   containerGoals,
   updateGoal,
-  refreshData,
   timeSlices,
   contextColumn,
   currentDate,
   viewType,
   updateViewSort,
-  updateColumnSort
+  updateColumnSort,
+  updateContainerSort
 }: UseViewDragHandlingProps) => {
   const [dragPreviewGoals, setDragPreviewGoals] = useState<Record<string, Goal[]> | null>(null)
   const [activeGoalId, setActiveGoalId] = useState<string | null>(null)
@@ -337,17 +353,22 @@ export const useViewDragHandling = ({
               sortType: 'custom',
               direction: 'asc'
             })
-            if (updateColumnSort) {
-              updateColumnSort(previewActiveContainer, 'custom', 'asc')
+            if (updateContainerSort) {
+              updateContainerSort(previewActiveContainer, 'custom', 'asc')
             }
           } else if (columnIndex !== null) {
             // 其他视图：使用原有逻辑
             const columnName = getColumnName(columnIndex, previewActiveContainer)
             console.log('📊 其他视图: 调用排序更新', { columnName, viewType })
             if (updateViewSort && viewType !== 'dashboard') {
-              updateViewSort(`${viewType}View`, columnName, 'custom', 'asc')
+              updateViewSort(`${viewType}View` as keyof ViewSortStates, columnName, 'custom', 'asc')
             } else if (updateColumnSort) {
-              updateColumnSort(columnName, 'custom', 'asc')
+              // 仅仪表板使用固定列键
+              const isDashboardKey = (name: string): name is keyof ColumnSortStates =>
+                name === 'day' || name === 'week' || name === 'month' || name === 'year' || name === 'monthGoals'
+              if (isDashboardKey(columnName)) {
+                updateColumnSort(columnName, 'custom', 'asc')
+              }
             }
           }
         }
@@ -392,17 +413,21 @@ export const useViewDragHandling = ({
               sortType: 'custom',
               direction: 'asc'
             })
-            if (updateColumnSort) {
-              updateColumnSort(originalActiveContainer, 'custom', 'asc')
+            if (updateContainerSort) {
+              updateContainerSort(originalActiveContainer, 'custom', 'asc')
             }
           } else if (columnIndex !== null) {
             // 其他视图：使用原有逻辑
             const columnName = getColumnName(columnIndex, originalActiveContainer)
             console.log('📊 其他视图: 列内排序调用', { columnName, viewType })
             if (updateViewSort && viewType !== 'dashboard') {
-              updateViewSort(`${viewType}View`, columnName, 'custom', 'asc')
+              updateViewSort(`${viewType}View` as keyof ViewSortStates, columnName, 'custom', 'asc')
             } else if (updateColumnSort) {
-              updateColumnSort(columnName, 'custom', 'asc')
+              const isDashboardKey = (name: string): name is keyof ColumnSortStates =>
+                name === 'day' || name === 'week' || name === 'month' || name === 'year' || name === 'monthGoals'
+              if (isDashboardKey(columnName)) {
+                updateColumnSort(columnName, 'custom', 'asc')
+              }
             }
           }
         }

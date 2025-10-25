@@ -1,0 +1,1111 @@
+
+/* 日历模块样式：年度/月度面板与日历网格 */
+@use '../../styles/_mixins' as m;
+@use '../../styles/_variables' as v;
+
+/* 主容器与滚动行为 */
+.calendar-view {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--bg-secondary);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  gap: 12px;
+  
+  @include m.hide-scrollbar;
+
+  &.dragging {
+    
+  }
+}
+
+/* 顶部：年度目标面板 */
+.calendar-top-section {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-start;
+  transition: all 0.2s ease;
+  
+  position: relative;
+}
+
+.calendar-top-section {
+  &.drag-over {
+    background-color: var(--bg-primary);
+    border: 2px dashed var(--accent-color);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .yearly-goals-panel {
+    max-width: 600px;
+    width: 100%;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    &.drag-target {
+      box-shadow: 0 0 0 2px var(--accent-color);
+      transform: scale(1.02);
+    }
+  }
+}
+
+/* 中部：月度目标面板 */
+.calendar-middle-section {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-start;
+  transition: all 0.2s ease;
+  
+  position: relative;
+}
+
+.calendar-middle-section {
+  &.drag-over {
+    background-color: var(--bg-primary);
+    border: 2px dashed var(--accent-color);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .monthly-goals-panel {
+    max-width: 600px;
+    width: 100%;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    &.drag-target {
+      box-shadow: 0 0 0 2px var(--accent-color);
+      transform: scale(1.02);
+    }
+  }
+}
+
+/* 底部：日历网格容器 */
+.calendar-bottom-section {
+  flex: 0 0 auto;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  
+  position: relative;
+}
+
+/* 统一时间容器基类 */
+.calendar-view .time-container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+
+/* 日单元格（day） */
+.calendar-view .time-container--day {
+  background-color: var(--bg-primary);
+  padding: 6px;
+  cursor: pointer;
+  /* 统一至网格尺寸，避免双轨规则 */
+  min-height: 140px;
+  border-right: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary);
+  overflow: hidden;
+  /* 来自 .day-cell 的布局/过渡属性 */
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease;
+  min-width: 0;
+  &:hover {
+    background-color: var(--bg-secondary);
+  }
+  &.other-month {
+    background-color: var(--bg-tertiary);
+    color: var(--text-muted);
+  }
+  /* today 状态下同时覆盖 time-label 与 day-number */
+  &.today .time-label,
+  &.today .day-number {
+    color: var(--brand-primary);
+    font-weight: 700;
+  }
+}
+
+/* 周指示器（week） */
+.calendar-view .time-container--week {
+  background-color: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 8px;
+  min-height: 80px;
+  border-left: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary);
+  grid-column: 8;
+  /* 与 .week-indicator 保持一致的最小宽度控制 */
+  min-width: 0;
+}
+
+.calendar-view .time-container--week.current-week-indicator .time-label {
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+/* 时间头部：标签与排序 */
+.calendar-view .time-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin-bottom: 8px;
+  min-height: 20px;
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+  .time-label {
+    flex: 0 0 auto;
+  }
+  .time-sort {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+}
+
+.calendar-view .time-label {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.calendar-view .time-goals {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.calendar-view .time-container--day .time-sort .sort-menu-trigger {
+  min-width: 16px;
+  height: 16px;
+  padding: 2px;
+}
+
+.calendar-view .time-container--week .time-sort .sort-menu-trigger {
+  min-width: 18px;
+  height: 18px;
+  padding: 3px;
+}
+
+.calendar-view .day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  min-height: 20px;
+  position: relative;
+}
+
+.calendar-view .day-header .time-sort {
+  margin-left: auto; 
+}
+
+.calendar-view .week-info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin-bottom: 8px;
+  width: 100%;
+}
+
+.calendar-view .week-info .time-sort {
+  margin-left: auto; 
+}
+
+/* 输入容器（恢复为 hover 显示版的占位布局） */
+.c-goal-input__container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  min-height: 24px;
+  margin-top: 2px;
+}
+
+.calendar-view .time-container:hover .hover-show-input {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.calendar-view .time-container:hover .hover-show-input,
+.calendar-view .hover-show-input:hover,
+.calendar-view .hover-show-input:focus-within {
+  transform: translateY(0);
+}
+
+/* 统一输入尺寸：不在 Calendar 层修改 .hover-show-input 内 input 尺寸，沿用通用样式 */
+
+.calendar-view .calendar-week:last-child .time-container {
+  border-bottom: none;
+}
+
+.calendar-view .time-container[data-dnd-sortable-active] {
+  opacity: 0.3;
+  transform: scale(0.95);
+}
+
+.calendar-view .time-container[data-dnd-sortable-over] {
+  background-color: var(--bg-hover, rgba(0, 123, 255, 0.1));
+  border-color: var(--brand-primary, #007bff);
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+}
+
+.calendar-view .yearly-goals-panel,
+.calendar-view .monthly-goals-panel {
+  @include m.card-surface(12px);
+  display: flex;
+  flex-direction: column;
+  min-height: 80px;
+  position: relative;
+  overflow: visible;
+  padding: 12px;
+}
+
+.calendar-view .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  position: relative;
+  
+}
+
+.calendar-view .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  
+}
+
+.calendar-view .nav-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.calendar-view .nav-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.calendar-view .nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.calendar-view .year-title,
+.calendar-view .month-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.calendar-view .month-title-zh {
+  display: block;
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: normal;
+}
+
+.calendar-view .goals-list {
+  flex: 1;
+  margin-bottom: 8px;
+  min-height: 40px;
+  position: relative;
+  z-index: 10;
+}
+
+.calendar-view .goals-content {
+  flex: 1;
+  overflow: visible; 
+  position: relative;
+  
+}
+
+.calendar-view .goals-panel-sort .sort-menu-trigger {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 年/月面板内目标：使用统一基线（移除额外 margin/hover 差异） */
+
+.calendar-view .yearly-goal-input-container,
+.calendar-view .monthly-goal-input-container {
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 4px 0;
+}
+
+/* 统一输入尺寸：面板内不再覆盖 input 尺寸，由 .c-goal-input__title 规则统一控制 */
+
+.calendar-view .calendar-grid {
+  @include m.card-surface(12px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  padding: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.calendar-view .calendar-header {
+  margin-bottom: 12px;
+}
+
+.calendar-view .calendar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.calendar-view .calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1px;
+  background-color: var(--border-primary);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.calendar-view .week-column-header,
+.calendar-view .weekday-header {
+  background-color: var(--bg-primary);
+  padding: 12px 8px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.calendar-view .calendar-body {
+  flex: 1 1 auto;
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background-color: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  
+  min-width: 0;
+}
+
+.calendar-view .calendar-week {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0px;
+  
+  min-width: 0;
+}
+
+/* 由 .time-container--day 承担 day-cell 的样式职责 */
+.calendar-view .time-container--day:nth-child(7) {
+  border-right: none;
+}
+
+.calendar-view .day-number {
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.calendar-view .day-goals {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  
+  min-width: 0;
+}
+
+/* 移除日视图紧凑化：与 Horizon 尺寸一致（字号/内边距/checkbox 尺寸） */
+
+/* 由 .time-container--week 承担 week-indicator 的样式职责 */
+
+.calendar-view .week-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.calendar-view .week-label.current-week {
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+.calendar-view .week-goals {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+}
+
+.calendar-view .hover-show-input {
+  @include m.hover-reveal-base;
+  width: 100%;
+}
+
+.calendar-view .yearly-goals-panel:hover .hover-show-input,
+.calendar-view .monthly-goals-panel:hover .hover-show-input {
+  @include m.hover-reveal-visible;
+}
+
+.calendar-view .hover-show-input:hover,
+.calendar-view .hover-show-input:focus-within {
+  @include m.hover-reveal-visible;
+}
+
+.calendar-view .time-container--day:hover .hover-show-input,
+.calendar-view .yearly-goals-panel:hover .hover-show-input,
+.calendar-view .monthly-goals-panel:hover .hover-show-input,
+.calendar-view .time-container--week:hover .hover-show-input,
+.calendar-view .hover-show-input:hover,
+.calendar-view .hover-show-input:focus-within {
+  transform: translateY(0);
+}
+
+/* 统一输入 focus：不在 Calendar 层添加 outline/box-shadow，沿用通用 focus 风格 */
+
+@keyframes goal-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 移除网格内额外紧凑与字号变更，保留统一基线 */
+
+.calendar-view .time-container .c-sortable-goal {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.calendar-view .time-container .c-sortable-goal.c-sortable-goal--dragging .c-goal__drag-handle {
+  cursor: grabbing;
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+@media (max-width: #{v.$bp-xl}) {
+  .calendar-view {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .calendar-top-section .yearly-goals-panel,
+  .calendar-middle-section .monthly-goals-panel {
+    max-width: 500px;
+  }
+}
+
+@media (max-width: #{v.$bp-md}) {
+  .calendar-view {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .calendar-top-section .yearly-goals-panel,
+  .calendar-middle-section .monthly-goals-panel {
+    max-width: 100%;
+  }
+
+  .calendar-bottom-section {
+    min-height: 400px;
+  }
+
+  .calendar-weekdays {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .calendar-week {
+    grid-template-columns: repeat(8, 1fr);
+    min-height: 80px;
+  }
+
+  /* day-cell 已合并至 .time-container--day */
+
+  .calendar-title {
+    font-size: 20px;
+  }
+
+  .time-container--day {
+    min-height: 60px;
+    padding: 4px;
+  }
+
+  .time-container--week {
+    min-height: 60px;
+    padding: 6px;
+  }
+
+  .time-container .time-sort .sort-menu-trigger {
+    min-width: 14px;
+    height: 14px;
+    font-size: 8px;
+  }
+
+  /* 统一输入尺寸（响应式）：不在 Calendar 层调整 */
+}
+
+/* 移除 compact 输入的 Calendar 差异化（沿用 Horizon compact 统一覆盖） */
+
+/* 移除 Calendar 专有的极致紧凑项（统一使用 Horizon 行项样式） */
+
+@media (prefers-contrast: high) {
+  .time-container {
+    border-width: 2px;
+  }
+
+  .time-container:hover {
+    border-width: 3px;
+  }
+
+  .time-container .time-label {
+    font-weight: 700;
+  }
+}
+
+.calendar-view .time-container:focus-within {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
+.calendar-view .time-container[tabindex]:focus {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
+.calendar-view .time-header::after {
+  content: attr(data-goal-count);
+  display: var(--show-goal-count, none);
+  font-size: 8px;
+  color: var(--text-muted);
+  margin-left: 4px;
+  opacity: 0.6;
+}
+
+.calendar-view .time-container.has-goals .time-header::after {
+  --show-goal-count: inline-block;
+}
+
+.calendar-view .more-goals-indicator {
+  font-size: 9px;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 2px;
+  font-style: italic;
+}
+
+.calendar-view .day-goals .more-goals-indicator {
+  font-size: 8px;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 2px;
+  font-style: italic;
+  background-color: var(--bg-secondary);
+  border-radius: 2px;
+  margin-top: 2px;
+}
+
+.calendar-view .calendar-sidebar {
+  display: none;
+}
+
+.calendar-view .calendar-main {
+  display: none;
+}
+
+/* 移除旧版列表风格定义（统一与 Horizon 的行项基线） */
+
+.calendar-view .calendar-week {
+  position: relative;
+  
+}
+
+.c-sortable-goal.c-sortable-goal--in-grid {
+  
+  position: relative;
+  
+  z-index: auto;
+  
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  
+  max-width: 100%;
+  min-width: 0;
+}
+
+.c-sortable-goal.c-sortable-goal--in-grid.c-sortable-goal--dragging {
+  
+  visibility: hidden;
+  
+  position: relative;
+  
+  transform: none !important;
+}
+
+.c-sortable-goal.c-sortable-goal--in-grid[data-dnd-sortable-over] {
+  
+  background-color: var(--bg-hover, rgba(0, 123, 255, 0.05));
+  
+  border: 1px dashed var(--brand-primary, #007bff);
+  border-radius: 4px;
+  
+  box-shadow: 0 1px 3px rgba(0, 123, 255, 0.1);
+}
+
+.calendar-view .calendar-body[data-dnd-droppable-active] {
+  
+  background-color: var(--bg-secondary);
+  
+  border-color: var(--brand-primary);
+}
+
+.calendar-view .time-container--day[data-dnd-droppable-over] {
+  
+  background-color: var(--bg-hover, rgba(0, 123, 255, 0.08));
+  
+  border-color: var(--brand-primary, #007bff);
+  
+  transform: scale(1.01);
+  
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
+  
+  transition: all 0.2s ease;
+}
+
+.calendar-view .time-container--week[data-dnd-droppable-over] {
+  
+  background-color: var(--bg-hover, rgba(0, 123, 255, 0.08));
+  border-color: var(--brand-primary, #007bff);
+  box-shadow: 0 1px 4px rgba(0, 123, 255, 0.2);
+  transform: translateX(2px);
+  transition: all 0.2s ease;
+}
+
+.c-sortable-goal.c-sortable-goal--in-grid .c-goal__drag-handle {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.calendar-view .calendar-grid .c-goal,
+.calendar-view .calendar-grid .c-goal__content,
+.calendar-view .calendar-grid .c-goal__title-row,
+.calendar-view .calendar-grid .c-goal__actions,
+.calendar-view .calendar-grid .c-goal__children,
+.calendar-view .calendar-grid .c-subgoal-list,
+.calendar-view .calendar-grid .c-subgoal,
+.calendar-view .calendar-grid .c-subgoal__title-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.calendar-view .calendar-grid .c-goal__title,
+.calendar-view .calendar-grid .c-subgoal__title {
+  
+  white-space: normal;
+  overflow-wrap: anywhere; 
+  word-break: break-word; 
+  min-width: 0;
+}
+
+.calendar-view .calendar-grid .day-goals .c-goal {
+  align-items: flex-start;
+}
+
+.c-sortable-goal.c-sortable-goal--in-grid:hover .c-goal__drag-handle,
+.c-sortable-goal.c-sortable-goal--in-grid .c-goal__drag-handle:focus {
+  opacity: 1;
+}
+
+.calendar-view .calendar-grid:has(.c-sortable-goal.c-sortable-goal--in-grid.c-sortable-goal--dragging) {
+  cursor: grabbing;
+}
+
+@supports (display: grid) {
+  .c-sortable-goal.c-sortable-goal--in-grid {
+    
+    contain: layout style;
+  }
+
+  .c-sortable-goal.c-sortable-goal--in-grid.c-sortable-goal--dragging {
+    
+    contain: none;
+  }
+}
+
+/* ------------------------------------------------------------
+ * Horizon 对齐：统一 Calendar 中的 goal 与 input 样式
+ * 目标：与 .time-column 下的样式保持一致，减少视觉与交互差异。
+ * ---------------------------------------------------------- */
+
+/* 基础：所有日历容器中的 c-goal 行项采用与 Horizon 相同的基线样式 */
+.calendar-view .yearly-goals-panel .c-goal,
+.calendar-view .monthly-goals-panel .c-goal,
+.calendar-view .time-container .time-goals .c-goal,
+.calendar-view .day-goals .c-goal,
+.calendar-view .week-goals .c-goal {
+  @include m.list-item(6px, 1px, 8px);
+  margin-bottom: 2px;
+  cursor: pointer;
+}
+
+/* 过渡与背景色（与 Horizon 一致） */
+.calendar-view .c-goal:not(:hover):not(.c-goal--menu-open) {
+  transition: background-color 0.2s ease-out;
+}
+
+.calendar-view .c-goal.c-goal--has-bg {
+  background-color: var(--goal-bg-color, transparent) !important;
+  color: var(--goal-fg-color, inherit);
+}
+
+.calendar-view .c-goal.c-goal--has-bg .c-goal__title {
+  color: inherit;
+}
+
+.calendar-view .c-goal:hover:not(.c-goal--has-bg),
+.calendar-view .c-goal.c-goal--menu-open:not(.c-goal--has-bg) {
+  background-color: var(--bg-hover);
+}
+
+/* 操作区显隐（与 Horizon 一致） */
+.calendar-view .c-goal__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.calendar-view .c-goal:hover .c-goal__actions,
+.calendar-view .c-goal.c-goal--menu-open .c-goal__actions {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 拖拽句柄可见性：与 Horizon 一致（非 Grid 面板场景） */
+.calendar-view .c-goal:hover .c-goal__drag-handle {
+  opacity: 0.6;
+}
+
+.calendar-view .c-goal__drag-handle:hover {
+  opacity: 1;
+  color: var(--text-secondary);
+}
+
+.calendar-view .c-sortable-goal.c-sortable-goal--dragging .c-goal__drag-handle {
+  cursor: grabbing;
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+/* 完成态（与 Horizon 一致） */
+.calendar-view .c-goal.c-goal--completed .c-goal__title {
+  text-decoration: line-through;
+}
+
+/* 子元素尺寸与排版（与 Horizon 一致） */
+.calendar-view .c-goal__checkbox {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-view .c-goal__checkbox input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* Tone-on-tone: 有色背景下复选框采用前景色作为强调色 */
+.calendar-view .c-goal.c-goal--has-bg .c-goal__checkbox input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid var(--goal-fg-color, currentColor);
+  background: transparent;
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.calendar-view .c-goal.c-goal--has-bg .c-goal__checkbox input:hover {
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.06) inset;
+}
+
+.calendar-view .c-goal.c-goal--has-bg .c-goal__checkbox input:focus-visible {
+  outline: 2px solid var(--goal-fg-color, currentColor);
+  outline-offset: 2px;
+}
+
+.calendar-view .c-goal.c-goal--has-bg .c-goal__checkbox input:checked {
+  background: var(--goal-fg-color, currentColor);
+  border-color: var(--goal-fg-color, currentColor);
+}
+
+.calendar-view .c-goal.c-goal--has-bg .c-goal__checkbox input:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--bg-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.calendar-view .c-goal__content {
+  flex: 1;
+}
+
+.calendar-view .c-goal__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendar-view .c-goal__title {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 0;
+  line-height: 1.2;
+  min-height: 16.8px;
+  flex-shrink: 0;
+}
+
+.calendar-view .c-goal__desc-indicator {
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+.calendar-view .c-goal__desc-indicator:hover {
+  opacity: 1;
+}
+
+.calendar-view .c-goal__time {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.calendar-view .c-goal__priority {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 8px;
+}
+
+/* DnD 拖拽中的可视表现（与 Horizon 一致） */
+.calendar-view .c-sortable-goal {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  will-change: transform;
+}
+.calendar-view .c-sortable-goal.c-sortable-goal--dragging {
+  visibility: hidden;
+  transform: none !important;
+}
+
+/* 覆盖 Calendar 的 compact 输入变体：与 Horizon 输入保持一致尺寸与内边距 */
+.calendar-view .day-goals .c-goal-input--compact .c-goal-input__trigger,
+.calendar-view .week-goals .c-goal-input--compact .c-goal-input__trigger {
+  padding: 6px 1px;
+  border-radius: 8px;
+}
+
+.calendar-view .day-goals .c-goal-input--compact .c-goal-input__checkbox-add,
+.calendar-view .week-goals .c-goal-input--compact .c-goal-input__checkbox-add {
+  width: 16px;
+  height: 16px;
+}
+
+.calendar-view .day-goals .c-goal-input--compact .c-goal-input__placeholder,
+.calendar-view .week-goals .c-goal-input--compact .c-goal-input__placeholder {
+  font-size: 14px;
+  line-height: 1.2;
+  height: 17px;
+}
+
+.calendar-view .day-goals .c-goal-input--compact .c-goal-input__title,
+.calendar-view .week-goals .c-goal-input--compact .c-goal-input__title {
+  font-size: 14px;
+  line-height: 1.2;
+  height: 17px;
+}
+
+/* ========================================
+   Calendar 拖拽预览容器样式
+   目标：确保拖拽预览与 Calendar 视图原始项保持完全一致
+   ======================================== */
+
+.calendar-view .drag-preview-container .c-goal {
+  @include m.list-item(6px, 1px, 8px);
+  margin-bottom: 2px;
+  cursor: grabbing;
+}
+
+/* 背景色：自定义背景 */
+.calendar-view .drag-preview-container .c-goal.c-goal--has-bg {
+  background-color: var(--goal-bg-color, transparent) !important;
+  color: var(--goal-fg-color, inherit);
+}
+
+.calendar-view .drag-preview-container .c-goal.c-goal--has-bg .c-goal__title {
+  color: inherit;
+}
+
+/* 背景色：默认悬停背景 */
+.calendar-view .drag-preview-container .c-goal:not(.c-goal--has-bg) {
+  background-color: var(--bg-hover);
+}
+
+/* 完成状态的删除线 */
+.calendar-view .drag-preview-container .c-goal.c-goal--completed .c-goal__title {
+  text-decoration: line-through;
+}
+
+/* 拖拽手柄 */
+.calendar-view .drag-preview-container .c-goal__drag-handle {
+  opacity: 0.6;
+}
+
+/* 复选框 */
+.calendar-view .drag-preview-container .c-goal__checkbox {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-view .drag-preview-container .c-goal__checkbox input {
+  width: 16px;
+  height: 16px;
+  cursor: grabbing;
+}
+
+/* 拖拽预览：tone-on-tone 的复选框强调色 */
+.calendar-view .drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid var(--goal-fg-color, currentColor);
+  background: transparent;
+  position: relative;
+}
+
+.calendar-view .drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input:checked {
+  background: var(--goal-fg-color, currentColor);
+  border-color: var(--goal-fg-color, currentColor);
+}
+
+.calendar-view .drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--bg-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* 标题 */
+.calendar-view .drag-preview-container .c-goal__title {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 0;
+  line-height: 1.2;
+  min-height: 16.8px;
+  flex-shrink: 0;
+}
+
+/* 描述指示器 */
+.calendar-view .drag-preview-container .c-goal__desc-indicator {
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+/* 层级控制 */
+.calendar-view .drag-preview-container .c-goal__hierarchy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.calendar-view .drag-preview-container .c-goal__hierarchy-toggle {
+  background: none;
+  border: none;
+  cursor: grabbing;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+
+.calendar-view .drag-preview-container .c-goal__hierarchy-spacer {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* 内容区域 */
+.calendar-view .drag-preview-container .c-goal__content {
+  flex: 1;
+  cursor: grabbing;
+}
+
+.calendar-view .drag-preview-container .c-goal__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 操作按钮：拖拽时隐藏 */
+.calendar-view .drag-preview-container .c-goal__actions {
+  display: none;
+}

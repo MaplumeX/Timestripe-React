@@ -1,5 +1,5 @@
 import { Goal } from '../types'
-import { getGoalPrecision, getWeekNumber } from './goalTimeUtils'
+import { getGoalPrecision } from './goalTimeUtils'
 import { formatMonth } from './dateUtils'
 import { DateDisplayMode } from '../contexts/SettingsContext'
 
@@ -11,20 +11,19 @@ export const generateTimeRangeDisplay = (goal: Goal, dateDisplayMode: DateDispla
   if (!goal) return ''
 
   const precision = getGoalPrecision(goal)
-  const now = new Date()
   
   switch (precision) {
     case 'day':
-      return formatDayDisplay(goal, now, dateDisplayMode)
+      return formatDayDisplay(goal, dateDisplayMode)
       
     case 'week':
-      return formatWeekDisplay(goal, now, dateDisplayMode)
+      return formatWeekDisplay(goal, dateDisplayMode)
       
     case 'month':
-      return formatMonthDisplay(goal, now, dateDisplayMode)
+      return formatMonthDisplay(goal, dateDisplayMode)
       
     case 'year':
-      return formatYearDisplay(goal, now, dateDisplayMode)
+      return formatYearDisplay(goal, dateDisplayMode)
       
     default:
       // 备用：显示创建日期
@@ -36,7 +35,7 @@ export const generateTimeRangeDisplay = (goal: Goal, dateDisplayMode: DateDispla
 /**
  * 格式化日期显示
  */
-const formatDayDisplay = (goal: Goal, now: Date, dateDisplayMode: DateDisplayMode): string => {
+const formatDayDisplay = (goal: Goal, dateDisplayMode: DateDisplayMode): string => {
   if (!goal.plannedDay) {
     return fallbackDateDisplay(goal, dateDisplayMode)
   }
@@ -59,7 +58,7 @@ const formatDayDisplay = (goal: Goal, now: Date, dateDisplayMode: DateDisplayMod
 /**
  * 格式化周显示
  */
-const formatWeekDisplay = (goal: Goal, now: Date, dateDisplayMode: DateDisplayMode): string => {
+const formatWeekDisplay = (goal: Goal, dateDisplayMode: DateDisplayMode): string => {
   if (!goal.plannedWeek || !goal.plannedYear) {
     return fallbackDateDisplay(goal, dateDisplayMode)
   }
@@ -71,7 +70,7 @@ const formatWeekDisplay = (goal: Goal, now: Date, dateDisplayMode: DateDisplayMo
 /**
  * 格式化月份显示
  */
-const formatMonthDisplay = (goal: Goal, now: Date, dateDisplayMode: DateDisplayMode): string => {
+const formatMonthDisplay = (goal: Goal, dateDisplayMode: DateDisplayMode): string => {
   if (!goal.plannedMonth || !goal.plannedYear) {
     return fallbackDateDisplay(goal, dateDisplayMode)
   }
@@ -87,7 +86,7 @@ const formatMonthDisplay = (goal: Goal, now: Date, dateDisplayMode: DateDisplayM
 /**
  * 格式化年份显示
  */
-const formatYearDisplay = (goal: Goal, now: Date, dateDisplayMode: DateDisplayMode): string => {
+const formatYearDisplay = (goal: Goal, dateDisplayMode: DateDisplayMode): string => {
   if (!goal.plannedYear) {
     return fallbackDateDisplay(goal, dateDisplayMode)
   }

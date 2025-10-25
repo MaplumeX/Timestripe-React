@@ -34,7 +34,7 @@ export function generateDaysViewContainerIds(allDays: Date[]) {
   const containers: Record<string, Date> = {}
   
   // 为每个日期生成容器ID
-  allDays.forEach((date, index) => {
+  allDays.forEach((date, _index) => {
     const dateStr = toDateKey(date)
     containers[`${SINGLE_VIEW_CONTAINER_PREFIXES.day}${dateStr}`] = date
   })

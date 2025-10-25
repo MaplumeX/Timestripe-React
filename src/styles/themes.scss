@@ -1,0 +1,133 @@
+
+/* 主题：浅色（默认） */
+:root {
+  
+  color-scheme: light;
+  
+  --bg-primary: #ffffff; 
+  --bg-secondary: #f8f9fa; 
+  --bg-tertiary: #f2f2f2; 
+  --bg-elevated: #ffffff; 
+  --bg-hover: #f1f3f4; 
+  --bg-selected: #e6e6e6; 
+
+  --text-primary: #212529; 
+  --text-secondary: #6c757d; 
+  --text-tertiary: #9ca3af; 
+  --text-muted: #adb5bd; 
+  --text-placeholder: #999999; 
+  --text-disabled: #dee2e6; 
+
+  --brand-primary: #ff8c00; 
+  --brand-hover: #e67e00; 
+  --brand-light: rgba(255, 140, 0, 0.1); 
+
+  --color-success: #28a745; 
+  --color-warning: #ffc107; 
+  --color-danger: #dc3545; 
+  --color-info: #007bff; 
+
+  --text-on-color: #ffffff; 
+
+  --border-primary: #e9ecef; 
+  --border-secondary: #dee2e6; 
+  --border-light: #f3f3f3; 
+  --border-focus: #3b82f6; 
+  --border-hover: #adb5bd; 
+
+  --column-divider: rgba(0, 0, 0, 0.06);
+  
+  --fab-bg: #282a2f;
+  --fab-border: #282a2f;
+  --fab-fg: #ffffff;
+  --fab-hover-bg: #30343a;
+  --fab-hover-border: #30343a;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.15);
+
+  --overlay-light: rgba(0, 0, 0, 0.05);
+  --overlay-medium: rgba(0, 0, 0, 0.5);
+  --overlay-dark: rgba(0, 0, 0, 0.8);
+
+  --success-color: var(--color-success);
+  --warning-color: var(--color-warning);
+  --error-color: var(--color-danger);
+  --accent-color: var(--brand-primary);
+  --border-interactive: var(--border-focus);
+}
+
+/* 主题：深色 */
+[data-theme='dark'] {
+  
+  color-scheme: dark;
+  
+  --bg-primary: #202021; 
+  --bg-secondary: #2d2d2d; 
+  --bg-tertiary: #1a1b1c; 
+  --bg-elevated: #1a1b1c; 
+  --bg-hover: #1e1e1f; 
+  --bg-selected: #1a1b1c; 
+
+  --text-primary: #e9ecef; 
+  --text-secondary: #adb5bd; 
+  --text-tertiary: #6b7280; 
+  --text-muted: #525252; 
+  --text-placeholder: #666666; 
+  --text-disabled: #404040; 
+
+  --brand-primary: #ff8c00; 
+  --brand-hover: #ffab47; 
+  --brand-light: rgba(255, 140, 0, 0.2); 
+
+  --color-success: #4ade80; 
+  --color-warning: #fbbf24; 
+  --color-danger: #f87171; 
+  --color-info: #60a5fa; 
+
+  --text-on-color: #ffffff; 
+
+  --border-primary: #404040; 
+  --border-secondary: #525252; 
+  --border-light: #333333; 
+  --border-focus: #60a5fa; 
+  --border-hover: #666666; 
+
+  --column-divider: #292929;
+  
+  --fab-bg: #ffffff;
+  --fab-border: #ffffff;
+  --fab-fg: #000000;
+  --fab-hover-bg: #f2f2f2;
+  --fab-hover-border: #f2f2f2;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.7);
+
+  --overlay-light: rgba(255, 255, 255, 0.05);
+  --overlay-medium: rgba(0, 0, 0, 0.7);
+  --overlay-dark: rgba(0, 0, 0, 0.9);
+
+  --success-color: var(--color-success);
+  --warning-color: var(--color-warning);
+  --error-color: var(--color-danger);
+  --accent-color: var(--brand-primary);
+  --border-interactive: var(--border-focus);
+}
+
+/* 主题切换过渡（颜色、边框、阴影） */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* 主题切换闪烁保护：临时禁用过渡 */
+[data-theme-transitioning] * {
+  transition: none !important;
+}

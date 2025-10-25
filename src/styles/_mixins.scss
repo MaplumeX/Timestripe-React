@@ -1,0 +1,83 @@
+/* 通用混入（Mixins）
+ * 目标：统一常见样式模式（滚动条隐藏、下拉表面、焦点环、按钮重置、省略）
+ */
+@use './_variables' as v;
+
+/* 隐藏滚动条但保持可滚动 */
+@mixin hide-scrollbar {
+  -ms-overflow-style: none; // IE/Edge
+  scrollbar-width: none; // Firefox
+  &::-webkit-scrollbar {
+    display: none; // Chrome/Safari/Opera
+  }
+}
+
+/* 下拉/浮层表面：背景、边框、圆角与阴影 */
+@mixin dropdown-surface {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  border-radius: v.$radius-8;
+  box-shadow: var(--shadow-lg);
+}
+
+/* 焦点环：保证键盘可访问性 */
+@mixin focus-ring($offset: -2px) {
+  outline: 2px solid var(--border-focus);
+  outline-offset: $offset;
+}
+
+/* 按钮重置：去除默认样式，保留语义 */
+@mixin button-reset {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* 文本单行省略 */
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 卡片/面板表面：背景 + 边框 + 圆角 + 阴影 */
+@mixin card-surface($radius: v.$radius-12) {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: $radius;
+  box-shadow: var(--shadow-sm);
+}
+
+/* 列表项基线：用于行型卡片（如 goal-item） */
+@mixin list-item(
+  $py: 6px,
+  $px: 1px,
+  $radius: v.$radius-8,
+  $bg: var(--bg-primary)
+) {
+  display: flex;
+  align-items: center;
+  padding: $py $px;
+  background-color: $bg;
+  border-radius: $radius;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+/* 悬浮显隐：基础与可见两种状态（组合使用） */
+@mixin hover-reveal-base {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  transform: translateY(2px);
+}
+
+@mixin hover-reveal-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: translateY(0);
+}

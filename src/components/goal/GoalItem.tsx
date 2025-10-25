@@ -7,7 +7,7 @@ import { GoalMenu } from './GoalMenu'
 import { GoalInlineEdit } from './GoalInlineEdit'
 import { GoalEditModal } from '../common/GoalEditModal'
 import { GoalInput } from '../common/GoalInput'
-import { ExpandIcon, CollapseIcon, MoreIcon, NotesIcon } from '../icons'
+import { ExpandIcon, CollapseIcon, NotesIcon } from '../icons'
 import { useSettings } from '../../contexts/SettingsContext'
 import { getTonePair, isHexColor, isToneId } from '../../utils/colors'
 
@@ -68,12 +68,19 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     actions.resetEditForm(goal)
   }, [goal.id, goal.title, goal.description, actions.resetEditForm])
 
-  // 处理点击外部关闭菜单
+  // 处理点击外部关闭菜单：忽略在菜单下拉层内部的事件，避免抢先于菜单项 onClick 触发而导致无效点击
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (goalItemRef.current && 
-          !goalItemRef.current.contains(event.target as Node) && 
-          state.isMenuOpen) {
+      if (!state.isMenuOpen) return
+
+      const targetNode = event.target as Node | null
+      const clickedInsideItem = !!(goalItemRef.current && targetNode && goalItemRef.current.contains(targetNode))
+      // 菜单通过 Portal 渲染到 body，需单独判断是否点击在菜单下拉层内部
+      const clickedInsideMenu = targetNode instanceof Element && !!targetNode.closest('.c-goal-menu__dropdown')
+      // 颜色选择器同样是 Portal，需要视为内部点击，避免误关
+      const clickedInsideColorPicker = targetNode instanceof Element && !!targetNode.closest('.color-picker-dropdown')
+
+      if (!clickedInsideItem && !clickedInsideMenu && !clickedInsideColorPicker) {
         actions.closeMenu()
       }
     }
@@ -150,7 +157,7 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
     const timeout = window.setTimeout(() => {
       actions.hideColorPicker()
       setColorPickerTimeout(null)
-    }, 50)
+    }, 100) // 用户要求：离开延迟 100ms
     setColorPickerTimeout(timeout)
   }, [actions])
 
@@ -191,7 +198,7 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
       {/* 父目标主体 */}
       <div 
         ref={goalItemRef}
-        className={`goal-item ${goal.completed ? 'completed' : ''} ${state.isMenuOpen ? 'menu-open' : ''} ${goal.backgroundColor ? 'has-background' : ''}`}
+        className={`c-goal ${goal.completed ? 'c-goal--completed' : ''} ${state.isMenuOpen ? 'c-goal--menu-open' : ''} ${goal.backgroundColor ? 'c-goal--has-bg' : ''}`}
         style={{ 
           marginLeft: `${level * 20}px`,
           ...(goal.backgroundColor
@@ -214,16 +221,16 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
         tabIndex={state.isMenuOpen ? 0 : -1}
       >
         {/* 拖拽句柄区域 */}
-        <div className="drag-handle" title="Drag to reorder">
+        <div className="c-goal__drag-handle" title="Drag to reorder">
           ⋮⋮
         </div>
 
         {/* 层级控制按钮 */}
-        <div className="goal-hierarchy-controls">
+        <div className="c-goal__hierarchy">
           {hierarchy.hasChildren ? (
             <button
               onClick={hierarchy.toggleChildrenVisibility}
-              className="hierarchy-toggle"
+              className="c-goal__hierarchy-toggle"
               title={hierarchy.showChildren ? 'Collapse subgoals' : 'Expand subgoals'}
               type="button"
               aria-expanded={hierarchy.showChildren}
@@ -232,12 +239,12 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
               {hierarchy.loading ? '⏳' : hierarchy.showChildren ? <ExpandIcon /> : <CollapseIcon />}
             </button>
           ) : (
-            <div className="hierarchy-spacer" />
+            <div className="c-goal__hierarchy-spacer" />
           )}
         </div>
 
         {/* 复选框 */}
-        <div className="goal-checkbox" data-no-drag>
+        <div className="c-goal__checkbox" data-no-drag>
           <input
             type="checkbox"
             checked={goal.completed}
@@ -249,7 +256,7 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
       
         {/* 目标内容 */}
         <div 
-          className="goal-content"
+          className="c-goal__content"
           data-no-drag
           onClick={() => setShowEditModal(true)}
           style={{ cursor: 'pointer' }}
@@ -262,10 +269,10 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
             }
           }}
         >
-          <div className="goal-title-row">
-            <div className="goal-title">{goal.title}</div>
+          <div className="c-goal__title-row">
+            <div className="c-goal__title">{goal.title}</div>
             {goal.description && (
-              <div className="goal-description-indicator">
+              <div className="c-goal__desc-indicator">
                 <NotesIcon 
                   size="small" 
                   color="var(--icon-color-muted)"
@@ -278,7 +285,7 @@ export const GoalItem: React.FC<GoalItemProps> = React.memo(({
         </div>
 
         {/* 目标操作菜单 */}
-        <div className="goal-actions" data-no-drag>
+        <div className="c-goal__actions" data-no-drag>
           <GoalMenu
             isOpen={state.isMenuOpen}
             onToggle={actions.toggleMenu}

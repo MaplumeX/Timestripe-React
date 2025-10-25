@@ -40,13 +40,13 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
 
 
   return (
-    <div className="secondary-sidebar">
-      <div className="sidebar-section">
-        <div className="sidebar-title">Horizons</div>
+    <div className="secondary-sidebar c-sidebar">
+      <div className="c-sidebar__section">
+        <div className="c-sidebar__title">Horizons</div>
         {horizonViews.map((view) => (
           <button
             key={view.id}
-            className={`sidebar-item ${activeModule === 'horizons' && activeView === view.id ? 'active' : ''}`}
+            className={`c-sidebar__item ${activeModule === 'horizons' && activeView === view.id ? 'c-sidebar__item--active' : ''}`}
             onClick={() => {
               if (activeModule !== 'horizons') {
                 onModuleChange('horizons')
@@ -59,28 +59,28 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
         ))}
       </div>
 
-      <div className="sidebar-section">
+      <div className="c-sidebar__section">
         <button
-          className="sidebar-item folder-item"
+          className="c-sidebar__item c-sidebar__item--folder"
           onClick={() => setPinnedExpanded(!pinnedExpanded)}
         >
-          <span className="folder-label">Pinned</span>
+          <span className="c-sidebar__folder-label">Pinned</span>
           {pinnedGoals.length > 0 && (
-            <span className="count">({pinnedGoals.length})</span>
+            <span className="c-sidebar__count">({pinnedGoals.length})</span>
           )}
-          <span className="folder-icon">{pinnedExpanded ? '▼' : '▶'}</span>
+          <span className="c-sidebar__folder-icon">{pinnedExpanded ? '▼' : '▶'}</span>
         </button>
 
         {pinnedExpanded && (
-          <div className="folder-content">
+          <div className="c-sidebar__folder-content">
             {pinnedGoals.length === 0 ? (
-              <div className="sidebar-item no-items">No pinned goals</div>
+              <div className="c-sidebar__item c-sidebar__item--no-items">No pinned goals</div>
             ) : (
               <>
                 {displayGoals.map((goal) => (
                   <button
                     key={goal.id}
-                    className="sidebar-item pinned-goal"
+                    className="c-sidebar__item c-sidebar__item--pinned-goal"
                     onClick={() => onOpenGoalEdit?.(goal)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -93,12 +93,12 @@ export const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
                     aria-label={`打开收藏目标：${goal.title} (${goal.horizon})`}
                     title={`点击编辑目标: ${goal.title}${goal.description ? ' - ' + goal.description : ''}`}
                   >
-                    <span className="goal-title">{goal.title}</span>
-                    <span className="goal-horizon">{goal.horizon}</span>
+                    <span className="c-sidebar__goal-title">{goal.title}</span>
+                    <span className="c-sidebar__goal-horizon">{goal.horizon}</span>
                   </button>
                 ))}
                 {hasMoreGoals && (
-                  <div className="sidebar-item more-items">
+                  <div className="c-sidebar__item c-sidebar__item--more-items">
                     +{pinnedGoals.length - 10} 更多目标...
                   </div>
                 )}

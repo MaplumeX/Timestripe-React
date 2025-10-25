@@ -6,7 +6,7 @@ import { DateRangeMenu } from './DateRangeMenu'
 import { GoalEditModal } from '../common/GoalEditModal'
 import { ActivityLog, Goal } from '../../types'
 import { DateFilter, getDateRange } from '../../utils/dateFilters'
-import './ProgressView.css'
+import './ProgressView.scss'
 
 export const ProgressView: React.FC = () => {
   const { loading, error, getActivityLogsByWorkspace, getGoalById, updateGoal, deleteGoal, activeWorkspaceId } = useData()

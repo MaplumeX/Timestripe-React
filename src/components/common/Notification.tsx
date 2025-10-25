@@ -43,7 +43,7 @@ export const Notification: React.FC<NotificationProps> = ({
       case 'success': return 'var(--success-color)'
       case 'error': return 'var(--error-color)'
       case 'warning': return 'var(--warning-color)'
-      case 'info': return 'var(--info-color)'
+      case 'info': return 'var(--color-info)'
       default: return 'var(--primary-color)'
     }
   }

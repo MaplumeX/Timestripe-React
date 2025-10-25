@@ -4,7 +4,7 @@ import { CalendarHeader } from './CalendarHeader'
 import { TimeContainer } from './TimeContainer'
 import { useCalendarData } from '../../hooks/useCalendarData'
 
-interface SimplifiedCalendarGridProps {
+interface CalendarGridProps {
   year: number
   month: number
   selectedDate: Date
@@ -30,7 +30,7 @@ interface SimplifiedCalendarGridProps {
  * - 目标数据完全来自外部传入
  * - 排序状态外部管理，内部仅负责UI展示
  */
-export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
+export const CalendarGrid: React.FC<CalendarGridProps> = ({
   year,
   month,
   selectedDate,
@@ -125,4 +125,4 @@ export const SimplifiedCalendarGrid: React.FC<SimplifiedCalendarGridProps> = ({
   )
 }
 
-SimplifiedCalendarGrid.displayName = 'SimplifiedCalendarGrid'
+CalendarGrid.displayName = 'CalendarGrid'

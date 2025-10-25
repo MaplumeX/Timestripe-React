@@ -1,3 +1,12 @@
+/**
+ * 组件：YearColumn
+ * 职责：展示某一年的根目标列表，支持列头排序与（可选）底部导航。
+ * 设计：
+ * - 受控/非受控双模式（逻辑同 DayColumn）。
+ * - DnD：通过 props.containerId 作为 droppable 容器 ID。
+ * - 标题：默认展示年份，可通过 props.title 覆盖。
+ * 性能：useMemo 缓存筛选/排序结果与 id 列表。
+ */
 import React, { useMemo, memo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -13,6 +22,16 @@ import { formatYear } from '../../utils/dateUtils'
 import { matchesTimeContext } from '../../utils/goalTimeUtils'
 import { sortGoalsByField, SortType, SortDirection } from '../../utils/goalSorting'
 
+/**
+ * YearColumn 组件入参
+ * @property referenceDate 展示与筛选参考日期（用于计算年份）。
+ * @property title 列标题（未提供时默认年份）。
+ * @property className 容器额外样式类名。
+ * @property containerId DnD 容器 ID（未传时使用 'year-default'）。
+ * @property onPrev/onToday/onNext 导航回调；与禁用态 prevDisabled/nextDisabled/todayDisabled 配合使用。
+ * @property sortType/sortDirection/onSortChange 外部受控的排序配置与回调。
+ * @property goals 外部受控提供的目标集合（已排序）。
+ */
 interface YearColumnProps {
   referenceDate?: Date
   title?: string
@@ -24,12 +43,10 @@ interface YearColumnProps {
   prevDisabled?: boolean
   nextDisabled?: boolean
   todayDisabled?: boolean
-  // 排序相关props
   sortType?: SortType
   sortDirection?: SortDirection
   onSortChange?: (sortType: SortType, direction: SortDirection) => void
-  // 预排序的目标数据（由父组件传递）
-  goals?: any[]  // 如果传递了goals，优先使用；否则使用内部数据
+  goals?: any[]
 }
 
 export const YearColumn: React.FC<YearColumnProps> = memo(({ 
@@ -46,12 +63,11 @@ export const YearColumn: React.FC<YearColumnProps> = memo(({
   sortType: externalSortType,
   sortDirection: externalSortDirection,
   onSortChange: externalOnSortChange,
-  goals: externalGoals  // 接收外部传递的目标数据
+  goals: externalGoals
 }) => {
   const { yearGoals } = useData()
   const { dateDisplayMode } = useSettings()
   
-  // 使用排序状态管理Hook
   const { currentSortType, currentSortDirection, handleSortChange } = useSortState({
     externalSortType,
     externalSortDirection,
@@ -60,44 +76,38 @@ export const YearColumn: React.FC<YearColumnProps> = memo(({
     defaultSortDirection: 'asc'
   })
   
-  // Use referenceDate if provided, otherwise use current year
   const baseDate = referenceDate || new Date()
   const year = baseDate.getFullYear()
   const yearStart = new Date(year, 0, 1)
   
-  // 根据当前年过滤目标（如果有外部goals，优先使用；否则使用内部数据）
+  // 受控：直接使用外部 goals；非受控：从上下文按年筛选根目标
   const goalsForYear = useMemo(() => {
-    // 如果有外部传递的目标数据，直接使用（已经过滤和排序）
     if (externalGoals) {
       return externalGoals
     }
     
-    // 否则使用内部数据并过滤（后备方案，用于独立使用YearColumn时）
     return yearGoals.filter(goal => {
-      // 只显示根目标（没有父目标的目标），子目标通过GoalItem递归渲染
       if (goal.parentId) return false
       
-      // 使用新的时间匹配逻辑
       return matchesTimeContext(goal, baseDate, 'year')
     })
   }, [yearGoals, baseDate, externalGoals])
   
-  // 仅在没有外部排序控制时才应用排序（保持向后兼容）
+  // 受控：保持外部顺序；非受控：应用本地排序配置
   const sortedGoals = useMemo(() => {
-    // 如果有外部传递的目标数据，说明父组件已经处理了排序，直接使用
     if (externalGoals) {
       return goalsForYear
     }
-    // 否则使用内部排序（单独使用YearColumn时的后备方案）
+    
     return sortGoalsByField(goalsForYear, currentSortType, currentSortDirection)
   }, [goalsForYear, currentSortType, currentSortDirection, externalGoals])
-
-  // 目标ID列表（为 SortableContext 缓存）
+  
+  // DnD 用：目标 id 列表
   const goalIds = useMemo(() => {
     return sortedGoals.map(goal => goal.id)
   }, [sortedGoals])
-
-  // 设置可拖放区域
+  
+  // 声明可放置区域（与父级 DnDContext 的容器 ID 对应）
   const { setNodeRef } = useDroppable({
     id: containerId || 'year-default',
   })
@@ -111,12 +121,14 @@ export const YearColumn: React.FC<YearColumnProps> = memo(({
           <h3>{title || defaultTitle}</h3>
           <span className="date-range">&nbsp;</span>
         </div>
-        <ColumnSortMenu
-          currentSort={currentSortType}
-          currentDirection={currentSortDirection}
-          onSortChange={handleSortChange}
-          className="year-column-sort"
-        />
+        <div className="column-header-actions">
+          <ColumnSortMenu
+            currentSort={currentSortType}
+            currentDirection={currentSortDirection}
+            onSortChange={handleSortChange}
+            className="year-column-sort"
+          />
+        </div>
       </div>
       <div className="column-content">
         <SortableContext 
@@ -130,7 +142,6 @@ export const YearColumn: React.FC<YearColumnProps> = memo(({
                 <GoalItem 
                   goal={goal} 
                   onGoalUpdated={() => {
-                    // Force refresh of goals for this year
                   }}
                   showDate={false}
                 />
@@ -143,7 +154,6 @@ export const YearColumn: React.FC<YearColumnProps> = memo(({
           defaultDate={yearStart}
           horizon="years"
           onGoalCreated={() => {
-            // Force refresh of goals for this year
           }}
         />
       </div>
@@ -163,5 +173,4 @@ export const YearColumn: React.FC<YearColumnProps> = memo(({
   )
 })
 
-// 设置组件名称以便调试
 YearColumn.displayName = 'YearColumn'

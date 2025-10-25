@@ -1,7 +1,7 @@
 import React from 'react'
 import { ActivityLog } from '../../types'
 import { TimelineGroup } from './components/TimelineGroup'
-import './components/ActivityItem.css'
+import './components/ActivityItem.scss'
 
 interface ActivityTimelineProps {
   activities: ActivityLog[]

@@ -1,3 +1,14 @@
+/**
+ * 组件：WeeksView
+ * 职责：展示“最近 5 周”的滚动列视图（中心为当前周），并在右侧提供月上下文列。
+ * 设计：
+ * - timeSlices：构造 5 个周列（按周起始）与容器 ID；monthContextColumn 作为上下文列。
+ * - 数据：useContainerGoals 统一按时间上下文聚合容器目标（周为基础，月为上下文）。
+ * - 拖拽：useViewDragHandling 处理跨列拖拽与预览。
+ * - 排序：useHorizonsSortHandling 与 SettingsContext.viewSortStates.weeksView 对齐。
+ * 性能：
+ * - useMemo 缓存容器 ID、时间切片、导航禁用态与容器目标。
+ */
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
@@ -29,7 +40,7 @@ export const WeeksView: React.FC = () => {
   const { viewSortStates, updateViewSort } = useSettings()
   const [currentDate, setCurrentDate] = useState(new Date())
 
-  // 简化的时间导航逻辑
+  // 构建导航与禁用态（按周移动，受边界规则约束）
   const navigation = useMemo(() => {
     const isPrevDisabled = isDateAtMinBoundary(currentDate)
     const isNextDisabled = isDateAtMaxBoundary(currentDate)
@@ -46,13 +57,12 @@ export const WeeksView: React.FC = () => {
     }
   }, [currentDate])
 
-  // 生成容器IDs
+  // 基于当前周生成 5 个周列 + 1 个月上下文列的容器 ID
   const containerIds = useMemo(() => {
     const ids: Record<string, string> = {}
     
-    // 生成5周的容器ID，当前周在第二列（offset=1）
     for (let i = 0; i < 5; i++) {
-      const offset = (i - 1) * 7  // -7, 0, 7, 14, 21天
+      const offset = (i - 1) * 7
       const date = new Date(currentDate)
       date.setDate(currentDate.getDate() + offset)
       
@@ -61,7 +71,6 @@ export const WeeksView: React.FC = () => {
       ids[`week-${i}`] = `week-${year}-${weekNumber}`
     }
     
-    // Month 上下文列
     const year = currentDate.getFullYear()
     const month = currentDate.getMonth() + 1
     ids.month = `month-${year}-${month}`
@@ -69,7 +78,7 @@ export const WeeksView: React.FC = () => {
     return ids
   }, [currentDate])
 
-  // 生成时间片数据
+  // 生成 5 个周列的时间切片，标记“本周”列用于高亮
   const timeSlices = useMemo(() => {
     const slices = []
     const today = new Date()
@@ -78,15 +87,14 @@ export const WeeksView: React.FC = () => {
     const todayWeekNumber = getWeekNumber(todayWeekStart)
 
     for (let i = 0; i < 5; i++) {
-      const offset = (i - 1) * 7  // -7, 0, 7, 14, 21天
+      const offset = (i - 1) * 7
       const date = new Date(currentDate)
       date.setDate(currentDate.getDate() + offset)
 
       const weekStart = getWeekStart(date)
       const year = weekStart.getFullYear()
       const weekNumber = getWeekNumber(weekStart)
-
-      // 判断是否是当前周
+      
       const isCurrentWeek = year === todayYear && weekNumber === todayWeekNumber
 
       slices.push({
@@ -101,7 +109,7 @@ export const WeeksView: React.FC = () => {
     return slices
   }, [currentDate, containerIds])
 
-  // Month 上下文列数据
+  // 右侧月上下文列（辅助理解周列的月份归属）
   const monthContextColumn = useMemo(() => {
     const year = currentDate.getFullYear()
     const month = currentDate.getMonth()
@@ -115,7 +123,7 @@ export const WeeksView: React.FC = () => {
     }
   }, [currentDate, containerIds])
 
-  // 使用Hook管理容器目标
+  // 统一按时间上下文聚合容器目标：基础（周）+ 上下文（月）
   const containerGoals = useContainerGoals({
     goalSources: {
       baseGoals: weekGoals,
@@ -129,7 +137,7 @@ export const WeeksView: React.FC = () => {
     contextType: 'month'
   })
 
-  // 获取列对应的容器ID
+  // 将列名（week0..week4/monthContext）映射为容器 ID
   const getContainerIdForColumn = useCallback((columnType: string) => {
     const index = parseInt(columnType.replace('week', ''))
     if (!isNaN(index) && timeSlices[index]) {
@@ -141,7 +149,6 @@ export const WeeksView: React.FC = () => {
     return ''
   }, [timeSlices, monthContextColumn])
 
-  // 使用拖拽处理Hook
   const {
     previewContainerGoals,
     activeGoal,
@@ -152,7 +159,6 @@ export const WeeksView: React.FC = () => {
   } = useViewDragHandling({
     containerGoals,
     updateGoal,
-    refreshData,
     timeSlices,
     contextColumn: monthContextColumn,
     currentDate,
@@ -160,7 +166,7 @@ export const WeeksView: React.FC = () => {
     updateViewSort
   })
 
-  // 使用HorizonsDashboard风格的排序处理Hook（修复：支持完整的三参数调用）
+  // 统一排序入口：映射到 weeksView 的每列排序状态
   const { handleSortChange } = useHorizonsSortHandling({
     previewContainerGoals,
     updateGoal,
@@ -170,7 +176,7 @@ export const WeeksView: React.FC = () => {
     viewName: 'WeeksView'
   })
 
-  // 拖拽传感器配置
+  // DnD 传感器：指针 + 键盘（可访问性）
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -189,8 +195,6 @@ export const WeeksView: React.FC = () => {
       <div className="weeks-view">
         <div className="scrollable-columns">
           {timeSlices.map((timeSlice, index) => {
-            const columnName = `week${index}` as keyof typeof viewSortStates.weeksView
-            const sortConfig = viewSortStates.weeksView[columnName]
 
             return (
               <WeekColumn
@@ -213,7 +217,6 @@ export const WeeksView: React.FC = () => {
             )
           })}
           
-          {/* Month column as context */}
           <MonthColumn 
             referenceDate={monthContextColumn.date}
             title={monthContextColumn.label}

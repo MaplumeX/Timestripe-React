@@ -98,7 +98,7 @@ export const useColorPickerPosition = ({
     
     const pickerWidth = 200
     const pickerHeight = 180
-    const offset = 4
+    const offset = 0 // 消除与触发器之间的缝隙，减少误判离开
     
     // 计算按钮中心点
     const buttonCenterY = buttonRect.top + buttonRect.height / 2

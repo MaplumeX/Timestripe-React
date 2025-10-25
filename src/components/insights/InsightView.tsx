@@ -3,7 +3,7 @@ import { useRealTimeInsights } from '../../hooks/useInsightData'
 import { ActivityHeatmapView } from './components/ActivityHeatmapView'
 import { MonthlyStatsView } from './components/MonthlyStatsView'
 import { YearlyStatsView } from './components/YearlyStatsView'
-import './InsightView.css'
+import './InsightView.scss'
 
 export const InsightView: React.FC = () => {
   const {

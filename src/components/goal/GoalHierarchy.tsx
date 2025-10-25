@@ -61,11 +61,11 @@ export const GoalHierarchy: React.FC<GoalHierarchyProps> = React.memo(({
   return (
     <>
       {/* 层级控制按钮 */}
-      <div className="goal-hierarchy-controls">
+      <div className="c-goal__hierarchy">
         {hasChildren ? (
           <button
             onClick={onToggleVisibility}
-            className="hierarchy-toggle"
+            className="c-goal__hierarchy-toggle"
             title={showChildren ? 'Collapse subgoals' : 'Expand subgoals'}
             type="button"
             aria-expanded={showChildren}
@@ -74,13 +74,13 @@ export const GoalHierarchy: React.FC<GoalHierarchyProps> = React.memo(({
             {loading ? '⏳' : showChildren ? '▼' : '▶'}
           </button>
         ) : (
-          <div className="hierarchy-spacer" />
+          <div className="c-goal__hierarchy-spacer" />
         )}
       </div>
 
       {/* 子目标列表 */}
       {(showChildren || showAddSubGoalInput) && (
-        <div className="child-goals">
+        <div className="c-goal__children">
           {showChildren && childGoals.map((childGoal) => (
             <GoalItemComponent
               key={childGoal.id}

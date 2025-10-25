@@ -217,51 +217,37 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
 
   
   const renderBreadcrumb = () => {
-    // 如果是子目标，显示可点击的面包屑路径
+    // 如果是子目标，显示为：日期 › 父任务路径
     if (goal?.parentId && parentPath.length > 0) {
       return (
-        <div className="breadcrumb-container">
+        <div className="c-goal-edit__breadcrumb">
+          <span className="c-goal-edit__breadcrumb-current">
+            {generateTimeRangeDisplay(goal, dateDisplayMode)}
+          </span>
+          <span className="c-goal-edit__breadcrumb-separator"> › </span>
           {parentPath.map((parent, index) => (
             <React.Fragment key={parent.id}>
-              <span 
-                className="breadcrumb-item"
+              <span
+                className="c-goal-edit__breadcrumb-item"
                 onClick={() => onGoalSwitch?.(parent)}
                 title={`${parent.title} (${generateTimeRangeDisplay(parent, dateDisplayMode)})`}
               >
                 {parent.title}
               </span>
               {index < parentPath.length - 1 && (
-                <span className="breadcrumb-separator"> › </span>
+                <span className="c-goal-edit__breadcrumb-separator"> › </span>
               )}
             </React.Fragment>
           ))}
-          <span className="breadcrumb-separator"> › </span>
-          <span className="breadcrumb-current">
-            {generateTimeRangeDisplay(goal, dateDisplayMode)}
-          </span>
         </div>
       )
     }
-    
-    // 根据目标的时间精度显示相应的时间范围
+
+    // 非子目标：仅显示日期
     return generateTimeRangeDisplay(goal!, dateDisplayMode)
   }
 
-  const handleShare = () => {
-    if (!goal) return
-    const shareData = {
-      title: goal.title,
-      text: `Goal: ${goal.title}${goal.description ? '\n\n' + goal.description : ''}`,
-      url: window.location.href
-    }
-    
-    if (navigator.share) {
-      navigator.share(shareData)
-    } else {
-      navigator.clipboard.writeText(`${shareData.title}\n${shareData.text}`)
-      alert('Goal details copied to clipboard!')
-    }
-  }
+  // 分享功能已移除（如需可在菜单中添加使用）
 
   const handleColorChange = async (color: string) => {
     if (!goal) return
@@ -355,31 +341,31 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
 
   if (isFocusMode) {
     return createPortal(
-      <div className="timestripe-focus-mode">
-        <div className="focus-mode-content">
-          <div className="focus-mode-header">
+      <div className="c-goal-edit__focus-mode">
+        <div className="c-goal-edit__focus-content">
+          <div className="c-goal-edit__focus-header">
             <button
-              className="focus-mode-exit"
+              className="c-goal-edit__focus-exit"
               onClick={() => setIsFocusMode(false)}
               title="Exit Focus Mode"
             >
               <BackIcon />
             </button>
           </div>
-          <div className="focus-mode-goal">
+          <div className="c-goal-edit__focus-goal">
             <input
               ref={titleInputRef}
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="What needs to be done?"
-              className="focus-mode-title"
+              className="c-goal-edit__focus-title"
             />
             <textarea
               value={description}
               onChange={handleDescriptionChange}
               placeholder="Add any notes or details..."
-              className="focus-mode-description"
+              className="c-goal-edit__focus-description"
             />
           </div>
         </div>
@@ -465,32 +451,32 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
     }
     
     return (
-      <div className="subgoal-nested-container" style={{ marginLeft: `${level * 20}px` }}>
-        <div className="subgoal-item">
+      <div className="c-subgoal__nested-container" style={{ marginLeft: `${level * 20}px` }}>
+        <div className="c-subgoal">
           {childSubGoals.length > 0 ? (
             <button
-              className="subgoal-expand-btn"
+              className="c-subgoal__expand-btn"
               onClick={() => toggleSubGoalExpanded(subGoal.id)}
               title={isExpanded ? "折叠" : "展开"}
             >
               {isExpanded ? <ExpandIcon /> : <CollapseIcon />}
             </button>
           ) : (
-            <div className="subgoal-expand-placeholder"></div>
+            <div className="c-subgoal__expand-placeholder"></div>
           )}
           
-          <div className="subgoal-checkbox-container">
+          <div className="c-subgoal__checkbox-container">
             <input
               type="checkbox"
               checked={subGoal.completed}
               onChange={(e) => handleSubGoalToggle(subGoal.id, e.target.checked)}
-              className="subgoal-checkbox"
+              className="c-subgoal__checkbox"
             />
           </div>
           
-          <div className="subgoal-title-container">
+          <div className="c-subgoal__title-container">
             <span
-              className={`subgoal-title ${subGoal.completed ? 'completed' : ''}`}
+              className={`c-subgoal__title ${subGoal.completed ? 'completed' : ''}`}
               onClick={() => onGoalSwitch?.(subGoal)}
               style={{ cursor: 'pointer' }}
             >
@@ -498,9 +484,9 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
             </span>
           </div>
           
-          <div className="subgoal-actions">
+          <div className="c-subgoal__actions">
             <button
-              className="subgoal-delete-btn"
+              className="c-subgoal__delete-btn"
               onClick={() => handleSubGoalDelete(subGoal.id)}
               title="删除子目标"
             >
@@ -511,7 +497,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
 
         {/* 递归渲染子子目标 */}
         {isExpanded && childSubGoals.length > 0 && (
-          <div className="subgoal-children">
+          <div className="c-subgoal__children">
             {childSubGoals.map(childSubGoal => (
               <SubGoalItem
                 key={childSubGoal.id}
@@ -528,16 +514,16 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
   }
 
   return createPortal(
-    <div className="timestripe-modal-overlay">
-      <div className="timestripe-modal" ref={modalRef}>
+    <div className="c-goal-edit__modal-overlay">
+      <div className="c-goal-edit__modal" ref={modalRef}>
         {/* Header Bar */}
-        <div className="timestripe-header">
-          <div className="header-left">
-            <div className={`date-stamp ${goal?.parentId && parentPath.length > 0 ? 'breadcrumb-path' : ''}`}>
+        <div className="c-goal-edit__header">
+          <div className="c-goal-edit__header-left">
+            <div className={`c-goal-edit__date-stamp ${goal?.parentId && parentPath.length > 0 ? 'c-goal-edit__breadcrumb-path' : ''}`}>
               {renderBreadcrumb()}
             </div>
           </div>
-          <div className="header-right">
+          <div className="c-goal-edit__header-right">
             <button
               className={`header-icon ${currentGoal?.isPinned ? 'active' : ''} ${isPinning ? 'loading' : ''}`}
               onClick={handlePin}
@@ -569,32 +555,32 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
         </div>
 
         {/* Main Content Area */}
-        <div className="timestripe-content">
-          <div className="goal-main">
-            <div className="goal-checkbox-container">
+        <div className="c-goal-edit__content">
+          <div className="c-goal-edit__main">
+            <div className="c-goal-edit__checkbox-container">
               <input
                 type="checkbox"
                 checked={completed}
                 onChange={(e) => setCompleted(e.target.checked)}
-                className="goal-checkbox-large"
+                className="c-goal-edit__checkbox-large"
               />
             </div>
-            <div className="goal-title-container">
+            <div className="c-goal-edit__title-container">
               <input
                 ref={titleInputRef}
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Goal title"
-                className="goal-title-large"
+                className="c-goal-edit__title-input"
               />
             </div>
           </div>
 
           {/* Subgoals Section - Display Only */}
-          <div className="subgoals-section">
+          <div className="c-subgoal-section">
             {subGoals.length > 0 && (
-              <div className="subgoals-list">
+              <div className="c-subgoal-list">
                 {subGoals.map((subGoal) => (
                   <SubGoalItem
                     key={subGoal.id}
@@ -615,10 +601,10 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
 
             {/* Add SubGoal Input */}
             {isAddingSubGoal && (
-              <div className="subgoal-add-container">
-                <div className="subgoal-add-content">
-                  <div className="subgoal-checkbox-container">
-                    <div className="subgoal-checkbox-placeholder"></div>
+              <div className="c-subgoal__add-container">
+                <div className="c-subgoal__add-content">
+                  <div className="c-subgoal__checkbox-container">
+                    <div className="c-subgoal__checkbox-placeholder"></div>
                   </div>
                   <input
                     ref={newSubGoalInputRef}
@@ -628,7 +614,7 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
                     onKeyDown={handleSubGoalKeyDown}
                     onBlur={handleCancelAddSubGoal}
                     placeholder="输入子目标标题..."
-                    className="subgoal-input"
+                    className="c-subgoal__input"
                   />
                 </div>
               </div>
@@ -636,22 +622,23 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
           </div>
 
           {/* Note Input Section */}
-          <div className="note-input-section">
+          <div className="c-goal-edit__note-section">
             <textarea
               ref={descriptionTextareaRef}
               value={description}
               onChange={handleDescriptionChange}
               placeholder="Add a note..."
-              className="note-textarea"
+              className="c-goal-edit__note-textarea"
             />
           </div>
+          
         </div>
 
         {/* Footer Toolbar */}
-        <div className="timestripe-footer">
-          <div className="footer-left">
-            <div className="icon-toolbar">
-              <div className="more-menu-container">
+        <div className="c-goal-edit__footer">
+          <div className="c-goal-edit__footer-left">
+            <div className="c-goal-edit__toolbar">
+              <div className="c-more-menu__container">
                 <button
                   className="toolbar-icon"
                   onClick={() => setShowMoreMenu(!showMoreMenu)}
@@ -660,20 +647,20 @@ export const GoalEditModal: React.FC<GoalEditModalProps> = ({
                   <MoreIcon />
                 </button>
                 {showMoreMenu && (
-                  <div className="more-menu">
-                    <button className="menu-item" onClick={handleDelete}>
+                  <div className="c-more-menu">
+                    <button className="c-more-menu__item" onClick={handleDelete}>
                       <DeleteIcon /> Delete
                     </button>
                     <button
                       ref={colorPickerButtonRef}
-                      className="menu-item"
+                      className="c-more-menu__item"
                       onMouseEnter={() => setShowColorPicker(true)}
                       onMouseLeave={() => setShowColorPicker(false)}
                     >
-                      <span className="menu-item-text"><ColorIcon /> Color</span>
-                      <span className="menu-item-arrow"><CollapseIcon /></span>
+                      <span className="c-more-menu__item-text"><ColorIcon /> Color</span>
+                      <span className="c-more-menu__item-arrow"><CollapseIcon /></span>
                     </button>
-                    <button className="menu-item" onClick={handleAddSubGoal}>
+                    <button className="c-more-menu__item" onClick={handleAddSubGoal}>
                       <AddIcon /> Add SubGoal
                     </button>
 

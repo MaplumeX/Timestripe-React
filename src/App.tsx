@@ -10,7 +10,7 @@ import { NotificationProvider } from './contexts/NotificationContext'
 import { SyncProvider } from './contexts/SyncContext'
 import { AuthProvider } from './contexts/AuthContext'
 import { ActiveModule, ActiveView, Goal } from './types'
-import './App.css'
+import './App.scss'
 
 function AppWithData() {
   const [activeModule, setActiveModule] = useState<ActiveModule>('horizons')
@@ -37,6 +37,7 @@ function AppWithData() {
 
   // 处理目标更新 - 现在不需要手动更新状态，因为DataContext会自动更新
   const handleGoalUpdated = useCallback((updates: Partial<Goal>) => {
+    void updates
     // selectedGoal现在直接从DataContext.goals获取，会自动反映最新状态
     // 不需要手动更新selectedGoal状态
   }, [])

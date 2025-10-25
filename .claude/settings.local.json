@@ -70,7 +70,8 @@
       "Bash(test:*)",
       "Bash(npm cache clean:*)",
       "Bash(cat:*)",
-      "Read(//e/**)"
+      "Read(//e/**)",
+      "Bash(git log:*)"
     ],
     "deny": []
   }

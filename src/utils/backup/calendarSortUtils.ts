@@ -159,8 +159,6 @@ export class CalendarSortUtils {
    * 生成Calendar统一的排序更新回调
    */
   static createCalendarSortHandler(
-    viewSortStates: ViewSortStates,
-    containerSortStates: ContainerSortStates,
     updateViewSort: (viewName: keyof ViewSortStates, columnName: string, sortType: SortType, direction: SortDirection) => void,
     updateContainerSort: (containerId: string, sortType: SortType, direction: SortDirection) => void
   ) {
@@ -211,7 +209,7 @@ export class CalendarSortUtils {
 /**
  * 类型定义导入
  */
-import type { ViewSortStates, ContainerSortStates } from '../contexts/SettingsContext'
+import type { ViewSortStates, ContainerSortStates } from '../../contexts/SettingsContext'
 
 /**
  * 默认导出工具类

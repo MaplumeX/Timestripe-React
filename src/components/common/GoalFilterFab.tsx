@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useSettings, GoalCompletionFilter } from '../../contexts/SettingsContext'
 import { TONE_COLORS, ToneId } from '../../utils/colors'
 import { FilterIcon } from '../icons'
@@ -19,16 +19,7 @@ export const GoalFilterFab: React.FC = () => {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const selectedSummary = useMemo(() => {
-    const comp = goalFilters.completion === 'all'
-      ? '全部'
-      : goalFilters.completion === 'completed'
-        ? '已完成'
-        : '未完成'
-    const colorCount = goalFilters.colors.length
-    if (colorCount === 0) return `${comp} · 颜色不限`
-    return `${comp} · 颜色${colorCount}项`
-  }, [goalFilters])
+  // 筛选摘要如需展示，可在FAB旁添加；此处不使用
 
   const toggleColor = (value: string) => {
     setGoalFilters(prev => {
@@ -47,17 +38,17 @@ export const GoalFilterFab: React.FC = () => {
 
 
   return (
-    <div className="goal-filter-fab-container" ref={menuRef}>
-      <button className="goal-filter-fab" onClick={() => setOpen(v => !v)} aria-label="打开筛选" title="筛选">
+    <div className="c-goal-filter__container" ref={menuRef}>
+      <button className="c-goal-filter__fab" onClick={() => setOpen(v => !v)} aria-label="打开筛选" title="筛选">
         <FilterIcon size={20} />
       </button>
       {open && (
-        <div className="filter-menu-dropdown goal-filter-dropdown">
+        <div className="filter-menu-dropdown c-goal-filter__dropdown">
           {/* 完成状态 - 圆形图标行 */}
-          <div className="goal-filter-row">
+          <div className="c-goal-filter__row">
             <button
               type="button"
-              className={`circle-swatch ${goalFilters.completion === 'all' ? 'selected' : ''}`}
+              className={`c-goal-filter__swatch ${goalFilters.completion === 'all' ? 'is-selected' : ''}`}
               onClick={() => setCompletion('all')}
               style={{ backgroundColor: 'var(--bg-secondary)' }}
               aria-label="全部"
@@ -66,7 +57,7 @@ export const GoalFilterFab: React.FC = () => {
             </button>
             <button
               type="button"
-              className={`circle-swatch ${goalFilters.completion === 'completed' ? 'selected' : ''}`}
+              className={`c-goal-filter__swatch ${goalFilters.completion === 'completed' ? 'is-selected' : ''}`}
               onClick={() => setCompletion('completed')}
               style={{ backgroundColor: '#22c55e', color: '#fff' }}
               aria-label="已完成"
@@ -75,7 +66,7 @@ export const GoalFilterFab: React.FC = () => {
             </button>
             <button
               type="button"
-              className={`circle-swatch ${goalFilters.completion === 'pending' ? 'selected' : ''}`}
+              className={`c-goal-filter__swatch ${goalFilters.completion === 'pending' ? 'is-selected' : ''}`}
               onClick={() => setCompletion('pending')}
               style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}
               aria-label="未完成"
@@ -84,11 +75,11 @@ export const GoalFilterFab: React.FC = () => {
             </button>
           </div>
           {/* 颜色 - 圆形图标行 */}
-          <div className="goal-filter-row">
+          <div className="c-goal-filter__row">
             {/* 未设置 */}
             <button
               type="button"
-              className={`circle-swatch none ${goalFilters.colors.includes('none') ? 'selected' : ''}`}
+              className={`c-goal-filter__swatch c-goal-filter__swatch--none ${goalFilters.colors.includes('none') ? 'is-selected' : ''}`}
               onClick={() => toggleColor('none')}
               aria-label="未设置"
             />
@@ -115,7 +106,7 @@ export const GoalFilterFab: React.FC = () => {
                 <button
                   key={tone}
                   type="button"
-                  className={`circle-swatch ${selected ? 'selected' : ''}`}
+                  className={`c-goal-filter__swatch ${selected ? 'is-selected' : ''}`}
                   onClick={() => toggleColor(tone)}
                   aria-label={tone}
                   style={{ backgroundColor: swatchBg[tone], color: swatchFg[tone] }}
