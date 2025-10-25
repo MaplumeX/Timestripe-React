@@ -25,6 +25,7 @@
     "vite": "^5.0.0"
   },
   "devDependencies": {
-    "sass": "^1.93.2"
+    "sass": "^1.93.2",
+    "vercel": "^48.6.0"
   }
 }
