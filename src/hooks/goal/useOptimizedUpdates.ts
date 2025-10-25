@@ -1,3 +1,12 @@
+/**
+ * Hook 集：useOptimizedGoalUpdates / useGoalFilters / useGoalSelectors / useDebouncedUpdates
+ * 职责：提供本地集合更新器、过滤与选择器统计，以及去抖更新队列工具。
+ * 设计：
+ * - 更新器：add/remove/update/batchUpdate 纯函数，保持引用稳定；
+ * - 过滤器：按 horizon/parentId 过滤与排序；
+ * - 选择器：构建 horizon 映射与简单统计；
+ * - 去抖：合并更新至 Map，300ms 后清空并暴露 hasPendingUpdates。
+ */
 import { useCallback, useMemo, useState, useEffect } from 'react'
 import { Goal } from '../../types'
 

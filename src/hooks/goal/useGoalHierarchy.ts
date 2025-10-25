@@ -1,8 +1,25 @@
+/**
+ * Hook：useGoalHierarchy
+ * 职责：管理目标层级（子目标加载/展开/新增）与相关 UI 状态（加载态/新增输入显隐）。
+ * 设计：
+ * - 数据来源：DataContext.getChildGoals/createSubGoal；
+ * - 折叠状态：通过 useGoalCollapseState 进行全局持久化（localStorage）；
+ * - 时域一致：子目标 horizon 与父级一致；若为 hours 则退化为 days；
+ * 行为：
+ * - 加载/刷新子目标、展开/折叠切换、切换新增输入、提交新增子目标；
+ * 返回：
+ * - childGoals/showChildren/hasChildren/loading 与操作方法（toggleChildrenVisibility 等）。
+ */
 import { useState, useEffect, useCallback } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Goal } from '../../types'
 import { useGoalCollapseState } from './useGoalCollapseState'
 
+/**
+ * useGoalHierarchy 入参
+ * @property goal 当前目标
+ * @property onGoalUpdated 子目标变更后向上通知
+ */
 interface UseGoalHierarchyProps {
   goal: Goal
   onGoalUpdated?: () => void

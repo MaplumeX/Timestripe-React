@@ -1,3 +1,13 @@
+/**
+ * Hook：useOptimizedData
+ * 职责：对 DataContext 进行增强，提供轻量的乐观更新包装与批量更新入口，同时聚合选择器与集合更新器。
+ * 设计：
+ * - 覆盖：用 optimizedUpdateGoal/optimizedDeleteGoal 覆盖原方法；
+ * - 聚合：暴露 goalSelectors 与 goalUpdaters，便于组合使用；
+ * - 回滚：当前仅记录错误并抛出，未做状态回滚（按需扩展）。
+ * 返回：
+ * - 透传 DataContext 其它字段 + 覆盖的更新方法 + 扩展能力（batchUpdateGoals/goalSelectors/goalUpdaters）。
+ */
 import { useCallback } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Goal } from '../../types'

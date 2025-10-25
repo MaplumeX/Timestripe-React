@@ -1,8 +1,25 @@
+/**
+ * Hook：useGoalActions
+ * 职责：封装对单个目标的写操作（完成切换、标题/描述/背景色更新、批量更新、删除）。
+ * 设计：
+ * - 数据来源：依赖 DataContext 提供的 updateGoal/deleteGoal；
+ * - 状态同步：完成后调用 onGoalUpdated 通知上层刷新；删除时清理折叠状态；
+ * - 错误处理：捕获异常并向上抛出，统一在调用层决定反馈；
+ * 返回：
+ * - toggleComplete/updateTitle/updateDescription/updateBackgroundColor/updateBatch/deleteCurrentGoal；
+ * 性能：
+ * - useCallback 包裹，稳定函数引用，减少子组件重渲染。
+ */
 import { useCallback } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { Goal } from '../../types'
 import { useGoalCollapseState } from './useGoalCollapseState'
 
+/**
+ * useGoalActions 入参
+ * @property goal 目标实体
+ * @property onGoalUpdated 变更提交后用于通知上层的回调
+ */
 interface UseGoalActionsProps {
   goal: Goal
   onGoalUpdated?: () => void

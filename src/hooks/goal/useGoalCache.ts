@@ -1,3 +1,13 @@
+/**
+ * Hook：useGoalCache
+ * 职责：提供基于 TTL 的目标数据缓存（单目标/子目标列表/根目标列表），带自动过期清理与统计。
+ * 设计：
+ * - 结构：useRef 持有 {goals, childGoals, rootGoals}；CacheEntry 包含 data/timestamp/ttl；
+ * - 过期：定时器按 defaultTTL 轮询清理过期项；
+ * - API：cache/get/invalidate/batchUpdate/clearAll/getCacheStats/cleanupExpiredEntries；
+ * 参数：
+ * - defaultTTL 默认存活时间（毫秒）。
+ */
 import { useCallback, useRef, useEffect } from 'react'
 import { Goal } from '../../types'
 

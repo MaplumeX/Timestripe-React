@@ -1,3 +1,20 @@
+/**
+ * 组件：GoalItem
+ * 职责：渲染单个目标行项（层级开合、完成勾选、编辑入口、背景色、更多菜单、拖拽句柄），并承载子目标与内联新增输入。
+ * 设计：
+ * - 状态切分：
+ *   - useGoalState 管理 UI/编辑表单与菜单显隐；
+ *   - useGoalActions 负责目标增删改等副作用；
+ *   - useGoalHierarchy 维护层级、子目标与新增输入逻辑；
+ * - 主题与颜色：结合 SettingsContext.currentTheme 与 colors 工具，为背景/前景色计算对比色；
+ * - 可及性：checkbox/菜单/行项具备 aria 属性与键盘交互（Enter/Space 打开编辑）。
+ * 关键交互：
+ * - 点击外部关闭菜单（包含颜色选择下拉），拖拽句柄独立；
+ * - 完成状态切换、内联编辑保存/取消、添加子目标、删除目标、打开 GoalEditModal 并处理切换/删除回调；
+ * 性能：
+ * - React.memo + useCallback 降低重渲染；useEffect 清理事件监听与定时器；
+ * - 仅在菜单展开时设置 tabIndex，避免无意义的聚焦序。
+ */
 import React, { useRef, useEffect, useCallback, useState } from 'react'
 import { Goal } from '../../types'
 import { useGoalActions } from '../../hooks/goal/useGoalActions'
@@ -11,6 +28,9 @@ import { ExpandIcon, CollapseIcon, NotesIcon } from '../icons'
 import { useSettings } from '../../contexts/SettingsContext'
 import { getTonePair, isHexColor, isToneId } from '../../utils/colors'
 
+/**
+ * 推导默认日期：基于目标的计划时间字段得出适合子目标输入的默认日期。
+ */
 function getDefaultDateFromGoal(goal: Goal): Date {
   if (goal.plannedDay) {
     return new Date(goal.plannedDay)
@@ -21,6 +41,14 @@ function getDefaultDateFromGoal(goal: Goal): Date {
   return new Date(goal.plannedYear, 0, 1)
 }
 
+/**
+ * GoalItem 组件入参
+ * @property goal 目标实体
+ * @property onGoalUpdated 目标更新后回调（用于上层刷新）
+ * @property showDate 是否显示时间信息
+ * @property level 当前层级（用于左侧缩进）
+ * @property onGoalSwitch 在编辑弹窗中切换目标时的回调
+ */
 interface GoalItemProps {
   goal: Goal
   onGoalUpdated?: () => void

@@ -1,7 +1,28 @@
+/**
+ * 组件：GoalColorPicker
+ * 职责：目标背景色选择下拉面板，承载预设色与“默认”选项，配合父级菜单进行联动显示。
+ * 设计：
+ * - 定位：useColorPickerPosition 基于触发器与父菜单状态计算坐标；
+ * - 选项：基于 TONE_COLORS 渲染预设色，包含“默认（无色）”；
+ * - 交互：触发器与面板之间的指针移动具备桥接，防止误触导致收起；
+ * - 可及性：aria-label 标注选项信息。
+ * 性能：
+ * - React.memo 包裹，isVisible 为 false 时返回 null；
+ */
 import React from 'react'
 import { useColorPickerPosition } from '../../hooks/goal/useMenuPosition'
 import { TONE_COLORS, ToneId } from '../../utils/colors'
 
+/**
+ * GoalColorPicker 组件入参
+ * @property isVisible 是否可见
+ * @property isMenuOpen 父级菜单是否打开（用于定位稳定性）
+ * @property triggerRef 触发按钮的 ref
+ * @property currentColor 当前已选颜色（用于高亮）
+ * @property onColorChange 颜色选中回调
+ * @property onMouseEnter 鼠标进入回调（用于保持子菜单开启）
+ * @property onMouseLeave 鼠标离开回调（用于协调关闭时机）
+ */
 interface GoalColorPickerProps {
   isVisible: boolean
   isMenuOpen: boolean

@@ -1,3 +1,12 @@
+/**
+ * Hook：useGoalCollapseState
+ * 职责：全局管理目标层级的展开/折叠状态，持久化到 localStorage。
+ * 设计：
+ * - 存储：使用模块私有 Map 作为单例存根；
+ * - 持久化：load/save 到 localStorage，失败时仅内存保持；
+ * - 默认：未命中时默认展开（true），保障可见性；
+ * API：get/set/toggle/clear 与无 Hook 的 getGlobalCollapseState。
+ */
 import { useState, useCallback } from 'react'
 
 const globalCollapseState = new Map<string, boolean>()

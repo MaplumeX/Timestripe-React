@@ -1,9 +1,36 @@
+/**
+ * 组件：GoalMenu
+ * 职责：目标行项的更多操作菜单（编辑、添加子目标、颜色子菜单、删除），并以 Portal 方式定位到视口。
+ * 设计：
+ * - 定位：useMenuPosition 结合触发器元素尺寸/视口边界计算下拉位置；
+ * - 分层：createPortal 渲染到 document.body，避免父容器 overflow 限制；
+ * - 子菜单：嵌入 GoalColorPicker，触发器与子菜单间指针移动具备“桥接”以防误关闭；
+ * - 可及性：role="menu"/"menuitem" 与 aria 属性标注。
+ * 关键交互：
+ * - 任一操作执行后自动关闭菜单；颜色选择后回调上抛；
+ * 性能：
+ * - React.memo 包裹，useCallback 绑定稳定处理器，减少重渲染。
+ */
 import React, { useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { useMenuPosition } from '../../hooks/goal/useMenuPosition'
 import { GoalColorPicker } from './GoalColorPicker'
 import { MoreIcon, DeleteIcon, ColorIcon, AddIcon, CollapseIcon, EditIcon } from '../icons'
 
+/**
+ * GoalMenu 组件入参
+ * @property isOpen 菜单是否打开
+ * @property onToggle 切换菜单开关
+ * @property onClose 关闭菜单
+ * @property onEdit 进入编辑回调
+ * @property onAddSubGoal 添加子目标回调
+ * @property onDelete 删除目标回调
+ * @property showColorPicker 颜色子菜单是否可见
+ * @property onShowColorPicker 显示颜色子菜单
+ * @property onHideColorPicker 隐藏颜色子菜单
+ * @property currentBackgroundColor 当前背景色（用于高亮已选）
+ * @property onColorChange 颜色选中回调
+ */
 interface GoalMenuProps {
   isOpen: boolean
   onToggle: () => void

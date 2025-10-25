@@ -1,3 +1,15 @@
+/**
+ * Hook：useGoalState
+ * 职责：管理目标行项的 UI 状态与编辑表单，提供声明式 actions（菜单/配色/编辑/错误）。
+ * 设计：
+ * - reducer：纯函数 goalStateReducer 统一管理状态迁移；
+ * - 表单：editTitle/editDescription + currentEditingGoal 供弹窗与内联编辑复用；
+ * - 菜单：isMenuOpen 与 showColorPicker 互斥管理，关闭菜单时一并收起子菜单；
+ * 返回：
+ * - { state, actions }，actions 含 setUIState/toggleMenu/closeMenu/...；
+ * 性能：
+ * - useMemo 缓存 actions，稳定引用，避免依赖变化导致的重渲染。
+ */
 import { useReducer, useMemo } from 'react'
 import { Goal } from '../../types'
 
