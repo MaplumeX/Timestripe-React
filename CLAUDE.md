@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-OpenHorizons 是一个开源的时间和目标管理工具，灵感来源于 Timestripe，使用 React + TypeScript + Vite 构建，采用 IndexedDB 本地存储和 Supabase 云同步。
+timestripe-react 是一个开源的时间和目标管理工具，灵感来源于 Timestripe，使用 React + TypeScript + Vite 构建，采用 IndexedDB 本地存储和 Supabase 云同步。
 
 ## 开发命令
 
