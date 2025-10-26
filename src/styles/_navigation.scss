@@ -1,0 +1,288 @@
+/* 导航组件样式
+ * 用途: 主导航栏、侧边栏、导航按钮等布局与交互
+ */
+@use './_variables' as v;
+@use './_mixins' as m;
+
+/* 主应用布局 */
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-primary);
+}
+
+.app.no-secondary-sidebar .main-content {
+  /* 无二级侧边栏时的特殊样式 */
+}
+
+/* 主导航栏 (左侧图标栏) */
+.primary-icon-bar {
+  width: 68px;
+  background-color: var(--bg-tertiary);
+  border-right: 1px solid var(--column-divider);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  justify-content: space-between;
+  position: relative;
+}
+
+.primary-icon-bar .main-modules {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.primary-icon-bar .bottom-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 二级侧边栏 */
+.secondary-sidebar {
+  width: 224px;
+  background-color: var(--bg-tertiary);
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.secondary-sidebar .c-sidebar__section {
+  margin-bottom: 24px;
+}
+
+.secondary-sidebar .c-sidebar__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.secondary-sidebar .c-sidebar__item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  margin-bottom: 2px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 15px;
+  color: var(--text-secondary);
+  transition: background-color 0.2s ease-out;
+}
+
+.secondary-sidebar .c-sidebar__item {
+  &:hover {
+    background-color: var(--bg-selected);
+  }
+  &.c-sidebar__item--active {
+    background-color: var(--bg-selected);
+    color: var(--text-primary);
+  }
+}
+
+.secondary-sidebar .c-sidebar__item.c-sidebar__item--folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.secondary-sidebar .c-sidebar__folder-label {
+  flex: 1;
+}
+
+.secondary-sidebar .c-sidebar__folder-icon {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-left: auto;
+  transition: transform 0.2s ease;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.secondary-sidebar .c-sidebar__item.c-sidebar__item--folder:hover .c-sidebar__folder-icon {
+  opacity: 1;
+  visibility: visible;
+}
+
+.secondary-sidebar .c-sidebar__count {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.secondary-sidebar .c-sidebar__folder-content {
+  margin-top: 4px;
+}
+
+/* 主内容区 */
+.main-content {
+  flex: 1;
+  background-color: var(--bg-primary);
+  overflow: hidden;
+  position: relative;
+}
+
+/* 右侧环境栏 */
+.right-ambient-bar {
+  width: 80px;
+  background-color: var(--bg-secondary);
+  border-left: 1px solid var(--border-primary);
+}
+
+/* 内容头部 */
+.content-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-primary);
+  background-color: var(--bg-primary);
+}
+
+.content-title {
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.content-body {
+  height: 100%;
+  overflow: auto;
+}
+
+/* 导航按钮通用样式 */
+.nav-btn {
+  border: none;
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 0;
+  font-size: 16px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 10px 14px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--text-primary);
+}
+
+.nav-btn:disabled {
+  background: transparent;
+  color: var(--border-secondary);
+  cursor: not-allowed;
+}
+
+.prev-btn {
+  border-radius: 8px 0 0 8px;
+}
+
+.next-btn {
+  border-radius: 0 8px 8px 0;
+}
+
+.today-btn {
+  background: rgba(0, 0, 0, 0.03);
+  font-weight: 500;
+  min-width: 60px;
+  font-size: 14px;
+  border-radius: 0;
+}
+
+.nav-btn.animating {
+  pointer-events: none;
+}
+
+/* 视图导航 (浮动) */
+.view-navigation {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 0;
+  background-color: transparent;
+  border: none;
+  padding: 8px;
+  z-index: 1000;
+}
+
+/* 列内导航 */
+.day-column-navigation,
+.week-column-navigation,
+.month-column-navigation,
+.year-column-navigation {
+  position: relative;
+  display: flex;
+  gap: 0;
+  background-color: transparent;
+  border: none;
+  padding: 8px;
+  margin-top: 12px;
+  justify-content: center;
+  visibility: hidden;
+  transition: visibility 0.2s ease-in-out;
+}
+
+.day-column-with-navigation,
+.week-column-with-navigation,
+.month-column-with-navigation,
+.year-column-with-navigation {
+  background-color: transparent !important;
+}
+
+.day-column-with-navigation:hover .day-column-navigation,
+.week-column-with-navigation:hover .week-column-navigation,
+.month-column-with-navigation:hover .month-column-navigation,
+.year-column-with-navigation:hover .year-column-navigation {
+  visibility: visible;
+}
+
+/* Days 视图专用导航可见性 */
+.days-view .day-column-navigation,
+.weeks-view .week-column-navigation,
+.months-view .month-column-navigation,
+.years-view .year-column-navigation {
+  visibility: visible;
+}
+
+/* 主题色文本覆盖 (深色/浅色一致性) */
+[data-theme='dark'] .secondary-sidebar,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__title,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__item,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__item.c-sidebar__item--active,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__folder-label,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__folder-icon,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__count,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__item--pinned-goal .c-sidebar__goal-title,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__item--pinned-goal .c-sidebar__goal-horizon,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__item--no-items,
+[data-theme='dark'] .secondary-sidebar .c-sidebar__item--more-items {
+  color: var(--text-secondary);
+}
+
+[data-theme='light'] .secondary-sidebar,
+[data-theme='light'] .secondary-sidebar .c-sidebar__title,
+[data-theme='light'] .secondary-sidebar .c-sidebar__item,
+[data-theme='light'] .secondary-sidebar .c-sidebar__item.c-sidebar__item--active,
+[data-theme='light'] .secondary-sidebar .c-sidebar__folder-label,
+[data-theme='light'] .secondary-sidebar .c-sidebar__folder-icon,
+[data-theme='light'] .secondary-sidebar .c-sidebar__count,
+[data-theme='light'] .secondary-sidebar .c-sidebar__item--pinned-goal .c-sidebar__goal-title,
+[data-theme='light'] .secondary-sidebar .c-sidebar__item--pinned-goal .c-sidebar__goal-horizon,
+[data-theme='light'] .secondary-sidebar .c-sidebar__item--no-items,
+[data-theme='light'] .secondary-sidebar .c-sidebar__item--more-items {
+  color: var(--text-secondary);
+}

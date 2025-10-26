@@ -71,7 +71,9 @@
       "Bash(npm cache clean:*)",
       "Bash(cat:*)",
       "Read(//e/**)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(netstat:*)",
+      "Bash(taskkill:*)"
     ],
     "deny": []
   }

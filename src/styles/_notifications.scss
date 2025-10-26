@@ -1,0 +1,118 @@
+/* 通知系统样式
+ * 用途: 全局通知、提示、成功/错误反馈
+ */
+
+.notification-manager {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 400px;
+  pointer-events: none;
+}
+
+.notification {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  border-left: 4px solid var(--brand-primary);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 320px;
+  pointer-events: all;
+  transform: translateX(100%);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.notification--visible {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.notification--success {
+  border-left-color: var(--success-color);
+}
+
+.notification--error {
+  border-left-color: var(--error-color);
+}
+
+.notification--warning {
+  border-left-color: var(--warning-color);
+}
+
+.notification--info {
+  border-left-color: var(--color-info);
+}
+
+.notification__icon {
+  font-size: 16px;
+  font-weight: bold;
+  flex-shrink: 0;
+  width: 20px;
+  text-align: center;
+  margin-top: 2px;
+}
+
+.notification__content {
+  flex: 1;
+}
+
+.notification__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.notification__message {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.notification__close {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 4px;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.notification__close:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .notification-manager {
+    left: 16px;
+    right: 16px;
+    top: 16px;
+    max-width: none;
+  }
+
+  .notification {
+    min-width: auto;
+    padding: 12px;
+  }
+
+  .notification__title {
+    font-size: 13px;
+  }
+
+  .notification__message {
+    font-size: 12px;
+  }
+}

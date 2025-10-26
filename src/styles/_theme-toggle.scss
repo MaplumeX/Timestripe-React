@@ -1,0 +1,135 @@
+/* 主题切换器样式
+ * 用途: 主题选择下拉菜单、选项卡
+ */
+
+.theme-toggle {
+  position: relative;
+  display: inline-block;
+}
+
+.theme-toggle-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  min-width: 140px;
+}
+
+.theme-toggle-trigger:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.theme-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.theme-label {
+  flex: 1;
+  text-align: left;
+}
+
+.theme-arrow {
+  font-size: 10px;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.theme-arrow.open {
+  transform: rotate(180deg);
+}
+
+.theme-toggle-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+}
+
+.theme-toggle-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  overflow: hidden;
+  animation: themeDropdownSlideIn 0.2s ease-out;
+}
+
+@keyframes themeDropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-primary);
+  transition: background-color 0.2s ease;
+  position: relative;
+}
+
+.theme-option:hover {
+  background-color: var(--bg-hover);
+}
+
+.theme-option.active {
+  background-color: var(--brand-light);
+  color: var(--brand-primary);
+}
+
+.option-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.option-label {
+  flex: 1;
+  font-weight: 500;
+}
+
+.option-check {
+  color: var(--brand-primary);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.system-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-left: auto;
+  flex-shrink: 0;
+}

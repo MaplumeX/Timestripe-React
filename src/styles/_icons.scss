@@ -1,0 +1,177 @@
+/* 图标系统样式
+ * 用途: 统一管理各类图标样式 (header-icon, toolbar-icon, icon-clickable)
+ */
+@use './_mixins' as m;
+
+/* 图标系统变量 (运行时) */
+:root {
+  --icon-color-primary: var(--brand-primary);
+  --icon-color-secondary: var(--text-secondary);
+  --icon-color-hover: var(--brand-hover);
+  --icon-color-muted: var(--text-tertiary);
+
+  --icon-size-small: 16px;
+  --icon-size-medium: 20px;
+  --icon-size-large: 24px;
+}
+
+/* 图标基线与可点击态 */
+.icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-clickable {
+  cursor: pointer;
+  transition: all 0.15s ease;
+  &:hover {
+    color: var(--icon-color-hover) !important;
+    transform: scale(1.05);
+  }
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+/* 标题栏图标 */
+.header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--icon-color-secondary);
+  transition: all 0.15s ease;
+  &:hover {
+    background-color: var(--brand-light);
+    color: var(--icon-color-primary);
+  }
+  &:focus {
+    @include m.focus-ring(0);
+  }
+}
+
+.header-icon.active {
+  background-color: var(--bg-hover);
+  color: var(--brand-primary);
+}
+
+.header-icon.active:hover {
+  background-color: var(--bg-hover);
+  opacity: 0.8;
+}
+
+.header-icon.loading {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.header-icon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 工具栏图标 */
+.toolbar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--icon-color-secondary);
+  transition: all 0.15s ease;
+  &:hover {
+    background-color: var(--brand-light);
+    color: var(--icon-color-primary);
+  }
+  &:focus {
+    @include m.focus-ring(0);
+  }
+}
+
+/* 图标按钮 */
+.icon-button {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background-color 0.2s ease-out;
+}
+
+/* 主导航栏图标特殊样式 */
+.primary-icon-bar .icon-button {
+  position: relative;
+}
+
+.primary-icon-bar .icon-button:hover {
+  cursor: pointer;
+}
+
+.primary-icon-bar .icon-button:hover .icon {
+  cursor: pointer;
+}
+
+.primary-icon-bar .icon-button .icon-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-secondary);
+  box-shadow: var(--shadow-sm);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.primary-icon-bar .icon-button:hover .icon-label {
+  opacity: 1;
+}
+
+.primary-icon-bar .icon {
+  opacity: 0.3;
+}
+
+.primary-icon-bar .icon-button:hover .icon {
+  opacity: 1;
+}
+
+.primary-icon-bar .icon-button.active .icon {
+  opacity: 1;
+}
+
+/* 加载动画 */
+.loading-spinner {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+  font-size: 14px;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

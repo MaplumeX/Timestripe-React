@@ -1,0 +1,993 @@
+/* 目标相关样式
+ * 用途: 目标卡片、目标输入、目标编辑模态框、子目标、拖拽等
+ */
+@use './_mixins' as m;
+@use './_variables' as v;
+
+/* ========================================
+   目标卡片基础样式
+   ======================================== */
+
+.time-column .c-goal {
+  @include m.list-item(6px, 1px, 8px);
+  margin-bottom: 2px;
+  cursor: pointer;
+}
+
+.time-column .c-goal:not(:hover):not(.c-goal--menu-open) {
+  transition: background-color 0.2s ease-out;
+}
+
+.time-column .c-goal.c-goal--has-bg {
+  background-color: var(--goal-bg-color, transparent) !important;
+  color: var(--goal-fg-color, inherit);
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__title {
+  color: inherit;
+}
+
+.time-column .c-goal:hover:not(.c-goal--has-bg),
+.time-column .c-goal.c-goal--menu-open:not(.c-goal--has-bg) {
+  background-color: var(--bg-hover);
+}
+
+.time-column .c-goal__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.time-column .c-goal:hover .c-goal__actions,
+.time-column .c-goal.c-goal--menu-open .c-goal__actions {
+  opacity: 1;
+  visibility: visible;
+}
+
+.time-column .c-goal.c-goal--completed .c-goal__title {
+  text-decoration: line-through;
+}
+
+.time-column .c-goal__checkbox {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-column .c-goal__checkbox input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* Tone-on-tone: 在有色背景目标上,复选框高亮与勾选颜色继承前景色,确保对比度 */
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid var(--goal-fg-color, currentColor);
+  background: transparent;
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input:hover {
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.06) inset;
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input:focus-visible {
+  outline: 2px solid var(--goal-fg-color, currentColor);
+  outline-offset: 2px;
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input:checked {
+  background: var(--goal-fg-color, currentColor);
+  border-color: var(--goal-fg-color, currentColor);
+}
+
+.time-column .c-goal.c-goal--has-bg .c-goal__checkbox input:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--bg-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.time-column .c-goal__content {
+  flex: 1;
+}
+
+.time-column .c-goal__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.time-column .c-goal__title {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 0;
+  line-height: 1.2;
+  min-height: 16.8px;
+  flex-shrink: 0;
+}
+
+.time-column .c-goal__desc-indicator {
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+.time-column .c-goal__desc-indicator:hover {
+  opacity: 1;
+}
+
+.time-column .c-goal__time {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.time-column .c-goal__priority {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 8px;
+}
+
+/* ========================================
+   目标层级结构
+   ======================================== */
+
+.c-goal__container {
+  display: flex;
+  flex-direction: column;
+}
+
+.c-goal__hierarchy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.c-goal__hierarchy-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  transition: all 0.2s ease;
+}
+
+.c-goal__hierarchy-toggle:hover {
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.c-goal__hierarchy-spacer {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.c-goal__children {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========================================
+   目标拖拽
+   ======================================== */
+
+.c-goal__drag-handle {
+  opacity: 0;
+  width: 8px;
+  margin-right: 4px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.c-goal__drag-spacer {
+  width: 8px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.time-column .c-goal:hover .c-goal__drag-handle {
+  opacity: 0.6;
+}
+
+.time-column .c-goal__drag-handle:hover {
+  opacity: 1;
+  color: var(--text-secondary);
+}
+
+.c-goal__drag-handle:active {
+  cursor: grabbing;
+}
+
+.time-column .c-sortable-goal.c-sortable-goal--dragging .c-goal__drag-handle {
+  cursor: grabbing;
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+.time-column .c-sortable-goal {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  will-change: transform;
+}
+
+.time-column .c-sortable-goal.c-sortable-goal--dragging {
+  visibility: hidden;
+  transform: none !important;
+}
+
+.time-column .c-goal:hover .c-goal__drag-handle:hover {
+  opacity: 1;
+}
+
+/* ========================================
+   拖拽预览容器样式
+   ======================================== */
+
+.drag-preview-container .c-goal {
+  @include m.list-item(6px, 1px, 8px);
+  margin-bottom: 2px;
+  cursor: grabbing;
+}
+
+.drag-preview-container .c-goal.c-goal--has-bg {
+  background-color: var(--goal-bg-color, transparent) !important;
+  color: var(--goal-fg-color, inherit);
+}
+
+.drag-preview-container .c-goal.c-goal--has-bg .c-goal__title {
+  color: inherit;
+}
+
+.drag-preview-container .c-goal:not(.c-goal--has-bg) {
+  background-color: var(--bg-hover);
+}
+
+.drag-preview-container .c-goal__children .c-goal:not(.c-goal--has-bg) {
+  background-color: var(--bg-hover);
+}
+
+.drag-preview-container .c-goal.c-goal--completed .c-goal__title {
+  text-decoration: line-through;
+}
+
+.drag-preview-container .c-goal__drag-handle {
+  opacity: 0.6;
+}
+
+.drag-preview-container .c-goal__checkbox {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-preview-container .c-goal__checkbox input {
+  width: 16px;
+  height: 16px;
+  cursor: grabbing;
+}
+
+.drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid var(--goal-fg-color, currentColor);
+  background: transparent;
+  position: relative;
+}
+
+.drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input:checked {
+  background: var(--goal-fg-color, currentColor);
+  border-color: var(--goal-fg-color, currentColor);
+}
+
+.drag-preview-container .c-goal.c-goal--has-bg .c-goal__checkbox input:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--bg-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.drag-preview-container .c-goal__title {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 0;
+  line-height: 1.2;
+  min-height: 16.8px;
+  flex-shrink: 0;
+}
+
+.drag-preview-container .c-goal__desc-indicator {
+  display: flex;
+  align-items: center;
+  opacity: 0.7;
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+.drag-preview-container .c-goal__hierarchy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.drag-preview-container .c-goal__hierarchy-toggle {
+  background: none;
+  border: none;
+  cursor: grabbing;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+
+.drag-preview-container .c-goal__hierarchy-spacer {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.drag-preview-container .c-goal__content {
+  flex: 1;
+  cursor: grabbing;
+}
+
+.drag-preview-container .c-goal__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drag-preview-container .c-goal__actions {
+  display: none;
+}
+
+/* ========================================
+   目标输入
+   ======================================== */
+
+.time-column .c-goal-input.c-goal-input--compact,
+.calendar-view .c-goal-input.c-goal-input--compact {
+  margin-bottom: 2px;
+}
+
+.time-column .c-goal-input__trigger,
+.calendar-view .c-goal-input__trigger {
+  display: flex;
+  align-items: center;
+  padding: 6px 1px;
+  background-color: var(--bg-primary);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease-out;
+}
+
+.time-column .c-goal-input__trigger:hover,
+.calendar-view .c-goal-input__trigger:hover {
+  background-color: var(--bg-hover);
+}
+
+.time-column .c-goal-input__checkbox-add,
+.calendar-view .c-goal-input__checkbox-add {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 3px;
+  background-color: var(--bg-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.time-column .c-goal-input__trigger .c-goal-input__checkbox-add,
+.calendar-view .c-goal-input__trigger .c-goal-input__checkbox-add {
+  margin-right: 12px;
+}
+
+.time-column .c-goal-input__trigger .c-goal-input__placeholder,
+.calendar-view .c-goal-input__trigger .c-goal-input__placeholder {
+  margin-bottom: 0;
+}
+
+.time-column .c-goal-input__placeholder,
+.calendar-view .c-goal-input__placeholder {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.2;
+  margin-bottom: 4px;
+  height: 17px;
+  display: inline-block;
+}
+
+.time-column .c-goal-input--expanded,
+.calendar-view .c-goal-input--expanded {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  padding: 8px;
+  margin-bottom: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.time-column .c-goal-input__form,
+.calendar-view .c-goal-input__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.time-column .c-goal-input__header,
+.calendar-view .c-goal-input__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-column .c-goal-input__title,
+.calendar-view .c-goal-input__title {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  outline: none;
+  background-color: var(--bg-secondary);
+}
+
+.time-column .c-goal-input__title:hover,
+.time-column .c-goal-input__title:focus,
+.calendar-view .c-goal-input__title:hover,
+.calendar-view .c-goal-input__title:focus {
+  border-color: var(--border-secondary);
+  background-color: var(--bg-primary);
+}
+
+.time-column .c-goal.c-goal--input-active {
+  border: 1px solid transparent;
+  background-color: var(--bg-primary);
+  box-sizing: border-box;
+  cursor: default;
+}
+
+.time-column .c-goal.c-goal--input-active:hover {
+  background-color: var(--bg-primary);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-primary);
+}
+
+.time-column .c-goal.c-goal--input-active .c-goal-input__title {
+  background-color: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  margin-top: 1px;
+  line-height: 1.2;
+  height: 17px;
+  vertical-align: top;
+  display: inline-block;
+  font-family: inherit;
+  font-weight: inherit;
+}
+
+.time-column .c-goal.c-goal--input-active .c-goal-input__title:focus {
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+
+.time-column .c-goal.c-goal--input-active .c-goal-input__title::placeholder {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.time-column .c-goal.c-goal--input-active .c-goal__content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.time-column .c-goal.c-goal--input-active .c-goal-input__form {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+
+.time-column .c-goal.c-goal--input-active .c-goal__checkbox {
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+}
+
+.time-column .c-goal.c-goal--input-active .c-goal-input__checkbox-add {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.time-column .c-goal-input__actions,
+.calendar-view .c-goal-input__actions {
+  display: flex;
+  gap: 4px;
+}
+
+.c-goal-input__action-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-secondary);
+  background-color: var(--bg-primary);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.c-goal-input__action-btn:hover {
+  background-color: var(--bg-secondary);
+  border-color: var(--text-muted);
+}
+
+.c-goal-input__submit-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-info);
+  background-color: var(--color-info);
+  color: var(--bg-primary);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.c-goal-input__submit-btn:hover:not(:disabled) {
+  background-color: var(--color-info);
+  border-color: var(--color-info);
+}
+
+.c-goal-input__submit-btn:disabled {
+  background-color: var(--text-secondary);
+  border-color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.c-goal-input__advanced {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background-color: var(--bg-secondary);
+  border-radius: 6px;
+  border: 1px solid var(--border-primary);
+}
+
+.c-goal-input__advanced .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.c-goal-input__advanced .form-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.c-goal-input__advanced .form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.c-goal-input__advanced .form-row .form-group {
+  flex: 1;
+}
+
+.c-goal-input__description {
+  padding: 8px 12px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+
+.c-goal-input__description:focus {
+  border-color: var(--color-info);
+}
+
+.priority-selector {
+  display: flex;
+  gap: 4px;
+}
+
+.priority-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--border-secondary);
+  background-color: var(--bg-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.priority-btn:hover {
+  background-color: var(--bg-secondary);
+}
+
+.priority-btn.active {
+  border-color: var(--priority-color);
+  background-color: var(--priority-color);
+  color: var(--bg-primary);
+}
+
+.priority-icon {
+  font-size: 12px;
+}
+
+.priority-label {
+  font-weight: 500;
+}
+
+.c-goal-input__date {
+  padding: 8px 12px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+}
+
+.c-goal-input__date:focus {
+  border-color: var(--color-info);
+}
+
+.tag-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tag-btn {
+  padding: 4px 8px;
+  border: 1px solid var(--border-secondary);
+  background-color: var(--bg-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.tag-btn:hover {
+  background-color: var(--bg-secondary);
+}
+
+.tag-btn.active {
+  border-color: var(--tag-color);
+  background-color: var(--tag-color);
+  color: var(--bg-primary);
+}
+
+.c-goal-input__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-primary);
+}
+
+.c-goal-input__preview {
+  flex: 1;
+}
+
+.preview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.preview-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.preview-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.preview-priority {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  color: var(--bg-primary);
+  font-weight: 500;
+}
+
+.preview-tags {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.preview-date {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background-color: var(--bg-secondary);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.keyboard-hints {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.hint {
+  padding: 2px 6px;
+  background-color: var(--bg-secondary);
+  border-radius: 4px;
+  border: 1px solid var(--border-primary);
+}
+
+/* ========================================
+   目标编辑
+   ======================================== */
+
+.time-column .c-goal.c-goal--editing {
+  background-color: var(--bg-secondary);
+  border: 2px solid var(--color-info);
+}
+
+.c-goal-edit__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+
+.c-goal-edit__input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+}
+
+.c-goal-edit__input:focus {
+  border-color: var(--color-info);
+}
+
+.c-goal-edit__textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+
+.c-goal-edit__textarea:focus {
+  border-color: var(--color-info);
+}
+
+.c-goal-edit__row {
+  display: flex;
+  gap: 12px;
+}
+
+.c-goal-edit__priority {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.c-goal-edit__priority label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.c-goal-edit__select {
+  padding: 6px 8px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+}
+
+.c-goal-edit__select:focus {
+  border-color: var(--color-info);
+}
+
+.c-goal-edit__tags {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.c-goal-edit__tags label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.c-goal-edit__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.c-goal-edit__btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.c-goal-edit__btn.c-goal-edit__btn--cancel {
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.c-goal-edit__btn.c-goal-edit__btn--cancel:hover {
+  background-color: var(--border-primary);
+}
+
+.c-goal-edit__btn.c-goal-edit__btn--save {
+  background-color: var(--color-info);
+  color: var(--bg-primary);
+  border-color: var(--color-info);
+}
+
+.c-goal-edit__btn.c-goal-edit__btn--save:hover:not(:disabled) {
+  background-color: var(--color-info);
+}
+
+.c-goal-edit__btn.c-goal-edit__btn--save:disabled {
+  background-color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+/* ========================================
+   目标菜单
+   ======================================== */
+
+.c-goal-menu {
+  position: relative;
+}
+
+.c-goal-menu__trigger {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.c-goal-menu__trigger:hover {
+  background-color: var(--bg-secondary);
+}
+
+.c-goal-menu__dropdown {
+  position: fixed;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1400;
+  min-width: 160px;
+  width: 180px;
+}
+
+.c-goal-menu__dropdown .c-goal-menu__item {
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.c-goal-menu__dropdown .c-goal-menu__item:hover {
+  background-color: var(--bg-secondary);
+}
+
+.c-goal-menu__dropdown .c-goal-menu__item.c-goal-menu__item--delete {
+  color: var(--color-danger);
+}
+
+.c-goal-menu__dropdown .c-goal-menu__item.c-goal-menu__item--delete:hover {
+  background-color: var(--bg-secondary);
+}
+
+.c-goal-menu__item-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.c-goal-menu__item-arrow {
+  margin-left: auto;
+  opacity: 0.6;
+}
+
+.c-goal-menu__item[title='Add Subgoal'] {
+  color: var(--color-success);
+}
+
+.c-goal-menu__item[title='Add Subgoal']:hover {
+  background-color: var(--bg-secondary);
+}
+
+/* 继续其余样式... */
