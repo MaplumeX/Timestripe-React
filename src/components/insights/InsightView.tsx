@@ -1,3 +1,13 @@
+/**
+ * 组件：InsightView
+ * 职责：洞察总览容器，汇总与编排实时统计（活动热力图、月/年统计）。
+ * 架构要点：
+ * - 数据来源：useRealTimeInsights Hook 统一聚合 loading/error 与三类数据集。
+ * - 视图组合：ActivityHeatmapView（活动密度）/MonthlyStatsView（按月周汇总）/YearlyStatsView（按年按月汇总）。
+ * - 空/错态：容器内负责基础的加载与错误态分支，子组件处理空数据。
+ * 性能：
+ * - 纯展示容器，避免在此做派生计算；重用子组件内部 memo 与简化渲染。
+ */
 import React from 'react'
 import { useRealTimeInsights } from '../../hooks/useInsightData'
 import { ActivityHeatmapView } from './components/ActivityHeatmapView'

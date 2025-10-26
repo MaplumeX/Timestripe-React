@@ -1,13 +1,35 @@
+/**
+ * 组件：StatBar
+ * 职责：通用堆叠柱条，接收聚合的完成/未完成/总数并按比例渲染，带悬浮提示与标签。
+ * 设计：
+ * - 颜色：主题驱动，完成/未完成/文本色通过 themeUtils 统一。
+ * - 安全边界：对 maxValue/total/completed/pending 做下限保护，避免负值与除零。
+ */
 import React, { useMemo } from 'react'
 import { getThemeColor, THEME_COLORS } from '../../../utils/themeUtils'
 
+/**
+ * StatBar 输入数据结构
+ * @property label 标签文本（周次/月名）。
+ * @property completed 已完成数量。
+ * @property pending 未完成数量。
+ * @property total 总数（应为 completed+pending，但渲染前会做安全处理）。
+ */
 export interface BarData {
-  label: string        // 显示标签
-  completed: number    // 完成目标数
-  pending: number      // 未完成目标数
-  total: number        // 总目标数
+  label: string
+  completed: number
+  pending: number
+  total: number
 }
 
+/**
+ * StatBar 组件入参
+ * @property data 柱条数据。
+ * @property maxValue 同图表系列中的最大值，用于归一化高度。
+ * @property barHeight 柱条最大高度像素值。
+ * @property barWidth 柱条宽度像素值。
+ * @property x 在父级 SVG 中的 X 坐标。
+ */
 interface StatBarProps {
   data: BarData
   maxValue?: number
@@ -23,27 +45,23 @@ export const StatBar: React.FC<StatBarProps> = ({
   barWidth = 24, 
   x = 0 
 }) => {
-  // 获取主题颜色
   const themeColors = useMemo(() => ({
     completed: getThemeColor(THEME_COLORS.TEXT_PRIMARY),
     pending: getThemeColor(THEME_COLORS.TEXT_MUTED),
     text: getThemeColor(THEME_COLORS.TEXT_SECONDARY)
   }), [])
 
-  // 边界检查和安全处理
   const safeMaxValue = Math.max(maxValue, 1)
   const safeTotal = Math.max(data.total || 0, 0)
   const safeCompleted = Math.max(data.completed || 0, 0)
   const safePending = Math.max(data.pending || 0, 0)
-  
-  // 计算柱状条高度
+
   const totalHeight = Math.min((safeTotal / safeMaxValue) * barHeight, barHeight)
   const completedHeight = Math.min((safeCompleted / safeMaxValue) * barHeight, totalHeight)
   const pendingHeight = totalHeight - completedHeight
 
   return (
     <g>
-      {/* 未完成目标部分 - 灰色在上 */}
       {pendingHeight > 0 && (
         <rect
           x={x}
@@ -54,8 +72,7 @@ export const StatBar: React.FC<StatBarProps> = ({
           rx="0"
         />
       )}
-      
-      {/* 已完成目标部分 - 黑色在下 */}
+
       {completedHeight > 0 && (
         <rect
           x={x}
@@ -66,8 +83,7 @@ export const StatBar: React.FC<StatBarProps> = ({
           rx="0"
         />
       )}
-      
-      {/* 悬浮提示区域 */}
+
       {safeTotal > 0 && (
         <rect
           x={x}
@@ -82,8 +98,7 @@ export const StatBar: React.FC<StatBarProps> = ({
           </title>
         </rect>
       )}
-      
-      {/* 标签 */}
+
       <text 
         x={x + barWidth / 2} 
         y={barHeight + 16} 

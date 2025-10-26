@@ -1,8 +1,20 @@
+/**
+ * 组件：ActivityHeatmapView
+ * 职责：展示最近一年按日的目标活动热力图，并附图例说明强度等级。
+ * 设计：
+ * - 空态优先：无数据时展示占位与提示，不渲染网格。
+ * - 颜色体系：通过 getHeatmapColor 与主题色工具保持一致的视觉风格与边框处理。
+ * - 组合：网格由 HeatmapGrid 负责布局与渲染，当前组件专注于语义标题/说明与图例。
+ */
 import React from 'react'
 import { ActivityHeatmap } from '../../../services/InsightService'
 import { HeatmapGrid } from './HeatmapGrid'
 import { getHeatmapColor, getThemeColor, THEME_COLORS } from '../../../utils/themeUtils'
 
+/**
+ * ActivityHeatmapView 组件入参
+ * @property data 活动热力数据（为 null 时展示空态）。
+ */
 interface ActivityHeatmapViewProps {
   data: ActivityHeatmap | null
 }
@@ -18,7 +30,6 @@ export const ActivityHeatmapView: React.FC<ActivityHeatmapViewProps> = ({ data }
     )
   }
 
-  // 生成图例
   const renderLegend = () => {
     const levels = [
       { intensity: 0, label: '无', color: 'transparent' },

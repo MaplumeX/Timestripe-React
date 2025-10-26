@@ -1,7 +1,18 @@
+/**
+ * 组件：HeatmapCell
+ * 职责：渲染单个热力图单元格，基于强度计算背景色，提供日期与计数的提示信息。
+ * 性能：
+ * - useMemo 缓存主题边框色与强度映射色，避免重复计算。
+ */
 import React, { useMemo } from 'react'
 import { HeatmapData } from '../../../services/InsightService'
 import { getHeatmapColor, getThemeColor, THEME_COLORS } from '../../../utils/themeUtils'
 
+/**
+ * HeatmapCell 组件入参
+ * @property data 单日热力数据（日期、星期、强度、目标数）。
+ * @property size 单元格像素边长，默认 12。
+ */
 interface HeatmapCellProps {
   data: HeatmapData
   size?: number
@@ -11,17 +22,14 @@ export const HeatmapCell: React.FC<HeatmapCellProps> = ({
   data, 
   size = 12 
 }) => {
-  // 获取主题颜色
   const themeColors = useMemo(() => ({
     border: getThemeColor(THEME_COLORS.BORDER_PRIMARY)
   }), [])
 
-  // 根据强度等级设置颜色（使用主题色）
   const cellColor = useMemo(() => {
     return getHeatmapColor(data.intensity)
   }, [data.intensity])
 
-  // 格式化日期用于悬浮提示
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString)
     return date.toLocaleDateString('zh-CN', {

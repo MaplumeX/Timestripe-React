@@ -1,12 +1,22 @@
+/**
+ * 组件：MonthStatsChart
+ * 职责：渲染单个月份的 4 周堆叠柱状图（已完成/未完成/总数），并展示完成率等摘要。
+ * 设计：
+ * - CHART_CONFIG 常量集中控制图表尺寸与间距。
+ * - 安全计算：maxValue 至少为 1，避免除零；monthTotals 用 reduce 汇总并派生完成率。
+ */
 import React from 'react'
 import { MonthlyStats } from '../../../services/InsightService'
 import { WeeklyBar } from './WeeklyBar'
 
+/**
+ * MonthStatsChart 组件入参
+ * @property monthData 月度统计（含四周数据与标签）。
+ */
 interface MonthStatsChartProps {
   monthData: MonthlyStats
 }
 
-// 图表配置常量
 const CHART_CONFIG = {
   BAR_HEIGHT: 120,
   BAR_WIDTH: 24,
@@ -19,17 +29,14 @@ export const MonthStatsChart: React.FC<MonthStatsChartProps> = ({ monthData }) =
   const chartWidth = 4 * (CHART_CONFIG.BAR_WIDTH + CHART_CONFIG.BAR_GAP) - CHART_CONFIG.BAR_GAP + CHART_CONFIG.CHART_PADDING
   const chartHeight = CHART_CONFIG.BAR_HEIGHT + CHART_CONFIG.CHART_BOTTOM_SPACE
   
-  // 计算最大值用于标准化高度
   const maxValue = Math.max(...monthData.weeks.map(week => week.total), 1)
-  
-  // 计算月度总计数据
+
   const monthTotals = monthData.weeks.reduce((acc, week) => ({
     completed: acc.completed + week.completed,
     pending: acc.pending + week.pending,
     total: acc.total + week.total
   }), { completed: 0, pending: 0, total: 0 })
-  
-  // 计算完成率（百分比，保留一位小数）
+
   const completionRate = monthTotals.total > 0 
     ? ((monthTotals.completed / monthTotals.total) * 100).toFixed(1)
     : '0.0'
@@ -42,7 +49,6 @@ export const MonthStatsChart: React.FC<MonthStatsChartProps> = ({ monthData }) =
         className="month-chart-svg"
         style={{ maxWidth: '100%', height: 'auto' }}
       >
-        {/* 渲染4周的柱状图 */}
         {monthData.weeks.map((week, index) => {
           const x = 20 + index * (CHART_CONFIG.BAR_WIDTH + CHART_CONFIG.BAR_GAP)
           
@@ -59,17 +65,14 @@ export const MonthStatsChart: React.FC<MonthStatsChartProps> = ({ monthData }) =
         })}
       </svg>
       
-      {/* 月份标签 */}
       <div className="month-label">
         {monthData.monthLabel}
       </div>
       
-      {/* 完成数显示 */}
       <div className="month-completed-count">
         已完成 {monthTotals.completed}/{monthTotals.total}
       </div>
       
-      {/* 完成率显示 */}
       <div className="month-completion-rate">
         完成率 {completionRate}%
       </div>
