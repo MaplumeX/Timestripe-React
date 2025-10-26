@@ -1,8 +1,21 @@
+/**
+ * 组件：FilterMenu
+ * 职责：提供活动类型多选过滤（含全选 'all' 逻辑）。
+ * 设计：
+ * - 选项：基于固定的活动类型集合渲染；支持图标与勾选态。
+ * - 交互：'all' 与具体类型互斥；外部点击关闭浮层。
+ * - 可访问性：按钮与标签简洁明了，便于屏幕阅读。
+ */
 import React, { useState, useRef, useEffect } from 'react'
 import { AdjustIcon, AddIcon, DeleteIcon, EditIcon, CheckIcon, ListIcon } from '../icons'
 
 type ActivityType = 'all' | 'goal_created' | 'goal_completed' | 'goal_deleted' | 'goal_updated'
 
+/**
+ * FilterMenu 组件入参
+ * @property selectedTypes 当前已选活动类型数组
+ * @property onTypeChange 选中集合变更回调
+ */
 interface FilterMenuProps {
   selectedTypes: ActivityType[]
   onTypeChange: (types: ActivityType[]) => void
@@ -12,7 +25,7 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
-  // 点击外部关闭菜单
+  // 行为：点击组件外关闭菜单
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -32,6 +45,7 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
     { value: 'goal_updated' as ActivityType, label: '更新目标' }
   ]
 
+  // UI：每种类型对应的图标
   const renderTypeIcon = (value: ActivityType) => {
     const size = 14
     switch (value) {
@@ -50,6 +64,7 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
     }
   }
 
+  // UI：触发器显示的选中标签
   const getSelectedLabel = () => {
     if (selectedTypes.includes('all') || selectedTypes.length === 0) {
       return '全部活动'
@@ -83,14 +98,11 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ selectedTypes, onTypeCha
                 let newSelectedTypes: ActivityType[]
                 
                 if (option.value === 'all') {
-                  // 如果选择"全部"，则只选中"全部"
                   newSelectedTypes = isSelected ? [] : ['all']
                 } else {
-                  // 如果选择具体类型，则移除"全部"并切换当前类型
                   const otherTypes = selectedTypes.filter(type => type !== 'all')
                   if (isSelected) {
                     newSelectedTypes = otherTypes.filter(type => type !== option.value)
-                    // 如果没有选中的类型，默认选择"全部"
                     if (newSelectedTypes.length === 0) {
                       newSelectedTypes = ['all']
                     }

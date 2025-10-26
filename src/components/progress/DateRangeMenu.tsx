@@ -1,8 +1,22 @@
+/**
+ * 组件：DateRangeMenu
+ * 职责：提供预设与自定义日期范围选择，作为活动时间过滤入口。
+ * 设计：
+ * - 预设：通过 utils/dateFilters 提供的枚举生成候选项。
+ * - 自定义：内置起止日期选择器，并回传标准化的 DateFilter。
+ * - 交互：点击外部关闭；下拉浮层跟随触发按钮定位。
+ * 性能：仅在打开时绑定滚动/resize 事件并计算定位。
+ */
 import React, { useState, useRef, useEffect } from 'react'
 import { CalendarIcon, SettingsIcon } from '../icons'
 import { DateFilter, DateFilterType, getDateFilterOptions, getDateRange, formatDateLabel } from '../../utils/dateFilters'
 import { toDateKey } from '../../utils/dateKey'
 
+/**
+ * DateRangeMenu 组件入参
+ * @property selectedFilter 当前选中的时间过滤器（含标签与起止日期）
+ * @property onFilterChange 过滤器变更回调
+ */
 interface DateRangeMenuProps {
   selectedFilter: DateFilter
   onFilterChange: (filter: DateFilter) => void
@@ -17,7 +31,7 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({})
 
-  // 点击外部关闭菜单
+  // 行为：点击组件外部关闭下拉
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -32,13 +46,12 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
 
   const filterOptions = getDateFilterOptions()
 
-  // 计算下拉在视窗中的固定定位，避免被侧边栏/父容器裁剪
+  // 行为：下拉浮层定位与窗口/容器变化响应
   useEffect(() => {
     const updateDropdownPosition = () => {
       if (!isOpen || !triggerRef.current) return
       const rect = triggerRef.current.getBoundingClientRect()
       const top = rect.bottom + 2
-      // 优先与触发器左对齐；若空间不足则贴右侧
       const preferredLeft = rect.left
       const minWidth = 160
       const maxLeft = Math.max(0, Math.min(preferredLeft, window.innerWidth - minWidth - 8))
@@ -63,11 +76,10 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
     }
   }, [isOpen])
 
-  // 处理筛选器选择
+  // 事件：选择预设过滤类型
   const handleFilterSelect = (filterType: DateFilterType) => {
     if (filterType === 'custom') {
       setShowCustomPicker(true)
-      // 初始化自定义日期为最近7天
       const now = new Date()
       const defaultStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
       const defaultEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000)
@@ -87,10 +99,9 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
     }
   }
 
-  // 处理自定义日期确认
+  // 事件：确认自定义日期范围
   const handleCustomDateConfirm = () => {
     if (customStartDate && customEndDate) {
-      // 确保开始日期不晚于结束日期
       const start = new Date(Math.min(customStartDate.getTime(), customEndDate.getTime()))
       const end = new Date(Math.max(customStartDate.getTime(), customEndDate.getTime()))
       
@@ -106,20 +117,20 @@ export const DateRangeMenu: React.FC<DateRangeMenuProps> = ({ selectedFilter, on
     }
   }
 
-  // 处理自定义日期取消
+  // 事件：取消自定义日期
   const handleCustomDateCancel = () => {
     setShowCustomPicker(false)
     setCustomStartDate(null)
     setCustomEndDate(null)
   }
 
-  // 格式化日期输入框的值
+  // 工具：格式化日期供 <input type="date" /> 使用
   const formatDateForInput = (date: Date | null): string => {
     if (!date) return ''
     return toDateKey(date)
   }
 
-  // 处理日期输入变化
+  // 事件：日期输入变更
   const handleDateInputChange = (type: 'start' | 'end', value: string) => {
     const date = value ? new Date(value) : null
     if (type === 'start') {

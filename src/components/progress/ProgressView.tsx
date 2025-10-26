@@ -1,3 +1,13 @@
+/**
+ * 组件：ProgressView
+ * 职责：展示活动记录时间线，提供类型/时间范围筛选，并支持直接打开目标编辑。
+ * 设计：
+ * - 数据源：通过 DataContext 依据 activeWorkspaceId 读取活动日志。
+ * - 筛选：FilterMenu 负责活动类型筛选；DateRangeMenu 负责时间范围筛选。
+ * - 展示：ActivityTimeline 按天分组渲染；GoalEditModal 提供目标查看/编辑/删除。
+ * - 状态：提供加载/错误/空态处理。
+ * 性能：仅在依赖变更时加载与过滤，避免不必要重算。
+ */
 import React, { useState, useEffect } from 'react'
 import { useData } from '../../contexts/DataContext'
 import { ActivityTimeline } from './ActivityTimeline'
@@ -10,6 +20,7 @@ import './ProgressView.scss'
 
 export const ProgressView: React.FC = () => {
   const { loading, error, getActivityLogsByWorkspace, getGoalById, updateGoal, deleteGoal, activeWorkspaceId } = useData()
+  // 状态：原始活动、筛选后活动、筛选条件与目标编辑态
   const [activities, setActivities] = useState<ActivityLog[]>([])
   const [filteredActivities, setFilteredActivities] = useState<ActivityLog[]>([])
   const [typeFilter, setTypeFilter] = useState<Array<'all' | 'goal_created' | 'goal_completed' | 'goal_deleted' | 'goal_updated'>>(['all'])
@@ -23,15 +34,14 @@ export const ProgressView: React.FC = () => {
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null)
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false)
 
+  // 副作用：按时间范围与工作空间加载活动日志
   useEffect(() => {
     const loadActivities = async () => {
-      if (activeWorkspaceId === undefined || activeWorkspaceId === null) return  // 确保有活跃工作空间
+      if (activeWorkspaceId === undefined || activeWorkspaceId === null) return
       
       try {
-        // 根据日期筛选器获取当前工作空间的活动记录
         let data: ActivityLog[] = []
         if (dateFilter.startDate && dateFilter.endDate) {
-          // 获取当前工作空间的所有记录，然后在前端按日期筛选
           const allData = await getActivityLogsByWorkspace(activeWorkspaceId, 1000)
           data = allData.filter(activity => {
             const activityDate = new Date(activity.timestamp)
@@ -49,15 +59,14 @@ export const ProgressView: React.FC = () => {
     loadActivities()
   }, [getActivityLogsByWorkspace, activeWorkspaceId, dateFilter])
 
+  // 副作用：根据类型与时间筛选活动
   useEffect(() => {
     let filtered = activities
     
-    // 应用类型筛选
     if (!typeFilter.includes('all')) {
       filtered = filtered.filter(activity => typeFilter.includes(activity.type))
     }
     
-    // 应用日期筛选（在loadActivities中已经应用了，这里作为双重保障）
     if (dateFilter.startDate && dateFilter.endDate) {
       filtered = filtered.filter(activity => {
         const activityDate = new Date(activity.timestamp)
@@ -88,6 +97,7 @@ export const ProgressView: React.FC = () => {
     }
   }
 
+  // 事件：保存目标更新
   const handleGoalUpdated = async (updates: Partial<Goal>) => {
     if (!selectedGoal) return
     try {
@@ -99,6 +109,7 @@ export const ProgressView: React.FC = () => {
     }
   }
 
+  // 事件：删除目标
   const handleGoalDeleted = async (goalId: string) => {
     try {
       await deleteGoal(goalId)
@@ -109,6 +120,7 @@ export const ProgressView: React.FC = () => {
     }
   }
 
+  // 事件：关闭目标编辑模态框
   const handleGoalModalClose = () => {
     setIsGoalModalOpen(false)
     setSelectedGoal(null)
@@ -152,11 +164,8 @@ export const ProgressView: React.FC = () => {
         </div>
       </div>
       
-      {/* 移除总数提示 */}
-      
       <ActivityTimeline activities={filteredActivities} onGoalClick={handleGoalClick} />
       
-      {/* 目标编辑模态框 */}
       <GoalEditModal
         isOpen={isGoalModalOpen}
         onClose={handleGoalModalClose}

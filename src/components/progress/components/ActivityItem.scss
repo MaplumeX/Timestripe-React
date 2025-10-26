@@ -1,8 +1,6 @@
-/* 活动项样式：时间、标题与时间线分组 */
 @use '../../../styles/_mixins' as m;
 @use '../../../styles/_variables' as v;
 
-/* 活动项容器与交互 */
 .activity-item {
   display: flex;
   align-items: flex-start;
