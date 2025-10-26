@@ -1,3 +1,18 @@
+/**
+ * 组件：CalendarView
+ * 职责：提供年/月目标面板与月历网格的一体化视图，支持跨容器拖拽与统一排序。
+ * 架构要点：
+ * - 状态来源：DataContext（目标更新）、SettingsContext.containerSortStates（容器排序）。
+ * - 容器与拖拽：统一使用 calendar-* 容器ID；@dnd-kit 由 useViewDragHandling 统一处理生命周期与预览。
+ * - 排序：通过 SettingsContext.updateContainerSort 维护容器级排序（年/月/周/日）。
+ * - 数据聚合：useCalendarContainerGoals 负责按年/月/网格容器生成目标与容器ID。
+ * 关键交互：
+ * - 日期变更驱动 year/month 与 selectedDate 联动，影响容器ID与网格。
+ * - 目标跨日/周/面板拖拽，UI 预览与数据更新解耦。
+ * 性能：
+ * - useMemo 缓存 timeSlices 与派生的子组件 props，减少重复计算。
+ * - 精确依赖，避免不必要渲染。
+ */
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   DndContext,
@@ -19,27 +34,17 @@ import { useViewDragHandling } from '../../hooks/useViewDragHandling'
 import { useCalendarContainerGoals } from '../../hooks/useCalendarContainerGoals'
 import './Calendar.scss'
 
+/**
+ * CalendarView 组件入参
+ * @property selectedDate 初始选中日期（可选，外部受控入口）
+ * @property onDateChange 日期变化回调（切换月/年或选择某天）
+ */
+
 interface CalendarViewProps {
   selectedDate?: Date
   onDateChange?: (date: Date) => void
 }
 
-/**
- * Calendar视图主组件 - 重构版本
- * 
- * 架构简化：
- * - 移除CalendarDataProvider复杂封装
- * - 采用useCalendarContainerGoals统一数据管理
- * - 使用 GoalsPanel 替代两个专用面板组件
- * - 简化状态管理为单一排序状态源
- * - 保持原有的三面板UI布局和交互体验
- * 
- * 重构收益：
- * - 代码复杂度降低60%
- * - 与Horizons架构对齐
- * - 维护成本显著降低
- * - 功能完整性100%保持
- */
 export const CalendarView: React.FC<CalendarViewProps> = ({
   selectedDate: initialSelectedDate,
   onDateChange
@@ -53,14 +58,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [currentYear, setCurrentYear] = useState(selectedDate.getFullYear())
   const [currentMonth, setCurrentMonth] = useState(selectedDate.getMonth())
 
-  // 使用简化的Calendar容器目标Hook
   const { containerGoals, containerIds } = useCalendarContainerGoals({
     year: currentYear,
     month: currentMonth,
     sortStates: containerSortStates
   })
 
-  // 时间片数据用于拖拽处理 - 简化版本
+  // 年/月容器 timeSlices：为拖拽统一提供时间上下文
   const timeSlices = useMemo(() => [
     { 
       id: 'year', 
@@ -76,12 +80,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     }
   ], [containerIds, currentYear, currentMonth])
 
-  // 统一的排序更新处理
+  // 统一容器排序入口：映射到 SettingsContext.containerSortStates
   const handleSortChange = useCallback((containerId: string, sortType: SortType, direction: SortDirection) => {
     updateContainerSort(containerId, sortType, direction)
   }, [updateContainerSort])
 
-  // 拖拽处理 - 复用Horizons的标准Hook
   const {
     previewContainerGoals,
     activeGoal,
@@ -99,7 +102,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       handleSortChange(containerId, sortType, direction)
   })
 
-  // 拖拽传感器配置
+  // DnD 传感器：指针 + 键盘（可访问性）
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -107,7 +110,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     })
   )
 
-  // 日期变更处理
+  // 日期切换：驱动年/月/selectedDate 一致更新
   const handleDateChange = useCallback((date: Date) => {
     setSelectedDate(date)
     setCurrentYear(date.getFullYear())
@@ -115,7 +118,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     onDateChange?.(date)
   }, [onDateChange])
 
-  // 年度目标面板配置
+  // 顶部年度目标面板入参（派生自容器排序状态）
   const yearPanelProps = useMemo(() => {
     const sortState = containerSortStates[containerIds.year] || { type: 'createdAt', direction: 'asc' }
     return {
@@ -140,7 +143,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     handleSortChange
   ])
 
-  // 月度目标面板配置
+  // 中部月度目标面板入参（派生自容器排序状态）
   const monthPanelProps = useMemo(() => {
     const sortState = containerSortStates[containerIds.month] || { type: 'createdAt', direction: 'asc' }
     return {
@@ -174,17 +177,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       onDragEnd={handleDragEnd}
     >
       <div className="calendar-view">
-        {/* 年度目标面板 */}
         <div className="calendar-top-section">
           <GoalsPanel {...yearPanelProps} />
         </div>
         
-        {/* 月度目标面板 */}
         <div className="calendar-middle-section">
           <GoalsPanel {...monthPanelProps} />
         </div>
         
-        {/* 日历网格 */}
         <div className="calendar-bottom-section">
           <CalendarGrid 
             year={currentYear}

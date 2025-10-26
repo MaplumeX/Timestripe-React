@@ -1,9 +1,30 @@
+/**
+ * 组件：CalendarGrid
+ * 职责：渲染月历网格（周行/日列）与每周汇总容器，承载 TimeContainer。
+ * 设计：
+ * - 数据：useCalendarData 生成 weeks、monthNames、weekdayHeaders，并为每格提供容器ID。
+ * - 排序：从 sortStates 派生每个容器（day/week）的排序配置，传递给 TimeContainer。
+ * - 交互：点击日期触发 onDateChange；拖拽在子 TimeContainer 中处理。
+ * 性能：
+ * - useMemo 仅缓存 today 等静态派生，避免重复创建。
+ */
 import React, { useMemo } from 'react'
 import { Goal, SortType, SortDirection } from '../../types'
 import { CalendarHeader } from './CalendarHeader'
 import { TimeContainer } from './TimeContainer'
 import { useCalendarData } from '../../hooks/useCalendarData'
 
+/**
+ * CalendarGrid 组件入参
+ * @property year 年份
+ * @property month 月份（0-11）
+ * @property selectedDate 当前选中日期
+ * @property onDateChange 日期点击/切换回调
+ * @property containerGoals 各容器ID到目标集合的映射
+ * @property showSortMenus 是否显示排序菜单（默认 true）
+ * @property sortStates 各容器ID到排序状态的映射
+ * @property onSortChange 容器排序回调
+ */
 interface CalendarGridProps {
   year: number
   month: number
@@ -15,21 +36,6 @@ interface CalendarGridProps {
   onSortChange: (containerId: string, sortType: SortType, direction: SortDirection) => void
 }
 
-/**
- * 简化版日历网格组件 - Calendar模块重构
- * 
- * 设计目标：
- * - 移除CalendarDataProvider依赖，直接使用传入数据
- * - 简化数据流为2层：props → 组件渲染
- * - 保持原有的UI和交互体验
- * - 与Horizons架构对齐的数据传递模式
- * 
- * 架构简化：
- * - 移除复杂的Provider模式
- * - 直接使用useCalendarData获取布局数据
- * - 目标数据完全来自外部传入
- * - 排序状态外部管理，内部仅负责UI展示
- */
 export const CalendarGrid: React.FC<CalendarGridProps> = ({
   year,
   month,
@@ -42,20 +48,18 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 }) => {
   const today = useMemo(() => new Date(), [])
 
-  // 读取排序状态：仅使用统一的 calendar-* 容器ID
   const getSortStateFor = (containerId: string): { type: SortType; direction: SortDirection } => {
     return sortStates[containerId] || { type: 'createdAt', direction: 'asc' }
   }
 
-  // 使用useCalendarData获取布局信息，但不处理目标数据
   const { weeks, monthNames, weekdayHeaders } = useCalendarData({
     year,
     month,
     selectedDate,
     today,
-    containerGoals, // 传入用于生成容器ID，但不用于目标分组
-    dayGoals: [], // 空数组，因为目标数据从外部传入
-    weekGoals: [] // 空数组，因为目标数据从外部传入
+    containerGoals,
+    dayGoals: [],
+    weekGoals: []
   })
 
   return (
@@ -70,7 +74,6 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       <div className="calendar-body">
         {weeks.map((weekData, weekIndex) => (
           <div key={`week-${weekIndex}`} className="calendar-week">
-            {/* 7个日容器 */}
             {weekData.days.map((dayData: any) => {
               const dayGoals = containerGoals[dayData.containerId] || []
               const daySortState = getSortStateFor(dayData.containerId)
@@ -96,7 +99,6 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
               )
             })}
             
-            {/* 1个周容器 */}
             {(() => {
               const weekGoals = containerGoals[weekData.weekContainerId] || []
               const weekSortState = getSortStateFor(weekData.weekContainerId)

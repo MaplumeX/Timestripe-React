@@ -1,3 +1,12 @@
+/**
+ * 组件：TimeContainer
+ * 职责：统一“日/周”容器的 UI 与 DnD 区域，支持排序菜单与快速创建输入。
+ * 设计：
+ * - DnD：通过 props.containerId 声明 droppable；在 SortableContext 中渲染目标列表。
+ * - 受控：由外部提供 goals/排序/点击等，内部不管理数据源，仅做展示与交互委托。
+ * - 变体：timeType='day'|'week' 控制样式、标签与输入 horizon。
+ * 性能：React.memo + useMemo 缓存类名、ID 列表与当前时间段标记。
+ */
 import React, { useMemo, memo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -8,98 +17,71 @@ import { SortableGoalItem } from '../common/SortableGoalItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { getWeekNumber } from '../../utils/goalTimeUtils'
 
-// 移除本地类型定义，使用统一类型系统
-// export type TimeType = 'day' | 'week' -- 已移至types/index.ts
-
+/**
+ * TimeContainer 组件入参
+ * @property timeType 时间类型：'day' | 'week'
+ * @property date 对应时间点（日/周起点）
+ * @property containerId DnD 容器ID（calendar-day-... / calendar-week-...）
+ * @property goals 目标集合（外部已排序）
+ * @property isCurrentMonth 是否属于当前月份（仅 day）
+ * @property isToday 是否为今天（仅 day）
+ * @property isSelected 是否为当前选中日（仅 day）
+ * @property onClick 点击容器回调（常用于选中某日）
+ * @property weekNumber 周序号（可选；未提供时自动计算）
+ * @property title 头部标题（周容器可覆盖 Wxx）
+ * @property sortType 排序字段
+ * @property sortDirection 排序方向
+ * @property onSortChange 排序变化回调（透传到上层状态）
+ * @property className 额外样式类名
+ * @property showSortMenu 是否渲染排序菜单
+ * @property placeholder 目标输入占位文案
+ */
 interface TimeContainerProps {
-  // 基础时间属性
   timeType: TimeType
   date: Date
   containerId: string
-  goals: Goal[]  // 直接传入已排序的目标数据
-  
-  // 日期模式特有属性
+  goals: Goal[]
   isCurrentMonth?: boolean
   isToday?: boolean
   isSelected?: boolean
   onClick?: () => void
-  
-  // 周模式特有属性  
   weekNumber?: number
   title?: string
-  
-  // 排序相关props - 仅用于UI显示和事件传递
   sortType?: SortType
   sortDirection?: SortDirection
   onSortChange?: (sortType: SortType, direction: SortDirection) => void
-  
-  // 配置相关props
   className?: string
   showSortMenu?: boolean
   placeholder?: string
 }
 
-/**
- * 统一的时间容器组件 - 重构版本 v2.0
- * 
- * 职责（简化后）：
- * - 支持day和week两种时间类型的统一UI容器
- * - 仅负责UI渲染和事件传递，不再处理数据转换和排序逻辑
- * - 接收已处理的目标数据和排序状态，直接渲染
- * - 保持网格布局的视觉效果
- * 
- * 重构变更：
- * - 移除内部排序逻辑和useSortState
- * - 移除内部数据过滤和转换
- * - 移除useData依赖，不再直接访问全局数据
- * - 简化为纯展示UI组件，提高可复用性和可测试性
- * 
- * 架构设计：
- * - 纯粹UI组件模式：数据从Prop进，事件向上传递
- * - 与数据层完全解耦，不关心数据来源和处理
- * - 支持外部控制和内部自治双模式（只保留外部控制模式）
- */
 export const TimeContainer: React.FC<TimeContainerProps> = memo(({
   timeType,
   date,
   containerId,
-  goals: externalGoals,  // 重命名以明确表示这是外部传入的已处理数据
+  goals: externalGoals,
   
-  // 日期模式属性
   isCurrentMonth = true,
   isToday = false,
   isSelected = false,
   onClick,
-  
-  // 周模式属性
   weekNumber,
   title,
-  
-  // 排序相关props - 仅用于UI显示
   sortType = 'createdAt',
   sortDirection = 'asc',
   onSortChange,
-  
-  // 配置相关props
   className = '',
   showSortMenu = false,
   placeholder
 }) => {
-  // 根据时间类型获取horizon
   const horizon = timeType === 'day' ? 'days' : 'weeks'
-  
-  // 根据时间类型获取默认占位符
   const defaultPlaceholder = timeType === 'day' ? "Add goal..." : "Add weekly goal..."
-  
-  // 直接使用外部传入的已排序目标数据，不再处理数据过滤和排序
   const finalGoals = externalGoals
 
-  // 判断是否为当前时间段（day模式使用isToday，week模式需要计算）
   const isCurrentTimePeriod = useMemo(() => {
     if (timeType === 'day') {
       return isToday
     } else {
-      // week模式：计算是否为当前周
       const today = new Date()
       const currentWeekNumber = getWeekNumber(today)
       const currentYear = today.getFullYear()
@@ -110,17 +92,13 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     }
   }, [timeType, isToday, weekNumber, date])
 
-  // 目标ID列表（为SortableContext缓存）
   const goalIds = useMemo(() => {
     return finalGoals.map(goal => goal.id)
   }, [finalGoals])
-  
-  // 设置可拖放区域
   const { setNodeRef } = useDroppable({
     id: containerId,
   })
 
-  // 生成容器样式类名
   const containerClassName = useMemo(() => {
     const baseClasses = [
       'time-container',
@@ -144,8 +122,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
     
     return baseClasses.filter(Boolean).join(' ')
   }, [timeType, className, isCurrentMonth, isToday, isSelected, finalGoals.length, isCurrentTimePeriod])
-  
-  // 生成时间标识内容
+  // 头部：根据变体渲染日期/周信息与排序菜单
   const renderTimeHeader = () => {
     if (timeType === 'day') {
       return (
@@ -180,8 +157,7 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
       )
     }
   }
-  
-  // 生成目标容器内容
+  // 目标区域：拖拽列表 + 输入区域
   const renderGoalsContainer = () => {
     const goalsClassName = timeType === 'day' 
       ? 'time-goals day-goals' 
@@ -203,24 +179,18 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
                 <GoalItem 
                   goal={goal}
                   showDate={false}
-                  onGoalUpdated={() => {
-                    // Goal will be automatically refreshed via data context
-                  }}
+                  onGoalUpdated={() => {}}
                 />
               </SortableGoalItem>
             ))}
           </div>
         </SortableContext>
-        
-        {/* 添加目标输入框 - 保留位置空间，hover时显示内容 */}
         <div className={inputContainerClassName}>
           <GoalInput 
             placeholder={placeholder || defaultPlaceholder}
             horizon={horizon}
             defaultDate={date}
-            onGoalCreated={() => {
-              // Goal will be automatically refreshed via data context
-            }}
+            onGoalCreated={() => {}}
             className="hover-show-input c-goal-input--compact"
           />
         </div>
@@ -236,5 +206,4 @@ export const TimeContainer: React.FC<TimeContainerProps> = memo(({
   )
 })
 
-// 设置组件名称以便调试
 TimeContainer.displayName = 'TimeContainer'

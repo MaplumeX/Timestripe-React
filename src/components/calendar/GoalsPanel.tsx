@@ -1,3 +1,12 @@
+/**
+ * 组件：GoalsPanel
+ * 职责：展示年度/月度目标面板，具备导航、排序、创建输入与 DnD 容器能力。
+ * 设计：
+ * - 配置：依据 timeType 生成 panelConfig（标题、占位、默认日期、导航标签、样式）。
+ * - DnD：通过 containerId 声明 droppable，并在 SortableContext 中渲染目标列表。
+ * - 排序：ColumnSortMenu 触发外部 onSortChange，状态由上层维护。
+ * - 导航：前/后切换通过 onDateChange 通知父级更新年/月上下文。
+ */
 import React, { useMemo, useCallback } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -8,40 +17,30 @@ import { SortableGoalItem } from '../common/SortableGoalItem'
 import { ColumnSortMenu } from '../common/ColumnSortMenu'
 import { SortType, SortDirection } from '../../utils/goalSorting'
 
+/**
+ * GoalsPanel 组件入参
+ * @property timeType 面板时间类型：'year' | 'month'
+ * @property referenceDate 参考日期（渲染标题/导航基准）
+ * @property onDateChange 导航后的日期回调
+ * @property containerId DnD 容器ID（calendar-year-... / calendar-month-...）
+ * @property goals 目标集合（外部已排序）
+ * @property sortType 排序字段
+ * @property sortDirection 排序方向
+ * @property onSortChange 排序变更回调
+ * @property className 额外样式类名
+ */
 interface GoalsPanelProps {
-  // 面板类型配置
   timeType: 'year' | 'month'
-  
-  // 时间导航
   referenceDate: Date
   onDateChange: (date: Date) => void
-  
-  // 标准 Column 接口 - 与Horizons对齐
   containerId: string
   goals: Goal[]
   sortType: SortType
   sortDirection: SortDirection
   onSortChange: (sortType: SortType, direction: SortDirection) => void
-  
-  // 可选配置
   className?: string
 }
 
-/**
- * 统一目标面板组件 - Calendar模块重构
- * 
- * 设计目标：
- * - 合并YearlyGoalsPanel和MonthlyGoalsPanel为单一可配置组件
- * - 采用Horizons模块的Column接口标准
- * - 减少代码重复，提高维护效率
- * - 保持原有的UI和交互体验
- * 
- * 架构变更：
- * - 通过timeType参数区分年度/月度模式
- * - 统一的时间导航逻辑
- * - 标准化的排序和拖拽接口
- * - 与Horizons Column组件接口对齐
- */
 export const GoalsPanel: React.FC<GoalsPanelProps> = ({
   timeType,
   referenceDate,
@@ -53,12 +52,9 @@ export const GoalsPanel: React.FC<GoalsPanelProps> = ({
   onSortChange,
   className = ''
 }) => {
-  // 目标ID列表（为SortableContext缓存）
   const goalIds = useMemo(() => {
     return goals.map(goal => goal.id)
   }, [goals])
-  
-  // 根据timeType生成配置
   const panelConfig = useMemo(() => {
     if (timeType === 'year') {
       const year = referenceDate.getFullYear()
@@ -89,8 +85,6 @@ export const GoalsPanel: React.FC<GoalsPanelProps> = ({
       }
     }
   }, [timeType, referenceDate])
-  
-  // 时间导航处理
   const handlePrevious = useCallback(() => {
     if (timeType === 'year') {
       const newDate = new Date(referenceDate)
@@ -120,8 +114,6 @@ export const GoalsPanel: React.FC<GoalsPanelProps> = ({
       onDateChange(newDate)
     }
   }, [timeType, referenceDate, onDateChange])
-  
-  // 设置可拖放区域
   const { setNodeRef } = useDroppable({
     id: containerId,
   })
@@ -182,9 +174,7 @@ export const GoalsPanel: React.FC<GoalsPanelProps> = ({
           placeholder={panelConfig.placeholder}
           horizon={panelConfig.horizon}
           defaultDate={panelConfig.defaultDate}
-          onGoalCreated={() => {
-            // Goal will be automatically refreshed via data context
-          }}
+          onGoalCreated={() => {}}
           className="hover-show-input"
         />
       </div>
