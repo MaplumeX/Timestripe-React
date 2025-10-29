@@ -1,263 +1,100 @@
-# Timestripe React
+# timestripe-react
 
-An open-source time and goal management tool inspired by Timestripe, built with React + TypeScript + Vite, featuring local-first architecture with IndexedDB storage and optional Supabase cloud sync.
+Open-source time and goal management tool inspired by Timestripe. Built with React 19 + TypeScript + Vite. Local-first with IndexedDB, optional cloud sync via Supabase, drag-and-drop planning across horizons (days/weeks/months/years), calendar containers, progress timeline, and insights.
 
-## Features
+## Highlights
+- Local-first: durable storage in IndexedDB; works fully offline
+- Optional cloud sync (Supabase Postgres + Auth + Realtime)
+- Hierarchical goals with custom order and pinning
+- Multi-views: Horizons (Days/Weeks/Months/Years), Calendar, Progress, Workspace, Insights
+- Drag-and-drop (dnd-kit) across containers and columns
+- Workspaces: integer IDs, default workspace id=0
+- Persistent settings: theme (system/light/dark), sorting, filters
+- Clean architecture: contexts + services + utilities; KISS, SOLID, DRY, YAGNI
 
-- **📅 Time Horizons System** - Manage goals across different time scales (Days, Weeks, Months, Years)
-- **🎯 Hierarchical Goals** - Create nested sub-goals with unlimited depth
-- **📊 Multiple Views** - Switch between Horizons, Calendar, Progress, Workspace, and Insights views
-- **🔄 Offline-First Sync** - Local IndexedDB storage with optional cloud sync via Supabase
-- **🎨 Modern UI** - Clean, responsive interface with dark/light theme support
-- **🖱️ Drag & Drop** - Intuitive goal reordering and time management with drag-and-drop
-- **📱 Workspace Management** - Organize goals into separate workspaces
-- **📈 Progress Tracking** - Visualize goal completion and activity logs
+## Quick Start
+Prerequisites
+- Node.js 18+ and npm
 
-## Tech Stack
+Install and run
+- Install: `npm install`
+- Dev server: `npm run dev` (Vite, opens at `http://localhost:3000`)
+- Build: `npm run build` (outputs to `dist/`)
+- Preview: `npm run preview`
+- Lint: `npm run lint` (ESLint, zero-warnings policy)
 
-- **Frontend**: React 19 + TypeScript 5
-- **Build Tool**: Vite 5
-- **Styling**: Sass/SCSS with CSS Modules
-- **State Management**: React Context API
-- **Local Storage**: IndexedDB
-- **Cloud Sync**: Supabase (optional)
-- **Drag & Drop**: dnd-kit
-- **Date Handling**: Native JavaScript Date API with custom utilities
+## Cloud Sync (Optional)
+The app runs fully local without any backend. To enable cloud sync, configure Supabase and set environment variables.
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js (v18 or higher recommended)
-- npm or yarn
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/timestripe-react.git
-cd timestripe-react
+Environment variables (.env)
 ```
+# Enable sync (true/false)
+VITE_SYNC_ENABLED=true
 
-2. Install dependencies:
-```bash
-npm install
+# Supabase project credentials
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+
+# Optional: background sync interval (ms)
+VITE_SYNC_INTERVAL=10000
 ```
+Notes
+- Do not commit real credentials. Keep `.env` out of version control in your own fork.
+- Without `VITE_SUPABASE_URL` or `VITE_SUPABASE_ANON_KEY`, sync is automatically disabled at runtime.
 
-3. Start the development server:
-```bash
-npm run dev
-```
-
-The app will open automatically at `http://localhost:3000`
-
-### Build for Production
-
-```bash
-npm run build
-```
-
-The production build will be output to the `dist/` directory.
-
-### Preview Production Build
-
-```bash
-npm run preview
-```
-
-## Architecture Overview
-
-### Data Flow (Unidirectional)
-
-```
-IndexedDBService → DataService → DataContext → Components
-                                     ↓
-                              SyncOutboxService → SupabaseSyncService → Supabase
-```
-
-**Key Principles:**
-- **Single Source of Truth**: All data operations go through `DataContext` methods
-- **No Direct Access**: Components must not directly call `DataService` or `IndexedDBService`
-- **Automatic State Sync**: `DataContext` automatically refreshes the `goals` array
-- **Optimistic Updates**: Local operations succeed immediately; sync failures don't rollback
-
-### Context Provider Hierarchy
-
-```tsx
-NotificationProvider
-  └─ SettingsProvider
-      └─ AuthProvider
-          └─ SyncProvider
-              └─ DataProvider
-                  └─ App Components
-```
-
-### Time Dimensions System
-
-Goals are organized using an "incremental time fields" design:
-
-```typescript
-interface BaseGoal {
-  plannedYear: number          // Required: all goals have a year
-  plannedMonth?: number        // Optional: month-level goals (1-12)
-  plannedWeek?: number         // Optional: week-level goals (week number in year)
-  plannedDay?: Date           // Optional: day-level goals
-}
-```
-
-**Horizons Views:**
-- `days` - Daily view within a week
-- `weeks` - Weekly view within a month
-- `months` - Monthly view within a year
-- `years` - Multi-year view
-
-### Goal Hierarchy System
-
-```typescript
-interface Goal {
-  parentId?: string      // Parent goal ID
-  childrenIds: string[]  // Array of child goal IDs
-  level: number         // 0=root, 1=first level child...
-  customOrder?: number  // Custom sort order after user drag
-}
-```
-
-### Sync Mechanism (Outbox Pattern)
-
-**Offline-First Design:**
-1. Local operations immediately write to IndexedDB
-2. Operations are queued in `sync_outbox` (operation types: `upsert` / `delete`)
-3. When online, `SupabaseSyncService` batch-pushes the queue
-4. Queue is cleared on success; preserved on failure for retry
-
-**Sync States:**
-- `idle` - No active sync
-- `syncing` - Sync in progress
-- `error` - Sync failed
-- `offline` - Offline mode
+Supabase setup
+- Apply SQL in `docs/supabase-schema.sql` via Supabase SQL Editor (tables, triggers, RLS).
+- Optional near-real-time: enable `postgres_changes` on `public.sync_changes` and subscribe (see `src/contexts/SyncContext.tsx`).
+- More details in `docs/cloud-sync.md`.
 
 ## Project Structure
+- `src/` React + TypeScript source
+  - `components/` UI components (views: horizons, calendar, progress, workspace, insights)
+  - `hooks/` Reusable hooks
+  - `utils/` Cross-cutting utilities (time, sorting, drag helpers)
+  - `services/` Side-effects and data access (IndexedDB, sync, Supabase)
+  - `contexts/` App state (Data, Settings, Auth, Sync, Notification)
+  - `styles/` SCSS and theme tokens
+  - `types/` Domain types
+- `docs/` Project docs (`cloud-sync.md`, `supabase-schema.sql`)
+- `index.html` SPA entry
+- `vite.config.ts` Minimal Vite config
+- `dist/` Build output
 
-```
-src/
-├── components/          # UI components
-│   ├── horizons/       # Horizons view components
-│   ├── calendar/       # Calendar view components
-│   ├── progress/       # Progress view components
-│   ├── insights/       # Insights view components
-│   ├── workspace/      # Workspace view components
-│   ├── layout/         # Layout components
-│   └── goal/           # Goal-related components
-├── contexts/           # React contexts
-│   ├── DataContext.tsx
-│   ├── AuthContext.tsx
-│   ├── SyncContext.tsx
-│   └── SettingsContext.tsx
-├── services/           # Business logic services
-│   ├── IndexedDBService.ts
-│   ├── DataService.ts
-│   ├── SyncOutboxService.ts
-│   └── SupabaseSyncService.ts
-├── hooks/              # Custom React hooks
-│   └── goal/          # Goal-related hooks
-├── utils/              # Utility functions
-│   ├── dateUtils.ts
-│   ├── goalSorting.ts
-│   ├── goalFilters.ts
-│   └── crossColumnDrag.ts
-├── types/              # TypeScript type definitions
-└── styles/             # Global styles and SCSS modules
-```
+## Architecture Overview
+Local-first storage
+- IndexedDB database `TimestripeDB` via `src/services/IndexedDBService.ts`.
+- Entities: `goals`, `workspaces`, `activityLogs`, `sync_outbox`, `sync_state`.
 
-## Key Components
+Domain service
+- `src/services/DataService.ts` orchestrates CRUD, hierarchy, logs, workspace ops; enqueues outbox records for async sync.
 
-### Layout Components
-- **PrimaryIconBar** - Left navigation bar (Horizons / Calendar / Progress / Workspace / Insights)
-- **SecondarySidebar** - Secondary sidebar (view switching, favorite goals)
-- **MainContent** - Main content area (renders views based on activeModule and activeView)
-- **RightAmbientBar** - Right ambient bar (time navigation, settings)
+Sync orchestration (Supabase)
+- `src/services/SyncOutboxService.ts`: enqueue upsert/delete; batch push; retry bookkeeping
+- `src/services/SyncStateService.ts`: server version and cursors for incremental pull
+- `src/services/SupabaseSyncService.ts`: push outbox → pull `sync_changes` → LWW merge; delete-wins semantics; activity log push/pull
+- `src/contexts/SyncContext.tsx`: sync state machine and triggers (online/visibility/interval/realtime)
 
-### View Components
-- **Horizons Views** - Day/Week/Month/Year column components
-- **Calendar View** - Calendar grid with goal visualization
-- **Progress View** - Goal completion tracking
-- **Insights View** - Data analytics and insights
-- **Workspace View** - Workspace management interface
+State and settings
+- `src/contexts/DataContext.tsx`: exposes goals by horizons, pinned/favorites, workspaces, and all write APIs
+- `src/contexts/SettingsContext.tsx`: theme (system/light/dark), date display, sort states (column/view/container), filters
+- `src/contexts/AuthContext.tsx`: Supabase auth (password/OTP/OAuth), session wiring
 
-### Goal Components
-- **GoalCard** - Goal card with expand/collapse for sub-goals
-- **GoalEditModal** - Goal editing modal
-- **GoalMoreOptionsMenu** - Additional goal actions menu
+Drag-and-drop
+- `@dnd-kit/core`, `@dnd-kit/sortable` power drag-and-drop; helpers in `src/utils/*drag*.ts`.
+
+Consistency model
+- Eventual consistency across devices; record-level last-write-wins; deletes take precedence.
 
 ## Development Guidelines
+- Code style: TypeScript + React 19, 2-space indent, single quotes, minimal semicolons, consistent imports
+- Naming: `PascalCase` for components/types; `camelCase` for vars/functions; `SCREAMING_SNAKE_CASE` for constants; hooks prefixed with `use`
+- Structure: UI in `components/`, domain utilities in `utils/`, side-effects/data in `services/`, state in `contexts/`
+- Conventional Commits for PRs (e.g., `feat: add pinned goals`)
+- Testing: not integrated; recommended Vitest + React Testing Library
 
-### State Management Rules
-- **Never maintain goal state copies in components** - Always read from `DataContext.goals`
-- **Never directly modify goals array** - Use `DataContext` methods like `updateGoal`, `deleteGoal`
-- **Goal edit modals** - Query goals by `selectedGoalId` from the `goals` array to avoid state desync
+## Browser Requirements
+- Modern evergreen browsers with IndexedDB and `crypto.randomUUID()` support
 
-### Time Field Handling
-- **Creating goals**: Use `createGoalTimeFields(defaultDate, horizon)` to auto-generate time fields
-- **Date conversion**: IndexedDB Date objects need conversion on read (see `IndexedDBService._dateToISOStrings`)
-- **Week calculation**: Use `dateUtils.getWeekOfYear(date)` for ISO 8601 compliant week numbers
-
-### Drag & Drop Sorting
-- **Local sorting**: Update `customOrder` field immediately after drag
-- **Cross-column drag**: Update both `customOrder` and time fields (`plannedDay`/`plannedWeek` etc.)
-- **Hierarchy drag**: Use `moveGoalToParent` method to auto-handle `parentId` and `level` updates
-
-### Performance Optimization
-- **Virtualize long lists**: Consider virtual scrolling for goal lists over 50 items
-- **Memoization**: Use `useMemo` to cache sorted and filtered goal lists
-- **Batch updates**: Use `useOptimizedUpdates` hook to reduce re-renders
-
-## Database Schema
-
-### IndexedDB Stores
-- `goals` - Goals storage (indexes: `createdAt`, `completed`, `parentId`, `level`, `workspaceId`)
-- `activityLogs` - Activity logs (indexes: `timestamp`, `type`, `entityType`, `workspaceId`)
-- `workspaces` - Workspaces (indexes: `createdAt`)
-- `sync_outbox` - Sync queue (indexes: `updatedAt`, `entity`, `op`, `entityId`)
-- `sync_state` - Sync state (key-value store)
-
-### Supabase Tables
-- `goals` - Goals table (corresponds to IndexedDB `goals`)
-- `activity_logs` - Activity logs table
-- `workspaces` - Workspaces table
-
-## Configuration
-
-### Supabase Setup (Optional)
-
-To enable cloud sync:
-
-1. Create a Supabase project at https://supabase.com
-2. Create the required tables using the schema in `database/schema.sql` (if provided)
-3. Add your Supabase credentials to the app settings
-
-The app works fully offline without Supabase configuration.
-
-## Scripts
-
-- `npm run dev` - Start development server (port 3000, auto-open browser)
-- `npm run build` - Type check + production build (outputs to dist/)
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint checks
-- `npx tsc --noEmit` - Type check only without generating files
-
-## Testing & Debugging
-
-- Use React DevTools to inspect Context state
-- IndexedDB data viewable in Browser DevTools → Application → IndexedDB
-- Sync queue status: `syncOutboxService.getStats()` returns pending count and last error
-- Network simulation: DevTools → Network → Throttling for offline scenarios
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## License
+- ISC (see `package.json`)
