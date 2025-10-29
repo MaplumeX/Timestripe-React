@@ -1,3 +1,13 @@
+/**
+ * 上下文：SyncContext
+ * 职责：协调 Supabase 同步流程与状态展示，提供手动与被动触发能力。
+ * 架构要点：
+ * - 触发来源：手动 syncNow、网络/可见性变化、Realtime 通道、周期性后台同步。
+ * - 依赖约束：受 Settings.syncEnabled 与 Auth.user 共同约束是否启用同步。
+ * - 状态暴露：status、lastSyncedAt、pendingCount、lastError 用于 UI 反馈。
+ * - 容错清理：错误提示、重入保护（runningRef）、订阅与后台任务的生命周期管理。
+ * 性能：避免并发重入，同步结束增量更新 pendingCount 与错误信息。
+ */
 import React, { createContext, useContext, useCallback, useMemo, useRef, useState, useEffect } from 'react'
 import { supabaseSyncService, SyncStatus } from '../services/SupabaseSyncService'
 import { useSettings } from './SettingsContext'
@@ -42,7 +52,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await supabaseSyncService.syncOnce()
       setLastSyncedAt(new Date())
       setStatus('idle')
-      // 成功后刷新统计
       try {
         const stats = await syncOutboxService.getStats()
         setPendingCount(stats.pending)
@@ -77,14 +86,12 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [syncEnabled, user, syncNow])
 
-  // 开关启用后立即触发一次
   useEffect(() => {
     if (syncEnabled && user) {
       syncNow()
     }
   }, [syncEnabled, user, syncNow])
 
-  // 监听全局同步完成事件，更新最近同步时间（适配后台定时同步）
   useEffect(() => {
     const onSynced = () => {
       setLastSyncedAt(new Date())
@@ -94,7 +101,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => window.removeEventListener('timestripe:sync-updated', onSynced as any)
   }, [status])
 
-  // 后台定时同步：根据设置与登录状态启停
   useEffect(() => {
     if (!syncEnabled || !user) {
       supabaseSyncService.stopBackgroundSync()
@@ -102,7 +108,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     const envInterval = Number((import.meta as any).env?.VITE_SYNC_INTERVAL)
     const intervalMs = Number.isFinite(envInterval) && envInterval > 0 ? envInterval : 10000
-    // 确保单实例运行
     supabaseSyncService.stopBackgroundSync()
     supabaseSyncService.startBackgroundSync(intervalMs)
     return () => {
@@ -110,7 +115,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [syncEnabled, user])
 
-  // Realtime：订阅 sync_changes 推送（可选）
   useEffect(() => {
     let channel: any
     (async () => {
@@ -120,7 +124,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
       channel = client
         .channel('realtime-sync-changes')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'sync_changes', filter: `user_id=eq.${user.id}` }, () => {
-          // 收到远端增量通知后拉取
           syncNow()
         })
         .subscribe()
@@ -130,7 +133,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [syncEnabled, user, syncNow])
   
-  // 定时刷新出站统计
   useEffect(() => {
     let timer: any
     (async () => {

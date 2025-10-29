@@ -1,3 +1,18 @@
+/**
+ * 上下文：DataContext
+ * 职责：聚合目标、收藏、工作空间等领域数据，提供 CRUD 与派生集合。
+ * 架构要点：
+ * - 数据源：以 activeWorkspaceId 为上下文，通过 dataService 读取/持久化。
+ * - 时间字段：createGoalTimeFields 按 horizon 推导 planned* 字段，保持视图一致性。
+ * - 增量同步：监听 timestripe:sync-updated 事件，按变更集局部刷新（失败回退全量）。
+ * - 状态切分：按 horizon 派生 day/week/month/year 目标集与 pinned/favorite 分组。
+ * - 持久化：activeWorkspaceId 等轻量状态存入 localStorage，保障跨会话一致。
+ * 错误处理：统一 setError 并冒泡异常，调用方可感知失败并提示。
+ * 性能：Map 合并去重、精细化 setState，避免不必要的全量刷新与渲染。
+ * 暴露 API：
+ * - 读取：goals, dayGoals, weekGoals, monthGoals, yearGoals, pinnedItems, favoriteItems...
+ * - 写入：create/update/delete/move/togglePin、工作空间 CRUD、统计与日志读取等。
+ */
 import React, { createContext, useContext, useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { Goal, DayGoal, WeekGoal, MonthGoal, YearGoal, PinnedItem, FavoriteItem, ActivityLog, Workspace, WorkspaceStats } from '../types'
 import { dataService } from '../services/DataService'
@@ -9,7 +24,7 @@ interface DataContextType {
   weekGoals: WeekGoal[]
   monthGoals: MonthGoal[]
   yearGoals: YearGoal[]
-  pinnedGoals: Goal[]  // 添加收藏目标计算属性
+  pinnedGoals: Goal[]
   pinnedItems: PinnedItem[]
   favoriteItems: FavoriteItem[]
   workspaces: Workspace[]
@@ -25,21 +40,17 @@ interface DataContextType {
   updateGoal: (id: string, updates: Partial<Goal>) => Promise<void>
   deleteGoal: (id: string) => Promise<void>
   getGoalById: (id: string) => Promise<Goal | null>
-  // 层级管理方法
   createSubGoal: (parentId: string, goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }) => Promise<Goal>
   getChildGoals: (parentId: string) => Promise<Goal[]>
   getRootGoals: () => Promise<Goal[]>
   moveGoalToParent: (goalId: string, newParentId?: string) => Promise<void>
-  // 收藏目标管理方法
   toggleGoalPin: (goalId: string) => Promise<void>
   pinItem: (item: Omit<PinnedItem, 'id' | 'createdAt' | 'pinnedAt'>) => Promise<void>
   unpinItem: (id: string) => Promise<void>
   favoriteItem: (item: Omit<FavoriteItem, 'id' | 'createdAt' | 'favoritedAt'>) => Promise<void>
   unfavoriteItem: (id: string) => Promise<void>
-  // Activity Log methods
   getActivityLogs: (limit?: number, offset?: number) => Promise<ActivityLog[]>
   getActivityLogsByWorkspace: (workspaceId: number, limit?: number, offset?: number) => Promise<ActivityLog[]>
-  // Workspace methods
   createWorkspace: (workspace: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Workspace>
   updateWorkspace: (id: number, updates: Partial<Workspace>) => Promise<void>
   deleteWorkspace: (id: number) => Promise<void>
@@ -71,7 +82,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [favoriteItems, setFavoriteItems] = useState<FavoriteItem[]>([])
   const [workspaces, setWorkspaces] = useState<Workspace[]>([])
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<number>(() => {
-    // 从 localStorage 恢复上次选择的工作空间
     const saved = localStorage.getItem('activeWorkspaceId')
     const parsed = saved !== null ? Number(saved) : NaN
     return Number.isFinite(parsed) ? parsed : 0
@@ -79,7 +89,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // 🔒 防止React.StrictMode导致的双重初始化
   const initRef = useRef(false)
 
   const refreshData = async (options?: { silent?: boolean }) => {
@@ -88,10 +97,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       if (!silent) setLoading(true)
       setError(null)
 
-      // 加载工作空间信息
       let workspacesData = await dataService.getWorkspaces()
 
-      // 确保至少有一个工作空间
       if (workspacesData.length === 0) {
         const newWorkspace = await dataService.createDefaultWorkspace()
         workspacesData = [newWorkspace]
@@ -99,10 +106,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         localStorage.setItem('activeWorkspaceId', String(newWorkspace.id))
       }
 
-      // 验证 activeWorkspaceId 有效性
       let currentActiveWorkspaceId = activeWorkspaceId
       if (!workspacesData.find(w => w.id === activeWorkspaceId)) {
-        // 如果当前活跃工作空间不存在，切换到第一个可用工作空间
         currentActiveWorkspaceId = workspacesData[0].id
         setActiveWorkspaceId(currentActiveWorkspaceId)
         localStorage.setItem('activeWorkspaceId', String(currentActiveWorkspaceId))
@@ -113,7 +118,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         pinnedItemsData,
         favoriteItemsData
       ] = await Promise.all([
-        dataService.getGoalsByWorkspace(currentActiveWorkspaceId), // 只获取当前工作空间的目标
+        dataService.getGoalsByWorkspace(currentActiveWorkspaceId),
         dataService.getPinnedItems(),
         dataService.getFavoriteItems()
       ])
@@ -133,14 +138,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  // 增量应用来自同步的变更，避免全量刷新引发的广泛重渲染
   const applyIncrementalChanges = useCallback(async (detail: {
     goals?: { upserted?: string[]; deleted?: string[] }
     workspaces?: { upserted?: number[]; deleted?: number[] }
     activities?: { pulled?: number }
   }) => {
     try {
-      // Goals: upsert
       const upsertGoalIds = detail?.goals?.upserted || []
       if (upsertGoalIds.length > 0) {
         const updatedGoals = (await Promise.all(upsertGoalIds.map(id => dataService.getGoalById(id))))
@@ -151,7 +154,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
             for (const g of updatedGoals) map.set(g.id, g)
             return Array.from(map.values())
           })
-          // 按 horizon 更新派生列表
           setDayGoals(prev => {
             const ids = new Set(updatedGoals.filter(g => g.horizon === 'days').map(g => g.id))
             const cleaned = prev.filter(g => !ids.has(g.id))
@@ -179,7 +181,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         }
       }
 
-      // Goals: delete
       const deletedGoalIds = new Set(detail?.goals?.deleted || [])
       if (deletedGoalIds.size > 0) {
         setGoals(prev => prev.filter(g => !deletedGoalIds.has(g.id)))
@@ -189,7 +190,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         setYearGoals(prev => prev.filter(g => !deletedGoalIds.has(g.id)))
       }
 
-      // Workspaces: upsert
       const upsertWsIds = detail?.workspaces?.upserted || []
       if (upsertWsIds.length > 0) {
         const updated = (await Promise.all(upsertWsIds.map(id => dataService.getWorkspaceById(id))))
@@ -203,13 +203,10 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         }
       }
 
-      // Workspaces: delete
       const deletedWsIds = new Set(detail?.workspaces?.deleted || [])
       if (deletedWsIds.size > 0) {
         setWorkspaces(prev => prev.filter(w => !deletedWsIds.has(w.id)))
-        // 若当前工作空间被删除，切换到第一个可用项
         if (deletedWsIds.has(activeWorkspaceId)) {
-          // 注意：切换逻辑简化，沿用 deleteWorkspace 的处理策略
           setTimeout(async () => {
             const all = await dataService.getWorkspaces()
             if (all.length > 0) {
@@ -227,21 +224,17 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         }
       }
     } catch (e) {
-      // 发生异常时退回到静默全量刷新以保证一致性
       await refreshData({ silent: true })
     }
   }, [activeWorkspaceId])
 
   useEffect(() => {
-    // ✅ 防止React.StrictMode双重渲染导致的重复初始化
-    // 在严格模式下,第二次渲染时initRef.current已经是true,直接跳过
-    if (initRef.current) return
-    initRef.current = true
+  if (initRef.current) return
+  initRef.current = true
 
     refreshData()
   }, [])
 
-  // 监听同步完成事件，优先增量刷新；若无详情则静默全量刷新
   useEffect(() => {
     const handler = (e: Event) => {
       const ce = e as CustomEvent<any>
@@ -256,17 +249,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     return () => window.removeEventListener('timestripe:sync-updated', handler as any)
   }, [])
 
-  // 计算收藏目标列表
   const pinnedGoals = useMemo(() => {
     return goals.filter(goal => goal.isPinned === true)
   }, [goals])
 
   const createGoal = async (goal: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Goal> => {
     try {
-      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (goal as any).defaultDate || new Date()
       
-      // 根据horizon确定精度
       let precision: 'day' | 'week' | 'month' | 'year'
       switch (goal.horizon) {
         case 'days': precision = 'day'; break
@@ -281,10 +271,9 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const goalWithDefaults = {
         ...goal,
         ...timeFields,
-        workspaceId: activeWorkspaceId  // 添加当前活跃工作空间ID
+        workspaceId: activeWorkspaceId
       }
       
-      // 移除辅助字段
       delete (goalWithDefaults as any).defaultDate
       
       const newGoal = await dataService.createGoal(goalWithDefaults)
@@ -298,25 +287,21 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createDayGoal = async (goal: Omit<DayGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<DayGoal> => {
     try {
-      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (goal as any).defaultDate || new Date()
       const timeFields = createGoalTimeFields(referenceDate, 'day')
       
-      // 确保层级字段有默认值，并添加时间字段
       const goalWithDefaults = {
         ...goal,
         horizon: 'days' as const,
         ...timeFields,
-        workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
+        workspaceId: activeWorkspaceId,
         childrenIds: goal.childrenIds || [],
         level: goal.level || 0
       }
       
-      // 移除辅助字段
       delete (goalWithDefaults as any).defaultDate
       
       const newGoal = await dataService.createGoal(goalWithDefaults)
-      // Incremental update instead of full refresh to avoid component re-rendering
       setGoals(prev => [...prev, newGoal])
       setDayGoals(prev => [...prev, newGoal as DayGoal])
       return newGoal as DayGoal
@@ -328,7 +313,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createWeekGoal = async (goal: Omit<WeekGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<WeekGoal> => {
     try {
-      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (goal as any).defaultDate || new Date()
       const timeFields = createGoalTimeFields(referenceDate, 'week')
       
@@ -336,12 +320,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         ...goal,
         horizon: 'weeks' as const,
         ...timeFields,
-        workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
+        workspaceId: activeWorkspaceId,
         childrenIds: goal.childrenIds || [],
         level: goal.level || 0
       }
       
-      // 移除辅助字段
       delete (goalWithDefaults as any).defaultDate
       
       const newGoal = await dataService.createGoal(goalWithDefaults)
@@ -356,7 +339,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createMonthGoal = async (goal: Omit<MonthGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<MonthGoal> => {
     try {
-      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (goal as any).defaultDate || new Date()
       const timeFields = createGoalTimeFields(referenceDate, 'month')
       
@@ -364,12 +346,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         ...goal,
         horizon: 'months' as const,
         ...timeFields,
-        workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
+        workspaceId: activeWorkspaceId,
         childrenIds: goal.childrenIds || [],
         level: goal.level || 0
       }
       
-      // 移除辅助字段
       delete (goalWithDefaults as any).defaultDate
       
       const newGoal = await dataService.createGoal(goalWithDefaults)
@@ -384,7 +365,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const createYearGoal = async (goal: Omit<YearGoal, 'id' | 'createdAt' | 'updatedAt' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<YearGoal> => {
     try {
-      // 如果传入了defaultDate，使用它来计算时间字段，否则使用当前时间
       const referenceDate = (goal as any).defaultDate || new Date()
       const timeFields = createGoalTimeFields(referenceDate, 'year')
       
@@ -392,12 +372,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         ...goal,
         horizon: 'years' as const,
         ...timeFields,
-        workspaceId: activeWorkspaceId,  // 添加当前活跃工作空间ID
+        workspaceId: activeWorkspaceId,
         childrenIds: goal.childrenIds || [],
         level: goal.level || 0
       }
       
-      // 移除辅助字段
       delete (goalWithDefaults as any).defaultDate
       
       const newGoal = await dataService.createGoal(goalWithDefaults)
@@ -497,31 +476,26 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  // 层级管理方法实现
   const createSubGoal = async (parentId: string, goalData: Omit<Goal, 'id' | 'createdAt' | 'updatedAt' | 'parentId' | 'level' | 'sortOrder' | 'plannedYear' | 'plannedMonth' | 'plannedWeek' | 'plannedDay' | 'workspaceId'> & { defaultDate?: Date }): Promise<Goal> => {
     try {
-      // 获取父目标信息以确定时间字段
       const parentGoal = await dataService.getGoalById(parentId)
       if (!parentGoal) {
         throw new Error('Parent goal not found')
       }
 
-      // 子目标继承父目标的时间字段和工作空间
       const goalWithTimeFields = {
         ...goalData,
         plannedYear: parentGoal.plannedYear,
         plannedMonth: parentGoal.plannedMonth,
         plannedWeek: parentGoal.plannedWeek,
         plannedDay: parentGoal.plannedDay,
-        workspaceId: parentGoal.workspaceId  // 继承父目标的工作空间ID
+        workspaceId: parentGoal.workspaceId
       }
 
-      // 移除辅助字段
       delete (goalWithTimeFields as any).defaultDate
 
       const newGoal = await dataService.createSubGoal(parentId, goalWithTimeFields)
       
-      // 1. 更新全局目标列表：添加新子目标 + 同步更新父目标的 childrenIds
       setGoals(prev => {
         const updatedGoals = prev.map(goal => 
           goal.id === parentId 
@@ -531,7 +505,6 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         return [...updatedGoals, newGoal]
       })
       
-      // 2. 根据horizon更新对应的目标列表，同样需要同步更新父目标
       switch (newGoal.horizon) {
         case 'days':
           setDayGoals(prev => {
@@ -609,10 +582,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     }
   }
 
-  // 收藏目标切换方法（性能优化版）
   const toggleGoalPin = async (goalId: string): Promise<void> => {
     try {
-      // 获取当前目标
       const currentGoal = goals.find(t => t.id === goalId)
       if (!currentGoal) {
         throw new Error('Goal not found')
@@ -620,18 +591,14 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       
       const newPinnedState = !currentGoal.isPinned
       
-      // 更新数据库
       await dataService.updateGoal(goalId, {
         isPinned: newPinnedState
       })
       
-      // 🟢 增量更新：只更新相关目标，避免全量刷新
       const updatedGoal = { ...currentGoal, isPinned: newPinnedState, updatedAt: new Date() }
       
-      // 更新主目标列表
       setGoals(prev => prev.map(t => t.id === goalId ? updatedGoal : t))
       
-      // 根据目标类型更新对应的分类目标列表
       switch (updatedGoal.horizon) {
         case 'days':
           setDayGoals(prev => prev.map(t => t.id === goalId ? updatedGoal as DayGoal : t))
@@ -646,15 +613,12 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
           setYearGoals(prev => prev.map(t => t.id === goalId ? updatedGoal as YearGoal : t))
           break
       }
-      
-      // pinnedGoals 会通过 useMemo 自动重新计算
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to toggle goal pin')
       throw err
     }
   }
 
-  // 工作空间管理方法
   const createWorkspace = async (workspaceData: Omit<Workspace, 'id' | 'createdAt' | 'updatedAt'>): Promise<Workspace> => {
     try {
       const workspace = await dataService.createWorkspace(workspaceData)
@@ -680,17 +644,13 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     try {
       await dataService.deleteWorkspace(id)
       
-      // 更新工作空间列表
       const updatedWorkspaces = workspaces.filter(w => w.id !== id)
       setWorkspaces(updatedWorkspaces)
       
-      // 如果删除的是当前活跃工作空间，切换到第一个可用工作空间
       if (activeWorkspaceId === id && updatedWorkspaces.length > 0) {
         const newActiveWorkspace = updatedWorkspaces[0]
         setActiveWorkspaceId(newActiveWorkspace.id)
-        // 更新 localStorage
         localStorage.setItem('activeWorkspaceId', String(newActiveWorkspace.id))
-        // 只刷新目标数据，不需要重新初始化工作空间
         const goalsData = await dataService.getGoalsByWorkspace(newActiveWorkspace.id)
         setGoals(goalsData)
         setDayGoals(goalsData.filter(goal => goal.horizon === 'days') as DayGoal[])
@@ -706,18 +666,15 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
 
   const switchWorkspace = async (workspaceId: number): Promise<void> => {
     try {
-      // 先清空旧数据,避免短暂显示错误数据
       setGoals([])
       setDayGoals([])
       setWeekGoals([])
       setMonthGoals([])
       setYearGoals([])
 
-      // 更新工作空间ID并保存
       setActiveWorkspaceId(workspaceId)
       localStorage.setItem('activeWorkspaceId', String(workspaceId))
 
-      // 直接加载新工作空间数据,避免通过refreshData导致的竞态问题
       setLoading(true)
       const goalsData = await dataService.getGoalsByWorkspace(workspaceId)
 

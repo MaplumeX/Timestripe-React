@@ -1,3 +1,11 @@
+/**
+ * 上下文：NotificationContext
+ * 职责：提供统一通知接口与生命周期管理，驱动 NotificationManager 渲染。
+ * 架构要点：
+ * - 渲染出口：在 Provider 内挂载 NotificationManager 以集中展示与移除。
+ * - API 设计：showNotification 基础能力 + showSuccess/Error/Warning/Info 便捷封装。
+ * - 清理策略：基于 id 的移除回调与定时器，避免重复与泄漏。
+ */
 import React, { createContext, useContext, useState, useCallback } from 'react'
 import { NotificationManager, NotificationProps } from '../components/common/Notification'
 

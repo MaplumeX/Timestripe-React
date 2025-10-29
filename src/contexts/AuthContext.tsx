@@ -1,3 +1,14 @@
+/**
+ * 上下文：AuthContext
+ * 职责：提供认证用户状态与登录/登出操作（Supabase）。
+ * 架构要点：
+ * - 状态来源：基于 Supabase Session 与 onAuthStateChange 订阅同步 user。
+ * - 依赖隔离：通过 getSupabaseClient 延迟获取客户端，便于禁用/替换实现。
+ * - 容错与加载：客户端缺失时短路，最小化加载态与副作用。
+ * 暴露 API：
+ * - user, loading
+ * - signInWithPassword / signInWithOtp / signInWithOAuth / signOut
+ */
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
 import { getSupabaseClient } from '../services/SupabaseClient'
 
@@ -34,7 +45,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { data } = await client.auth.getSession()
       const sessUser = data?.session?.user
       setUser(sessUser ? { id: sessUser.id, email: sessUser.email ?? undefined } : null)
-      // subscribe auth changes
       const { data: sub } = client.auth.onAuthStateChange((_event: any, session: any) => {
         const u = session?.user
         setUser(u ? { id: u.id, email: u.email ?? undefined } : null)
